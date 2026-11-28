@@ -488,9 +488,7 @@ class _AccountScreenState extends State<AccountScreen> {
                         : () => run(account.signIn),
                     icon: const Icon(Icons.account_circle_outlined),
                     label: Text(
-                      account.server == dianeSharedOrigin
-                          ? tr(context, "Continue with pipedreams")
-                          : tr(context, "Continue with Google"),
+                      tr(context, "Continue with Google"),
                     ),
                   ),
                   if (account.signingIn)

@@ -110,20 +110,21 @@ function randomCode(): string {
 
 export async function googleSignIn(origin: string, auth: Auth, signal: AbortSignal, kbPath?: string): Promise<User> {
   const native = isTauri()
-  const popup = native ? null : window.open('about:blank', '_blank')
+  // A small window: Google's account chooser opens at once and the window closes on approval.
+  const popup = native ? null : window.open('about:blank', 'pipedreams-signin', 'popup,width=480,height=680')
   if (!native && !popup) throw new Error('Could not open the link in your browser.')
   if (popup) popup.opener = null
   try {
     return await completeGoogleSignIn(origin, auth, signal, url => {
       if (popup) popup.location.replace(url)
       else return invoke<void>('open_account_sign_in', { url })
-    }, kbPath)
+    }, kbPath, () => Boolean(popup?.closed))
   } finally {
     popup?.close()
   }
 }
 
-async function completeGoogleSignIn(origin: string, auth: Auth, signal: AbortSignal, open: (url: string) => void | Promise<void>, kbPath?: string): Promise<User> {
+async function completeGoogleSignIn(origin: string, auth: Auth, signal: AbortSignal, open: (url: string) => void | Promise<void>, kbPath?: string, abandoned: () => boolean = () => false): Promise<User> {
   const verifier = randomCode()
   const sessionId = randomCode()
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))
@@ -133,8 +134,9 @@ async function completeGoogleSignIn(origin: string, auth: Auth, signal: AbortSig
   if (signal.aborted) throw new Error('Sign-in cancelled.')
   await open(url)
   const expires = Date.now() + 5 * 60_000
+  let lastCheck = false
   while (Date.now() < expires && !signal.aborted) {
-    await new Promise(resolve => setTimeout(resolve, 1500))
+    if (!lastCheck) await new Promise(resolve => setTimeout(resolve, 1500))
     if (signal.aborted) break
     let result
     try { result = await requestJson(origin, brokerOrigins.has(origin)?'/api/connected-apps/auth/exchange':'/v1/auth/exchange', { method: 'POST', body: JSON.stringify({ sessionId, verifier, ...(brokerOrigins.has(origin)?{appId:'todo'}:{}) }), signal }) }
@@ -147,6 +149,8 @@ async function completeGoogleSignIn(origin: string, auth: Auth, signal: AbortSig
       if(signal.aborted){await signOut(auth);break}
       return credential.user
     }
+    // The sign-in window closes itself right after approval; check once more before cancelling.
+    if (abandoned()) { if (lastCheck) throw new Error('Sign-in cancelled.'); lastCheck = true }
   }
   throw new Error(signal.aborted ? 'Sign-in cancelled.' : 'Sign-in expired. Try again.')
 }

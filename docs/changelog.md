@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-28 — One-step pipedreams sign-in
+
+- [change] Web, desktop and phone sign-in buttons say "Continue with Google". The pipedreams page now opens Google's chooser at once and returns without a second confirmation.
+- [change] Web sign-in uses a small window. Closing it cancels the wait, after one last check for an approval.
+
 ## 2026-11-27 — Branch consolidation and selected-day planning
 
 Integrated the Dockit transfer review, restored the embedded editor’s canonical document adapter and tests, and ported selected-day planning to the current web and Mac notebook. Apply requires time for every unfinished selected-day task before adding earlier work to the same resource. [Planning and verification](plans/4-50-today-first-planning.md)
