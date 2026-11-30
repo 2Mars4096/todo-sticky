@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-01 — Android 3.0.3 (2050)
+
+- [fix] Phone: the expanded task's ⋯ More task actions button no longer drops onto its own line on phones narrower than about 392 dp or with large text; the six buttons share one line. [Plan 28](plans/28-notebook-polish-and-local-sign-in.md)
+- [infra] ARM64 release APK, original certificate, 16 KB aligned, SHA-256 `5d0a0c3d690dde50fbf5a97145805e90c3c4488fff299af2e1d7989ba3d0c988`; copied to the pipedreams folder as `Dockit.apk`. 200 phone tests pass; checked on an emulator at 360 dp.
+
 ## 2026-12-01 — Nesting, Finished list, checklists, diagrams and calmer sync
 
 - [feature] Move tasks and steps between levels: drop onto a task or use Alt+Arrow keys on web and Mac; drag a row sideways or use the task menu on the phone.

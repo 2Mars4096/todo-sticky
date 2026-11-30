@@ -23,12 +23,13 @@
   - [x] 4-6. Copy as checklist: task and steps as a two-space Markdown checklist (`[x]`, `[~]`, `[?]`, `[-]` read back by the importers); browsers also receive HTML. A brief Copied status confirms.
   - [x] 4-7. Finished: phone drawer and web/Mac action bar open completed work, newest day first; open a row to reopen it.
 - [x] 5. Release APK 3.0.2 (2049).
+- [x] 6. Keep the expanded task's ⋯ (More task actions) on the same line as its other buttons on every phone width; release APK 3.0.3 (2050).
 
 ## Decisions
 - Tasks carry no completion time; Finished shows the notebook day. Adding a timestamp would change the sync schema.
 - The web notebook shows one step level, so it nests only tasks without steps and never under a step; the phone supports full depth.
 - Phone Mermaid uses a source fallback: drawing would need a WebView dependency in the APK.
-- “Dots inside a task” read as the six-dot step grips, which sat 12 px (phone) / 20 px (web) right of the task grips. Vertical centring was already correct at 1×; the phone chevron drifted 4.6 px at 1.3× text and is now centred.
+- The owner meant the ⋯ More task actions button: the six buttons sat in a `Wrap` from the text column and needed about 392 dp, so on 360–384 dp phones (and with large text) ⋯ fell onto a line of its own. `TaskActionRow` now gives each button an equal slot of 40–52 px on one line and, only when that still does not fit, starts the row nearer the checkbox. Earlier, the request had been read as the six-dot step grips, which sat 12 px (phone) / 20 px (web) right of the task grips. Vertical centring was already correct at 1×; the phone chevron drifted 4.6 px at 1.3× text and is now centred.
 - The web step rule moved from the grip column to x = 41 px, directly below the parent checkbox.
 - The web known-account hint stores only uid, email and display name in localStorage; Firebase keeps the credential in IndexedDB.
 
@@ -37,3 +38,4 @@
 - Evidence: [phone before](../reviews/28-notebook-polish/phone-steps-before.png), [phone after](../reviews/28-notebook-polish/phone-steps-after.png), [web before](../reviews/28-notebook-polish/web-steps-before.png), [web after](../reviews/28-notebook-polish/web-steps-after.png), [web 360 px](../reviews/28-notebook-polish/web-steps-after-360.png).
 - Release check (3.0.2, 2049): ARM64 APK signed with the original certificate (`1940ced6…`), v2 scheme verified, `zipalign -c -P 16 4` passed, versionCode 2049. Not installed: the shared `pipedreams_release_20261126` emulator was in use by another session.
 - Cleanup: removed the Vite `dist/` output and the temporary `phone/android/key.properties` copy. Kept the worktree `node_modules` (a local install that includes mermaid; the Dropbox checkout's modules lack it) and the APK under `phone/build/`.
+- Release check (3.0.3, 2050): `task_actions_row_test.dart` failed on 3.0.2 at 320, 360 and 384 dp (⋯ 50 px lower) and passes now; 200 phone tests and analysis pass. Same certificate (`1940ced6…`), 16 KB aligned, SHA-256 `5d0a0c3d…`. Installed over 3.0.2 on the `pipedreams_release_20261126` emulator set to 360 dp: ⋯ now shares the line and opens its menu ([before and after](../reviews/28-notebook-polish/phone-actions-360-before-after.png)). The sample task was deleted and the display density reset.
