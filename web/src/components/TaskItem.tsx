@@ -9,6 +9,10 @@ import { ParagraphInput } from './ParagraphInput'
 import { useState, useRef, useEffect, useId, type PointerEvent, type KeyboardEvent } from 'react'
 import { format, subDays } from 'date-fns'
 import { TaskFinish } from './TaskFinish'
+import { copyRichText } from '../clipboard'
+import { splitMermaid } from '../mermaidBlocks'
+import { MermaidDiagram } from './MermaidDiagram'
+import { checklistHtml, formatChecklist } from '../taskTransfer'
 import { effectiveProject } from '../projectPlanning'
 import type { GoalItem, Task, DatedTask, FinishPromise } from '../types'
 import '../styles/task-interactions.css'
@@ -39,6 +43,23 @@ function FocusIcon() {
 }
 
 
+function CopyIcon() {
+  return (
+    <svg className="task-action-icon" viewBox="0 0 16 16" aria-hidden="true">
+      <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
+      <path d="M10.5 3.5v-1h-8v8h1" />
+    </svg>
+  )
+}
+
+function IndentIcon() {
+  return <svg className="task-action-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3v5h9M9 5l3 3-3 3" /></svg>
+}
+
+function OutdentIcon() {
+  return <svg className="task-action-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 13V8H4M7 5 4 8l3 3" /></svg>
+}
+
 function PushIcon() {
   return (
     <svg className="task-action-icon" viewBox="0 0 16 16" aria-hidden="true">
@@ -61,13 +82,17 @@ function DragHandleIcon() {
 }
 
 export interface SortableTaskProps {
-  state?: 'dragging' | 'drop-before' | 'drop-after'
+  state?: 'dragging' | 'drop-before' | 'drop-after' | 'drop-inside'
   label: string
   onPointerDown: (event: PointerEvent<HTMLButtonElement>) => void
   onPointerMove: (event: PointerEvent<HTMLButtonElement>) => void
   onPointerUp: (event: PointerEvent<HTMLButtonElement>) => void
   onCancel: () => void
   onMove: (direction: -1 | 1) => void
+  /** Make this the last step of the task above. */
+  onIndent?: () => void
+  /** Move this step up a level, beside its task. */
+  onOutdent?: () => void
 }
 
 interface Props {
@@ -130,6 +155,13 @@ export function TaskItem({
   const [editText, setEditText] = useState(text)
   const [subInput, setSubInput] = useState('')
   const [composingStep, setComposingStep] = useState(false)
+  const [fullText, setFullText] = useState(false)
+  const [copyStatus, setCopyStatus] = useState('')
+  const copyTimer = useRef<ReturnType<typeof setTimeout>>()
+  useEffect(() => () => clearTimeout(copyTimer.current), [])
+  // Very long notes show their opening lines with a text toggle.
+  const { plain: shownText, diagrams } = splitMermaid(text)
+  const longText = shownText.length > 280 || shownText.split('\n').length > 6
   const groupRef = useRef<HTMLDivElement>(null)
   const rowRef = useRef<HTMLDivElement>(null)
   const titleRef = useRef<HTMLSpanElement>(null)
@@ -229,6 +261,13 @@ export function TaskItem({
     showSteps()
     stepInputRef.current?.focus({preventScroll: true})
   }
+  const copyChecklist = async () => {
+    const tree = [{ text, status, subtasks: steps }]
+    clearTimeout(copyTimer.current)
+    try { await copyRichText(formatChecklist(tree), checklistHtml(tree)); setCopyStatus(ui("Copied")) }
+    catch { setCopyStatus(ui("Clipboard access was unavailable. Try again with the app active.")) }
+    copyTimer.current = setTimeout(() => setCopyStatus(''), 2000)
+  }
   const breakdown = async () => {
     if (!onAIBreakdown || breakingDown || closed) return
     setBreakingDown(true); showSteps()
@@ -247,6 +286,8 @@ export function TaskItem({
   ].filter(Boolean).join(' ')
   const handleReorderKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (event.key === 'Escape') { event.stopPropagation(); sortable?.onCancel(); return }
+    if (event.altKey && event.key === 'ArrowRight' && sortable?.onIndent) { event.preventDefault(); sortable.onIndent(); return }
+    if (event.altKey && event.key === 'ArrowLeft' && sortable?.onOutdent) { event.preventDefault(); sortable.onOutdent(); return }
     if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
     event.preventDefault(); sortable?.onMove(event.key === 'ArrowUp' ? -1 : 1)
   }
@@ -264,7 +305,7 @@ export function TaskItem({
       {sortable && <button type="button" className="task-drag-handle"
         onPointerDown={sortable.onPointerDown} onPointerMove={sortable.onPointerMove} onPointerUp={sortable.onPointerUp}
         onPointerCancel={sortable.onCancel} onLostPointerCapture={sortable.onCancel} onDragStart={event => event.preventDefault()}
-        onKeyDown={handleReorderKeyDown} title={ui("Drag to reorder. Use Arrow Up or Arrow Down from this handle.")} aria-label={sortable.label}>
+        onKeyDown={handleReorderKeyDown} title={sortable.onIndent || sortable.onOutdent ? ui("Drag to reorder, or onto a task to make it a step. Arrow Up or Down reorders; Alt+Arrow Right or Left changes the level.") : ui("Drag to reorder. Use Arrow Up or Arrow Down from this handle.")} aria-label={sortable.label}>
         <DragHandleIcon />
       </button>}
       <button type="button" className={`task-checkbox ${status === 'done' ? 'done' : ''} ${status === 'partial' ? 'partial' : ''} ${status === 'stopped' ? 'stopped' : ''}`}
@@ -279,12 +320,15 @@ export function TaskItem({
               if (event.nativeEvent.isComposing) return
               if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) { event.preventDefault(); commitEdit(true) }
               if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); cancelEdit() }
-            }} /> : <span ref={titleRef} className={`task-text ${status === 'done' ? 'done' : ''}`}
+            }} /> : <span ref={titleRef} className={`task-text ${status === 'done' ? 'done' : ''}${longText && !fullText ? ' clamped' : ''}`}
               role={isOtherDate ? undefined : 'button'} tabIndex={isOtherDate ? undefined : 0}
               onClick={() => setSelected(true)} onDoubleClick={beginEditing} onKeyDown={isOtherDate ? undefined : handleTaskTextKeyDown}
-              title={isOtherDate ? undefined : ui("Select task. Double-click or press Enter to edit title.")}>{text}</span>}
+              title={isOtherDate ? undefined : ui("Select task. Double-click or press Enter to edit title.")}>{shownText || ui("Diagram")}</span>}
           {editing && <button type="button" className="task-text-action" onClick={() => commitEdit(true)}>{ui("Save")}</button>}
         </div>
+        {!editing && diagrams.map((source, index) => <MermaidDiagram key={index + ':' + source} source={source} />)}
+        {longText && !editing && <button type="button" className="task-text-toggle" aria-expanded={fullText}
+          onClick={event => { event.stopPropagation(); setFullText(value => !value) }}>{fullText ? ui("Show less") : ui("Show more")}</button>}
         <TaskCitation id={id} selected={selected}/>
         {(statusLabel || dateLabel) && <div className="task-state-line">
           {statusLabel && <span className={`task-state-label state-${status}`}>{statusLabel}</span>}
@@ -317,11 +361,15 @@ export function TaskItem({
           {!isSubtask && !isOtherDate && !closed && onAddSubtask && <button type="button" className="task-text-action task-icon-action" title={ui("Add step")} aria-label={ui("Add step")} onClick={openStepEntry}><AddStepIcon /></button>}
           {!isSubtask && !isOtherDate && !closed && onAIBreakdown && <button type="button" className="task-text-action task-icon-action task-ai-action" title={breakingDown ? ui("Preparing suggested steps…") : ui("Suggest steps with AI")} disabled={breakingDown}
             onClick={() => void breakdown()} aria-label={ui("Break {0} into steps with AI", [text])}><BreakdownIcon /></button>}
+          {sortable?.onIndent && <button type="button" className="task-text-action task-icon-action" title={ui("Make a step of the task above")} aria-label={ui("Make {0} a step of the task above", [text])} onClick={sortable.onIndent}><IndentIcon /></button>}
+          {sortable?.onOutdent && <button type="button" className="task-text-action task-icon-action" title={ui("Move out to a task")} aria-label={ui("Move {0} out to a task", [text])} onClick={sortable.onOutdent}><OutdentIcon /></button>}
+          <button type="button" className="task-text-action task-icon-action" title={ui("Copy as checklist")} aria-label={ui("Copy {0} as checklist", [text])} onClick={() => void copyChecklist()}><CopyIcon /></button>
           {!isOtherDate && <button type="button" className="task-text-action task-icon-action" title={ui("Move to {0} · due date stays unchanged", [moveTargetLabel])}
             onClick={() => { onPush() }} aria-label={ui("Move {0} to {1}", [text, moveTargetLabel])}><PushIcon /></button>}
           {!isOtherDate && <DeleteAction label={ui("Delete {0}", [text])} onClick={onDelete} />}
         </div>}
         {breakingDown && <span className="task-inline-status" role="status">{ui("Preparing suggested steps…")}</span>}
+        {copyStatus && <span className="task-inline-status" role="status">{copyStatus}</span>}
       </div>
     </div>
     {!isSubtask && stepsOpen && <div id={stepsId} className="task-steps-body">

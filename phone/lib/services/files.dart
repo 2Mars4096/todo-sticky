@@ -149,3 +149,46 @@ List<Task> parseMarkdownTasks(String markdown, {bool keepIds = false}) {
   }
   return roots;
 }
+
+const _checklistMarks = {
+  TaskStatus.done: 'x',
+  TaskStatus.partial: '~',
+  TaskStatus.question: '?',
+  TaskStatus.stopped: '-',
+};
+
+/// A Markdown checklist with two-space nesting that [parseMarkdownTasks] and
+/// the web and Mac importers read back, and that pastes into notes and chat.
+String formatChecklist(List<Task> tasks, [int depth = 0]) => tasks
+    .map((task) {
+      final pad = '  ' * depth;
+      final lines = task.text.trim().split('\n');
+      final mark = _checklistMarks[task.status] ?? ' ';
+      return [
+        '$pad- [$mark] ${lines.first.trim()}',
+        for (final line in lines.skip(1))
+          line.trim().isEmpty ? '' : '$pad  ${line.trimRight()}',
+        if (task.subtasks.isNotEmpty) formatChecklist(task.subtasks, depth + 1),
+      ].join('\n');
+    })
+    .join('\n');
+
+/// Splits ```mermaid fenced blocks out of task text. The phone shows their
+/// source as a labelled diagram block; web and Mac draw them.
+({String plain, List<String> diagrams}) splitMermaid(String text) {
+  final diagrams = <String>[];
+  final plain = text.replaceAllMapped(
+    RegExp(r'```mermaid[^\n]*\n([\s\S]*?)```'),
+    (match) {
+      final source = match[1]!.trim();
+      if (source.isNotEmpty) diagrams.add(source);
+      return '';
+    },
+  );
+  return diagrams.isEmpty
+      ? (plain: text, diagrams: diagrams)
+      : (
+          plain: plain.replaceAll(RegExp(r'\n{3,}'), '\n\n').trim(),
+          diagrams: diagrams,
+        );
+}

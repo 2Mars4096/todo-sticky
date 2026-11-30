@@ -157,6 +157,10 @@ The arrow beside a task’s step count points right when the steps are closed an
 - **Persistent capture** — The top **New task** field stays visible. Add step opens a growing multiline field for the selected task; Add or Cmd/Ctrl+Enter adds the step and Escape clears its draft.
 - **Readable task hierarchy** — Titles lead, saved Outcome and Due details sit beneath them, and step groups collapse to a count and next-step summary. Expand a group to work through it.
 - **Task actions** — AI step suggestions and moving are available directly. Delete is also directly available; deletion offers Undo. Drag the six-dot handle to reorder tasks or steps within one task.
+- **Change a task's level** — On web and Mac, drop a task onto the middle of another task to make it a step, or drag a step out beside a task. From the handle, Alt+Arrow Right nests under the task above and Alt+Arrow Left moves a step out. On the phone, drag a row right to nest it under the task above or left to move it out a level, or use the task menu.
+- **Copy as checklist** — Copies a task and its steps as an indented Markdown checklist that pastes into notes, chat or Dockit's checklist import.
+- **Finished** — The Finished button (web and Mac) or the drawer item (phone) lists completed work, newest day first. Open a row to reopen it.
+- **Long notes and diagrams** — Long notes show five lines with **Show more**. Web and Mac draw ```mermaid blocks; the phone shows their source.
 - **Compact shell** — Named **Goals** and **Focus** controls replace idle side columns in small windows. The active Focus countdown stays visible; expanded tools overlay the note. Wider windows can show side panels.
 - **Predictable launch placement** — Fresh launches open at the top-right of the current display with a safe screen-edge margin; after that, the app respects wherever you drag it
 - **Task completion** — Tasks without an Outcome retain the todo → done → partial cycle and completion of their parent when its current-day steps are done. Tasks with an Outcome require **Complete / Revise / Stop** review. Completing a parent completes its steps; stopping remains a separate decision.

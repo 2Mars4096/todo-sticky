@@ -860,7 +860,18 @@ class CloudSyncController extends ChangeNotifier {
       _acknowledgedContent != null &&
       _acknowledgedContent == store.syncFingerprint &&
       store.saveError == null;
-  Timer? _debounce, _poll;
+  Timer? _debounce, _poll, _retryTimer;
+  int _failures = 0;
+  DateTime? _retryAt;
+
+  /// The last background sync could not reach the service.
+  bool offline = false;
+  static bool _transient(Object cause) =>
+      cause is CloudFailure &&
+      (cause.status == 0 ||
+          cause.status == 408 ||
+          cause.status == 429 ||
+          cause.status >= 500);
   bool _disposed = false, _applying = false, _active = true, _needsSync = false;
   int _epoch = 0;
   int _localRaceRetries = 0;
@@ -1084,6 +1095,7 @@ class CloudSyncController extends ChangeNotifier {
     if (_active == active) return;
     _active = active;
     if (active) {
+      _retryAt = null;
       unawaited(synchronize(background: true));
     } else {
       _debounce?.cancel();
@@ -1818,6 +1830,10 @@ class CloudSyncController extends ChangeNotifier {
         }
       }
     }
+    // Background checks wait out a retry backoff; Sync now always tries.
+    if (background && _retryAt != null && DateTime.now().isBefore(_retryAt!)) {
+      return;
+    }
     busy = true;
     this.background = background;
     if (!background) _localRaceRetries = 0;
@@ -2251,6 +2267,10 @@ class CloudSyncController extends ChangeNotifier {
         _acknowledgedOwner = owner;
       }
       lastSynced = DateTime.now().toLocal().toIso8601String();
+      _failures = 0;
+      _retryAt = null;
+      offline = false;
+      _retryTimer?.cancel();
       message = unresolved.isEmpty
           ? ui("Up to date across your devices.")
           : ui("{0} notes need your choice. Both versions are preserved.", [
@@ -2260,7 +2280,23 @@ class CloudSyncController extends ChangeNotifier {
       _remoteCacheKey = null;
       _remoteGeneration = null;
       _remoteRecords = null;
-      if (!_disposed) {
+      if (!_disposed && background && _transient(cause)) {
+        // Offline or a briefly unavailable service: one calm status, no
+        // error, and automatic retries that back off up to five minutes.
+        _failures++;
+        _retryAt = DateTime.now().add(
+          Duration(seconds: min(300, 5 * pow(3, _failures - 1).toInt())),
+        );
+        offline = (cause as CloudFailure).status == 0;
+        message = offline
+            ? ui("Offline. Changes are saved here and sync when you reconnect.")
+            : ui("The sync service is not responding. Retrying automatically.");
+        _retryTimer?.cancel();
+        _retryTimer = Timer(_retryAt!.difference(DateTime.now()), () {
+          _retryAt = null;
+          if (_active) unawaited(synchronize(background: true));
+        });
+      } else if (!_disposed) {
         final step = progress;
         error =
             '${step?.stage ?? 'Sync'}${step?.detail == null ? '' : ' (${step!.detail})'}: ${cause.toString().replaceFirst('Bad state: ', '')}';
@@ -2281,6 +2317,7 @@ class CloudSyncController extends ChangeNotifier {
     _epoch++;
     _debounce?.cancel();
     _poll?.cancel();
+    _retryTimer?.cancel();
     store.removeListener(_changed);
     transport.close();
     super.dispose();

@@ -15,6 +15,7 @@ import '../app.dart';
 import 'notebook_motion.dart';
 import 'task_grip.dart';
 import 'notebook_capture_field.dart';
+import '../services/files.dart' show formatChecklist, splitMermaid;
 import '../models/models.dart';
 import '../state/sticky_store.dart';
 import '../services/ai_service.dart';
@@ -59,6 +60,7 @@ class TaskTile extends StatefulWidget {
 class _TaskTileState extends State<TaskTile> {
   bool expanded = false;
   bool animateDisclosure = false;
+  bool fullText = false;
 
   void toggleDisclosure() {
     final pressed = HardwareKeyboard.instance.logicalKeysPressed;
@@ -325,6 +327,44 @@ class _TaskTileState extends State<TaskTile> {
     }
   }
 
+  void indent() {
+    final above = widget.store.taskAbove(widget.date, widget.task.id);
+    if (above == null) return;
+    try {
+      widget.store.nestTask(widget.date, widget.task.id, above.id);
+      NotebookHaptics.tick();
+    } catch (error) {
+      showError(context, error);
+    }
+  }
+
+  void outdent() {
+    if (!widget.store.canOutdent(widget.date, widget.task.id)) return;
+    widget.store.outdentTask(widget.date, widget.task.id);
+    NotebookHaptics.tick();
+  }
+
+  Future<void> copyChecklist() async {
+    await Clipboard.setData(
+      ClipboardData(text: formatChecklist([widget.task])),
+    );
+    if (mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(tr(context, "Copied")),
+            duration: const Duration(seconds: 2),
+          ),
+        );
+    }
+  }
+
+  // A sideways drag on a row changes its level: right nests it under the
+  // task above, left moves a step out. The row follows the finger a little.
+  double _levelDrag = 0;
+  static const _levelThreshold = 56.0;
+
   String agentPrompt() {
     final task = widget.task;
     return 'Execute the following task completely.\n\nObjective\n${task.text}\n${task.finish?.doneWhen == null ? '' : 'Done when: ${task.finish!.doneWhen}\n'}${task.finish?.by == null ? '' : 'Committed deadline: ${task.finish!.by}\n'}\nChecklist\n${task.subtasks.isEmpty ? '- Determine the concrete steps needed to complete the objective.' : task.subtasks.map((s) => '- ${s.text}').join('\n')}\n\nWorking rules\n- Inspect relevant context before changing anything.\n- Preserve existing work and avoid unrelated changes.\n- Complete the checklist and verify the result.\n- Report exact blockers and remaining follow-ups.\n';
@@ -357,6 +397,13 @@ class _TaskTileState extends State<TaskTile> {
     }
 
     final controlHeight = taskControlHeight(context, depth: widget.depth);
+    final content = splitMermaid(task.text);
+    final shownText = content.plain.isEmpty
+        ? tr(context, "Diagram")
+        : content.plain;
+    // Very long notes open on their first lines with a text toggle.
+    final longText =
+        shownText.length > 280 || '\n'.allMatches(shownText).length >= 6;
     final hasHandle = widget.dragHandle != null || widget.reorderIndex != null;
     // Steps keep their grips in the notebook's grip column, level with the
     // task grips; only the checkbox and text indent. [leadingInset] is the
@@ -395,284 +442,398 @@ class _TaskTileState extends State<TaskTile> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (widget.dragHandle != null)
-                      widget.dragHandle!
-                    else if (widget.reorderIndex != null)
-                      ReorderableDragStartListener(
-                        index: widget.reorderIndex!,
-                        child: Semantics(
-                          label: tr(context, "Reorder {0}", [task.text]),
-                          customSemanticsActions: {
-                            CustomSemanticsAction(label: ui('Move up')): () =>
-                                moveBy(-1),
-                            CustomSemanticsAction(label: ui('Move down')): () =>
-                                moveBy(1),
-                          },
-                          child: Tooltip(
-                            message: tr(context, "Drag to reorder"),
-                            child: TaskGrip(height: controlHeight),
-                          ),
-                        ),
-                      ),
-                    if (checkboxGap > 0) SizedBox(width: checkboxGap),
-                    SizedBox(
-                      width: 40,
-                      height: controlHeight,
-                      child: IconButton(
-                        padding: EdgeInsets.zero,
-                        iconSize: 24,
-                        tooltip: task.closed
-                            ? tr(context, "Reopen task")
-                            : tr(context, "Complete task"),
-                        onPressed: finish,
-                        icon: AnimatedSwitcher(
-                          duration: motion(context, motionState),
-                          switchInCurve: easeOutExpo,
-                          transitionBuilder: (child, animation) =>
-                              ScaleTransition(
-                                scale: Tween(
-                                  begin: .6,
-                                  end: 1.0,
-                                ).animate(animation),
-                                child: FadeTransition(
-                                  opacity: animation,
-                                  child: child,
-                                ),
-                              ),
-                          child: Icon(
-                            key: ValueKey(task.status),
-                            task.status == TaskStatus.done
-                                ? Icons.check_box_rounded
-                                : task.status == TaskStatus.stopped
-                                ? Icons.stop_circle_outlined
-                                : task.status == TaskStatus.partial
-                                ? Icons.indeterminate_check_box_rounded
-                                : task.status == TaskStatus.question
-                                ? Icons.help_outline_rounded
-                                : Icons.check_box_outline_blank_rounded,
-                            color: task.closed ? mutedInk : amber,
-                          ),
-                        ),
-                      ),
+                GestureDetector(
+                  onHorizontalDragUpdate: (details) => setState(
+                    () => _levelDrag = (_levelDrag + details.delta.dx).clamp(
+                      -_levelThreshold * 1.5,
+                      _levelThreshold * 1.5,
                     ),
-                    Expanded(
-                      child: InkWell(
-                        onTap: toggleDisclosure,
-                        onDoubleTap: () => editTask(
-                          context,
-                          widget.store,
-                          widget.ai,
-                          widget.date,
-                          task,
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(2, 14, 0, 14),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              InkStrikeText(
-                                task.text,
-                                struck: task.status == TaskStatus.done,
-                                style: TextStyle(
-                                  fontSize: widget.depth == 0 ? 16 : 15,
-                                  height: 1.4,
-                                  color: task.closed ? mutedInk : ink,
-                                ),
-                              ),
-                              if (task.finish?.doneWhen?.isNotEmpty == true)
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 5),
-                                  child: Text(
-                                    tr(context, "Outcome · {0}", [
-                                      task.finish!.doneWhen,
-                                    ]),
-                                    style: const TextStyle(
-                                      color: mutedInk,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                ),
-                              if (task.finish?.by != null ||
-                                  widget.showDate ||
-                                  (widget.depth == 0 && goal != null) ||
-                                  task.status == TaskStatus.stopped ||
-                                  task.finish?.reviewReady == true)
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 6),
-                                  child: Wrap(
-                                    spacing: 12,
-                                    runSpacing: 4,
-                                    children: [
-                                      if (widget.depth == 0 && goal != null)
-                                        Semantics(
-                                          button: true,
-                                          label: tr(context, "Open goal {0}", [
-                                            goal.text,
-                                          ]),
-                                          child: Tooltip(
-                                            message: tr(
-                                              context,
-                                              "Open goal plan",
-                                            ),
-                                            child: InkWell(
-                                              onTap: () => Navigator.push(
-                                                context,
-                                                MaterialPageRoute<void>(
-                                                  builder: (_) =>
-                                                      GoalPlanScreen(
-                                                        store: widget.store,
-                                                        ai: widget.ai,
-                                                        goalId: goal.id,
-                                                        openFocus:
-                                                            widget.openFocus,
-                                                      ),
-                                                ),
-                                              ),
-                                              child: Padding(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                      vertical: 4,
-                                                    ),
-                                                child: Row(
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
-                                                  children: [
-                                                    const Icon(
-                                                      Icons.flag_outlined,
-                                                      size: 14,
-                                                      color: mutedInk,
-                                                    ),
-                                                    const SizedBox(width: 4),
-                                                    Flexible(
-                                                      child: Text(
-                                                        goal.text,
-                                                        maxLines: 1,
-                                                        overflow: TextOverflow
-                                                            .ellipsis,
-                                                        style: const TextStyle(
-                                                          color: mutedInk,
-                                                          fontSize: 12,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      if (task.finish?.by != null)
-                                        Text(
-                                          tr(context, "Due {0}", [
-                                            dayLabel(task.finish!.by),
-                                          ]),
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color:
-                                                task.finish!.by!.compareTo(
-                                                          widget.store.today,
-                                                        ) <
-                                                        0 &&
-                                                    !task.closed
-                                                ? const Color(0xffa64230)
-                                                : mutedInk,
-                                          ),
-                                        ),
-                                      if (widget.showDate)
-                                        Text(
-                                          dayLabel(widget.date),
-                                          style: const TextStyle(
-                                            fontSize: 12,
-                                            color: mutedInk,
-                                          ),
-                                        ),
-                                      if (task.status == TaskStatus.stopped)
-                                        Text(
-                                          tr(context, "Stopped"),
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: mutedInk,
-                                          ),
-                                        ),
-                                      if (task.finish?.reviewReady == true)
-                                        Text(
-                                          tr(
-                                            context,
-                                            "Ready for outcome review",
-                                          ),
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w600,
-                                            color: amber,
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                              if (!expanded && task.subtasks.isNotEmpty)
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 7),
-                                  child: Text(
-                                    unfinished == 0
-                                        ? tr(context, "All steps finished")
-                                        : unfinished == 1
-                                        ? tr(context, "1 step left{0}", [
-                                            ' · ${task.subtasks.firstWhere((s) => !s.closed).text}',
-                                          ])
-                                        : tr(context, "{0} steps left{1}", [
-                                            unfinished,
-                                            ' · ${task.subtasks.firstWhere((s) => !s.closed).text}',
-                                          ]),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: mutedInk,
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
+                  ),
+                  onHorizontalDragCancel: () => setState(() => _levelDrag = 0),
+                  onHorizontalDragEnd: (_) {
+                    final drag = _levelDrag;
+                    setState(() => _levelDrag = 0);
+                    if (drag >= _levelThreshold) indent();
+                    if (drag <= -_levelThreshold) outdent();
+                  },
+                  child: AnimatedSlide(
+                    duration: _levelDrag == 0
+                        ? motion(context, const Duration(milliseconds: 160))
+                        : Duration.zero,
+                    curve: easeOutQuart,
+                    offset: Offset(
+                      _levelDrag / 2 / MediaQuery.sizeOf(context).width,
+                      0,
                     ),
-                    // Centred on the first line like the grip and checkbox,
-                    // at every text scale.
-                    SizedBox(
-                      height: math.max(controlHeight, 48),
-                      child: Center(
-                        child: Semantics(
-                          expanded: expanded,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (widget.dragHandle != null)
+                          widget.dragHandle!
+                        else if (widget.reorderIndex != null)
+                          ReorderableDragStartListener(
+                            index: widget.reorderIndex!,
+                            child: Semantics(
+                              label: tr(context, "Reorder {0}", [task.text]),
+                              customSemanticsActions: {
+                                CustomSemanticsAction(
+                                  label: ui('Move up'),
+                                ): () =>
+                                    moveBy(-1),
+                                CustomSemanticsAction(
+                                  label: ui('Move down'),
+                                ): () =>
+                                    moveBy(1),
+                                CustomSemanticsAction(
+                                  label: ui('Make a step of the task above'),
+                                ): indent,
+                                if (widget.store.canOutdent(
+                                  widget.date,
+                                  task.id,
+                                ))
+                                  CustomSemanticsAction(
+                                    label: ui('Move out a level'),
+                                  ): outdent,
+                              },
+                              child: Tooltip(
+                                message: tr(context, "Drag to reorder"),
+                                child: TaskGrip(height: controlHeight),
+                              ),
+                            ),
+                          ),
+                        if (checkboxGap > 0) SizedBox(width: checkboxGap),
+                        SizedBox(
+                          width: 40,
+                          height: controlHeight,
                           child: IconButton(
-                            tooltip: expanded
-                                ? tr(context, "Hide task actions and steps")
-                                : tr(context, "Show task actions and steps"),
-                            onPressed: toggleDisclosure,
-                            icon: MediaQuery.disableAnimationsOf(context)
-                                ? RotatedBox(
-                                    quarterTurns: expanded ? 1 : 0,
-                                    child: const Icon(
-                                      Icons.chevron_right_rounded,
-                                    ),
-                                  )
-                                : AnimatedRotation(
-                                    turns: expanded ? .25 : 0,
-                                    duration: animateDisclosure
-                                        ? const Duration(milliseconds: 150)
-                                        : Duration.zero,
-                                    curve: const Cubic(.23, 1, .32, 1),
-                                    child: const Icon(
-                                      Icons.chevron_right_rounded,
+                            padding: EdgeInsets.zero,
+                            iconSize: 24,
+                            tooltip: task.closed
+                                ? tr(context, "Reopen task")
+                                : tr(context, "Complete task"),
+                            onPressed: finish,
+                            icon: AnimatedSwitcher(
+                              duration: motion(context, motionState),
+                              switchInCurve: easeOutExpo,
+                              transitionBuilder: (child, animation) =>
+                                  ScaleTransition(
+                                    scale: Tween(
+                                      begin: .6,
+                                      end: 1.0,
+                                    ).animate(animation),
+                                    child: FadeTransition(
+                                      opacity: animation,
+                                      child: child,
                                     ),
                                   ),
+                              child: Icon(
+                                key: ValueKey(task.status),
+                                task.status == TaskStatus.done
+                                    ? Icons.check_box_rounded
+                                    : task.status == TaskStatus.stopped
+                                    ? Icons.stop_circle_outlined
+                                    : task.status == TaskStatus.partial
+                                    ? Icons.indeterminate_check_box_rounded
+                                    : task.status == TaskStatus.question
+                                    ? Icons.help_outline_rounded
+                                    : Icons.check_box_outline_blank_rounded,
+                                color: task.closed ? mutedInk : amber,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
+                        Expanded(
+                          child: InkWell(
+                            onTap: toggleDisclosure,
+                            onDoubleTap: () => editTask(
+                              context,
+                              widget.store,
+                              widget.ai,
+                              widget.date,
+                              task,
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(2, 14, 0, 14),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  InkStrikeText(
+                                    shownText,
+                                    maxLines: longText && !fullText ? 5 : null,
+                                    struck: task.status == TaskStatus.done,
+                                    style: TextStyle(
+                                      fontSize: widget.depth == 0 ? 16 : 15,
+                                      height: 1.4,
+                                      color: task.closed ? mutedInk : ink,
+                                    ),
+                                  ),
+                                  for (final source in content.diagrams)
+                                    Container(
+                                      width: double.infinity,
+                                      margin: const EdgeInsets.only(top: 8),
+                                      padding: const EdgeInsets.fromLTRB(
+                                        10,
+                                        8,
+                                        10,
+                                        10,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: amber.withValues(alpha: .08),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            tr(
+                                              context,
+                                              "Mermaid diagram · drawn on web and Mac",
+                                            ),
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              color: mutedInk,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          SelectableText(
+                                            source,
+                                            style: const TextStyle(
+                                              fontFamily: 'monospace',
+                                              fontSize: 12,
+                                              height: 1.4,
+                                              color: ink,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  if (longText)
+                                    TextButton(
+                                      style: TextButton.styleFrom(
+                                        padding: EdgeInsets.zero,
+                                        minimumSize: const Size(48, 32),
+                                        tapTargetSize:
+                                            MaterialTapTargetSize.shrinkWrap,
+                                        foregroundColor: mutedInk,
+                                        textStyle: const TextStyle(
+                                          fontSize: 13,
+                                          decoration: TextDecoration.underline,
+                                        ),
+                                      ),
+                                      onPressed: () =>
+                                          setState(() => fullText = !fullText),
+                                      child: Text(
+                                        fullText
+                                            ? tr(context, "Show less")
+                                            : tr(context, "Show more"),
+                                      ),
+                                    ),
+                                  if (task.finish?.doneWhen?.isNotEmpty == true)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 5),
+                                      child: Text(
+                                        tr(context, "Outcome · {0}", [
+                                          task.finish!.doneWhen,
+                                        ]),
+                                        style: const TextStyle(
+                                          color: mutedInk,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                    ),
+                                  if (task.finish?.by != null ||
+                                      widget.showDate ||
+                                      (widget.depth == 0 && goal != null) ||
+                                      task.status == TaskStatus.stopped ||
+                                      task.finish?.reviewReady == true)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 6),
+                                      child: Wrap(
+                                        spacing: 12,
+                                        runSpacing: 4,
+                                        children: [
+                                          if (widget.depth == 0 && goal != null)
+                                            Semantics(
+                                              button: true,
+                                              label: tr(
+                                                context,
+                                                "Open goal {0}",
+                                                [goal.text],
+                                              ),
+                                              child: Tooltip(
+                                                message: tr(
+                                                  context,
+                                                  "Open goal plan",
+                                                ),
+                                                child: InkWell(
+                                                  onTap: () => Navigator.push(
+                                                    context,
+                                                    MaterialPageRoute<void>(
+                                                      builder: (_) =>
+                                                          GoalPlanScreen(
+                                                            store: widget.store,
+                                                            ai: widget.ai,
+                                                            goalId: goal.id,
+                                                            openFocus: widget
+                                                                .openFocus,
+                                                          ),
+                                                    ),
+                                                  ),
+                                                  child: Padding(
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          vertical: 4,
+                                                        ),
+                                                    child: Row(
+                                                      mainAxisSize:
+                                                          MainAxisSize.min,
+                                                      children: [
+                                                        const Icon(
+                                                          Icons.flag_outlined,
+                                                          size: 14,
+                                                          color: mutedInk,
+                                                        ),
+                                                        const SizedBox(
+                                                          width: 4,
+                                                        ),
+                                                        Flexible(
+                                                          child: Text(
+                                                            goal.text,
+                                                            maxLines: 1,
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                            style:
+                                                                const TextStyle(
+                                                                  color:
+                                                                      mutedInk,
+                                                                  fontSize: 12,
+                                                                ),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          if (task.finish?.by != null)
+                                            Text(
+                                              tr(context, "Due {0}", [
+                                                dayLabel(task.finish!.by),
+                                              ]),
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color:
+                                                    task.finish!.by!.compareTo(
+                                                              widget
+                                                                  .store
+                                                                  .today,
+                                                            ) <
+                                                            0 &&
+                                                        !task.closed
+                                                    ? const Color(0xffa64230)
+                                                    : mutedInk,
+                                              ),
+                                            ),
+                                          if (widget.showDate)
+                                            Text(
+                                              dayLabel(widget.date),
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                                color: mutedInk,
+                                              ),
+                                            ),
+                                          if (task.status == TaskStatus.stopped)
+                                            Text(
+                                              tr(context, "Stopped"),
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: mutedInk,
+                                              ),
+                                            ),
+                                          if (task.finish?.reviewReady == true)
+                                            Text(
+                                              tr(
+                                                context,
+                                                "Ready for outcome review",
+                                              ),
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w600,
+                                                color: amber,
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                  if (!expanded && task.subtasks.isNotEmpty)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 7),
+                                      child: Text(
+                                        unfinished == 0
+                                            ? tr(context, "All steps finished")
+                                            : unfinished == 1
+                                            ? tr(context, "1 step left{0}", [
+                                                ' · ${task.subtasks.firstWhere((s) => !s.closed).text}',
+                                              ])
+                                            : tr(context, "{0} steps left{1}", [
+                                                unfinished,
+                                                ' · ${task.subtasks.firstWhere((s) => !s.closed).text}',
+                                              ]),
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          color: mutedInk,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        // Centred on the first line like the grip and checkbox,
+                        // at every text scale.
+                        SizedBox(
+                          height: math.max(controlHeight, 48),
+                          child: Center(
+                            child: Semantics(
+                              expanded: expanded,
+                              child: IconButton(
+                                tooltip: expanded
+                                    ? tr(context, "Hide task actions and steps")
+                                    : tr(
+                                        context,
+                                        "Show task actions and steps",
+                                      ),
+                                onPressed: toggleDisclosure,
+                                icon: MediaQuery.disableAnimationsOf(context)
+                                    ? RotatedBox(
+                                        quarterTurns: expanded ? 1 : 0,
+                                        child: const Icon(
+                                          Icons.chevron_right_rounded,
+                                        ),
+                                      )
+                                    : AnimatedRotation(
+                                        turns: expanded ? .25 : 0,
+                                        duration: animateDisclosure
+                                            ? const Duration(milliseconds: 150)
+                                            : Duration.zero,
+                                        curve: const Cubic(.23, 1, .32, 1),
+                                        child: const Icon(
+                                          Icons.chevron_right_rounded,
+                                        ),
+                                      ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
                 if (expanded) ...[
                   if (widget.revealId == task.id &&
@@ -771,6 +932,18 @@ class _TaskTileState extends State<TaskTile> {
                             if (action == 'delete') {
                               widget.store.deleteTask(widget.date, task.id);
                             }
+                            if (action == 'checklist') {
+                              await copyChecklist();
+                              return;
+                            }
+                            if (action == 'indent') {
+                              indent();
+                              return;
+                            }
+                            if (action == 'outdent') {
+                              outdent();
+                              return;
+                            }
                             if (action == 'copy') {
                               await Clipboard.setData(
                                 ClipboardData(text: agentPrompt()),
@@ -822,9 +995,33 @@ class _TaskTileState extends State<TaskTile> {
                               child: Text(tr(context, "Edit task")),
                             ),
                             PopupMenuItem(
+                              value: 'checklist',
+                              child: Text(tr(context, "Copy as checklist")),
+                            ),
+                            PopupMenuItem(
                               value: 'copy',
                               child: Text(tr(context, "Copy as agent prompt")),
                             ),
+                            if (widget.store.taskAbove(widget.date, task.id) !=
+                                    null &&
+                                widget.store.canNest(
+                                  widget.date,
+                                  task.id,
+                                  widget.store
+                                      .taskAbove(widget.date, task.id)!
+                                      .id,
+                                ))
+                              PopupMenuItem(
+                                value: 'indent',
+                                child: Text(
+                                  tr(context, "Make a step of the task above"),
+                                ),
+                              ),
+                            if (widget.store.canOutdent(widget.date, task.id))
+                              PopupMenuItem(
+                                value: 'outdent',
+                                child: Text(tr(context, "Move out a level")),
+                              ),
                             if (!task.closed) ...[
                               PopupMenuItem(
                                 value: 'question',
@@ -936,7 +1133,8 @@ class _TaskTileState extends State<TaskTile> {
                       ],
                     ),
                   ),
-                if (widget.depth == 0) const Divider(height: 1, indent: 44),
+                // Rows are grouped by spacing; no rule between tasks.
+                if (widget.depth == 0) const SizedBox(height: 2),
               ],
             ),
           ),

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-01 — Nesting, Finished list, checklists, diagrams and calmer sync
+
+- [feature] Move tasks and steps between levels: drop onto a task or use Alt+Arrow keys on web and Mac; drag a row sideways or use the task menu on the phone.
+- [feature] Finished lists completed work beside Settings. Copy as checklist copies a task and its steps as Markdown.
+- [feature] Long notes show five lines with Show more. Web and Mac draw Mermaid diagrams; the phone shows their source.
+- [change] Fewer separating lines. Offline or slow sync shows one calm status and retries with backoff.
+- [infra] Android 3.0.2 (2049). [Plan 28](plans/28-notebook-polish-and-local-sign-in.md)
+
 ## 2026-12-01 — Smoother notebook, aligned step grips, local-first sign-in
 
 - [fix] Phone saves no longer decode and validate the whole notebook on the UI thread, and a finished save no longer rebuilds the notebook. Sync detection runs once per change. Earlier-step lookups are computed only for open tasks. Paper grain, page turns and the Undo receipt repaint separately.

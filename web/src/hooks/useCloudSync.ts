@@ -65,6 +65,15 @@ function rememberKnownAccount(server: string, user: User | null): KnownAccount |
   } catch { /* Display hint only. */ }
   return value
 }
+/** Network trouble that a later retry can fix, as opposed to errors that need a person. */
+export function connectionProblem(cause: unknown): 'offline' | 'unavailable' | null {
+  const status = (cause as { status?: unknown })?.status
+  const code = (cause as { code?: unknown })?.code
+  if ((typeof navigator !== 'undefined' && navigator.onLine === false) || code === 'auth/network-request-failed' || cause instanceof TypeError) return 'offline'
+  if ((cause as { name?: unknown })?.name === 'AbortError') return 'unavailable'
+  if (typeof status === 'number' && (status === 408 || status === 429 || status >= 500)) return 'unavailable'
+  return null
+}
 function stored(key: string): string { try { return localStorage.getItem(key) ?? '' } catch { return '' } }
 function metadata(key: string): Metadata {
   const raw = localStorage.getItem(key)
@@ -111,6 +120,11 @@ export function useCloudSync(hooks: Hooks) {
     if (current) report(current.stage, { detail: current.detail, completed: current.completed + 1 })
   }, [report])
   const [applying, setApplying] = useState(false)
+  const [connection, setConnection] = useState<'online' | 'offline' | 'unavailable'>('online')
+  const failures = useRef(0)
+  const retryAt = useRef(0)
+  const retryTimer = useRef<ReturnType<typeof setTimeout> | undefined>()
+  useEffect(() => () => clearTimeout(retryTimer.current), [])
   const [signingIn, setSigningIn] = useState(false)
   const [enabled, setEnabled] = useState(false)
   const [message, setMessage] = useState('Not signed in')
@@ -148,9 +162,25 @@ export function useCloudSync(hooks: Hooks) {
         epoch.current++; setUser(value); setIdentityReady(true)
         setKnownAccount(rememberKnownAccount(server, value))
       })
-    }).catch(cause => { if (!disposed) {setIdentityReady(true);setError(cause.message)} })
+    }).catch(cause => {
+      if (disposed) return
+      setIdentityReady(true)
+      // Unreachable service: a calm offline state, never an error or a sign-in prompt.
+      const reach = connectionProblem(cause)
+      if (reach) { setConnection(reach); setMessage(reach === 'offline' ? ui("Offline. Changes are saved here and sync when you reconnect.") : ui("The sync service is not responding. Retrying automatically.")) }
+      else setError(cause.message)
+    })
     return () => { disposed = true; unsubscribe?.(); signInController.current?.abort() }
   }, [server, connectAttempt])
+
+  // Reconnect the account service as soon as the network returns.
+  useEffect(() => {
+    if (auth || connection === 'online' || !server) return
+    const retry = () => { setConnection('online'); setConnectAttempt(value => value + 1) }
+    window.addEventListener('online', retry)
+    const timer = setInterval(retry, 60_000)
+    return () => { window.removeEventListener('online', retry); clearInterval(timer) }
+  }, [auth, connection, server])
 
   useEffect(() => {
     epoch.current++
@@ -215,6 +245,7 @@ export function useCloudSync(hooks: Hooks) {
   const synchronize = useCallback(async (resolution?: { key: string; choice?: 'local' | 'cloud'; choices?: MergeChoices; fingerprint: string }, manual = false) => {
     const changeAtStart = hooksRef.current.changeKey
     if (!user || !auth || !key || !hooksRef.current.ready) return
+    if (!manual && !resolution && Date.now() < retryAt.current) return
     if (!enabled && (!manual || !toggleEnabled(true))) return
     if (running.current) { followUp.current = true; return }
     if (hooksRef.current.blocked) { setMessage(ui("Waiting for current task")); return }
@@ -435,6 +466,7 @@ export function useCloudSync(hooks: Hooks) {
       assertCurrent()
       setConflicts(previous => canonical(previous) === canonical(unresolved) ? previous : unresolved)
       localRaceRetries.current = 0
+      failures.current = 0; retryAt.current = 0; clearTimeout(retryTimer.current); setConnection('online')
       setLastSynced(new Date().toISOString())
       if (deferredFocus) setAcknowledged(null)
       else if (!unresolved.length && hooksRef.current.changeKey === changeAtStart) setAcknowledged({ key, change: changeAtStart })
@@ -442,8 +474,20 @@ export function useCloudSync(hooks: Hooks) {
     } catch (cause) {
       if(remoteSnapshot.current?.key===key)remoteSnapshot.current=null
       const detail = cause instanceof Error ? cause.message : String(cause)
+      const reach = !foreground.current ? connectionProblem(cause) : null
       if (detail.includes('Local tasks changed during sync.')) localChanged()
-      else {
+      else if (reach) {
+        // Offline or a briefly unavailable service: one calm status and
+        // automatic retries that back off to five minutes. Sync retries now.
+        failures.current++
+        retryAt.current = Date.now() + Math.min(300_000, 5_000 * 3 ** (failures.current - 1))
+        setConnection(reach); setError(null)
+        setMessage(reach === 'offline' ? ui("Offline. Changes are saved here and sync when you reconnect.") : ui("The sync service is not responding. Retrying automatically."))
+        clearTimeout(retryTimer.current)
+        retryTimer.current = setTimeout(() => { retryAt.current = 0; void syncRef.current() }, retryAt.current - Date.now())
+      } else if ((cause as { status?: unknown })?.status === 401 || (cause as { code?: unknown })?.code === 'auth/user-token-expired') {
+        setError(ui("Sign in again to resume sync. Your notes stay on this device."))
+      } else {
         const step = progressRef.current as SyncProgress | null
         setError(`${step?.stage ?? 'Sync'}${step?.detail ? ` (${step.detail})` : ''}: ${detail}`)
         setMessage(ui("Sync stopped"))
@@ -483,6 +527,8 @@ export function useCloudSync(hooks: Hooks) {
     // synchronize itself protects nonempty drafts. Empty focused capture must
     // not suppress discovery of remote edits or the online/resume retry.
     const refresh = () => { if (document.visibilityState !== 'hidden') void syncRef.current() }
+    // Coming back online or to the window skips the backoff.
+    const reconnect = () => { retryAt.current = 0; refresh() }
     const timer = setInterval(refresh, 15_000)
     const afterEdit = () => { if (document.visibilityState !== 'hidden' && (waitingForEdit.current || acknowledgedRef.current?.change !== hooksRef.current.changeKey)) void syncRef.current() }
     const editTimer = { current: undefined as ReturnType<typeof setTimeout> | undefined }
@@ -492,12 +538,12 @@ export function useCloudSync(hooks: Hooks) {
       clearTimeout(editTimer.current); editTimer.current = setTimeout(afterEdit, 900)
     }
     document.addEventListener('focusout', edited)
-    document.addEventListener('visibilitychange', refresh)
-    window.addEventListener('online', refresh); window.addEventListener('focus', refresh)
-    return () => { clearInterval(timer); clearTimeout(editTimer.current); document.removeEventListener('focusout', edited); document.removeEventListener('visibilitychange', refresh); window.removeEventListener('online', refresh); window.removeEventListener('focus', refresh) }
+    document.addEventListener('visibilitychange', reconnect)
+    window.addEventListener('online', reconnect); window.addEventListener('focus', reconnect)
+    return () => { clearInterval(timer); clearTimeout(editTimer.current); document.removeEventListener('focusout', edited); document.removeEventListener('visibilitychange', reconnect); window.removeEventListener('online', reconnect); window.removeEventListener('focus', reconnect) }
   }, [enabled])
 
-  return { identityReady, knownAccount: user ? null : knownAccount, upToDate: acknowledged?.key === key && acknowledged?.change === hooks.changeKey && hooks.ready, server, configure, user, auth, connected: Boolean(auth), busy, background, progress, applying, signingIn, enabled, message, error, conflicts, recovery, lastSynced, login, logout, toggleEnabled, exportRecovery,
+  return { identityReady, connection, knownAccount: user ? null : knownAccount, upToDate: acknowledged?.key === key && acknowledged?.change === hooks.changeKey && hooks.ready, server, configure, user, auth, connected: Boolean(auth), busy, background, progress, applying, signingIn, enabled, message, error, conflicts, recovery, lastSynced, login, logout, toggleEnabled, exportRecovery,
     reconnect: () => { setError(null); setConnectAttempt(value => value + 1) },
     cancelSignIn: () => signInController.current?.abort(), sync: () => synchronize(undefined, true), resolve: (key: string, choice: 'local' | 'cloud', fingerprint: string) => synchronize({ key, choice, fingerprint }), resolveItems: (key: string, choices: MergeChoices, fingerprint: string) => synchronize({ key, choices, fingerprint }) }
 }

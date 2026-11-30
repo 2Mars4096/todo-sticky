@@ -14,10 +14,20 @@
 - [x] 3. Local-first sign-in
   - [x] 3-1. Phone: Account screen shows a progress line instead of sign-in while the saved session is read; pending task links wait for it; only Google rejecting the refresh token ends the session.
   - [x] 3-2. Web/Mac: remembered service configuration opens Firebase Auth immediately; remembered account is shown (never sign-in) while restoring or offline, with Reconnect.
-- [ ] 4. Owner follow-ups (2026-12-01): fewer separating lines, nested drag/indent/outdent, long-text clamp, Mermaid, calmer errors, copy as checklist, Finished list.
-- [ ] 5. Release APK 3.0.x and verification.
+- [x] 4. Owner follow-ups (2026-12-01)
+  - [x] 4-1. Fewer lines: no rule between phone tasks or below the drawer header; web capture, album rows, archive results and outcome review use spacing.
+  - [x] 4-2. Nested moves. Phone: sideways drag (right nests under the task above, left moves out a level), menu and accessibility actions, cycle and 12-level checks, Undo that refuses to overwrite later edits. Web/Mac: drop onto a task's middle to make it a step, drag a step out beside a task, Alt+Arrow Right/Left on the grip, and Indent/Move out actions.
+  - [x] 4-3. Long notes clamp to five lines with a Show more / Show less text button.
+  - [x] 4-4. Mermaid: web/Mac draw ```mermaid blocks with the bundled, lazily loaded mermaid 12.3; a parse error keeps the source with a short note. The phone shows the source in a labelled block.
+  - [x] 4-5. Errors: background sync failures from network, timeouts, 429 or 5xx show one calm status and retry with backoff (5 s, 15 s, 45 s … 5 min); Sync now retries immediately; 401 asks to sign in again; an unreachable account service is an offline state, not an error.
+  - [x] 4-6. Copy as checklist: task and steps as a two-space Markdown checklist (`[x]`, `[~]`, `[?]`, `[-]` read back by the importers); browsers also receive HTML. A brief Copied status confirms.
+  - [x] 4-7. Finished: phone drawer and web/Mac action bar open completed work, newest day first; open a row to reopen it.
+- [x] 5. Release APK 3.0.2 (2049).
 
 ## Decisions
+- Tasks carry no completion time; Finished shows the notebook day. Adding a timestamp would change the sync schema.
+- The web notebook shows one step level, so it nests only tasks without steps and never under a step; the phone supports full depth.
+- Phone Mermaid uses a source fallback: drawing would need a WebView dependency in the APK.
 - “Dots inside a task” read as the six-dot step grips, which sat 12 px (phone) / 20 px (web) right of the task grips. Vertical centring was already correct at 1×; the phone chevron drifted 4.6 px at 1.3× text and is now centred.
 - The web step rule moved from the grip column to x = 41 px, directly below the parent checkbox.
 - The web known-account hint stores only uid, email and display name in localStorage; Firebase keeps the credential in IndexedDB.

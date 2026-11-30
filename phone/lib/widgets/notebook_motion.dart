@@ -105,11 +105,15 @@ class InkStrikeText extends StatefulWidget {
     super.key,
     required this.style,
     required this.struck,
+    this.maxLines,
   });
 
   final String text;
   final TextStyle style;
   final bool struck;
+
+  /// Clamp for very long notes; the strike follows only the visible lines.
+  final int? maxLines;
 
   @override
   State<InkStrikeText> createState() => _InkStrikeTextState();
@@ -183,7 +187,13 @@ class _InkStrikeTextState extends State<InkStrikeText>
             ),
       child: child,
     ),
-    child: Text(widget.text, key: textKey, style: widget.style),
+    child: Text(
+      widget.text,
+      key: textKey,
+      style: widget.style,
+      maxLines: widget.maxLines,
+      overflow: widget.maxLines == null ? null : TextOverflow.ellipsis,
+    ),
   );
 }
 

@@ -1,5 +1,9 @@
 # Architecture
 
+## Task nesting, checklists and diagrams
+
+`web/src/taskNesting.ts` holds pure nest/move-out operations used by `useTasks.nestTask` and `moveTaskOut`; `StickyStore.nestTask`, `indentTask` and `outdentTask` do the same on the phone with cycle and depth checks. `formatChecklist` (web `taskTransfer.ts`, phone `services/files.dart`) writes the importer's checklist marks. `MermaidDiagram.tsx` lazy-loads the bundled `mermaid` package (separate chunk); `splitMermaid` exists on both clients. Background sync failures classified by `connectionProblem` (web) and `_transient` (phone) back off instead of raising errors.
+
 ## Local-first account startup and notebook saves
 
 Phone `FilePersistence` loads and saves on a background isolate (`Isolate.run`); `StickyStore.changed()` encodes one snapshot and notifies again only when the save state changes. `StickyStore.syncFingerprint` memoizes canonical sync records per `revision`; `CloudSyncController` ignores notifications without a new revision. Web/Mac `connectAccount` opens Firebase Auth from the configuration remembered under `todo-sticky-account-config-v1:<origin>` and refreshes it in the background; `useCloudSync.knownAccount` (`todo-sticky-known-account-v1:<origin>`) keeps the account shown until Firebase confirms signed out. [Plan 28](plans/28-notebook-polish-and-local-sign-in.md)

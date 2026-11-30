@@ -5,12 +5,16 @@ import type { GoalItem, AggregatedTask, Task, FinishPromise } from '../types'
 import type { ReorderPosition } from '../hooks/useTasks'
 import { TaskItem } from './TaskItem'
 import { AddTask } from './AddTask'
+import { canMoveOut, canNestUnder, previousDayTask, type NestSource } from '../taskNesting'
 
 type DraggedItem =
   | { kind: 'task'; id: string }
   | { kind: 'subtask'; id: string; parentId: string }
 
 type DropTarget = (DraggedItem & { position: ReorderPosition }) | { kind: 'today'; id?: string; position: ReorderPosition }
+  // Drop onto the middle of a task to make the dragged item its last step,
+  // or drag a step out beside another task to move it up a level.
+  | { kind: 'nest'; id: string; position: 'inside' } | { kind: 'out'; id: string; position: ReorderPosition }
 
 interface Props {
   projects?: GoalItem[]
@@ -38,6 +42,8 @@ interface Props {
   onMoveToToday?: (taskId: string, targetId?: string, position?: ReorderPosition) => void
   onReorderTask: (sourceId: string, targetId: string, position: ReorderPosition) => void
   onReorderSubtask: (taskId: string, sourceId: string, targetId: string, position: ReorderPosition) => void
+  onNestTask?: (source: NestSource, targetId: string) => void
+  onMoveTaskOut?: (parentId: string, id: string, target?: { id: string; position: ReorderPosition }) => void
   onAIBreakdown: (taskId: string) => void
   onFocusTask: (taskId: string, text: string) => void
   onGoToday: () => void
@@ -48,7 +54,7 @@ export function TaskList({
   projects=[], onOpenProject, onAssignProject,
   tasks, loading, loadError, rolloverError, rolloverLoading, selectedTaskId, focusLocked, isCurrentDay, moveTargetLabel,
   onToggle, onDelete, onPush, onCopyTask, onTextChange, onUpdateFinish, onReview,
-  onAddSubtask, onAddTask, onMoveToToday, onReorderTask, onReorderSubtask,
+  onAddSubtask, onAddTask, onMoveToToday, onReorderTask, onReorderSubtask, onNestTask, onMoveTaskOut,
   onAIBreakdown, onFocusTask, onGoToday, onRetryLoad,
 }: Props) {
   const [carriedOpen, setCarriedOpen] = useState(() => {
@@ -155,6 +161,19 @@ export function TaskList({
           }
         }
       }
+      const nestSource: NestSource = source.kind === 'task' ? { kind: 'task', id: source.id } : { kind: 'subtask', id: source.id, parentId: source.parentId }
+      const outside = source.kind === 'subtask' && !withinScope
+      const dayRows = Array.from(list.querySelectorAll<HTMLElement>('.task-item.main-task[data-reorder-id]'))
+        .filter(row => tasks.some(task => task.id === row.dataset.reorderId && !task.sourceDate))
+      for (const row of dayRows) {
+        const rect = row.getBoundingClientRect()
+        if (event.clientY < rect.top || event.clientY > rect.bottom) continue
+        const id = row.dataset.reorderId!
+        const band = Math.min(14, rect.height / 4)
+        if (event.clientY > rect.top + band && event.clientY < rect.bottom - band && onNestTask && canNestUnder(tasks, nestSource, id)) next = { kind: 'nest', id, position: 'inside' }
+        else if (outside && onMoveTaskOut && source.kind === 'subtask' && canMoveOut(tasks, source.parentId, source.id)) next = { kind: 'out', id, position: event.clientY < rect.top + rect.height / 2 ? 'before' : 'after' }
+        break
+      }
     }
     const previous = targetRef.current
     if (previous?.kind === next?.kind && previous?.id === next?.id && previous?.position === next?.position) return
@@ -172,8 +191,15 @@ export function TaskList({
       if (current.item.kind === 'task' && target.kind === 'today') {
         onMoveToToday?.(current.item.id, target.id, target.position)
         setReorderNotice(ui("Task moved to Today."))
-      } else if (current.item.kind === 'task' && target.kind !== 'today') {
+      } else if (current.item.kind === 'task' && (target.kind === 'task' || target.kind === 'subtask')) {
         onReorderTask(current.item.id, target.id, target.position)
+      } else if (target.kind === 'nest') {
+        const item = current.item
+        onNestTask?.(item.kind === 'task' ? { kind: 'task', id: item.id } : { kind: 'subtask', id: item.id, parentId: item.parentId }, target.id)
+        setReorderNotice(ui("Moved into {0}.", [tasks.find(task => task.id === target.id)?.text ?? '']))
+      } else if (target.kind === 'out' && current.item.kind === 'subtask') {
+        onMoveTaskOut?.(current.item.parentId, current.item.id, { id: target.id, position: target.position })
+        setReorderNotice(ui("Step moved up a level."))
       } else if (current.item.kind === 'subtask' && target.kind === 'subtask') {
         onReorderSubtask(current.item.parentId, current.item.id, target.id, target.position)
       }
@@ -186,6 +212,8 @@ export function TaskList({
 
   const dragStateFor = (item: DraggedItem) => {
     if (draggedItem?.kind === item.kind && draggedItem.id === item.id) return 'dragging' as const
+    if (item.kind === 'task' && dropTarget?.kind === 'nest' && dropTarget.id === item.id) return 'drop-inside' as const
+    if (item.kind === 'task' && dropTarget?.kind === 'out' && dropTarget.id === item.id) return `drop-${dropTarget.position}` as const
     if ((dropTarget?.kind === item.kind || (dropTarget?.kind === 'today' && item.kind === 'task')) && dropTarget?.id === item.id) return `drop-${dropTarget.position}` as const
     return undefined
   }
@@ -312,6 +340,12 @@ export function TaskList({
               onPointerUp: drop,
               onCancel: finishDrag,
               onMove: direction => moveTaskByKeyboard(task.id, direction),
+              onIndent: (() => {
+                const above = previousDayTask(tasks, task.id)
+                return onNestTask && above && canNestUnder(tasks, { kind: 'task', id: task.id }, above)
+                  ? () => { onNestTask({ kind: 'task', id: task.id }, above); setReorderNotice(ui("Moved into {0}.", [tasks.find(item => item.id === above)?.text ?? ''])) }
+                  : undefined
+              })(),
             }}
             getSubtaskSortable={(subtaskId, subtaskText) => ({
               state: dragStateFor({ kind: 'subtask', id: subtaskId, parentId: task.id }),
@@ -321,6 +355,9 @@ export function TaskList({
               onPointerUp: drop,
               onCancel: finishDrag,
               onMove: direction => moveSubtaskByKeyboard(task.id, subtaskId, direction),
+              onOutdent: onMoveTaskOut && canMoveOut(tasks, task.id, subtaskId)
+                ? () => { onMoveTaskOut(task.id, subtaskId); setReorderNotice(ui("Step moved up a level.")) }
+                : undefined,
             })}
             onFocusSelect={() => onFocusTask(task.id, task.text)}
             onFocusSubtask={(subtaskId, subtaskText) => onFocusTask(subtaskId, subtaskText)}

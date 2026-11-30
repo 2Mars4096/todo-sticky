@@ -162,3 +162,15 @@
 .screenshot-task button[type="button"] { background: transparent; border-color: transparent; }
 
 .screenshot-task :is(input, textarea):focus-visible { outline-offset: -2px; }
+
+/* Long notes: a few lines, then a text toggle. */
+.task-entry .task-text.clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden; }
+.task-entry .task-text-toggle { display: inline-flex; align-items: center; min-height: 24px; margin: 2px 0 0; padding: 0; border: 0; background: transparent; color: #645536; font: inherit; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.task-entry .task-text-toggle:hover { color: var(--text-primary); }
+
+/* Mermaid diagrams inside a task: drawn below the title, source shown until drawn or on failure. */
+.task-entry .task-diagram { margin: 6px 0 2px; max-width: 100%; overflow-x: auto; }
+.task-entry .task-diagram-canvas svg { display: block; max-width: 100%; height: auto; }
+.task-entry .task-diagram-source { margin: 0; padding: 6px 8px; border-radius: 4px; background: rgba(196, 164, 74, .08); font: 11px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: #5d4f31; white-space: pre-wrap; overflow-wrap: anywhere; }
+.task-entry .task-diagram.is-drawing .task-diagram-source { opacity: .6; }
+.task-entry .task-diagram figcaption { margin-top: 3px; font-size: 11px; color: #8d382d; }

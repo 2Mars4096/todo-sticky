@@ -84,7 +84,7 @@ export default function App() {
   const tasks = useTasks(calendar.dateStr, calendar.isCurrentDay)
   const goals = useGoals()
   const starFocus = useStarFocus(tasks.tasks)
-  const [archivePage, setArchivePage] = useState<'search' | 'progress' | null>(null)
+  const [archivePage, setArchivePage] = useState<'search' | 'progress' | 'finished' | null>(null)
   const [activeProject,setActiveProject]=useState<string|null>(null)
   const [returnProject,setReturnProject]=useState<string|null>(null)
   const projectLeaveGuard=useRef<()=>boolean>(()=>true)
@@ -308,8 +308,9 @@ export default function App() {
 
   const syncState = account.error || account.conflicts.length ? 'attention'
     : !account.enabled || !account.user ? 'local'
+      : account.connection !== 'online' && !account.busy ? 'offline'
       : account.busy && !account.background ? 'syncing' : account.upToDate && !tasks.saving ? 'synced' : 'waiting'
-  const syncLabel = { attention: ui("Sync needs attention"), local: ui("Local only"), syncing: ui("Syncing"), synced: ui("Synced with cloud"), waiting: ui("Waiting to sync") }[syncState]
+  const syncLabel = { attention: ui("Sync needs attention"), local: ui("Local only"), offline: account.message, syncing: ui("Syncing"), synced: ui("Synced with cloud"), waiting: ui("Waiting to sync") }[syncState]
 
   useEffect(()=>{
     document.querySelector('.action-bar')?.toggleAttribute('inert',projectWriting)
@@ -799,6 +800,8 @@ export default function App() {
             onAddTask={tasks.addTask}
             onMoveToToday={tasks.moveToToday}
             onReorderTask={tasks.reorderTasks}
+            onNestTask={tasks.nestTask}
+            onMoveTaskOut={tasks.moveTaskOut}
             onReorderSubtask={tasks.reorderSubtasks}
             onAIBreakdown={handleAIBreakdown}
             onFocusTask={handleFocusTask}
@@ -892,10 +895,13 @@ export default function App() {
           <button className="workflow-entry" aria-current={archivePage === 'progress' ? 'page' : undefined} aria-label={ui("Progress")} title={ui("Progress")} onClick={event => { if(!projectLeaveGuard.current())return; navigationRequest.current++; archiveOpener.current = event.currentTarget; goals.setSidebarCollapsed(true); calendar.setCalendarOpen(false); setShowAlbumRecommendations(false); setActiveProject(null); setArchivePage('progress') }}>
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3v14h14M7 14V9m4 5V5m4 9v-7"/></svg>
           </button>
+          <button className="workflow-entry" aria-current={archivePage === 'finished' ? 'page' : undefined} aria-label={ui("Finished")} title={ui("Finished")} onClick={event => { if(!projectLeaveGuard.current())return; navigationRequest.current++; archiveOpener.current = event.currentTarget; goals.setSidebarCollapsed(true); calendar.setCalendarOpen(false); setShowAlbumRecommendations(false); setActiveProject(null); setArchivePage('finished') }}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg>
+          </button>
           <div className="spacer" />
           <button className="sync-indicator" onClick={() => { setSettingsAccount(true); setSettingsProvider(undefined); setShowSettings(true) }}
             title={ui("{0}. Open Account", [syncLabel])} aria-label={ui("{0}. Open Account", [syncLabel])}>
-            <span className={`sync-mark ${syncState}`} aria-hidden="true">{{ attention: '!', local: '−', syncing: '↻', synced: '✓', waiting: '·' }[syncState]}</span>
+            <span className={`sync-mark ${syncState}`} aria-hidden="true">{{ attention: '!', local: '−', offline: '−', syncing: '↻', synced: '✓', waiting: '·' }[syncState]}</span>
           </button>
           {!isCompactWindow && <div
             className={`provider-quick-control ${

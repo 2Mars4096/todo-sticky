@@ -3348,6 +3348,13 @@ select:focus-visible {
   top: -1px;
 }
 
+/* Dropping here makes the dragged item this task's last step. */
+.task-item.drop-inside {
+  background: rgba(196, 164, 74, 0.16);
+  box-shadow: inset 0 0 0 2px var(--accent);
+  border-radius: 4px;
+}
+
 .task-item.drop-after::after {
   bottom: -1px;
 }
@@ -3679,8 +3686,8 @@ select:focus-visible {
 
 /* Add task */
 .add-task {
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(232, 217, 160, 0.82);
+  /* Spacing, not a rule, separates capture from the list. */
+  padding: 10px 12px 12px;
   flex-shrink: 0;
 }
 
@@ -4079,7 +4086,7 @@ select:focus-visible {
 }
 
 .album-row + .album-row {
-  border-top: 1px solid rgba(232, 217, 160, 0.72);
+  margin-top: 4px;
 }
 
 .album-disc,
@@ -4190,7 +4197,7 @@ select:focus-visible {
 }
 
 .album-loading-row + .album-loading-row {
-  border-top: 1px solid rgba(232, 217, 160, 0.72);
+  margin-top: 4px;
 }
 
 .album-loading-disc,
@@ -5742,7 +5749,7 @@ select:focus-visible {
 .deadline-badge { display: inline-block; vertical-align: baseline; font: inherit; font-size: 10px; color: #75643d; border: 1px solid #d9cb92; background: transparent; border-radius: 4px; margin-left: 5px; padding: 1px 4px; cursor: pointer; }
 .deadline-badge.due { color: #775000; background: #f2dfa2; }
 .deadline-badge.overdue { color: #963f34; background: #f3ddd0; border-color: #d4a498; }
-.deadline-editor, .finish-review { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; margin-top: 5px; padding: 5px 0; border-top: 1px solid #e8d9a0; }
+.deadline-editor, .finish-review { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; margin-top: 7px; padding: 3px 0; }
 .deadline-editor small, .finish-review > span { flex-basis: 100%; }
 .review-hint { display: block; color: #775000; }
 .task-checkbox.stopped::after { content: '−'; display: block; line-height: 12px; color: #7a6f50; }

@@ -19,6 +19,9 @@ class ArchiveScreen extends StatefulWidget {
   final bool progress;
   final String initialQuery;
   final String? initialGoalId;
+
+  /// `done` opens the Finished list: completed work, newest day first.
+  final String initialStatus;
   static const searchGroup = 'dockit-archive-query';
   const ArchiveScreen({
     super.key,
@@ -28,6 +31,7 @@ class ArchiveScreen extends StatefulWidget {
     this.progress = false,
     this.initialQuery = '',
     this.initialGoalId,
+    this.initialStatus = 'all',
   });
   @override
   State<ArchiveScreen> createState() => _ArchiveScreenState();
@@ -38,7 +42,7 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
   final searchFocus = FocusNode();
   final dateFocus = FocusNode();
   late String selected = widget.store.selectedDate;
-  String status = 'all';
+  late String status = widget.initialStatus;
   String ordering = 'newest';
   late String? goalId = widget.initialGoalId;
   bool week = false;
@@ -151,7 +155,7 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
                               groupId: ArchiveScreen.searchGroup,
                               controller: query,
                               focusNode: searchFocus,
-                              autofocus: true,
+                              autofocus: widget.initialStatus == 'all',
                               decoration: InputDecoration(
                                 hintText: tr(context, "Search tasks and steps"),
                                 prefixIcon: Icon(Icons.search),

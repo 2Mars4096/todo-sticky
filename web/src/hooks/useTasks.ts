@@ -1,4 +1,5 @@
 import { ui } from '../interfaceLocale'
+import { moveOut, nestUnder, type NestSource } from '../taskNesting'
 import { useState, useCallback, useRef, useEffect } from 'react'
 import type { AggregatedTask, ExtractedTaskDate, Task, FinishPromise } from '../types'
 import { api, waitForPendingWrites } from '../api'
@@ -557,6 +558,28 @@ export function useTasks(dateStr: string, isCurrentDay = false) {
     })
   }, [persist])
 
+  const nestTask = useCallback((source: NestSource, targetId: string) => {
+    if (loadingRef.current || loadedDateRef.current !== dateStr) return
+    setTasks(prev => {
+      const next = nestUnder(prev, source, targetId)
+      if (!next) return prev
+      setUndo(null)
+      persist(next)
+      return next
+    })
+  }, [dateStr, persist])
+
+  const moveTaskOut = useCallback((parentId: string, id: string, target?: { id: string; position: ReorderPosition }) => {
+    if (loadingRef.current || loadedDateRef.current !== dateStr) return
+    setTasks(prev => {
+      const next = moveOut(prev, parentId, id, target)
+      if (!next) return prev
+      setUndo(null)
+      persist(next)
+      return next
+    })
+  }, [dateStr, persist])
+
   const updateTaskText = useCallback((taskId: string, text: string, subtaskId?: string) => {
     setTasks(prev => {
       const next = prev.map(t => {
@@ -638,7 +661,7 @@ export function useTasks(dateStr: string, isCurrentDay = false) {
     saveError, saving, retrySave, undo, undoLastAction, dismissUndo: () => setUndo(null),
     tasks, loading, loadError, rolloverLoading, rolloverError, load, dataDate: loadedDateRef.current,
     assignProject, ensureRoutineTask, updateFinish, reviewTask, addTask, addTaskBundle, toggleStatus, deleteTask, carryForward, carryForwardTarget,
-    addSubtask, moveToToday, reorderTasks, reorderSubtasks, updateTaskText, addAISubtasks, applySchedule,
+    addSubtask, moveToToday, reorderTasks, reorderSubtasks, nestTask, moveTaskOut, updateTaskText, addAISubtasks, applySchedule,
     addDebugTask, addDebugTaskPack, clearAllTasks,
   }
 }

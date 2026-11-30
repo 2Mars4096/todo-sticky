@@ -890,6 +890,93 @@ class StickyStore extends ChangeNotifier {
     changed();
   }
 
+  Task? _parentOf(String date, String id) {
+    Task? search(List<Task> list) {
+      for (final t in list) {
+        if (t.subtasks.any((child) => child.id == id)) return t;
+        final found = search(t.subtasks);
+        if (found != null) return found;
+      }
+      return null;
+    }
+
+    return search(tasksFor(date));
+  }
+
+  /// The task directly above [id] in its own list, which Indent nests under.
+  Task? taskAbove(String date, String id) {
+    final list = _siblings(date, id);
+    final index = list?.indexWhere((t) => t.id == id) ?? -1;
+    return index > 0 ? list![index - 1] : null;
+  }
+
+  /// Whether [id] is a step that can move up a level.
+  bool canOutdent(String date, String id) => _parentOf(date, id) != null;
+
+  /// Whether [id], with all of its steps, may become the last step of
+  /// [parentId]: never into itself or its own steps, never past
+  /// [maxStepDepth], and never to the parent it already has.
+  bool canNest(String date, String id, String parentId) {
+    final task = findTask(date, id);
+    final parent = findTask(date, parentId);
+    if (task == null || parent == null || id == parentId) return false;
+    if (task.find(parentId) != null) return false;
+    if (parent.subtasks.any((t) => t.id == id)) return false;
+    int height(Task t) =>
+        t.subtasks.isEmpty ? 0 : 1 + t.subtasks.map(height).reduce(max);
+    return _depthOf(date, parentId) + 1 + height(task) <= maxStepDepth;
+  }
+
+  /// One undo for a structural move: it restores the day only while the day
+  /// is still exactly as the move left it, so later edits are never lost.
+  void _rememberStructure(String date, String label, void Function() move) {
+    final before = tasksFor(date).map((t) => t.clone()).toList();
+    move();
+    _normalizeParents(tasksFor(date));
+    final after = jsonEncode(tasksFor(date).map((t) => t.toJson()).toList());
+    _undo = () {
+      if (jsonEncode(tasksFor(date).map((t) => t.toJson()).toList()) != after) {
+        return;
+      }
+      days[date] = before;
+    };
+    undoLabel = label;
+    changed();
+  }
+
+  /// Moves [id] and its steps to the end of [parentId]'s steps.
+  void nestTask(String date, String id, String parentId) {
+    if (!canNest(date, id, parentId)) {
+      throw StateError(ui("This step cannot move there."));
+    }
+    _rememberStructure(date, ui("Step moved"), () {
+      final task = findTask(date, id)!;
+      _siblings(date, id)!.removeWhere((t) => t.id == id);
+      findTask(date, parentId)!.subtasks.add(task);
+    });
+  }
+
+  /// Makes [id] the last step of the task directly above it.
+  void indentTask(String date, String id) {
+    final above = taskAbove(date, id);
+    if (above == null) return;
+    nestTask(date, id, above.id);
+  }
+
+  /// Moves step [id] and its own steps up one level, right after its parent.
+  void outdentTask(String date, String id) {
+    final parent = _parentOf(date, id);
+    if (parent == null) return;
+    _rememberStructure(date, ui("Step moved"), () {
+      final task = findTask(date, id)!;
+      // Keep the project it had through its parent.
+      task.goalId ??= goalIdForTask(task);
+      parent.subtasks.removeWhere((t) => t.id == id);
+      final list = _siblings(date, parent.id)!;
+      list.insert(list.indexWhere((t) => t.id == parent.id) + 1, task);
+    });
+  }
+
   void reorder(String date, String? parentId, int oldIndex, int newIndex) {
     final list = parentId == null
         ? days[date]

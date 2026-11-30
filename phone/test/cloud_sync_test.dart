@@ -490,11 +490,17 @@ void main() {
     try {
       await tester.pump(const Duration(milliseconds: 900));
       expect(requests, 1);
-      expect(rig.sync.error, isNotNull);
+      // A background failure is a calm status that retries with backoff,
+      // not an error that asks for attention.
+      expect(rig.sync.error, isNull);
+      expect(rig.sync.message, contains('not responding'));
+      await tester.pump(const Duration(seconds: 3));
+      expect(requests, 1, reason: 'the 15-second poll waits out the backoff');
       offline = false;
-      await tester.pump(const Duration(milliseconds: 14100));
+      await tester.pump(const Duration(seconds: 2));
       expect(requests, 2);
       expect(rig.sync.error, isNull);
+      expect(rig.sync.offline, isFalse);
       expect(rig.store.syncRecord(dayKey), day('Recovered'));
     } finally {
       rig.dispose();

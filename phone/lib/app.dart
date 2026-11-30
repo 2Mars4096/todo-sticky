@@ -211,7 +211,7 @@ class _StickyAppState extends State<StickyApp> with WidgetsBindingObserver {
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
                       ),
-                      const Divider(indent: 16, endIndent: 16),
+                      const SizedBox(height: 8),
                       ListTile(
                         leading: const Icon(Icons.settings_rounded),
                         title: Text(tr(context, "Settings")),
@@ -228,6 +228,28 @@ class _StickyAppState extends State<StickyApp> with WidgetsBindingObserver {
                                     widget.accountStatusBuilder,
                                 syncIndicatorBuilder:
                                     widget.syncIndicatorBuilder,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      ListTile(
+                        leading: const Icon(Icons.task_alt_rounded),
+                        title: Text(tr(context, "Finished")),
+                        onTap: () {
+                          Navigator.pop(context);
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute<void>(
+                              builder: (_) => ArchiveScreen(
+                                store: store,
+                                ai: ai,
+                                initialStatus: 'done',
+                                openFocus: () {
+                                  Navigator.of(context)
+                                      .popUntil((route) => route.isFirst);
+                                  setState(() => tab = 2);
+                                },
                               ),
                             ),
                           );

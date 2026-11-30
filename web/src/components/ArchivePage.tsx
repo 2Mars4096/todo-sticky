@@ -12,14 +12,17 @@ interface Props {
   goals?: GoalItem[]
   initialQuery?: string
   folder: string
-  mode: 'search' | 'progress'
+  mode: 'search' | 'progress' | 'finished'
   date: string
   flush: () => Promise<void>
   missions: StarFocusMissionRecord[]
   onBack: () => void
   onOpen: (row: ArchiveRow) => Promise<void>
 }
-export function ArchivePage({ goals=noGoals, initialQuery = '', folder, mode, date, flush, missions, onBack, onOpen }: Props) {
+export function ArchivePage({ goals=noGoals, initialQuery = '', folder, mode: page, date, flush, missions, onBack, onOpen }: Props) {
+  // Finished is the search list opened on completed work, newest list date first.
+  const finished = page === 'finished'
+  const mode = finished ? 'search' : page
   const [rows, setRows] = useState<ArchiveRow[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -27,18 +30,18 @@ export function ArchivePage({ goals=noGoals, initialQuery = '', folder, mode, da
   const [attempt, setAttempt] = useState(0)
   const [query, setQuery] = useState(initialQuery)
   const [project,setProject]=useState('')
-  const [status, setStatus] = useState('all')
+  const [status, setStatus] = useState(finished ? 'done' : 'all')
   const [limit, setLimit] = useState(40)
   const [period, setPeriod] = useState<'day' | 'week'>('day')
   const [selected, setSelected] = useState(date)
   const [opening, setOpening] = useState(false)
   const searchInput = useRef<HTMLInputElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
-  const hasFilters = Boolean((mode === 'search' && query.trim()) || project || status !== 'all')
+  const hasFilters = Boolean((mode === 'search' && query.trim()) || project || status !== (finished ? 'done' : 'all'))
   function resetFilters() {
     setQuery('')
     setProject('')
-    setStatus('all')
+    setStatus(finished ? 'done' : 'all')
     searchInput.current?.focus({preventScroll:true})
   }
   const flushRef = useRef(flush); flushRef.current = flush
@@ -62,7 +65,8 @@ export function ArchivePage({ goals=noGoals, initialQuery = '', folder, mode, da
   const from = format(period === 'week' ? startOfWeek(base, { weekStartsOn: 1 }) : base, 'yyyy-MM-dd')
   const until = period === 'week' ? format(addDays(new Date(`${from}T12:00:00`), 6), 'yyyy-MM-dd') : from
   const summary = useMemo(() => archiveSummary(rows, from, until,project||undefined), [rows, from, until,project])
-  const results = mode === 'search' ? searchArchive(project?rows.filter(row=>row.goalId===project):rows, query, status) : searchArchive(summary.roots, '', status)
+  const searched = mode === 'search' ? searchArchive(project?rows.filter(row=>row.goalId===project):rows, query, status) : searchArchive(summary.roots, '', status)
+  const results = finished ? [...searched].sort((a, b) => b.date.localeCompare(a.date)) : searched
   const sessions = missions.filter(mission => {
     const key = format(new Date(mission.completedAt), 'yyyy-MM-dd')
     return key >= from && key <= until
@@ -72,11 +76,11 @@ export function ArchivePage({ goals=noGoals, initialQuery = '', folder, mode, da
     try { await onOpen(row) } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)) }
     finally { setOpening(false) }
   }
-  return <section className="archive-page" aria-label={mode === 'search' ? ui("Search history") : ui("Progress")} onKeyDown={event => {
+  return <section className="archive-page" aria-label={finished ? ui("Finished") : mode === 'search' ? ui("Search history") : ui("Progress")} onKeyDown={event => {
     if (event.key === 'Escape') { event.stopPropagation(); onBack() }
   }}>
     <header className="archive-heading"><button onClick={onBack}>{ui("‹ Tasks")}</button>
-      <h2 ref={heading} tabIndex={-1}>{mode === 'search' ? ui("Search") : ui("Progress")}</h2>
+      <h2 ref={heading} tabIndex={-1}>{finished ? ui("Finished") : mode === 'search' ? ui("Search") : ui("Progress")}</h2>
       <button disabled={loading} onClick={() => setAttempt(value => value + 1)} aria-label={ui("Refresh history")} title={ui("Refresh history")}>↻</button>
     </header>
     <div className="archive-controls">
