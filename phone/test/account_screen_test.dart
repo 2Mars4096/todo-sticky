@@ -202,10 +202,9 @@ void main() {
       });
       account.server = dianeSharedOrigin;
       await openAccount(tester, account, GlobalKey());
-      expect(find.text('Continue with pipedreams'), findsOneWidget);
-      expect(find.text('Continue with Google'), findsNothing);
+      expect(find.text('Continue with Google'), findsOneWidget);
       final signIn = tester.getRect(
-        buttonWithLabel('Continue with pipedreams'),
+        buttonWithLabel('Continue with Google'),
       );
       final manage = tester.getRect(buttonWithLabel('Manage sign-in methods'));
       expect(manage.left, closeTo(signIn.left, 0.01));

@@ -35,7 +35,7 @@ export function AccountPanel({ account, flush = waitForPendingWrites }: { accoun
       {account.auth && account.server === DIANE_SHARED_ORIGIN && <WorkspaceAssignments key={account.user.uid} auth={account.auth} user={account.user} flush={flush}/>}
     </> : <div className="cloud-login-actions"><button type="button" className="cloud-primary" onClick={() => { void account.login() }} disabled={!account.connected || account.signingIn}>{account.signingIn
       ? shared ? ui("Waiting for sign-in…") : ui("Waiting for Google…")
-      : shared ? ui("Continue with pipedreams") : ui("Continue with Google")}</button>{account.signingIn && <button type="button" className="cloud-quiet" onClick={account.cancelSignIn}>{ui("Cancel")}</button>}</div>}
+      : ui("Continue with Google")}</button>{account.signingIn && <button type="button" className="cloud-quiet" onClick={account.cancelSignIn}>{ui("Cancel")}</button>}</div>}
     {shared && <p className="cloud-account-manage"><SuiteLink href="https://pipedreams.work/account">{ui("Manage sign-in methods")}</SuiteLink></p>}
     {account.error && <p role="alert" className="settings-error">{account.error}</p>}
     <details open={!account.server || undefined} className="cloud-connection">

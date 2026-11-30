@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-28 — One-step pipedreams sign-in
+
+- [change] Web, desktop and phone sign-in buttons say "Continue with Google". The pipedreams page now opens Google's chooser at once and returns without a second confirmation.
+- [change] Web sign-in uses a small window. Closing it cancels the wait, after one last check for an approval.
+
 ## 2026-11-28 — Flutter Android CI passes analysis again
 
 Resolved the two informational lints (`sort_child_properties_last` in `interface_locale.dart`, an unbraced `if` in `footer_surface_test.dart`) that made `flutter analyze` exit non-zero on every recent `main` run. Analysis is clean and 184 phone tests pass.
