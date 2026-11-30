@@ -537,6 +537,7 @@ class _TaskTileState extends State<TaskTile> {
                   date: widget.date,
                   rowId: task.id,
                   depth: widget.depth,
+                  stepsShown: expanded && shownSteps.isNotEmpty,
                   minLevel: expanded && shownSteps.isNotEmpty
                       ? widget.depth + 1
                       : widget.nextDepth,

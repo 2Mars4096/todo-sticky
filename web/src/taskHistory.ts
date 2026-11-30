@@ -2,6 +2,7 @@ import { ui } from './interfaceLocale'
 import type { AggregatedTask, Task } from './types'
 import type { PlannedBlock } from './taskPlanning'
 import { planStepPrefix, planTextHash, isReplaceablePlanStep } from './taskPlanning'
+import { mapStep, siblingsOf, stepPath } from './taskNesting'
 
 interface PositionedTask {
   task: AggregatedTask
@@ -15,7 +16,15 @@ export type TaskUndo = {
   date: string
   label: string
   root: PositionedTask
-  step?: { task: Task; index: number; previousId?: string; nextId?: string }
+  /** `parentId` is the step that held it; absent for a step of the task itself. */
+  step?: { task: Task; index: number; previousId?: string; nextId?: string; parentId?: string }
+} | {
+  /** A task or step moved to another place or level. */
+  kind: 'structure'
+  date: string
+  label: string
+  before: AggregatedTask[]
+  after: AggregatedTask[]
 } | {
   kind: 'plan'
   date: string
@@ -40,16 +49,24 @@ export function deleteWithUndo(tasks: AggregatedTask[], date: string, taskId: st
   const task = tasks[index]
   const root = { task, index, previousId: tasks[index - 1]?.id, nextId: tasks[index + 1]?.id }
   if (subtaskId) {
-    const stepIndex = task.todaySubtasks.findIndex(step => step.id === subtaskId)
-    if (stepIndex < 0) return null
-    const step = task.todaySubtasks[stepIndex]
+    const path = stepPath(task.todaySubtasks, subtaskId)
+    if (!path) return null
+    const step = path[path.length - 1]
+    const parent = path.length > 1 ? path[path.length - 2] : undefined
+    const siblings = parent ? parent.subtasks : task.todaySubtasks
+    const stepIndex = siblings.findIndex(item => item.id === subtaskId)
     const undo: TaskUndo = {
       kind: 'delete', date, label: ui("Step deleted"), root,
-      step: { task: step, index: stepIndex, previousId: task.todaySubtasks[stepIndex - 1]?.id, nextId: task.todaySubtasks[stepIndex + 1]?.id },
+      step: {
+        task: step, index: stepIndex, previousId: siblings[stepIndex - 1]?.id, nextId: siblings[stepIndex + 1]?.id,
+        ...(parent ? { parentId: parent.id } : {}),
+      },
     }
-    return { undo, tasks: tasks.map(candidate => candidate.id === taskId
-      ? { ...candidate, todaySubtasks: candidate.todaySubtasks.filter(child => child.id !== subtaskId) }
-      : candidate) }
+    const remove = (list: Task[]) => list.filter(child => child.id !== subtaskId)
+    return { undo, tasks: tasks.map(candidate => candidate.id !== taskId ? candidate : {
+      ...candidate,
+      todaySubtasks: parent ? mapStep(candidate.todaySubtasks, parent.id, item => ({ ...item, subtasks: remove(item.subtasks) })) : remove(candidate.todaySubtasks),
+    }) }
   }
   const undo: TaskUndo = { kind: 'delete', date, label: ui("Task deleted"), root }
   return { undo, tasks: tasks.filter(candidate => candidate.id !== taskId) }
@@ -90,21 +107,35 @@ export function applyPlanWithUndo(tasks: AggregatedTask[], date: string, schedul
 
 /** Reverse only the recorded operation; later edits and new tasks remain intact. */
 export function restoreTaskChange(tasks: AggregatedTask[], undo: TaskUndo): AggregatedTask[] {
+  if (undo.kind === 'structure') {
+    // Only while the day is exactly as the move left it, so later edits stay.
+    const day = tasks.filter(task => !task.sourceDate)
+    if (JSON.stringify(day) !== JSON.stringify(undo.after)) return tasks
+    return [...undo.before, ...tasks.filter(task => task.sourceDate)]
+  }
   if (undo.kind === 'delete') {
     const { root, step } = undo
     if (!step || !tasks.some(task => task.id === root.task.id)) {
       return insertAtOriginalPosition(tasks, root.task, root.index, root.previousId, root.nextId)
     }
+    const reopens = (status: Task['status']) => (status === 'done' || status === 'stopped')
+      && step.task.status !== 'done' && step.task.status !== 'stopped'
     return tasks.map(task => {
       if (task.id !== root.task.id) return task
-      const steps = insertAtOriginalPosition(task.todaySubtasks, step.task, step.index, step.previousId, step.nextId)
+      // A step returns to the step that held it; if that step is gone, to the task.
+      const parent = step.parentId ? stepPath(task.todaySubtasks, step.parentId) : null
+      if (siblingsOf(task.todaySubtasks, step.task.id)) return task
+      const steps = parent
+        ? mapStep(task.todaySubtasks, step.parentId!, item => {
+          const subtasks = insertAtOriginalPosition(item.subtasks, step.task, step.index, step.previousId, step.nextId)
+          return subtasks === item.subtasks ? item : { ...item, status: reopens(item.status) ? 'partial' : item.status, subtasks }
+        }, item => reopens(item.status) ? { ...item, status: 'partial' } : item)
+        : insertAtOriginalPosition(task.todaySubtasks, step.task, step.index, step.previousId, step.nextId)
       if (steps === task.todaySubtasks) return task
-      const reopens = (task.status === 'done' || task.status === 'stopped')
-        && step.task.status !== 'done' && step.task.status !== 'stopped'
       return {
         ...task,
-        status: reopens ? 'partial' : task.status,
-        finish: reopens && task.finish ? { ...task.finish, reviewReady: false } : task.finish,
+        status: reopens(task.status) ? 'partial' : task.status,
+        finish: reopens(task.status) && task.finish ? { ...task.finish, reviewReady: false } : task.finish,
         todaySubtasks: steps,
       }
     })

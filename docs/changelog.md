@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-01 — Android 3.0.5 (2052): drag to a new place and level
+
+- [change] Phone and web/Mac: drag any task or step by its grip; up and down picks the place across the whole day, sideways picks the level, so a step can join another task, move out to the top, or nest under the row above. A label names the destination and an indented line marks it; one Undo restores it. Never into its own steps, never past 12 levels. [Plan 28](plans/28-notebook-polish-and-local-sign-in.md)
+- [change] Web/Mac show tier 2 and deeper steps (made on the phone) with the same indentation; they can be ticked, edited, copied, deleted with Undo and moved. Keyboard: Alt+Arrow Right/Left changes the level at any depth.
+- [change] Phone: an only step has a grip; the drawer opens from its button only.
+- [infra] ARM64 release APK, original certificate, 16 KB aligned, SHA-256 `38ac839c715f8473ba6829a217b743694e5ec977dbdee5579bdee82bf8442690`; copied to the pipedreams folder as `Dockit.apk`. 210 phone tests, 35 Node suites and the nested-steps browser check pass; checked on an emulator at 360 dp.
+
 ## 2026-12-01 — Android 3.0.4 (2051) and indented step grips
 
 - [change] Step grips indent with their steps again: at every level the six-dot grip and checkbox move right together and keep the task row's gap (phone 20 px per level; web and Mac under the parent checkbox). Replaces the shared grip column from 3.0.2. [Plan 28](plans/28-notebook-polish-and-local-sign-in.md)

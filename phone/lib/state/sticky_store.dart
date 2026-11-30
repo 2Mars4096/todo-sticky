@@ -980,7 +980,8 @@ class StickyStore extends ChangeNotifier {
   /// Where [id] lands when dropped in the gap below [rowId] (or above it,
   /// when [above]) at nesting [level]: the row's own level and below place
   /// it after the row or after the row's ancestor at that level; one deeper
-  /// makes it the row's first step. Null when the drop would change nothing,
+  /// makes it the row's first step, or its last when [stepsShown] is false
+  /// because the row's steps are folded. Null when the drop would change nothing,
   /// put a task inside its own steps, or nest deeper than [maxStepDepth].
   ({String? parentId, int index})? dropPlace(
     String date,
@@ -988,6 +989,7 @@ class StickyStore extends ChangeNotifier {
     String rowId, {
     required int level,
     bool above = false,
+    bool stepsShown = true,
   }) {
     final task = findTask(date, id);
     final row = findTask(date, rowId);
@@ -1023,8 +1025,10 @@ class StickyStore extends ChangeNotifier {
       parentId = _parentOf(date, rowId)?.id;
       index = _siblings(date, rowId)!.indexWhere((t) => t.id == rowId);
     } else if (level == depth + 1) {
+      // Right below a row whose steps show, it is the first of them; under
+      // a folded row it goes last, as Indent does.
       parentId = rowId;
-      index = 0;
+      index = stepsShown ? 0 : row.subtasks.length;
     } else if (level >= 0 && level <= depth) {
       var anchor = row;
       for (var d = depth; d > level; d--) {

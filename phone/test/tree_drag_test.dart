@@ -32,6 +32,11 @@ void main() {
         parentId: a2.id,
         index: 0,
       ));
+      // Under a folded task it goes after the steps already there.
+      expect(store.dropPlace(day, b.id, a.id, level: 1, stepsShown: false), (
+        parentId: a.id,
+        index: 2,
+      ));
       expect(store.dropPlace(day, b.id, a2.id, level: 1), (
         parentId: a.id,
         index: 2,

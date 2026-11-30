@@ -1,5 +1,5 @@
 import { ui } from '../interfaceLocale'
-import { moveOut, nestUnder, type NestSource } from '../taskNesting'
+import { mapSiblings, mapStep, placeTask as placeInTree, stepPath, type TreePlace } from '../taskNesting'
 import { useState, useCallback, useRef, useEffect } from 'react'
 import type { AggregatedTask, ExtractedTaskDate, Task, FinishPromise } from '../types'
 import { api, waitForPendingWrites } from '../api'
@@ -376,10 +376,16 @@ export function useTasks(dateStr: string, isCurrentDay = false) {
       const next = prev.map(t => {
         if (subtaskId) {
           if (t.id !== taskId) return t
-          const todaySubtasks = t.todaySubtasks.map(s =>
-            s.id === subtaskId ? (nextStatus(s.status) === 'done' ? completeTree(s) : { ...s, status: nextStatus(s.status) }) : s
-          )
-          const completedSubtask = todaySubtasks.find(s => s.id === subtaskId)
+          const path = stepPath(t.todaySubtasks, subtaskId)
+          if (!path) return t
+          // A step at any depth: its parent steps finish when all of their steps
+          // are done and reopen when one of them reopens.
+          const todaySubtasks = mapStep(t.todaySubtasks, subtaskId,
+            s => nextStatus(s.status) === 'done' ? completeTree(s) : { ...s, status: nextStatus(s.status) },
+            parent => parent.status === 'stopped' ? parent
+              : parent.subtasks.every(s => s.status === 'done') ? { ...parent, status: 'done' }
+                : parent.status === 'done' ? { ...parent, status: 'partial' } : parent)
+          const completedSubtask = todaySubtasks.find(s => s.id === path[0].id)
           const allDone = completedSubtask?.status === 'done'
             && todaySubtasks.every(s => s.status === 'done')
           return {
@@ -547,7 +553,9 @@ export function useTasks(dateStr: string, isCurrentDay = false) {
       let changed = false
       const next = prev.map(task => {
         if (task.id !== taskId) return task
-        const todaySubtasks = reorderById(task.todaySubtasks, sourceId, targetId, position)
+        // Steps reorder among their siblings at any depth.
+        const todaySubtasks = mapSiblings(task.todaySubtasks, sourceId,
+          list => list.some(step => step.id === targetId) ? reorderById(list, sourceId, targetId, position) : list)
         if (todaySubtasks === task.todaySubtasks) return task
         changed = true
         return { ...task, todaySubtasks }
@@ -558,27 +566,23 @@ export function useTasks(dateStr: string, isCurrentDay = false) {
     })
   }, [persist])
 
-  const nestTask = useCallback((source: NestSource, targetId: string) => {
-    if (loadingRef.current || loadedDateRef.current !== dateStr) return
+  /** Moves a task or step of this day, with its steps, to another place or level. One Undo restores it. */
+  const placeTask = useCallback((id: string, place: TreePlace) => {
+    if (loadingRef.current || loadedDateRef.current !== dateStr) return false
+    let moved = false
     setTasks(prev => {
-      const next = nestUnder(prev, source, targetId)
+      const next = placeInTree(prev, id, place)
       if (!next) return prev
-      setUndo(null)
+      moved = true
+      setUndo({
+        kind: 'structure', date: loadedDateRef.current, label: place.parentId === null ? ui("Task moved") : ui("Step moved"),
+        before: prev.filter(task => !task.sourceDate), after: next.filter(task => !task.sourceDate),
+      })
       persist(next)
       return next
     })
-  }, [dateStr, persist])
-
-  const moveTaskOut = useCallback((parentId: string, id: string, target?: { id: string; position: ReorderPosition }) => {
-    if (loadingRef.current || loadedDateRef.current !== dateStr) return
-    setTasks(prev => {
-      const next = moveOut(prev, parentId, id, target)
-      if (!next) return prev
-      setUndo(null)
-      persist(next)
-      return next
-    })
-  }, [dateStr, persist])
+    return moved
+  }, [dateStr, persist, setTasks])
 
   const updateTaskText = useCallback((taskId: string, text: string, subtaskId?: string) => {
     setTasks(prev => {
@@ -586,7 +590,7 @@ export function useTasks(dateStr: string, isCurrentDay = false) {
         if (subtaskId && t.id === taskId) {
           return {
             ...t,
-            todaySubtasks: t.todaySubtasks.map(s => s.id === subtaskId ? { ...s, text } : s),
+            todaySubtasks: mapStep(t.todaySubtasks, subtaskId, s => ({ ...s, text })),
           }
         }
         if (t.id === taskId && !subtaskId) return { ...t, text }
@@ -602,7 +606,7 @@ export function useTasks(dateStr: string, isCurrentDay = false) {
     setTasks(current=>{
       const next=current.map(task=>{
         if(task.id!==taskId)return task
-        if(subtaskId)return {...task,todaySubtasks:task.todaySubtasks.map(step=>step.id===subtaskId?assignTaskProject(step,goalId,previous):step)}
+        if(subtaskId)return {...task,todaySubtasks:mapStep(task.todaySubtasks,subtaskId,step=>assignTaskProject(step,goalId,previous))}
         const changed=assignTaskProject({...task,subtasks:task.todaySubtasks},goalId,previous)
         return {...task,goalId:changed.goalId,goalStepId:changed.goalStepId,todaySubtasks:changed.subtasks}
       })
@@ -661,7 +665,7 @@ export function useTasks(dateStr: string, isCurrentDay = false) {
     saveError, saving, retrySave, undo, undoLastAction, dismissUndo: () => setUndo(null),
     tasks, loading, loadError, rolloverLoading, rolloverError, load, dataDate: loadedDateRef.current,
     assignProject, ensureRoutineTask, updateFinish, reviewTask, addTask, addTaskBundle, toggleStatus, deleteTask, carryForward, carryForwardTarget,
-    addSubtask, moveToToday, reorderTasks, reorderSubtasks, nestTask, moveTaskOut, updateTaskText, addAISubtasks, applySchedule,
+    addSubtask, moveToToday, reorderTasks, reorderSubtasks, placeTask, updateTaskText, addAISubtasks, applySchedule,
     addDebugTask, addDebugTaskPack, clearAllTasks,
   }
 }

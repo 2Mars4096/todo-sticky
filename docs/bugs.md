@@ -1,5 +1,11 @@
 # Bugs And Failed Approaches
 
+## 2026-12-01 — Sideways drags at the left edge
+- The drawer's edge swipe (20 dp) took sideways drags from top-level task grips, so neither the grip drag nor the row swipe started. The edge swipe is off; the menu button opens the drawer.
+- Android's system back gesture (25–30 dp on the emulator) still takes a pure sideways start from a top-level grip and leaves the app. Drags that start up or down are fine. Moving the list right would avoid it at the cost of text width; not done.
+- Flutter `DragTarget.onMove` must read the finger from `details.offset` (rows use `pointerDragAnchorStrategy`); a drag object kept on the grip's closure went stale when the tile rebuilt mid-drag and dropped one row too high.
+- Browser checks: `check-task-reorder.cjs` loads `/tests/finish-ui.html`, but Vite's root is `web/`, so it gets the app; `check-task-interactions`, `check-workflow-improvements` and `check-materials-and-promotion` fail at the same points on a clean HEAD; `check-step-capture.cjs` failed once in six runs after an IndexedDB reload. None are in `npm test`. Run browser checks with `locale: 'en-US'`; under the Chinese system locale they time out on English labels.
+
 ## 2026-12-01 — Phone lag came from whole-notebook work per tap
 
 Each completion or edit ran five full JSON passes plus two canonical sync serializations on the UI isolate, rebuilt the app twice, and expanded tasks rescanned the notebook once per earlier task. Paper grain was re-recorded every animation frame. Web sign-in waited for a network configuration fetch, so offline launches looked signed out. The interface inventory also still listed the retired “Continue with pipedreams” label. [Plan 28](plans/28-notebook-polish-and-local-sign-in.md)

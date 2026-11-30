@@ -77,6 +77,7 @@ class TreeDropTarget extends StatefulWidget {
     required this.rowId,
     required this.depth,
     required this.minLevel,
+    required this.stepsShown,
     required this.onPlaced,
     required this.child,
   });
@@ -86,6 +87,9 @@ class TreeDropTarget extends StatefulWidget {
   final String rowId;
   final int depth;
   final int minLevel;
+
+  /// Whether this row's steps are visible below it.
+  final bool stepsShown;
   final void Function(String? parentId) onPlaced;
   final Widget child;
 
@@ -122,6 +126,7 @@ class _TreeDropTargetState extends State<TreeDropTarget> {
       widget.rowId,
       level: level,
       above: above,
+      stepsShown: widget.stepsShown,
     );
     if (place == null) return null;
     return (

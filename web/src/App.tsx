@@ -22,6 +22,7 @@ import { archiveRows, type ArchiveRow } from './taskArchive'
 import './styles/workflow.css'
 import { DateHeader } from './components/DateHeader'
 import { TaskList } from './components/TaskList'
+import { stepPath } from './taskNesting'
 import { DianeProvider } from './components/DianeAction'
 import { AddTask } from './components/AddTask'
 import { AlbumRecommendations } from './components/AlbumRecommendations'
@@ -327,9 +328,11 @@ export default function App() {
     if(goalId && !/^[A-Za-z0-9_-]{1,128}$/.test(goalId)){presentNotice({kind:'error',title:ui("Create a new project before linking this older goal.")});return}
     const root=tasks.tasks.find(task=>task.id===taskId)
     if(!root)return
-    const target=subtaskId?root.todaySubtasks.find(step=>step.id===subtaskId):root
-    if(!target)return
-    tasks.assignProject(taskId,goalId||undefined,effectiveProject(target,goals.targets,effectiveProject(root,goals.targets)),subtaskId)
+    // A step at any depth inherits the project of its nearest linked ancestor.
+    const path=subtaskId?stepPath(root.todaySubtasks,subtaskId):[]
+    if(!path)return
+    const previous=path.reduce<string|undefined>((inherited,step)=>effectiveProject(step,goals.targets,inherited),effectiveProject(root,goals.targets))
+    tasks.assignProject(taskId,goalId||undefined,previous,subtaskId)
   }
 
   const openSettingsForProvider = useCallback((provider?: Provider) => {
@@ -800,8 +803,7 @@ export default function App() {
             onAddTask={tasks.addTask}
             onMoveToToday={tasks.moveToToday}
             onReorderTask={tasks.reorderTasks}
-            onNestTask={tasks.nestTask}
-            onMoveTaskOut={tasks.moveTaskOut}
+            onPlaceTask={tasks.placeTask}
             onReorderSubtask={tasks.reorderSubtasks}
             onAIBreakdown={handleAIBreakdown}
             onFocusTask={handleFocusTask}
