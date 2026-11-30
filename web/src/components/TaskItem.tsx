@@ -243,7 +243,7 @@ export function TaskItem({
     : finish?.reviewReady ? '' : status === 'partial' ? ui("In progress") : status === 'question' ? ui("Needs a decision") : ''
   const cls = [
     'task-item', isSubtask ? 'subtask' : 'main-task', isOtherDate ? 'other-date' : '',
-    isFocusSelected ? 'selected-for-focus' : '', selected ? 'task-selected' : '', sortable?.state ?? '',
+    isFocusSelected ? 'selected-for-focus' : '', selected ? 'task-selected' : '', sortable ? 'has-handle' : '', sortable?.state ?? '',
   ].filter(Boolean).join(' ')
   const handleReorderKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (event.key === 'Escape') { event.stopPropagation(); sortable?.onCancel(); return }

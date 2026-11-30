@@ -9,6 +9,11 @@
   background: rgba(196, 164, 74, .08);
 }
 .task-entry > .task-item.subtask { --task-title-size: 13px; padding-left: 30px; }
+/* Step grips share the task grip column; only the checkbox and text indent.
+   The step rule drops from the parent checkbox, between grip and step box. */
+.task-entry > .task-item.subtask.has-handle { padding-left: 10px; }
+.task-entry > .task-item.subtask.has-handle > .task-drag-handle { margin-right: 20px; }
+.task-entry > .task-item.subtask.has-handle::before { left: 41px; }
 .task-entry > .task-item.other-date { opacity: 1; color: #6d6144; }
 .task-entry .task-content-flow,
 .task-entry .task-content-flow.editing { display: block; cursor: default; min-width: 0; }
@@ -115,6 +120,9 @@
 @media (max-width: 380px) {
   .task-entry > .task-item { padding-inline: 7px; gap: 3px; }
   .task-entry > .task-item.subtask { padding-left: 23px; }
+  .task-entry > .task-item.subtask.has-handle { padding-left: 7px; }
+  .task-entry > .task-item.subtask.has-handle > .task-drag-handle { margin-right: 16px; }
+  .task-entry > .task-item.subtask.has-handle::before { left: 38px; }
   .task-entry .task-step-composer { padding-left: 47px; padding-right: 7px; }
   .task-entry .finish-field { grid-template-columns: 44px minmax(0, 1fr); gap: 4px; }
 }

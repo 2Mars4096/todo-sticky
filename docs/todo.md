@@ -1,5 +1,8 @@
 # Todo
 
+- [x] Remove phone and web animation lag, align step grips, and open the saved account before any network check. [Plan 28](plans/28-notebook-polish-and-local-sign-in.md)
+- [ ] Owner follow-ups: fewer lines, nested drag, long-text clamp, Mermaid, calmer errors, copy as checklist, Finished list. [Plan 28](plans/28-notebook-polish-and-local-sign-in.md)
+
 - [x] Review the phone app for release, fix data-safety and editing blockers, and add the tactile notebook upgrade. [Plan 27](plans/27-phone-release-polish.md)
 - [ ] Fix routine resurrection, date-independent Shiprite assignment status, schema-error load fallback and routine id length before public release. [P0](plans/27-phone-release-polish.md#p0-before-public-release)
 - [ ] Exercise the upgraded phone build by touch on simulator and physical devices. [Verification](plans/27-phone-release-polish.md#verification-2026-11-28-branch-dockitfinal-release-polish)

@@ -93,6 +93,88 @@ class _StickyAppState extends State<StickyApp> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) widget.store.refreshClock();
   }
 
+  ThemeData? _theme;
+  Color? _themeBackground;
+
+  // ColorScheme.fromSeed and the text theme are rebuilt only when the
+  // notebook material changes, not on every notebook notification.
+  ThemeData _themeFor(Color background) {
+    if (_theme != null && _themeBackground == background) return _theme!;
+    final contentText = ThemeData(useMaterial3: true).textTheme.bodyLarge!
+        .copyWith(fontWeight: FontWeight.w400, height: 1.4, color: ink);
+    final emphasisText = contentText.copyWith(fontWeight: FontWeight.w600);
+    final bodyText = contentText.copyWith(fontSize: 14);
+    _themeBackground = background;
+    return _theme = ThemeData(
+      useMaterial3: true,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: amber,
+        brightness: Brightness.light,
+        surface: background,
+        onSurface: ink,
+        primary: amber,
+      ),
+      scaffoldBackgroundColor: background,
+      appBarTheme: AppBarTheme(
+        backgroundColor: background,
+        foregroundColor: ink,
+        centerTitle: false,
+        scrolledUnderElevation: 0,
+      ),
+      textTheme: TextTheme(
+        titleLarge: emphasisText.copyWith(fontSize: 22, height: 1.3),
+        titleMedium: emphasisText,
+        bodyLarge: contentText,
+        bodyMedium: bodyText,
+      ),
+      listTileTheme: ListTileThemeData(
+        titleTextStyle: contentText.copyWith(color: ink),
+        subtitleTextStyle: bodyText.copyWith(color: mutedInk),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: Colors.white.withValues(alpha: .45),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: Color(0xffe8d9a0)),
+        ),
+      ),
+      navigationBarTheme: const NavigationBarThemeData(
+        indicatorColor: Color(0xffeadba5),
+        height: _footerHeight,
+        backgroundColor: Colors.transparent,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
+      ),
+      dividerTheme: DividerThemeData(
+        color: ink.withValues(alpha: .12),
+        thickness: 1,
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: background,
+        surfaceTintColor: Colors.transparent,
+        elevation: 8,
+        dragHandleColor: mutedInk,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          side: BorderSide(color: Color(0xffe8d9a0)),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          side: const BorderSide(color: Color(0xffb7a56a)),
+          textStyle: emphasisText.copyWith(fontSize: 14),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          textStyle: emphasisText.copyWith(fontSize: 14),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: widget.store,
@@ -103,10 +185,6 @@ class _StickyAppState extends State<StickyApp> with WidgetsBindingObserver {
         'liquid' => const Color(0xffedf2e9),
         _ => paper,
       };
-      final contentText = ThemeData(useMaterial3: true).textTheme.bodyLarge!
-          .copyWith(fontWeight: FontWeight.w400, height: 1.4, color: ink);
-      final emphasisText = contentText.copyWith(fontWeight: FontWeight.w600);
-      final bodyText = contentText.copyWith(fontSize: 14);
       currentLanguage = resolveLanguage(store.preferences.interfaceLanguage);
       final locale = materialLocale(currentLanguage);
       Intl.defaultLocale = locale.toString();
@@ -119,74 +197,7 @@ class _StickyAppState extends State<StickyApp> with WidgetsBindingObserver {
           title: 'Dockit',
           navigatorKey: widget.navigatorKey,
           debugShowCheckedModeBanner: false,
-          theme: ThemeData(
-            useMaterial3: true,
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: amber,
-              brightness: Brightness.light,
-              surface: background,
-              onSurface: ink,
-              primary: amber,
-            ),
-            scaffoldBackgroundColor: background,
-            appBarTheme: AppBarTheme(
-              backgroundColor: background,
-              foregroundColor: ink,
-              centerTitle: false,
-              scrolledUnderElevation: 0,
-            ),
-            textTheme: TextTheme(
-              titleLarge: emphasisText.copyWith(fontSize: 22, height: 1.3),
-              titleMedium: emphasisText,
-              bodyLarge: contentText,
-              bodyMedium: bodyText,
-            ),
-            listTileTheme: ListTileThemeData(
-              titleTextStyle: contentText.copyWith(color: ink),
-              subtitleTextStyle: bodyText.copyWith(color: mutedInk),
-            ),
-            inputDecorationTheme: InputDecorationTheme(
-              filled: true,
-              fillColor: Colors.white.withValues(alpha: .45),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: Color(0xffe8d9a0)),
-              ),
-            ),
-            navigationBarTheme: const NavigationBarThemeData(
-              indicatorColor: Color(0xffeadba5),
-              height: _footerHeight,
-              backgroundColor: Colors.transparent,
-              labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
-            ),
-            dividerTheme: DividerThemeData(
-              color: ink.withValues(alpha: .12),
-              thickness: 1,
-            ),
-            bottomSheetTheme: BottomSheetThemeData(
-              backgroundColor: background,
-              surfaceTintColor: Colors.transparent,
-              elevation: 8,
-              dragHandleColor: mutedInk,
-              shape: const RoundedRectangleBorder(
-                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-                side: BorderSide(color: Color(0xffe8d9a0)),
-              ),
-            ),
-            outlinedButtonTheme: OutlinedButtonThemeData(
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(48, 48),
-                side: const BorderSide(color: Color(0xffb7a56a)),
-                textStyle: emphasisText.copyWith(fontSize: 14),
-              ),
-            ),
-            filledButtonTheme: FilledButtonThemeData(
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(48, 48),
-                textStyle: emphasisText.copyWith(fontSize: 14),
-              ),
-            ),
-          ),
+          theme: _themeFor(background),
           home: Builder(
             builder: (context) => Scaffold(
               drawer: Drawer(

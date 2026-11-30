@@ -274,6 +274,8 @@ export default function App() {
   }, [account.user])
   useEffect(()=>{
     if(!taskLink||linkBusy.current||tasks.loading||!account.identityReady)return
+    // A remembered account that is still reconnecting is never sent to sign-in.
+    if(!account.user&&account.knownAccount)return
     if(!account.user||account.server!==DIANE_SHARED_ORIGIN||(!datedNotebookTask(taskLink)&&!account.enabled)){
       if(!linkAccountShown.current){linkAccountShown.current=true;setSettingsAccount(true);setShowSettings(true);presentNotice({kind:'success',title:ui("Shared task waiting"),message:datedNotebookTask(taskLink) ? ui("Sign in with the account that assigned this task.") : ui("Sign in and enable sync to open this task.")})}
       return
@@ -302,7 +304,7 @@ export default function App() {
       }catch(error){if(current())presentNotice({kind:'error',title:ui("Task link waiting"),message:error instanceof Error?error.message:String(error)})}
       finally{linkBusy.current=false;if(linkMounted.current&&taskLinkRef.current!==requested)setLinkTick(value=>value+1)}
     })()
-  },[taskLink,account.identityReady,account.user?.uid,account.server,account.enabled,tasks.loading,showSettings,showPlanner,showTrackingStation,projectWriting,linkTick])
+  },[taskLink,account.identityReady,account.knownAccount,account.user?.uid,account.server,account.enabled,tasks.loading,showSettings,showPlanner,showTrackingStation,projectWriting,linkTick])
 
   const syncState = account.error || account.conflicts.length ? 'attention'
     : !account.enabled || !account.user ? 'local'

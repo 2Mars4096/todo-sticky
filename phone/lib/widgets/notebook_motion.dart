@@ -35,6 +35,10 @@ abstract final class NotebookHaptics {
 }
 
 /// Paper fibres for the working note. Painted once per size and cached.
+///
+/// The grain and the notebook paint into separate layers: a strike, page
+/// turn or Undo receipt repaints only its own rows, never thousands of
+/// fibres underneath.
 class PaperGrain extends StatelessWidget {
   const PaperGrain({super.key, required this.child, this.enabled = true});
 
@@ -42,14 +46,12 @@ class PaperGrain extends StatelessWidget {
   final bool enabled;
 
   @override
-  Widget build(BuildContext context) => !enabled
-      ? child
-      : CustomPaint(
-          painter: const _GrainPainter(),
-          isComplex: true,
-          willChange: false,
-          child: child,
-        );
+  Widget build(BuildContext context) => CustomPaint(
+    painter: enabled ? const _GrainPainter() : null,
+    isComplex: enabled,
+    willChange: false,
+    child: RepaintBoundary(child: child),
+  );
 }
 
 class _GrainPainter extends CustomPainter {

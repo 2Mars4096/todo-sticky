@@ -1169,6 +1169,52 @@ void main() {
       );
     });
 
+    test('an unreachable or failing renewal keeps the saved session', () async {
+      for (final failure in [
+        () => throw http.ClientException('offline'),
+        () => http.Response('{"error":{"message":"INTERNAL"}}', 503),
+      ]) {
+        final rig = await fixture((request) async {
+          expect(request.url.host, 'securetoken.googleapis.com');
+          return failure();
+        }, expired: true);
+        final before = await rig.credentials.read(
+          CloudSyncController.sessionKey,
+        );
+        await rig.sync.synchronize();
+        expect(rig.sync.error, isNotNull);
+        expect(rig.sync.session, isNotNull);
+        expect(
+          await rig.credentials.read(CloudSyncController.sessionKey),
+          before,
+        );
+        rig.dispose();
+      }
+    });
+
+    test('a credential Google rejects ends only the session', () async {
+      final rig = await fixture(
+        (request) async {
+          expect(request.url.host, 'securetoken.googleapis.com');
+          return http.Response(
+            '{"error":{"code":400,"message":"INVALID_REFRESH_TOKEN"}}',
+            400,
+          );
+        },
+        expired: true,
+        local: {dayKey: day('Kept note')},
+      );
+      addTearDown(rig.dispose);
+      await rig.sync.synchronize();
+      expect(rig.sync.session, isNull);
+      expect(
+        await rig.credentials.read(CloudSyncController.sessionKey),
+        anyOf(isNull, isEmpty),
+      );
+      expect(rig.store.tasksFor(date).single.text, 'Kept note');
+      expect(rig.store.syncMetadata[metadataKey]['enabled'], isTrue);
+    });
+
     test(
       'a refreshed UID mismatch cannot upload notes or replace credentials',
       () async {

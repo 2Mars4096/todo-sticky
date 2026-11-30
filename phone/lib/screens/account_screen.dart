@@ -127,8 +127,10 @@ class _AccountEnabledAppState extends State<AccountEnabledApp>
 
   Future<void> _openPendingLink() async {
     final id = widget.store.syncMetadata['pendingSharedTaskLink'];
+    // Decide about sign-in only after the saved session has been read.
     if (!mounted ||
         !widget.store.ready ||
+        !account.ready ||
         id is! String ||
         openingLink ||
         account.busy ||
@@ -474,7 +476,23 @@ class _AccountScreenState extends State<AccountScreen> {
                     ),
                   const SizedBox(height: 16),
                 ],
-                if (account.session == null) ...[
+                if (!account.ready)
+                  // The saved session is still being read; never flash the
+                  // sign-in action at someone who is already signed in.
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Row(
+                      children: [
+                        const SizedBox.square(
+                          dimension: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(tr(context, "Opening your account…")),
+                      ],
+                    ),
+                  )
+                else if (account.session == null) ...[
                   if (account.server.isEmpty) ...[
                     serviceSetup(account, unavailable),
                     const SizedBox(height: 12),
@@ -487,9 +505,7 @@ class _AccountScreenState extends State<AccountScreen> {
                         ? null
                         : () => run(account.signIn),
                     icon: const Icon(Icons.account_circle_outlined),
-                    label: Text(
-                      tr(context, "Continue with Google"),
-                    ),
+                    label: Text(tr(context, "Continue with Google")),
                   ),
                   if (account.signingIn)
                     TextButton(

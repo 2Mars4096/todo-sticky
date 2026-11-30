@@ -171,7 +171,11 @@ String syncOrigin(String value) {
 class CloudFailure implements Exception {
   final int status;
   final String message;
-  CloudFailure(this.status, this.message);
+
+  /// The machine-readable error from Google APIs, such as
+  /// `INVALID_REFRESH_TOKEN`; never shown to people.
+  final String? reason;
+  CloudFailure(this.status, this.message, {this.reason});
   @override
   String toString() => message;
 }
@@ -232,7 +236,14 @@ class CloudTransport {
               : ui("The account request failed ({0}). Try again.", [
                   response.statusCode,
                 ]);
-          throw CloudFailure(response.statusCode, message);
+          final google = data['error'];
+          throw CloudFailure(
+            response.statusCode,
+            message,
+            reason: google is Map && google['message'] is String
+                ? google['message'] as String
+                : null,
+          );
         }
         return data;
       })().timeout(timeout);
@@ -847,13 +858,14 @@ class CloudSyncController extends ChangeNotifier {
       enabled &&
       _acknowledgedOwner == session?.owner &&
       _acknowledgedContent != null &&
-      _acknowledgedContent == canonicalJson(store.syncRecords()) &&
+      _acknowledgedContent == store.syncFingerprint &&
       store.saveError == null;
   Timer? _debounce, _poll;
   bool _disposed = false, _applying = false, _active = true, _needsSync = false;
   int _epoch = 0;
   int _localRaceRetries = 0;
   String _lastObserved = '';
+  int _observedRevision = -1;
   Future<void> _credentialWrites = Future<void>.value();
   Future<void> _pendingWrites = Future<void>.value();
 
@@ -983,7 +995,8 @@ class CloudSyncController extends ChangeNotifier {
       );
     }
     if (_disposed) return;
-    _lastObserved = canonicalJson(store.syncRecords());
+    _lastObserved = store.syncFingerprint;
+    _observedRevision = store.revision;
     store.addListener(_changed);
     _poll = Timer.periodic(syncInterval, (_) {
       if (_active) unawaited(synchronize(background: true));
@@ -1023,7 +1036,11 @@ class CloudSyncController extends ChangeNotifier {
 
   void _changed() {
     if (_disposed || !store.ready) return;
-    final next = canonicalJson(store.syncRecords());
+    // Save completion, date selection and notices notify without changing
+    // notebook data; they must not reserialize the whole notebook.
+    if (store.revision == _observedRevision) return;
+    _observedRevision = store.revision;
+    final next = store.syncFingerprint;
     if (next == _lastObserved) return;
     _lastObserved = next;
     _notify();
@@ -1653,16 +1670,32 @@ class CloudSyncController extends ChangeNotifier {
     if (current.expiresAt > DateTime.now().millisecondsSinceEpoch + 60_000) {
       return current.idToken;
     }
-    final refreshed = await transport.request(
-      Uri.https('securetoken.googleapis.com', '/v1/token', {
-        'key': current.apiKey,
-      }),
-      method: 'POST',
-      form: {
-        'grant_type': 'refresh_token',
-        'refresh_token': current.refreshToken,
-      },
-    );
+    final Map<String, dynamic> refreshed;
+    try {
+      refreshed = await transport.request(
+        Uri.https('securetoken.googleapis.com', '/v1/token', {
+          'key': current.apiKey,
+        }),
+        method: 'POST',
+        form: {
+          'grant_type': 'refresh_token',
+          'refresh_token': current.refreshToken,
+        },
+      );
+    } on CloudFailure catch (failure) {
+      // Offline, slow or failing renewals keep the saved session. Only Google
+      // rejecting this exact credential ends it; the notebook stays.
+      if (_rejectedCredential(failure) &&
+          !_disposed &&
+          epoch == _epoch &&
+          session?.owner == current.owner &&
+          await _persistSession(null, epoch)) {
+        conflicts = [];
+        _notify();
+        throw StateError(ui("Your account session expired. Sign in again."));
+      }
+      rethrow;
+    }
     if (_disposed || epoch != _epoch || session?.owner != current.owner) {
       throw StateError(ui("Account changed; session renewal stopped."));
     }
@@ -1693,6 +1726,17 @@ class CloudSyncController extends ChangeNotifier {
     }
     return next.idToken;
   }
+
+  static bool _rejectedCredential(CloudFailure failure) =>
+      (failure.status == 400 ||
+          failure.status == 401 ||
+          failure.status == 403) &&
+      const {
+        'INVALID_REFRESH_TOKEN',
+        'TOKEN_EXPIRED',
+        'USER_DISABLED',
+        'USER_NOT_FOUND',
+      }.contains(failure.reason?.split(' ').first.split(':').first);
 
   Future<void> signOut() async {
     if (busy) return;
@@ -2203,7 +2247,7 @@ class CloudSyncController extends ChangeNotifier {
       _localRaceRetries = 0;
       if (unresolved.isNotEmpty) _acknowledgedContent = null;
       if (unresolved.isEmpty && !_needsSync) {
-        _acknowledgedContent = canonicalJson(store.syncRecords());
+        _acknowledgedContent = store.syncFingerprint;
         _acknowledgedOwner = owner;
       }
       lastSynced = DateTime.now().toLocal().toIso8601String();

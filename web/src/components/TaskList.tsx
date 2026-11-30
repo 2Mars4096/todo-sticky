@@ -78,7 +78,16 @@ export function TaskList({
   } | null>(null)
   const targetRef = useRef<DropTarget | null>(null)
 
+  // Pointer moves arrive faster than frames. Measure once per frame and
+  // re-render the list only when the drop marker actually moves.
+  const pendingMove = useRef<{ frame: number; event: PointerEvent<HTMLButtonElement> } | null>(null)
+  const cancelPendingMove = () => {
+    if (pendingMove.current) cancelAnimationFrame(pendingMove.current.frame)
+    pendingMove.current = null
+  }
+  useEffect(() => cancelPendingMove, [])
   const finishDrag = () => {
+    cancelPendingMove()
     gesture.current = null
     targetRef.current = null
     setDraggedItem(null)
@@ -97,11 +106,22 @@ export function TaskList({
 
   const moveDrag = (event: PointerEvent<HTMLButtonElement>) => {
     const current = gesture.current
+    if (!current || current.pointerId !== event.pointerId) return
+    if (!current.active && Math.hypot(event.clientX - current.x, event.clientY - current.y) < 4) return
+    if (pendingMove.current) { pendingMove.current.event = event; return }
+    const frame = requestAnimationFrame(() => {
+      const latest = pendingMove.current?.event ?? event
+      pendingMove.current = null
+      measureDrag(latest)
+    })
+    pendingMove.current = { frame, event }
+  }
+
+  const measureDrag = (event: PointerEvent<HTMLButtonElement>) => {
+    const current = gesture.current
     const list = listRef.current
     if (!current || current.pointerId !== event.pointerId || !list) return
-    if (!current.active && Math.hypot(event.clientX - current.x, event.clientY - current.y) < 4) return
-    current.active = true
-    setDraggedItem(current.item)
+    if (!current.active) { current.active = true; setDraggedItem(current.item) }
     const bounds = list.getBoundingClientRect()
     let next: DropTarget | null = null
     if (event.clientX >= bounds.left && event.clientX <= bounds.right
@@ -136,6 +156,8 @@ export function TaskList({
         }
       }
     }
+    const previous = targetRef.current
+    if (previous?.kind === next?.kind && previous?.id === next?.id && previous?.position === next?.position) return
     targetRef.current = next
     setDropTarget(next)
   }
@@ -143,7 +165,8 @@ export function TaskList({
   const drop = (event: PointerEvent<HTMLButtonElement>) => {
     const current = gesture.current
     if (!current || current.pointerId !== event.pointerId) return
-    moveDrag(event)
+    cancelPendingMove()
+    if (current.active || Math.hypot(event.clientX - current.x, event.clientY - current.y) >= 4) measureDrag(event)
     const target = targetRef.current
     if (current.active && target) {
       if (current.item.kind === 'task' && target.kind === 'today') {

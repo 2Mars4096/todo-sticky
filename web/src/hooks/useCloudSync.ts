@@ -50,6 +50,21 @@ function hasDraftEditor(): boolean {
   const editor = document.querySelector<HTMLInputElement | HTMLTextAreaElement>('textarea:focus,input:not([type=checkbox]):not([type=radio]):focus,[contenteditable=true]:focus')
   return Boolean(editor && (editor.value ?? editor.textContent ?? '').trim())
 }
+interface KnownAccount { uid: string; email: string | null; displayName: string | null }
+const KNOWN_ACCOUNT_KEY = 'todo-sticky-known-account-v1:'
+function readKnownAccount(server: string): KnownAccount | null {
+  if (!server) return null
+  try { const value = JSON.parse(localStorage.getItem(KNOWN_ACCOUNT_KEY + server) ?? 'null'); return typeof value?.uid === 'string' ? value : null }
+  catch { return null }
+}
+function rememberKnownAccount(server: string, user: User | null): KnownAccount | null {
+  const value = user ? { uid: user.uid, email: user.email, displayName: user.displayName } : null
+  try {
+    if (value) localStorage.setItem(KNOWN_ACCOUNT_KEY + server, JSON.stringify(value))
+    else localStorage.removeItem(KNOWN_ACCOUNT_KEY + server)
+  } catch { /* Display hint only. */ }
+  return value
+}
 function stored(key: string): string { try { return localStorage.getItem(key) ?? '' } catch { return '' } }
 function metadata(key: string): Metadata {
   const raw = localStorage.getItem(key)
@@ -76,6 +91,10 @@ export function useCloudSync(hooks: Hooks) {
   })
   const [auth, setAuth] = useState<Auth | null>(null)
   const [identityReady,setIdentityReady] = useState(false)
+  // The account this device last saw signed in. It keeps the account shown
+  // (never a sign-in prompt) while the saved session restores or the service
+  // is unreachable. Only a confirmed signed-out state clears it.
+  const [knownAccount, setKnownAccount] = useState<KnownAccount | null>(() => readKnownAccount(server))
   const [connectAttempt, setConnectAttempt] = useState(0)
   const [user, setUser] = useState<User | null>(null)
   const [busy, setBusy] = useState(false)
@@ -119,12 +138,16 @@ export function useCloudSync(hooks: Hooks) {
     epoch.current++
     let disposed = false
     let unsubscribe: (() => void) | undefined
-    setIdentityReady(!server); setAuth(null); setUser(null); setEnabled(false); setConflicts([])
+    setIdentityReady(!server); setAuth(null); setUser(null); setEnabled(false); setConflicts([]); setKnownAccount(readKnownAccount(server))
     if (server) void connectAccount(server,hooks.kbPath).then(result => {
       if (disposed) return
       if (!stored(SERVER_KEY)) localStorage.setItem(SERVER_KEY, server)
       setAuth(result)
-      unsubscribe = onAuthStateChanged(result, value => { if (!disposed) {epoch.current++; setUser(value); setIdentityReady(true)} })
+      unsubscribe = onAuthStateChanged(result, value => {
+        if (disposed) return
+        epoch.current++; setUser(value); setIdentityReady(true)
+        setKnownAccount(rememberKnownAccount(server, value))
+      })
     }).catch(cause => { if (!disposed) {setIdentityReady(true);setError(cause.message)} })
     return () => { disposed = true; unsubscribe?.(); signInController.current?.abort() }
   }, [server, connectAttempt])
@@ -474,6 +497,7 @@ export function useCloudSync(hooks: Hooks) {
     return () => { clearInterval(timer); clearTimeout(editTimer.current); document.removeEventListener('focusout', edited); document.removeEventListener('visibilitychange', refresh); window.removeEventListener('online', refresh); window.removeEventListener('focus', refresh) }
   }, [enabled])
 
-  return { identityReady, upToDate: acknowledged?.key === key && acknowledged?.change === hooks.changeKey && hooks.ready, server, configure, user, auth, connected: Boolean(auth), busy, background, progress, applying, signingIn, enabled, message, error, conflicts, recovery, lastSynced, login, logout, toggleEnabled, exportRecovery,
+  return { identityReady, knownAccount: user ? null : knownAccount, upToDate: acknowledged?.key === key && acknowledged?.change === hooks.changeKey && hooks.ready, server, configure, user, auth, connected: Boolean(auth), busy, background, progress, applying, signingIn, enabled, message, error, conflicts, recovery, lastSynced, login, logout, toggleEnabled, exportRecovery,
+    reconnect: () => { setError(null); setConnectAttempt(value => value + 1) },
     cancelSignIn: () => signInController.current?.abort(), sync: () => synchronize(undefined, true), resolve: (key: string, choice: 'local' | 'cloud', fingerprint: string) => synchronize({ key, choice, fingerprint }), resolveItems: (key: string, choices: MergeChoices, fingerprint: string) => synchronize({ key, choices, fingerprint }) }
 }

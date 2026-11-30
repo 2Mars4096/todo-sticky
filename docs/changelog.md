@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-01 — Smoother notebook, aligned step grips, local-first sign-in
+
+- [fix] Phone saves no longer decode and validate the whole notebook on the UI thread, and a finished save no longer rebuilds the notebook. Sync detection runs once per change. Earlier-step lookups are computed only for open tasks. Paper grain, page turns and the Undo receipt repaint separately.
+- [fix] Web and Mac drag reordering measures once per frame; checkbox and sidebar transitions no longer animate layout.
+- [change] Step grips line up with task grips on phone and web; step checkboxes keep their indent.
+- [change] The phone and web open the saved account locally. While it is being read or the service is unreachable, the remembered account is shown instead of sign-in. Only Google rejecting the saved credential ends a phone session. [Plan 28](plans/28-notebook-polish-and-local-sign-in.md)
+
 ## 2026-11-30 — Android 3.0.1 (2048) with one-step sign-in
 
 - [infra] ARM64 release APK of `main` after the pipedreams sign-in merge, built with `SYNC_SERVER_URL=https://dear-diane-202610-api.web.app` and `DIANE_SHARED_CUTOVER=true`. Original release certificate (`1940ced6…`), 16 KB aligned, SHA-256 `de945e3e284635698b99b02a86ae2fa304907bd621785e032275467c006424eb`, copied to the pipedreams folder as `Dockit.apk`. Web: 34 Node suites pass; phone: 184 Flutter tests pass. Not installed on a phone or emulator.

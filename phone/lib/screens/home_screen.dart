@@ -431,173 +431,179 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: child,
                       ),
                     ),
-                    child: CustomScrollView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      key: PageStorageKey(store.selectedDate),
-                      controller: _scroll,
-                      slivers: [
-                        if (store.selectedDate == store.today &&
-                            widget.meetingBuilder != null)
-                          SliverToBoxAdapter(
-                            child: widget.meetingBuilder!(context),
-                          ),
-                        if (tasks.isEmpty)
-                          SliverToBoxAdapter(
-                            child: _EarlierTaskDropTarget(
-                              key: const ValueKey('today-drop-empty'),
-                              canAccept: _canMoveEarlier,
-                              onAccept: (data, _) => _moveEarlier(data),
+                    // The page is its own layer: the turn moves and fades
+                    // it without re-recording every row each frame.
+                    child: RepaintBoundary(
+                      child: CustomScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        key: PageStorageKey(store.selectedDate),
+                        controller: _scroll,
+                        slivers: [
+                          if (store.selectedDate == store.today &&
+                              widget.meetingBuilder != null)
+                            SliverToBoxAdapter(
+                              child: widget.meetingBuilder!(context),
+                            ),
+                          if (tasks.isEmpty)
+                            SliverToBoxAdapter(
+                              child: _EarlierTaskDropTarget(
+                                key: const ValueKey('today-drop-empty'),
+                                canAccept: _canMoveEarlier,
+                                onAccept: (data, _) => _moveEarlier(data),
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 36,
+                                    vertical: 48,
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      const ExcludeSemantics(
+                                        child: DockitFooterMark(size: 56),
+                                      ),
+                                      const SizedBox(height: 14),
+                                      Text(
+                                        tr(context, "No tasks yet"),
+                                        style: const TextStyle(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.w600,
+                                          color: mutedInk,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          if (tasks.isNotEmpty && visibleTasks.isEmpty)
+                            SliverToBoxAdapter(
                               child: Padding(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 36,
-                                  vertical: 48,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 24,
+                                  horizontal: 16,
                                 ),
                                 child: Column(
                                   children: [
-                                    const ExcludeSemantics(
-                                      child: DockitFooterMark(size: 56),
-                                    ),
-                                    const SizedBox(height: 14),
                                     Text(
-                                      tr(context, "No tasks yet"),
-                                      style: const TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w600,
-                                        color: mutedInk,
+                                      tr(context, "No open tasks on this day"),
+                                    ),
+                                    TextButton(
+                                      onPressed: () {
+                                        store.preferences.showCompleted = true;
+                                        store.changed();
+                                      },
+                                      child: Text(
+                                        tr(context, "Show finished tasks"),
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
                             ),
+                          SliverReorderableList(
+                            itemCount: visibleTasks.length,
+                            onReorderItem: (oldIndex, newIndex) {
+                              final from = tasks.indexOf(
+                                visibleTasks[oldIndex],
+                              );
+                              final to = tasks.indexOf(visibleTasks[newIndex]);
+                              store.reorder(
+                                store.selectedDate,
+                                null,
+                                from,
+                                to > from ? to + 1 : to,
+                              );
+                            },
+                            itemBuilder: (context, index) {
+                              final row = visibleTasks[index];
+                              return _EarlierTaskDropTarget(
+                                key: ValueKey('${row.date}/${row.task.id}'),
+                                split: true,
+                                canAccept: _canMoveEarlier,
+                                onAccept: (data, after) => _moveEarlier(
+                                  data,
+                                  beforeId: after
+                                      ? _afterTask(row.task.id)
+                                      : row.task.id,
+                                ),
+                                child: TaskTile(
+                                  fresh: row.task.id == _freshId,
+                                  reorderIndex: index,
+                                  store: store,
+                                  ai: widget.ai,
+                                  date: row.date,
+                                  task: row.task,
+                                  openFocus: widget.openFocus,
+                                ),
+                              );
+                            },
                           ),
-                        if (tasks.isNotEmpty && visibleTasks.isEmpty)
-                          SliverToBoxAdapter(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 24,
-                                horizontal: 16,
-                              ),
+                          if (earlier.isNotEmpty)
+                            SliverToBoxAdapter(
                               child: Column(
                                 children: [
-                                  Text(
-                                    tr(context, "No open tasks on this day"),
+                                  _EarlierTaskDropTarget(
+                                    key: const ValueKey('today-drop-end'),
+                                    canAccept: _canMoveEarlier,
+                                    onAccept: (data, _) => _moveEarlier(data),
+                                    child: const SizedBox(
+                                      height: 16,
+                                      width: double.infinity,
+                                    ),
                                   ),
-                                  TextButton(
-                                    onPressed: () {
-                                      store.preferences.showCompleted = true;
+                                  const Divider(),
+                                  ListTile(
+                                    leading: const Icon(
+                                      Icons.history_rounded,
+                                      color: mutedInk,
+                                    ),
+                                    title: Text(
+                                      tr(context, "Earlier tasks ({0})", [
+                                        earlier.length,
+                                      ]),
+                                    ),
+                                    trailing: AnimatedRotation(
+                                      turns: store.preferences.showEarlier
+                                          ? .5
+                                          : 0,
+                                      duration: motion(context, motionState),
+                                      curve: easeOutQuart,
+                                      child: const Icon(
+                                        Icons.expand_more_rounded,
+                                      ),
+                                    ),
+                                    onTap: () {
+                                      store.preferences.showEarlier =
+                                          !store.preferences.showEarlier;
                                       store.changed();
                                     },
-                                    child: Text(
-                                      tr(context, "Show finished tasks"),
-                                    ),
                                   ),
                                 ],
                               ),
                             ),
-                          ),
-                        SliverReorderableList(
-                          itemCount: visibleTasks.length,
-                          onReorderItem: (oldIndex, newIndex) {
-                            final from = tasks.indexOf(visibleTasks[oldIndex]);
-                            final to = tasks.indexOf(visibleTasks[newIndex]);
-                            store.reorder(
-                              store.selectedDate,
-                              null,
-                              from,
-                              to > from ? to + 1 : to,
-                            );
-                          },
-                          itemBuilder: (context, index) {
-                            final row = visibleTasks[index];
-                            return _EarlierTaskDropTarget(
-                              key: ValueKey('${row.date}/${row.task.id}'),
-                              split: true,
-                              canAccept: _canMoveEarlier,
-                              onAccept: (data, after) => _moveEarlier(
-                                data,
-                                beforeId: after
-                                    ? _afterTask(row.task.id)
-                                    : row.task.id,
-                              ),
-                              child: TaskTile(
-                                fresh: row.task.id == _freshId,
-                                reorderIndex: index,
-                                store: store,
-                                ai: widget.ai,
-                                date: row.date,
-                                task: row.task,
-                                openFocus: widget.openFocus,
-                              ),
-                            );
-                          },
-                        ),
-                        if (earlier.isNotEmpty)
-                          SliverToBoxAdapter(
-                            child: Column(
-                              children: [
-                                _EarlierTaskDropTarget(
-                                  key: const ValueKey('today-drop-end'),
-                                  canAccept: _canMoveEarlier,
-                                  onAccept: (data, _) => _moveEarlier(data),
-                                  child: const SizedBox(
-                                    height: 16,
-                                    width: double.infinity,
-                                  ),
+                          if (store.preferences.showEarlier)
+                            SliverList.builder(
+                              itemCount: earlier.length,
+                              itemBuilder: (context, index) => _KeepAliveDuringDrag(
+                                key: ValueKey(
+                                  '${earlier[index].date}/${earlier[index].task.id}',
                                 ),
-                                const Divider(),
-                                ListTile(
-                                  leading: const Icon(
-                                    Icons.history_rounded,
-                                    color: mutedInk,
-                                  ),
-                                  title: Text(
-                                    tr(context, "Earlier tasks ({0})", [
-                                      earlier.length,
-                                    ]),
-                                  ),
-                                  trailing: AnimatedRotation(
-                                    turns: store.preferences.showEarlier
-                                        ? .5
-                                        : 0,
-                                    duration: motion(context, motionState),
-                                    curve: easeOutQuart,
-                                    child: const Icon(
-                                      Icons.expand_more_rounded,
-                                    ),
-                                  ),
-                                  onTap: () {
-                                    store.preferences.showEarlier =
-                                        !store.preferences.showEarlier;
-                                    store.changed();
-                                  },
+                                active:
+                                    _activeDrag?.date == earlier[index].date &&
+                                    _activeDrag?.id == earlier[index].task.id,
+                                child: TaskTile(
+                                  store: store,
+                                  ai: widget.ai,
+                                  date: earlier[index].date,
+                                  task: earlier[index].task,
+                                  openFocus: widget.openFocus,
+                                  showDate: true,
+                                  dragHandle: _earlierHandle(earlier[index]),
                                 ),
-                              ],
-                            ),
-                          ),
-                        if (store.preferences.showEarlier)
-                          SliverList.builder(
-                            itemCount: earlier.length,
-                            itemBuilder: (context, index) => _KeepAliveDuringDrag(
-                              key: ValueKey(
-                                '${earlier[index].date}/${earlier[index].task.id}',
-                              ),
-                              active:
-                                  _activeDrag?.date == earlier[index].date &&
-                                  _activeDrag?.id == earlier[index].task.id,
-                              child: TaskTile(
-                                store: store,
-                                ai: widget.ai,
-                                date: earlier[index].date,
-                                task: earlier[index].task,
-                                openFocus: widget.openFocus,
-                                showDate: true,
-                                dragHandle: _earlierHandle(earlier[index]),
                               ),
                             ),
-                          ),
-                        const SliverToBoxAdapter(child: SizedBox(height: 88)),
-                      ],
+                          const SliverToBoxAdapter(child: SizedBox(height: 88)),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -607,10 +613,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 right: 0,
                 bottom: 0,
                 child: Center(
-                  child: UndoReceipt(
-                    label: store.undoLabel,
-                    actionLabel: tr(context, "Undo"),
-                    onAction: store.undo,
+                  child: RepaintBoundary(
+                    child: UndoReceipt(
+                      label: store.undoLabel,
+                      actionLabel: tr(context, "Undo"),
+                      onAction: store.undo,
+                    ),
                   ),
                 ),
               ),

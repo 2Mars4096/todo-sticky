@@ -1,5 +1,9 @@
 # Architecture
 
+## Local-first account startup and notebook saves
+
+Phone `FilePersistence` loads and saves on a background isolate (`Isolate.run`); `StickyStore.changed()` encodes one snapshot and notifies again only when the save state changes. `StickyStore.syncFingerprint` memoizes canonical sync records per `revision`; `CloudSyncController` ignores notifications without a new revision. Web/Mac `connectAccount` opens Firebase Auth from the configuration remembered under `todo-sticky-account-config-v1:<origin>` and refreshes it in the background; `useCloudSync.knownAccount` (`todo-sticky-known-account-v1:<origin>`) keeps the account shown until Firebase confirms signed out. [Plan 28](plans/28-notebook-polish-and-local-sign-in.md)
+
 ## Phone notebook motion and limits
 
 `phone/lib/widgets/notebook_motion.dart` holds the phone motion vocabulary: durations, ease-out curves, haptics, paper grain, ink strike, fresh-ink wash and the Undo receipt. Every effect checks `MediaQuery.disableAnimations`. `phone/lib/date_labels.dart` formats stored `yyyy-MM-dd` keys with locale skeletons; storage and sync keep ISO keys. `maxTaskTextLength` (5,000) and `maxStepDepth` (12) in `models.dart` mirror the sync validator and are enforced by `StickyStore` at input and import. `StickyStore.changed()` never persists before a successful load. Status changes register a tree-wide Undo. [Plan 27](plans/27-phone-release-polish.md)

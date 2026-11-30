@@ -198,7 +198,7 @@ select:focus-visible {
   background: var(--note-material-surface,
     linear-gradient(180deg, rgba(243, 229, 175, 0.98) 0%, rgba(233, 211, 132, 0.98) 100%));
   border-right: 1px solid rgba(168, 136, 46, 0.18);
-  transition: width 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  /* Width changes are instant: animating width re-wrapped every task row per frame. */
   overflow: hidden;
 }
 
@@ -319,7 +319,7 @@ select:focus-visible {
     linear-gradient(180deg, rgba(62, 50, 27, 0.98) 0%, rgba(43, 33, 18, 0.98) 100%);
   border-left: 1px solid rgba(255, 221, 124, 0.18);
   color: #f8e7b2;
-  transition: width 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  /* Width changes are instant: animating width re-wrapped every task row per frame. */
   overflow: hidden;
   position: relative;
 }
@@ -3404,7 +3404,7 @@ select:focus-visible {
   align-items: center;
   justify-content: center;
   margin-top: 1px;
-  transition: all 0.15s;
+  transition: border-color 0.15s, background-color 0.15s;
   background: transparent;
   padding: 0;
 }

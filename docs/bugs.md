@@ -1,5 +1,9 @@
 # Bugs And Failed Approaches
 
+## 2026-12-01 — Phone lag came from whole-notebook work per tap
+
+Each completion or edit ran five full JSON passes plus two canonical sync serializations on the UI isolate, rebuilt the app twice, and expanded tasks rescanned the notebook once per earlier task. Paper grain was re-recorded every animation frame. Web sign-in waited for a network configuration fetch, so offline launches looked signed out. The interface inventory also still listed the retired “Continue with pipedreams” label. [Plan 28](plans/28-notebook-polish-and-local-sign-in.md)
+
 ## 2026-11-28 — Phone limits and recovery paths disagreed
 
 The phone loader accepted 20,000-character text and 32 levels while sync accepted 5,000 and 12, and Focus labels had to be single-line. Saves ran even after a failed load, and restore kept baselines so missing days were pushed as deletions. All four are fixed in [plan 27](plans/27-phone-release-polish.md). Remaining cross-client risks: routine tasks can be resurrected by a second device, and Shiprite assignment ids include the task date.

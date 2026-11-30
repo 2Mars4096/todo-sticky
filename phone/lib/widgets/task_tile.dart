@@ -2,6 +2,7 @@ import '../date_labels.dart';
 import '../interface_locale.dart';
 
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'assignment_entry.dart';
 import 'mynit_citation.dart';
@@ -357,14 +358,25 @@ class _TaskTileState extends State<TaskTile> {
 
     final controlHeight = taskControlHeight(context, depth: widget.depth);
     final hasHandle = widget.dragHandle != null || widget.reorderIndex != null;
-    final contentInset = (hasHandle ? 64.0 : 40.0) + 2;
+    // Steps keep their grips in the notebook's grip column, level with the
+    // task grips; only the checkbox and text indent. [leadingInset] is the
+    // step checkbox position from that column.
+    final isStep = widget.depth > 0;
+    final gripWidth = hasHandle ? 24.0 : 0.0;
+    final checkboxX = isStep
+        ? math.max(widget.leadingInset, gripWidth)
+        : gripWidth;
+    final checkboxGap = checkboxX - gripWidth;
+    final contentInset = checkboxX + 42;
     final unfinished = task.subtasks.where((s) => !s.closed).length;
     final shownSteps = task.subtasks
         .where((s) => widget.store.preferences.showCompleted || !s.closed)
         .toList();
-    final history = widget.depth == 0
+    // Earlier steps are only shown expanded; collapsed rows skip the
+    // notebook-wide search on every rebuild.
+    final history = widget.depth == 0 && expanded
         ? widget.store.historicalSteps(widget.date, task)
-        : <DatedTask>[];
+        : const <DatedTask>[];
     return FreshInk(
       fresh: widget.fresh,
       child: AnimatedContainer(
@@ -377,7 +389,7 @@ class _TaskTileState extends State<TaskTile> {
           type: MaterialType.transparency,
           child: Padding(
             padding: EdgeInsets.only(
-              left: widget.depth == 0 && hasHandle ? 0 : widget.leadingInset,
+              left: isStep || hasHandle ? 0 : widget.leadingInset,
               right: widget.depth == 0 ? 12 : 0,
             ),
             child: Column(
@@ -405,6 +417,7 @@ class _TaskTileState extends State<TaskTile> {
                           ),
                         ),
                       ),
+                    if (checkboxGap > 0) SizedBox(width: checkboxGap),
                     SizedBox(
                       width: 40,
                       height: controlHeight,
@@ -626,26 +639,37 @@ class _TaskTileState extends State<TaskTile> {
                         ),
                       ),
                     ),
-                    Semantics(
-                      expanded: expanded,
-                      child: IconButton(
-                        tooltip: expanded
-                            ? tr(context, "Hide task actions and steps")
-                            : tr(context, "Show task actions and steps"),
-                        onPressed: toggleDisclosure,
-                        icon: MediaQuery.disableAnimationsOf(context)
-                            ? RotatedBox(
-                                quarterTurns: expanded ? 1 : 0,
-                                child: const Icon(Icons.chevron_right_rounded),
-                              )
-                            : AnimatedRotation(
-                                turns: expanded ? .25 : 0,
-                                duration: animateDisclosure
-                                    ? const Duration(milliseconds: 150)
-                                    : Duration.zero,
-                                curve: const Cubic(.23, 1, .32, 1),
-                                child: const Icon(Icons.chevron_right_rounded),
-                              ),
+                    // Centred on the first line like the grip and checkbox,
+                    // at every text scale.
+                    SizedBox(
+                      height: math.max(controlHeight, 48),
+                      child: Center(
+                        child: Semantics(
+                          expanded: expanded,
+                          child: IconButton(
+                            tooltip: expanded
+                                ? tr(context, "Hide task actions and steps")
+                                : tr(context, "Show task actions and steps"),
+                            onPressed: toggleDisclosure,
+                            icon: MediaQuery.disableAnimationsOf(context)
+                                ? RotatedBox(
+                                    quarterTurns: expanded ? 1 : 0,
+                                    child: const Icon(
+                                      Icons.chevron_right_rounded,
+                                    ),
+                                  )
+                                : AnimatedRotation(
+                                    turns: expanded ? .25 : 0,
+                                    duration: animateDisclosure
+                                        ? const Duration(milliseconds: 150)
+                                        : Duration.zero,
+                                    curve: const Cubic(.23, 1, .32, 1),
+                                    child: const Icon(
+                                      Icons.chevron_right_rounded,
+                                    ),
+                                  ),
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -826,7 +850,7 @@ class _TaskTileState extends State<TaskTile> {
                   ),
                   if (adding)
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(44, 4, 8, 12),
+                      padding: EdgeInsets.fromLTRB(44 + checkboxGap, 4, 8, 12),
                       child: NotebookCaptureField(
                         controller: step,
                         focusNode: stepFocus,
@@ -871,9 +895,7 @@ class _TaskTileState extends State<TaskTile> {
                         task: shownSteps[i],
                         openFocus: widget.openFocus,
                         depth: widget.depth + 1,
-                        leadingInset:
-                            (hasHandle ? 36 : 12) -
-                            (shownSteps.length > 1 ? 24 : 0),
+                        leadingInset: math.max(checkboxX + 12, 24),
                         parentId: task.id,
                         reorderIndex: shownSteps.length > 1 ? i : null,
                         revealId: widget.revealId,

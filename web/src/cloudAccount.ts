@@ -87,9 +87,46 @@ async function migrateSharedOwner(origin:string,auth:Auth,user:User,kbPath?:stri
   migrateVerifiedOwner(localStorage,{origin,projectId:String(auth.app.options.projectId),uid:user.uid,kbPath,identity})
 }
 
+const CONFIG_CACHE = 'todo-sticky-account-config-v1:'
+export function cachedAccountConfig(origin: string): any | null {
+  try {
+    const raw = localStorage.getItem(CONFIG_CACHE + syncServerUrl(origin))
+    return raw ? JSON.parse(raw) : null
+  } catch { return null }
+}
+function rememberAccountConfig(origin: string, config: any) {
+  try { localStorage.setItem(CONFIG_CACHE + origin, JSON.stringify({ schemaVersion: config.schemaVersion, firebase: config.firebase, login: config.login })) }
+  catch { /* The next launch fetches the configuration again. */ }
+}
+
+/**
+ * Local first: a remembered service configuration opens Firebase Auth at once,
+ * so the saved session (IndexedDB) restores without waiting for the network.
+ * The configuration refreshes in the background and applies on the next launch.
+ */
 export async function connectAccount(origin: string, kbPath?: string): Promise<Auth> {
   origin = syncServerUrl(origin)
+  const cached = cachedAccountConfig(origin)
+  if (cached && validAccountConfig(origin, cached)) {
+    const auth = await openAccount(origin, cached, kbPath)
+    void requestJson(origin, accountConfigPath(origin)).then(fresh => {
+      if (validAccountConfig(origin, fresh)) rememberAccountConfig(origin, fresh)
+    }).catch(() => { /* Offline or slow: the remembered configuration stays. */ })
+    return auth
+  }
   const config = await requestJson(origin, accountConfigPath(origin))
+  const auth = await openAccount(origin, config, kbPath)
+  rememberAccountConfig(origin, config)
+  return auth
+}
+
+function validAccountConfig(origin: string, config: any) {
+  const firebase = config?.firebase as FirebaseOptions | undefined
+  return config?.schemaVersion === 1 && Boolean(firebase?.apiKey && firebase.authDomain && firebase.projectId && firebase.appId)
+    && (origin !== DIANE_SHARED_ORIGIN || firebase?.projectId === 'dear-diane-202610')
+}
+
+async function openAccount(origin: string, config: any, kbPath?: string): Promise<Auth> {
   const firebase = config.firebase as FirebaseOptions
   if (config.schemaVersion !== 1 || !firebase?.apiKey || !firebase.authDomain || !firebase.projectId || !firebase.appId) throw new Error('The account service needs its Firebase web configuration before sign-in is available.')
   if (origin === DIANE_SHARED_ORIGIN && firebase.projectId !== 'dear-diane-202610') throw new Error('The shared sign-in service returned an unexpected identity project.')

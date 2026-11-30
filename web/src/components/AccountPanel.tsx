@@ -20,9 +20,14 @@ export function AccountPanel({ account, flush = waitForPendingWrites }: { accoun
   useEffect(() => { if (!review && restoreFocus.current) { reviewButton.current?.focus(); restoreFocus.current = false } }, [review])
   const back = () => { restoreFocus.current = true; setReview(null) }
   if (review) return <ConflictReview account={account} initialHistory={review === 'history'} onBack={back} />
-  return <section className={`settings-section cloud-account${account.user ? '' : ' cloud-signin'}`} aria-labelledby="account-heading">
+  // A remembered account stays shown while its saved session restores or the
+  // service is unreachable; sign-in appears only when this device has none.
+  const known = account.knownAccount
+  const identity = account.user ?? known
+  const checking = !account.user && !account.identityReady
+  return <section className={`settings-section cloud-account${identity || checking ? '' : ' cloud-signin'}`} aria-labelledby="account-heading">
     <header className="cloud-account-heading">
-      <div><h3 id="account-heading">{account.user?.displayName || (shared ? ui("pipedreams account") : ui("Account"))}</h3>{account.user?.email && <p className="cloud-email">{account.user.email}</p>}</div>
+      <div><h3 id="account-heading">{identity?.displayName || (shared ? ui("pipedreams account") : ui("Account"))}</h3>{identity?.email && <p className="cloud-email">{identity.email}</p>}</div>
       {account.user && <button type="button" className="cloud-quiet" disabled={account.busy} onClick={() => { void account.logout() }}>{ui("Sign out")}</button>}
     </header>
     {account.user ? <>
@@ -33,7 +38,10 @@ export function AccountPanel({ account, flush = waitForPendingWrites }: { accoun
       {account.lastSynced && <time className="cloud-last-sync" title={new Date(account.lastSynced).toLocaleString()}>{ui("Checked {0}", [new Date(account.lastSynced).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })])}</time>}
       <div className="cloud-review-launchers"><button ref={reviewButton} type="button" className={account.conflicts.length ? 'cloud-review-needed' : 'cloud-quiet'} onClick={() => setReview('pending')}>{ui("Needs review") + " "}<span>{account.conflicts.length}</span></button><button type="button" className="cloud-quiet" onClick={() => setReview('history')}>{ui("Recovery backups") + " "}<span>{account.recovery.length}</span></button></div>
       {account.auth && account.server === DIANE_SHARED_ORIGIN && <WorkspaceAssignments key={account.user.uid} auth={account.auth} user={account.user} flush={flush}/>}
-    </> : <div className="cloud-login-actions"><button type="button" className="cloud-primary" onClick={() => { void account.login() }} disabled={!account.connected || account.signingIn}>{account.signingIn
+    </> : known || checking ? <div className="cloud-sync-controls">
+      <p role="status" className="cloud-sync-status">{checking ? ui("Opening your account…") : ui("Your notes stay on this device. Sync resumes when the account service is reachable.")}</p>
+      {!checking && <button type="button" className="cloud-quiet" onClick={account.reconnect}>{ui("Reconnect")}</button>}
+    </div> : <div className="cloud-login-actions"><button type="button" className="cloud-primary" onClick={() => { void account.login() }} disabled={!account.connected || account.signingIn}>{account.signingIn
       ? shared ? ui("Waiting for sign-in…") : ui("Waiting for Google…")
       : ui("Continue with Google")}</button>{account.signingIn && <button type="button" className="cloud-quiet" onClick={account.cancelSignIn}>{ui("Cancel")}</button>}</div>}
     {shared && <p className="cloud-account-manage"><SuiteLink href="https://pipedreams.work/account">{ui("Manage sign-in methods")}</SuiteLink></p>}

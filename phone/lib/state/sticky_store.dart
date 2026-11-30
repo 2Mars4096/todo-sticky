@@ -11,6 +11,7 @@ import '../models/goal_progress.dart';
 import '../models/workflow.dart';
 import '../models/project_plan.dart';
 import '../services/persistence.dart';
+import '../services/sync_merge.dart' show canonicalJson;
 
 class StickyStore extends ChangeNotifier {
   final StatePersistence persistence;
@@ -39,7 +40,10 @@ class StickyStore extends ChangeNotifier {
   Future<void> initialize() async {
     try {
       final data = await persistence.load();
-      if (data != null) _load(data);
+      if (data != null) {
+        _load(data);
+        revision++;
+      }
       if (persistence is FilePersistence) {
         notice = (persistence as FilePersistence).recoveryNotice;
       }
@@ -156,19 +160,41 @@ class StickyStore extends ChangeNotifier {
     }
     _materializeRoutines();
     revision++;
-    final snapshot = object(jsonDecode(jsonEncode(toJson())));
+    // One encode on the UI isolate is the immutable snapshot. A file store
+    // validates and writes it in the background; only a changed save state
+    // rebuilds the notebook again.
+    final encoded = jsonEncode(toJson());
+    final target = persistence;
     _writing = _writing.then((_) async {
+      final before = saveError;
       try {
-        await persistence.save(snapshot);
+        if (target is EncodedPersistence) {
+          await (target as EncodedPersistence).saveEncoded(encoded);
+        } else {
+          await target.save(object(jsonDecode(encoded)));
+        }
         saveError = null;
       } catch (_) {
         saveError = ui(
           "Changes are only on this screen. Retry saving before closing the app.",
         );
       }
-      _notify();
+      if (saveError != before) _notify();
     });
     _notify();
+  }
+
+  int _fingerprintRevision = -1;
+  String _fingerprint = '';
+
+  /// Canonical sync records for the current revision, computed at most once
+  /// per change instead of on every listener and rebuild.
+  String get syncFingerprint {
+    if (_fingerprintRevision != revision) {
+      _fingerprint = canonicalJson(syncRecords());
+      _fingerprintRevision = revision;
+    }
+    return _fingerprint;
   }
 
   Future<void> flush() async {
@@ -291,10 +317,13 @@ class StickyStore extends ChangeNotifier {
     final matches = <DatedTask>[];
     final normalized = task.text.trim().toLowerCase();
     final goalId = goalIdForTask(task);
+    // One pass resolves every root's project; asking goalIdForTask per root
+    // rescanned the whole notebook for each earlier task.
+    final index = _goalIndex();
     for (final entry in days.entries) {
       if (entry.key.compareTo(date) >= 0) continue;
       for (final root in entry.value) {
-        if (goalIdForTask(root) == goalId &&
+        if ((_ownGoalId(root, index.steps) ?? index.byId[root.id]) == goalId &&
             (root.id == task.id ||
                 (root.goalStepId == task.goalStepId &&
                     root.text.trim().toLowerCase() == normalized))) {
@@ -321,13 +350,38 @@ class StickyStore extends ChangeNotifier {
   GoalItem? findGoal(String id) =>
       goals.targets.where((goal) => goal.id == id).firstOrNull;
 
-  String? _ownGoalId(Task task) {
+  String? _ownGoalId(Task task, [Map<String, String>? planSteps]) {
     if (task.goalId != null) return task.goalId;
+    if (planSteps != null) return planSteps[task.id];
     // The stable task ID also recovers provenance after a legacy client move.
     for (final goal in goals.targets) {
       if (goal.plan.any((step) => step.id == task.id)) return goal.id;
     }
     return null;
+  }
+
+  /// The same answers as [goalIdForTask] for every task ID, in one pass:
+  /// the first non-null project found for that ID in notebook order.
+  ({Map<String, String> steps, Map<String, String> byId}) _goalIndex() {
+    final steps = <String, String>{};
+    for (final goal in goals.targets) {
+      for (final step in goal.plan) {
+        steps.putIfAbsent(step.id, () => goal.id);
+      }
+    }
+    final byId = <String, String>{};
+    void visit(Task task, String? inherited) {
+      final goalId = _ownGoalId(task, steps) ?? inherited;
+      if (goalId != null) byId.putIfAbsent(task.id, () => goalId);
+      for (final child in task.subtasks) {
+        visit(child, goalId);
+      }
+    }
+
+    for (final root in days.values.expand((list) => list)) {
+      visit(root, null);
+    }
+    return (steps: steps, byId: byId);
   }
 
   String? goalIdForTask(Task task) {
