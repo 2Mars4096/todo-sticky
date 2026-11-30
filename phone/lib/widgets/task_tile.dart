@@ -405,15 +405,13 @@ class _TaskTileState extends State<TaskTile> {
     final longText =
         shownText.length > 280 || '\n'.allMatches(shownText).length >= 6;
     final hasHandle = widget.dragHandle != null || widget.reorderIndex != null;
-    // Steps keep their grips in the notebook's grip column, level with the
-    // task grips; only the checkbox and text indent. [leadingInset] is the
-    // step checkbox position from that column.
+    // A step indents its grip and checkbox together, so the grip-to-checkbox
+    // gap is the same at every level. [leadingInset] is the step grip's
+    // position; a step without a grip keeps the slot so its checkbox stays put.
     final isStep = widget.depth > 0;
-    final gripWidth = hasHandle ? 24.0 : 0.0;
-    final checkboxX = isStep
-        ? math.max(widget.leadingInset, gripWidth)
-        : gripWidth;
-    final checkboxGap = checkboxX - gripWidth;
+    final gripWidth = hasHandle || isStep ? 24.0 : 0.0;
+    final stepX = isStep ? widget.leadingInset : 0.0;
+    final checkboxX = stepX + gripWidth;
     final contentInset = checkboxX + 42;
     final unfinished = task.subtasks.where((s) => !s.closed).length;
     final shownSteps = task.subtasks
@@ -468,6 +466,7 @@ class _TaskTileState extends State<TaskTile> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        if (stepX > 0) SizedBox(width: stepX),
                         if (widget.dragHandle != null)
                           widget.dragHandle!
                         else if (widget.reorderIndex != null)
@@ -500,8 +499,9 @@ class _TaskTileState extends State<TaskTile> {
                                 child: TaskGrip(height: controlHeight),
                               ),
                             ),
-                          ),
-                        if (checkboxGap > 0) SizedBox(width: checkboxGap),
+                          )
+                        else if (isStep)
+                          SizedBox(width: gripWidth),
                         SizedBox(
                           width: 40,
                           height: controlHeight,
@@ -1040,7 +1040,7 @@ class _TaskTileState extends State<TaskTile> {
                   ),
                   if (adding)
                     Padding(
-                      padding: EdgeInsets.fromLTRB(44 + checkboxGap, 4, 8, 12),
+                      padding: EdgeInsets.fromLTRB(checkboxX + 20, 4, 8, 12),
                       child: NotebookCaptureField(
                         controller: step,
                         focusNode: stepFocus,
@@ -1085,7 +1085,7 @@ class _TaskTileState extends State<TaskTile> {
                         task: shownSteps[i],
                         openFocus: widget.openFocus,
                         depth: widget.depth + 1,
-                        leadingInset: math.max(checkboxX + 12, 24),
+                        leadingInset: stepX + _stepIndent,
                         parentId: task.id,
                         reorderIndex: shownSteps.length > 1 ? i : null,
                         revealId: widget.revealId,
@@ -1407,6 +1407,9 @@ class _TaskEditorState extends State<TaskEditor> {
 /// Buttons share the row from the text column and narrow to 40 px before
 /// the row moves left towards the checkbox, so the last button (More task
 /// actions) never drops onto a line of its own.
+/// How far each step level moves its grip and checkbox right.
+const _stepIndent = 20.0;
+
 class TaskActionRow extends StatelessWidget {
   const TaskActionRow({super.key, required this.inset, required this.children});
 

@@ -7,7 +7,7 @@ import 'package:sticky_todo/widgets/task_grip.dart';
 
 void main() {
   for (final scale in [1.0, 1.3]) {
-    testWidgets('step grips share the task grip column at ${scale}x text', (
+    testWidgets('step grips indent with their checkboxes at ${scale}x text', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(390, 844);
@@ -30,12 +30,20 @@ void main() {
       await tester.tap(find.byTooltip('Show task actions and steps').first);
       await tester.pumpAndSettle();
 
+      // Order: the parent, its two steps, then the second task.
       final grips = find.byType(TaskGrip);
+      final boxes = find.byTooltip('Complete task');
       expect(grips, findsNWidgets(4));
-      final columns = [
-        for (var i = 0; i < 4; i++) tester.getTopLeft(grips.at(i)).dx,
-      ];
-      expect(columns.toSet(), hasLength(1), reason: '$columns');
+      double gripX(int i) => tester.getTopLeft(grips.at(i)).dx;
+      double boxX(int i) => tester.getTopLeft(boxes.at(i)).dx;
+      // Tasks share one grip column; steps move theirs one level right.
+      expect(gripX(3), gripX(0));
+      expect(gripX(1), gripX(0) + 20);
+      expect(gripX(2), gripX(1));
+      // The grip-to-checkbox gap is the same at both levels.
+      for (var i = 0; i < 4; i++) {
+        expect(boxX(i) - gripX(i), boxX(0) - gripX(0), reason: 'row $i');
+      }
 
       // Every grip, checkbox and chevron centres on its title's first line.
       for (final title in [
@@ -73,9 +81,67 @@ void main() {
         find.byTooltip('Complete task').at(0),
       );
       final stepBox = tester.getTopLeft(find.byTooltip('Complete task').at(1));
-      expect(stepBox.dx - parentBox.dx, 12);
+      expect(stepBox.dx - parentBox.dx, 20);
       await tester.pumpWidget(const SizedBox());
       store.dispose();
     });
   }
+
+  testWidgets('each nested level moves the grip and checkbox together', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final store = StickyStore(
+      persistence: MemoryPersistence(),
+      credentials: MemoryCredentials(),
+    );
+    await store.initialize();
+    final parent = store.addTask('Plan the launch');
+    final step = store.addTask('Write the notes', parentId: parent.id);
+    store.addTask('Second step', parentId: parent.id);
+    store.addTask('Draft the outline', parentId: step.id);
+    store.addTask('Check the figures', parentId: step.id);
+    await tester.pumpWidget(StickyApp(store: store));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Show task actions and steps').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Show task actions and steps').first);
+    await tester.pumpAndSettle();
+
+    Offset grip(String title) => tester.getTopLeft(
+      find.descendant(
+        of: find
+            .ancestor(of: find.text(title), matching: find.byType(Row))
+            .first,
+        matching: find.byType(TaskGrip),
+      ),
+    );
+    Offset box(String title) => tester.getTopLeft(
+      find.descendant(
+        of: find
+            .ancestor(of: find.text(title), matching: find.byType(Row))
+            .first,
+        matching: find.byTooltip('Complete task'),
+      ),
+    );
+    final levels = ['Plan the launch', 'Write the notes', 'Draft the outline'];
+    final gap = box(levels[0]).dx - grip(levels[0]).dx;
+    for (var level = 0; level < levels.length; level++) {
+      expect(
+        grip(levels[level]).dx,
+        grip(levels[0]).dx + 20 * level,
+        reason: levels[level],
+      );
+      expect(
+        box(levels[level]).dx - grip(levels[level]).dx,
+        gap,
+        reason: levels[level],
+      );
+    }
+    await tester.pumpWidget(const SizedBox());
+    store.dispose();
+  });
 }

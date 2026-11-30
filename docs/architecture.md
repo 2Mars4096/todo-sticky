@@ -462,7 +462,7 @@ As of 2026-11-01 the personal Cloud Run service runs `sticky-todo-sync-00012-z9w
 `phone/lib/widgets/task_grip.dart` owns the six-dot visual, 44px drag slot and text-scaled first-line control height, shared by daily reorder and Earlier drag. TaskTile derives action/history insets from whether a grip exists. Desktop task controls retain fixed 24px flex sizing and text has zero decorative horizontal padding/margin, keeping paragraph and short-title geometry consistent.
 
 
-The compact phone correction in plan 14-1 narrows TaskGrip to 24px and TaskTile's checkbox slot to 40px, removes the root handle-row outer inset and derives its content inset as 66px. Child leading inset is 36px when the parent has a handle, preserving a 12px text indentation. Daily/Earlier share this geometry.
+The compact phone correction in plan 14-1 narrows TaskGrip to 24px and TaskTile's checkbox slot to 40px, removes the root handle-row outer inset and derives its content inset as 66px. Child leading inset is 36px when the parent has a handle, preserving a 12px text indentation. Daily/Earlier share this geometry. Since 3.0.4 a step's `leadingInset` is its grip position: each level moves the grip and checkbox 20px right together, so the grip-to-checkbox gap matches the task row; a step without a grip keeps the 24px slot. Web steps do the same (grip from `padding-left: 30px`, gripless steps at 49px) and the step rule sits left of the grips.
 
 
 ## Android project scheduling

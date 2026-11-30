@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-01 — Android 3.0.4 (2051) and indented step grips
+
+- [change] Step grips indent with their steps again: at every level the six-dot grip and checkbox move right together and keep the task row's gap (phone 20 px per level; web and Mac under the parent checkbox). Replaces the shared grip column from 3.0.2. [Plan 28](plans/28-notebook-polish-and-local-sign-in.md)
+- [test] Phone alignment test covers two and three levels; the web checkbox check runs in English and measures indent and gap. 201 phone tests pass.
+- [infra] ARM64 release APK, original certificate, 16 KB aligned, SHA-256 `f0c83b8503e311795231dec1006d8a42217851497bfbbb90ab7a185e10347adb`; copied to the pipedreams folder as `Dockit.apk`. Checked on an emulator at 360 dp.
+
 ## 2026-12-01 — Android 3.0.3 (2050)
 
 - [fix] Phone: the expanded task's ⋯ More task actions button no longer drops onto its own line on phones narrower than about 392 dp or with large text; the six buttons share one line. [Plan 28](plans/28-notebook-polish-and-local-sign-in.md)
