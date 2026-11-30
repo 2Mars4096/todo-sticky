@@ -977,6 +977,113 @@ class StickyStore extends ChangeNotifier {
     });
   }
 
+  /// Where [id] lands when dropped in the gap below [rowId] (or above it,
+  /// when [above]) at nesting [level]: the row's own level and below place
+  /// it after the row or after the row's ancestor at that level; one deeper
+  /// makes it the row's first step. Null when the drop would change nothing,
+  /// put a task inside its own steps, or nest deeper than [maxStepDepth].
+  ({String? parentId, int index})? dropPlace(
+    String date,
+    String id,
+    String rowId, {
+    required int level,
+    bool above = false,
+  }) {
+    final task = findTask(date, id);
+    final row = findTask(date, rowId);
+    if (task == null || row == null) return null;
+    final depth = _depthOf(date, rowId);
+    String? parentId;
+    int index;
+    if (rowId == id) {
+      // Sliding sideways over its own row: left moves it out after the
+      // ancestor at [level]; one right makes it the last step of the row
+      // above it, as Indent does.
+      if (level < depth && level >= 0) {
+        var anchor = task;
+        for (var d = depth; d > level; d--) {
+          anchor = _parentOf(date, anchor.id)!;
+        }
+        parentId = _parentOf(date, anchor.id)?.id;
+        index =
+            _siblings(date, anchor.id)!.indexWhere((t) => t.id == anchor.id) +
+            1;
+      } else if (level == depth + 1) {
+        final previous = taskAbove(date, id);
+        if (previous == null) return null;
+        parentId = previous.id;
+        index = previous.subtasks.length;
+      } else {
+        return null;
+      }
+    } else if (task.find(rowId) != null) {
+      return null;
+    } else if (above) {
+      if (level != depth) return null;
+      parentId = _parentOf(date, rowId)?.id;
+      index = _siblings(date, rowId)!.indexWhere((t) => t.id == rowId);
+    } else if (level == depth + 1) {
+      parentId = rowId;
+      index = 0;
+    } else if (level >= 0 && level <= depth) {
+      var anchor = row;
+      for (var d = depth; d > level; d--) {
+        anchor = _parentOf(date, anchor.id)!;
+      }
+      parentId = _parentOf(date, anchor.id)?.id;
+      index =
+          _siblings(date, anchor.id)!.indexWhere((t) => t.id == anchor.id) + 1;
+    } else {
+      return null;
+    }
+    if (parentId != null) {
+      int height(Task t) =>
+          t.subtasks.isEmpty ? 0 : 1 + t.subtasks.map(height).reduce(max);
+      if (_depthOf(date, parentId) + 1 + height(task) > maxStepDepth) {
+        return null;
+      }
+    }
+    final from = _siblings(date, id)!.indexWhere((t) => t.id == id);
+    if (_parentOf(date, id)?.id == parentId &&
+        (index == from || index == from + 1)) {
+      return null;
+    }
+    return (parentId: parentId, index: index);
+  }
+
+  /// Moves [id] with its steps to position [index] of [parentId]'s steps, or
+  /// of the day's tasks when [parentId] is null. One undo restores it.
+  void placeTask(
+    String date,
+    String id, {
+    String? parentId,
+    required int index,
+  }) {
+    final task = findTask(date, id);
+    if (task == null) return;
+    if (parentId != null &&
+        (task.find(parentId) != null || findTask(date, parentId) == null)) {
+      throw StateError(ui("This step cannot move there."));
+    }
+    _rememberStructure(
+      date,
+      ui(parentId == null ? "Task moved" : "Step moved"),
+      () {
+        // A step leaving its parent keeps the project it had through it.
+        if (_parentOf(date, id) != null) task.goalId ??= goalIdForTask(task);
+        final from = _siblings(date, id)!;
+        final oldIndex = from.indexWhere((t) => t.id == id);
+        final target = parentId == null
+            ? days[date]!
+            : findTask(date, parentId)!.subtasks;
+        from.removeAt(oldIndex);
+        var at = index;
+        if (identical(from, target) && oldIndex < index) at--;
+        target.insert(at.clamp(0, target.length), task);
+      },
+    );
+  }
+
   void reorder(String date, String? parentId, int oldIndex, int newIndex) {
     final list = parentId == null
         ? days[date]

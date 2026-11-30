@@ -104,7 +104,7 @@ void main() {
     store.addTask('Second step', parentId: parent.id);
     final outline = store.addTask('Draft the outline', parentId: step.id);
     store.addTask('Check the figures', parentId: step.id);
-    // An only child has no grip; its own two children do.
+    // An only child still has a grip: it can be dragged to another group.
     final sources = store.addTask('Find sources', parentId: outline.id);
     store.addTask('Read the paper', parentId: sources.id);
     store.addTask('Take notes', parentId: sources.id);
@@ -137,12 +137,13 @@ void main() {
         matching: find.byTooltip('Complete task'),
       ),
     );
-    // Levels 0, 1, 2 and 4 have grips: each level is 20 px further right and
-    // keeps the task row's grip-to-checkbox gap.
+    // Each level is 20 px further right and keeps the task row's
+    // grip-to-checkbox gap.
     final gripped = {
       'Plan the launch': 0,
       'Write the notes': 1,
       'Draft the outline': 2,
+      'Find sources': 3,
       'Read the paper': 4,
     };
     final gap = box('Plan the launch').dx - grip('Plan the launch').dx;
@@ -154,11 +155,6 @@ void main() {
       );
       expect(box(title).dx - grip(title).dx, gap, reason: title);
     }
-    // Level 3 keeps the grip slot, so its checkbox does not shift.
-    expect(
-      find.descendant(of: row('Find sources'), matching: find.byType(TaskGrip)),
-      findsNothing,
-    );
     expect(box('Find sources').dx, box('Draft the outline').dx + 20);
     expect(box('Read the paper').dx, box('Find sources').dx + 20);
     await tester.pumpWidget(const SizedBox());

@@ -6,6 +6,8 @@ import 'package:sticky_todo/models/models.dart';
 import 'package:sticky_todo/services/persistence.dart';
 import 'package:sticky_todo/state/sticky_store.dart';
 
+import 'drag_helpers.dart';
+
 void main() {
   for (final reduced in [false, true]) {
     testWidgets(
@@ -222,8 +224,11 @@ void main() {
     await tester.pumpAndSettle();
     final grip = find.byTooltip('Drag to reorder');
     expect(grip, findsNWidgets(3));
-    await tester.drag(grip.first, const Offset(0, 220));
-    await tester.pumpAndSettle();
+    await dragGripTo(
+      tester,
+      grip.first,
+      besideTitle(tester, 'Third task', x: tester.getCenter(grip.first).dx),
+    );
     expect(store.tasksFor(store.selectedDate).map((t) => t.text), [
       'Second task',
       'Third task',
@@ -270,12 +275,16 @@ void main() {
     await tester.pumpAndSettle();
     final grips = find.byTooltip('Drag to reorder');
     expect(grips, findsNWidgets(2));
-    await tester.timedDrag(
+    await dragGripTo(
+      tester,
       grips.last,
-      const Offset(0, -100),
-      const Duration(milliseconds: 600),
+      besideTitle(
+        tester,
+        'First',
+        x: tester.getCenter(grips.last).dx,
+        upper: true,
+      ),
     );
-    await tester.pumpAndSettle();
     expect(store.tasksFor(store.selectedDate).map((t) => t.text), [
       'Last',
       'First',

@@ -200,6 +200,9 @@ class _StickyAppState extends State<StickyApp> with WidgetsBindingObserver {
           theme: _themeFor(background),
           home: Builder(
             builder: (context) => Scaffold(
+              // The menu button opens the drawer. An edge swipe would take
+              // sideways drags from the task grips along the left edge.
+              drawerEdgeDragWidth: 0,
               drawer: Drawer(
                 child: SafeArea(
                   child: ListView(
