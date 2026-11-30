@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-30 — Android 3.0.1 (2048) with one-step sign-in
+
+- [infra] ARM64 release APK of `main` after the pipedreams sign-in merge, built with `SYNC_SERVER_URL=https://dear-diane-202610-api.web.app` and `DIANE_SHARED_CUTOVER=true`. Original release certificate (`1940ced6…`), 16 KB aligned, SHA-256 `de945e3e284635698b99b02a86ae2fa304907bd621785e032275467c006424eb`, copied to the pipedreams folder as `Dockit.apk`. Web: 34 Node suites pass; phone: 184 Flutter tests pass. Not installed on a phone or emulator.
+
 ## 2026-11-28 — One-step pipedreams sign-in
 
 - [change] Web, desktop and phone sign-in buttons say "Continue with Google". The pipedreams page now opens Google's chooser at once and returns without a second confirmation.
