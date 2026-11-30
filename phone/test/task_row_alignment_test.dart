@@ -87,10 +87,10 @@ void main() {
     });
   }
 
-  testWidgets('each nested level moves the grip and checkbox together', (
+  testWidgets('every nested level moves the grip and checkbox together', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = const Size(390, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -102,45 +102,65 @@ void main() {
     final parent = store.addTask('Plan the launch');
     final step = store.addTask('Write the notes', parentId: parent.id);
     store.addTask('Second step', parentId: parent.id);
-    store.addTask('Draft the outline', parentId: step.id);
+    final outline = store.addTask('Draft the outline', parentId: step.id);
     store.addTask('Check the figures', parentId: step.id);
+    // An only child has no grip; its own two children do.
+    final sources = store.addTask('Find sources', parentId: outline.id);
+    store.addTask('Read the paper', parentId: sources.id);
+    store.addTask('Take notes', parentId: sources.id);
     await tester.pumpWidget(StickyApp(store: store));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Show task actions and steps').first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Show task actions and steps').first);
-    await tester.pumpAndSettle();
+
+    Finder row(String title) =>
+        find.ancestor(of: find.text(title), matching: find.byType(Row)).first;
+    for (final title in [
+      'Plan the launch',
+      'Write the notes',
+      'Draft the outline',
+      'Find sources',
+    ]) {
+      await tester.tap(
+        find.descendant(
+          of: row(title),
+          matching: find.byTooltip('Show task actions and steps'),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
 
     Offset grip(String title) => tester.getTopLeft(
-      find.descendant(
-        of: find
-            .ancestor(of: find.text(title), matching: find.byType(Row))
-            .first,
-        matching: find.byType(TaskGrip),
-      ),
+      find.descendant(of: row(title), matching: find.byType(TaskGrip)),
     );
     Offset box(String title) => tester.getTopLeft(
       find.descendant(
-        of: find
-            .ancestor(of: find.text(title), matching: find.byType(Row))
-            .first,
+        of: row(title),
         matching: find.byTooltip('Complete task'),
       ),
     );
-    final levels = ['Plan the launch', 'Write the notes', 'Draft the outline'];
-    final gap = box(levels[0]).dx - grip(levels[0]).dx;
-    for (var level = 0; level < levels.length; level++) {
+    // Levels 0, 1, 2 and 4 have grips: each level is 20 px further right and
+    // keeps the task row's grip-to-checkbox gap.
+    final gripped = {
+      'Plan the launch': 0,
+      'Write the notes': 1,
+      'Draft the outline': 2,
+      'Read the paper': 4,
+    };
+    final gap = box('Plan the launch').dx - grip('Plan the launch').dx;
+    for (final MapEntry(key: title, value: level) in gripped.entries) {
       expect(
-        grip(levels[level]).dx,
-        grip(levels[0]).dx + 20 * level,
-        reason: levels[level],
+        grip(title).dx,
+        grip('Plan the launch').dx + 20 * level,
+        reason: title,
       );
-      expect(
-        box(levels[level]).dx - grip(levels[level]).dx,
-        gap,
-        reason: levels[level],
-      );
+      expect(box(title).dx - grip(title).dx, gap, reason: title);
     }
+    // Level 3 keeps the grip slot, so its checkbox does not shift.
+    expect(
+      find.descendant(of: row('Find sources'), matching: find.byType(TaskGrip)),
+      findsNothing,
+    );
+    expect(box('Find sources').dx, box('Draft the outline').dx + 20);
+    expect(box('Read the paper').dx, box('Find sources').dx + 20);
     await tester.pumpWidget(const SizedBox());
     store.dispose();
   });
