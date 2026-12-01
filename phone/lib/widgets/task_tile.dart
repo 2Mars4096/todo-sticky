@@ -604,7 +604,10 @@ class _TaskTileState extends State<TaskTile> {
                                       label: ui('Move out a level'),
                                     ): outdent,
                                 },
+                                // Touch shows no tooltip, so pressing and
+                                // holding before moving still drags.
                                 child: Tooltip(
+                                  triggerMode: TooltipTriggerMode.manual,
                                   message: tr(context, "Drag to reorder"),
                                   child: TaskGrip(height: controlHeight),
                                 ),

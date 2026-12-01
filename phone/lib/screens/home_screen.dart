@@ -216,6 +216,7 @@ class _HomeScreenState extends State<HomeScreen> {
               _moveEarlier(data),
         },
         child: Tooltip(
+          triggerMode: TooltipTriggerMode.manual,
           message: tr(context, "Drag to Today"),
           child: TaskGrip(height: taskControlHeight(context)),
         ),

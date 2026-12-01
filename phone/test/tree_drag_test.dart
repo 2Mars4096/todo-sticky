@@ -176,6 +176,29 @@ void main() {
       store.dispose();
     });
 
+    testWidgets('pressing and holding before moving still drags', (
+      tester,
+    ) async {
+      final store = await open(tester);
+      final grip = gripOf('Write the notes');
+      final x = tester.getCenter(grip).dx;
+      final from = tester.getCenter(grip);
+      final gesture = await tester.startGesture(from);
+      // Longer than a long press: the grip must not show a tooltip instead.
+      await tester.pump(const Duration(milliseconds: 900));
+      final to = besideTitle(tester, 'Call the venue', x: x);
+      for (var i = 1; i <= 12; i++) {
+        await gesture.moveTo(Offset.lerp(from, to, i / 12)!);
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(find.text('Step of “Call the venue”'), findsOneWidget);
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(titles(top(store, 1).subtasks), ['Write the notes']);
+      await tester.pumpWidget(const SizedBox());
+      store.dispose();
+    });
+
     testWidgets('left moves a step up to a task', (tester) async {
       final store = await open(tester);
       final grip = gripOf('Write the notes');
