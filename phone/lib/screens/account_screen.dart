@@ -257,6 +257,7 @@ class _AccountEnabledAppState extends State<AccountEnabledApp>
             }
             return MeetingFollowups(
               key: ValueKey(session.owner),
+              skips: FileMeetingSkipStore(session.owner),
               request: (path, [body]) =>
                   account.meetingRequest(session.owner, path, body),
               onAdded: () {

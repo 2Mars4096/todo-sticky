@@ -16,9 +16,7 @@ On this Mac, use `npm run build` to reuse the **Sticky Todo Local Signing** iden
 
 Mac builds can reuse the helper from the installed Sticky Todo bundle. For a clean or cross-target build, set `FLAMESHOT_APP` to the matching fork bundle before running `npm run build`.
 
-The installed standalone Mac app’s Today view shows **Meeting follow-ups** for the signed-in shared account. Open a reviewed meeting to inspect suggestions and their transcript evidence. **Add to today** adds a step under the project task (or the meeting title when no project is set) and normal sync brings it into the standalone notebook.
-
-Expand multiple meetings to compare suggestions. Select the suggestions you want and add them together as project steps. Tap a meeting’s trash icon to remove it from follow-ups immediately. **Clear all suggestions** asks for confirmation. Your source meetings and tasks already added are preserved.
+When you are signed in to the shared account and a reviewed meeting has suggestions waiting, Today shows one line above your tasks, such as **4 follow-ups from 2 meetings**. Open it to review them: a sheet on the phone, a side panel on web and Mac. Each meeting is listed open with its suggestions. **Add** puts a suggestion in today’s notebook as a step under the project task (or the meeting title when no project is set); **Add all** adds a meeting’s remaining suggestions. **Skip** hides one on this device, with Undo. **Transcript** shows the source passage. When every suggestion of a meeting is added or skipped, the meeting leaves the list; when none are left, the line disappears. **Skip all** asks first. Your source meetings and tasks already added are kept.
 
 Product release sources live in `desktop/`, `web/`, `phone/` and `plugin/`. Existing build commands remain available through compatibility paths. Shared pipedreams backend/sign-in cutover is tracked separately and is not enabled by this reorganization.
 

@@ -519,7 +519,7 @@ Shiprite setup and linked-session details share one compact flex header for head
 
 Review dismissal stores monotonic per-account and per-meeting sequence cutoffs in the review index. Source meetings and canonical tasks keep their independent lifecycle.
 
-Android Today mounts the optional meeting widget for the active shared owner. Requests reuse CloudSyncController token refresh and account guards. Review state is independent of local task loading.
+Android Today mounts the optional meeting widget for the active shared owner. Requests reuse CloudSyncController token refresh and account guards. Review state is independent of local task loading. Since 3.0.7 (phone) and the matching web/Mac build, `MeetingFollowups` / `MeetingMonitor` render one line only while suggestions wait and open a review sheet (phone, `showModalBottomSheet`) or side panel (web, `useDialogFocus`). Each client caches one preview per meeting/analysis to count only loaded meetings, keeps skipped indices per owner on the device (`FileMeetingSkipStore` JSON in app support; localStorage `dockit.meeting-skips.v1.<owner>`), and clears a meeting with `todo-reviews/clear {through: sequence, meeting_id}` once every suggestion is added or skipped (after the 6 s Undo window for a skip). Add all sends chunks of 40. The embedded `plugin/` MeetingMonitor is unchanged.
 
 ## Selected icon assets
 

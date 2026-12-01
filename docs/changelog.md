@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-02 — Android 3.0.7 (2054) and web/Mac: meeting follow-ups as one line
+
+- [change] Phone and web/Mac: meeting follow-ups are one line above Today’s tasks, shown only while suggestions wait (“4 follow-ups from 2 meetings”). It opens a sheet (phone) or side panel (web/Mac) with each meeting open: Add, Skip with Undo, Add all, a Transcript link per suggestion, and Skip all. A meeting leaves once every suggestion is added or skipped; the trash icons and “Clear all suggestions” are gone. [Plan 28](plans/28-notebook-polish-and-local-sign-in.md)
+- [fix] Phone: pressing and holding a grip before moving now drags; the grip’s tooltip no longer takes the long press.
+- [fix] Translations of “Older reviews” / “Loading older reviews…” read as product reviews and two Chinese entries were corrupted; they now say earlier meetings. Five unused phone strings removed.
+- [infra] ARM64 release APK, original certificate, 16 KB aligned, SHA-256 `7d5d56b3b0dd7aabeb3e3f6b3d70be42835e43f358b0ef912c4ec3a669716b47`; copied to the pipedreams folder as `Dockit.apk`. 216 phone tests, 35 Node suites, the new meeting browser check and the nested-steps and alignment checks pass. Hold-then-drag checked on the emulator at 360 dp; the meeting screens were checked in widget tests, rendered captures and a browser harness with a fake server, not with a signed-in account. Web/Mac not deployed.
+
 ## 2026-12-02 — Android 3.0.6 (2053): sideways drags clear the back swipe
 
 - [fix] Phone: top-level task rows start 12 dp further in, so sliding a task sideways from its grip no longer triggers Android's back gesture and leaves the app. The day's progress ring and sync button move with the grips. [Plan 28](plans/28-notebook-polish-and-local-sign-in.md)

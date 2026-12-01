@@ -5,6 +5,7 @@
 - Android's system back gesture (25–30 dp on the emulator) took a pure sideways start from a top-level grip and left the app. Fixed in 3.0.6: top-level grips start 12 dp in (`backSwipeClearance`), so the grip dots sit at about 25–35 dp; the progress ring moved with them.
 - Flutter `DragTarget.onMove` must read the finger from `details.offset` (rows use `pointerDragAnchorStrategy`); a drag object kept on the grip's closure went stale when the tile rebuilt mid-drag and dropped one row too high.
 - Browser checks: `check-task-reorder.cjs` loads `/tests/finish-ui.html`, but Vite's root is `web/`, so it gets the app; `check-task-interactions`, `check-workflow-improvements` and `check-materials-and-promotion` fail at the same points on a clean HEAD; `check-step-capture.cjs` failed once in six runs after an IndexedDB reload. None are in `npm test`. Run browser checks with `locale: 'en-US'`; under the Chinese system locale they time out on English labels.
+- Pressing and holding a grip showed its tooltip and the long press won the gesture arena, so the drag never started. Fixed in 3.0.7 with `TooltipTriggerMode.manual` on both grips (mouse hover still shows it).
 
 ## 2026-12-01 — Phone lag came from whole-notebook work per tap
 

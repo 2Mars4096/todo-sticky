@@ -748,7 +748,7 @@ export default function App() {
         />
 
         {calendar.isCurrentDay && account.user && account.server === DIANE_SHARED_ORIGIN &&
-          <MeetingMonitor key={account.user.uid} request={meetingRequest} onAdded={() => { if (account.enabled) void account.sync() }}/>}
+          <MeetingMonitor key={account.user.uid} owner={account.user.uid} request={meetingRequest} onAdded={() => { if (account.enabled) void account.sync() }}/>}
         {firstRun && !showSettings && (
           <div className="first-use-note">
             <p>{ui("AI assistance is optional.")}</p>

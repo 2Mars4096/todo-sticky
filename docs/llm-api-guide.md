@@ -16,6 +16,8 @@ In Today, accepting meeting follow-ups for the same project and list date create
 
 `/api/plugins/todo/meeting-monitor` uses the authenticated pipedreams account. `POST /todo-reviews/refresh` scans up to five meetings from the saved account cursor and returns the newest review page. `GET /todo-reviews?before=N` pages backward using the returned `before` value. `GET /meetings/{id}/todo-push` returns the current analysis ID, fingerprint, draft indices, suggested wording and source evidence. `POST` to that meeting path uses the existing revision-guarded structured push body and receipt. A review with zero drafts is complete.
 
+Clients clear a single meeting with `POST /todo-reviews/clear {through: <review sequence>, meeting_id}` when every suggestion is added or skipped; there is no per-suggestion dismissal, so a skip stays on the device until its meeting is cleared.
+
 Use the local `sticky-todo-api` command to read and mutate the same Markdown archive as the desktop app. The API does not call an LLM and does not require the app window to be open.
 
 ## Entry Point

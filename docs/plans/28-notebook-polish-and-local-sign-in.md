@@ -27,6 +27,11 @@
 - [x] 7. Indent step grips with their checkboxes at every level, one grip-to-checkbox gap (phone and web/Mac); release APK 3.0.4 (2051).
 - [x] 8. One drag picks place and level at every depth (phone and web/Mac); web/Mac show tier 2 and deeper steps; release APK 3.0.5 (2052).
 - [x] 9. Start top-level grips 12 dp in so a sideways drag clears Android's back swipe; release APK 3.0.6 (2053).
+- [x] 10. Pressing and holding a grip before moving still drags (phone): the grip tooltips no longer open on touch.
+- [x] 11. Meeting follow-ups as one line and a review screen (phone and web/Mac)
+  - [x] 11-1. Phone: a single line above Today's tasks only while suggestions wait; it opens a full-height sheet with each meeting open, Add, Skip with Undo, Add all (40 per request), Skip all, a Transcript link per suggestion; finished meetings clear themselves and the sheet closes.
+  - [x] 11-2. Web/Mac: the same line; a side panel (420 px, full width below 640 px) instead of the sheet. Browser check `tests/check-meeting-followups.cjs` with harness `tests/meeting-followups.tsx`.
+  - [x] 11-3. Strings in nine languages (and corrected “Older reviews” translations, which read as product reviews); release APK 3.0.7 (2054).
 
 ## Decisions
 - Tasks carry no completion time; Finished shows the notebook day. Adding a timestamp would change the sync schema.
@@ -38,6 +43,8 @@
 
 - Tree drag rule (both clients): vertical position picks the gap between visible rows of the day; level = dragged depth + round(sideways travel / 24 px), clamped between the level of the row below the gap and one deeper than the row above, and within depth 12 counting the dragged steps. One deeper than a row makes it that row's first step when its steps show, otherwise its last. Never into its own steps; a drop that changes nothing shows no line. A label names the destination ("Step of “X”" / "Task") and an indented line marks it; one Undo restores the day while it is unchanged.
 - Phone: over its own row the drag changes level in place (left moves out one level per 24 px, right nests under the row above). An only step now has a grip so it can join another group. The drawer edge swipe is off (the menu button opens it) because it took sideways drags from the grips. The old sideways swipe on the row and the Indent/Move out menu stay.
+- The web per-suggestion labels use new keys “Add “{0}” to today” and “Skip “{0}”” because the plugin still uses “Add {0} to today” with a count.
+- Meeting follow-ups: Skip is kept on the device per account (`meeting-skips-<owner>.json` on the phone, localStorage on web/Mac) because the server only clears whole meetings. When every suggestion of a meeting is added or skipped, the client clears that meeting on the server, after the six-second Undo window for a skip. Previews load once per analysis so the line's count excludes suggestions added on another device. The trash icon per meeting and "Clear all suggestions" are replaced by Skip and Skip all. The embedded Shiprite plugin keeps its old list.
 - Web/Mac: dropping onto the middle of a task is replaced by dropping below it and to the right. "Move to another day" is hidden below tier 1 because the native push path for deeper parents is unverified.
 
 ## Notes
