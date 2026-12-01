@@ -4,6 +4,7 @@ import 'package:sticky_todo/app.dart';
 import 'package:sticky_todo/services/persistence.dart';
 import 'package:sticky_todo/state/sticky_store.dart';
 import 'package:sticky_todo/widgets/task_grip.dart';
+import 'package:sticky_todo/widgets/task_tile.dart' show backSwipeClearance;
 
 void main() {
   for (final scale in [1.0, 1.3]) {
@@ -36,6 +37,9 @@ void main() {
       expect(grips, findsNWidgets(4));
       double gripX(int i) => tester.getTopLeft(grips.at(i)).dx;
       double boxX(int i) => tester.getTopLeft(boxes.at(i)).dx;
+      // A top-level grip starts clear of Android's back swipe at the
+      // screen's left edge.
+      expect(gripX(0), greaterThanOrEqualTo(backSwipeClearance));
       // Tasks share one grip column; steps move theirs one level right.
       expect(gripX(3), gripX(0));
       expect(gripX(1), gripX(0) + 20);

@@ -2,7 +2,7 @@
 
 ## 2026-12-01 — Sideways drags at the left edge
 - The drawer's edge swipe (20 dp) took sideways drags from top-level task grips, so neither the grip drag nor the row swipe started. The edge swipe is off; the menu button opens the drawer.
-- Android's system back gesture (25–30 dp on the emulator) still takes a pure sideways start from a top-level grip and leaves the app. Drags that start up or down are fine. Moving the list right would avoid it at the cost of text width; not done.
+- Android's system back gesture (25–30 dp on the emulator) took a pure sideways start from a top-level grip and left the app. Fixed in 3.0.6: top-level grips start 12 dp in (`backSwipeClearance`), so the grip dots sit at about 25–35 dp; the progress ring moved with them.
 - Flutter `DragTarget.onMove` must read the finger from `details.offset` (rows use `pointerDragAnchorStrategy`); a drag object kept on the grip's closure went stale when the tile rebuilt mid-drag and dropped one row too high.
 - Browser checks: `check-task-reorder.cjs` loads `/tests/finish-ui.html`, but Vite's root is `web/`, so it gets the app; `check-task-interactions`, `check-workflow-improvements` and `check-materials-and-promotion` fail at the same points on a clean HEAD; `check-step-capture.cjs` failed once in six runs after an IndexedDB reload. None are in `npm test`. Run browser checks with `locale: 'en-US'`; under the Chinese system locale they time out on English labels.
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-02 — Android 3.0.6 (2053): sideways drags clear the back swipe
+
+- [fix] Phone: top-level task rows start 12 dp further in, so sliding a task sideways from its grip no longer triggers Android's back gesture and leaves the app. The day's progress ring and sync button move with the grips. [Plan 28](plans/28-notebook-polish-and-local-sign-in.md)
+- [infra] ARM64 release APK, original certificate, 16 KB aligned, SHA-256 `270e7d6bcd2ba9e6d09a3abe9867e482511c34dd31c412cd70450612ea3009f4`; copied to the pipedreams folder as `Dockit.apk`. 210 phone tests pass; on the emulator at 360 dp a pure sideways drag from a top-level grip made the task a step of the row above, with its label and Undo, and the app stayed open.
+
 ## 2026-12-01 — Android 3.0.5 (2052): drag to a new place and level
 
 - [change] Phone and web/Mac: drag any task or step by its grip; up and down picks the place across the whole day, sideways picks the level, so a step can join another task, move out to the top, or nest under the row above. A label names the destination and an indented line marks it; one Undo restores it. Never into its own steps, never past 12 levels. [Plan 28](plans/28-notebook-polish-and-local-sign-in.md)

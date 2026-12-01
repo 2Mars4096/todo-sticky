@@ -26,6 +26,7 @@
 - [x] 6. Keep the expanded task's ⋯ (More task actions) on the same line as its other buttons on every phone width; release APK 3.0.3 (2050).
 - [x] 7. Indent step grips with their checkboxes at every level, one grip-to-checkbox gap (phone and web/Mac); release APK 3.0.4 (2051).
 - [x] 8. One drag picks place and level at every depth (phone and web/Mac); web/Mac show tier 2 and deeper steps; release APK 3.0.5 (2052).
+- [x] 9. Start top-level grips 12 dp in so a sideways drag clears Android's back swipe; release APK 3.0.6 (2053).
 
 ## Decisions
 - Tasks carry no completion time; Finished shows the notebook day. Adding a timestamp would change the sync schema.

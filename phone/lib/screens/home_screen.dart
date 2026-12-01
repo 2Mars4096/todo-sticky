@@ -376,7 +376,8 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 8, 0),
+          // Lines the sync button and progress ring up with the task grips.
+          padding: const EdgeInsets.fromLTRB(12 + backSwipeClearance, 0, 8, 0),
           child: Row(
             children: [
               if (widget.syncIndicator != null) widget.syncIndicator!(context),

@@ -526,7 +526,11 @@ class _TaskTileState extends State<TaskTile> {
           type: MaterialType.transparency,
           child: Padding(
             padding: EdgeInsets.only(
-              left: isStep || hasHandle ? 0 : widget.leadingInset,
+              left: isStep
+                  ? 0
+                  : hasHandle
+                  ? backSwipeClearance
+                  : widget.leadingInset,
               right: widget.depth == 0 ? 12 : 0,
             ),
             child: Column(
@@ -1530,6 +1534,10 @@ class _TaskEditorState extends State<TaskEditor> {
 /// actions) never drops onto a line of its own.
 /// How far each step level moves its grip and checkbox right.
 const _stepIndent = 20.0;
+
+/// Space before a top-level grip so a sideways drag starts outside the
+/// Android back-swipe zone at the screen's left edge.
+const backSwipeClearance = 12.0;
 
 class TaskActionRow extends StatelessWidget {
   const TaskActionRow({super.key, required this.inset, required this.children});
