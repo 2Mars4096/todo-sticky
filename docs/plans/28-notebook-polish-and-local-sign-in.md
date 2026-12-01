@@ -32,6 +32,8 @@
   - [x] 11-1. Phone: a single line above Today's tasks only while suggestions wait; it opens a full-height sheet with each meeting open, Add, Skip with Undo, Add all (40 per request), Skip all, a Transcript link per suggestion; finished meetings clear themselves and the sheet closes.
   - [x] 11-2. Web/Mac: the same line; a side panel (420 px, full width below 640 px) instead of the sheet. Browser check `tests/check-meeting-followups.cjs` with harness `tests/meeting-followups.tsx`.
   - [x] 11-3. Strings in nine languages (and corrected “Older reviews” translations, which read as product reviews); release APK 3.0.7 (2054).
+  - [x] 11-4. Web deployed 2 December: Hosting `a38dea3c569e88b9` (was `ab7544c110b79fe0`).
+  - [ ] 11-5. Mac app: `npm run build` stopped before compiling because `security find-generic-password` could not find `com.todo-sticky.local-signing.keychain` in the login keychain from the agent shell. Installed `/Applications/Dockit.app` is still 2.1.22.
 
 ## Decisions
 - Tasks carry no completion time; Finished shows the notebook day. Adding a timestamp would change the sync schema.
