@@ -34,6 +34,12 @@
   - [x] 11-3. Strings in nine languages (and corrected “Older reviews” translations, which read as product reviews); release APK 3.0.7 (2054).
   - [x] 11-4. Web deployed 2 December: Hosting `a38dea3c569e88b9` (was `ab7544c110b79fe0`).
   - [ ] 11-5. Mac app: `npm run build` stopped before compiling because `security find-generic-password` could not find `com.todo-sticky.local-signing.keychain` in the login keychain from the agent shell. Installed `/Applications/Dockit.app` is still 2.1.22.
+- [ ] 12. Meeting follow-ups from a saved copy (phone and web/Mac)
+  - [x] 12-1. Each client saves the list, suggestions, skips and waiting changes per account (phone `meeting-followups-<owner>.json`, web localStorage `dockit.meeting-followups.v1.<owner>`; 3.0.7 skips move in). The line and review screen open from it at once and offline.
+  - [x] 12-2. Add, Skip, a finished meeting and Skip all apply locally first and are sent in order; retryable failures (offline, 401, 408, 429, 5xx, account reconnecting) wait for the next sync, refusals undo the change and show why. Rows waiting to reach the server say "Waiting to add".
+  - [x] 12-3. A sync (start, every minute, on resume/visibility and on `online` on web) sends waiting changes, refreshes the list and refetches only missing suggestions or ones older than 10 minutes. Sign-out deletes the saved copy for that account.
+  - [x] 12-4. Release APK 3.0.8 (2055).
+  - [ ] 12-5. Deploy the web build (blocked on 2 December pending the owner's approval for this change).
 
 ## Decisions
 - Tasks carry no completion time; Finished shows the notebook day. Adding a timestamp would change the sync schema.
@@ -46,6 +52,7 @@
 - Tree drag rule (both clients): vertical position picks the gap between visible rows of the day; level = dragged depth + round(sideways travel / 24 px), clamped between the level of the row below the gap and one deeper than the row above, and within depth 12 counting the dragged steps. One deeper than a row makes it that row's first step when its steps show, otherwise its last. Never into its own steps; a drop that changes nothing shows no line. A label names the destination ("Step of “X”" / "Task") and an indented line marks it; one Undo restores the day while it is unchanged.
 - Phone: over its own row the drag changes level in place (left moves out one level per 24 px, right nests under the row above). An only step now has a grip so it can join another group. The drawer edge swipe is off (the menu button opens it) because it took sideways drags from the grips. The old sideways swipe on the row and the Indent/Move out menu stay.
 - The web per-suggestion labels use new keys “Add “{0}” to today” and “Skip “{0}”” because the plugin still uses “Add {0} to today” with a count.
+- Saved follow-ups (both clients): the review screen never waits for the network when a copy exists. Phone clears a finished meeting locally at once and queues the clear after any of its adds; if an add is refused, the queued clear is dropped and the next refresh brings the meeting back. Web keeps such a meeting until its adds are confirmed. Either way the server receives adds before the clear.
 - Meeting follow-ups: Skip is kept on the device per account (`meeting-skips-<owner>.json` on the phone, localStorage on web/Mac) because the server only clears whole meetings. When every suggestion of a meeting is added or skipped, the client clears that meeting on the server, after the six-second Undo window for a skip. Previews load once per analysis so the line's count excludes suggestions added on another device. The trash icon per meeting and "Clear all suggestions" are replaced by Skip and Skip all. The embedded Shiprite plugin keeps its old list.
 - Web/Mac: dropping onto the middle of a task is replaced by dropping below it and to the right. "Move to another day" is hidden below tier 1 because the native push path for deeper parents is unverified.
 

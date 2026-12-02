@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import '../app.dart' show amber, errorText, ink, mutedInk;
 import '../interface_locale.dart';
 import '../models/models.dart';
+import '../services/cloud_sync.dart' show CloudFailure;
 import 'mynit_citation.dart';
 import 'task_tile.dart' show backSwipeClearance;
 
@@ -17,60 +18,68 @@ typedef MeetingRequest = Future<Map<String, dynamic>> Function(
   Map<String, dynamic>? body,
 ]);
 
-/// Suggestions skipped on this device, per account. The server only clears
-/// whole meetings, so single skips stay local until their meeting is done.
-abstract class MeetingSkipStore {
-  Future<Map<String, List<int>>> read();
-  Future<void> write(Map<String, List<int>> skips);
+/// The follow-ups this device last saw for one account, with skips and the
+/// changes still waiting to reach the server.
+abstract class MeetingFollowupStore {
+  Future<Map<String, dynamic>?> read();
+  Future<void> write(Map<String, dynamic> snapshot);
 }
 
-class MemoryMeetingSkipStore implements MeetingSkipStore {
-  Map<String, List<int>> value = {};
+class MemoryMeetingFollowupStore implements MeetingFollowupStore {
+  Map<String, dynamic>? value;
   @override
-  Future<Map<String, List<int>>> read() async => {
-    for (final e in value.entries) e.key: [...e.value],
-  };
+  Future<Map<String, dynamic>?> read() async =>
+      value == null ? null : object(jsonDecode(jsonEncode(value)));
   @override
-  Future<void> write(Map<String, List<int>> skips) async => value = {
-    for (final e in skips.entries) e.key: [...e.value],
-  };
+  Future<void> write(Map<String, dynamic> snapshot) async =>
+      value = object(jsonDecode(jsonEncode(snapshot)));
 }
 
-class FileMeetingSkipStore implements MeetingSkipStore {
-  FileMeetingSkipStore(this.owner);
+class FileMeetingFollowupStore implements MeetingFollowupStore {
+  FileMeetingFollowupStore(this.owner);
   final String owner;
 
-  Future<File> get _file async {
+  static Future<List<File>> _files(String owner) async {
     final dir = await getApplicationSupportDirectory();
     final name = base64Url.encode(utf8.encode(owner)).replaceAll('=', '');
-    return File('${dir.path}/meeting-skips-$name.json');
+    return [
+      File('${dir.path}/meeting-followups-$name.json'),
+      // Skips saved by 3.0.7, read once and then replaced.
+      File('${dir.path}/meeting-skips-$name.json'),
+    ];
   }
 
-  @override
-  Future<Map<String, List<int>>> read() async {
+  /// Removes everything saved for [owner]; used on sign-out.
+  static Future<void> forget(String owner) async {
     try {
-      final file = await _file;
-      if (!await file.exists()) return {};
-      final value = jsonDecode(await file.readAsString());
-      if (value is! Map) return {};
-      return {
-        for (final e in value.entries)
-          if (e.value is List) '${e.key}': List<int>.from(e.value as List),
-      };
-    } catch (_) {
-      return {};
-    }
-  }
-
-  @override
-  Future<void> write(Map<String, List<int>> skips) async {
-    try {
-      final file = await _file;
-      if (skips.isEmpty) {
+      for (final file in await _files(owner)) {
         if (await file.exists()) await file.delete();
-      } else {
-        await file.writeAsString(jsonEncode(skips));
       }
+    } catch (_) {}
+  }
+
+  @override
+  Future<Map<String, dynamic>?> read() async {
+    try {
+      final [file, legacy] = await _files(owner);
+      if (await file.exists()) {
+        return object(jsonDecode(await file.readAsString()));
+      }
+      if (await legacy.exists()) {
+        return {'skipped': jsonDecode(await legacy.readAsString())};
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  @override
+  Future<void> write(Map<String, dynamic> snapshot) async {
+    try {
+      final [file, legacy] = await _files(owner);
+      final temp = File('${file.path}.tmp');
+      await temp.writeAsString(jsonEncode(snapshot));
+      await temp.rename(file.path);
+      if (await legacy.exists()) await legacy.delete();
     } catch (_) {}
   }
 }
@@ -82,36 +91,85 @@ String followupCount(BuildContext context, int suggestions, int meetings) =>
     ? tr(context, "{0} follow-ups from 1 meeting", [suggestions])
     : tr(context, "{0} follow-ups from {1} meetings", [suggestions, meetings]);
 
+/// The server refused a change; it will not succeed by retrying.
+class _Refused implements Exception {
+  _Refused(this.message);
+  final String message;
+  @override
+  String toString() => message;
+}
+
+bool _retryable(Object e) {
+  if (e is _Refused) return false;
+  if (e is CloudFailure) {
+    return e.status == 0 ||
+        e.status == 401 ||
+        e.status == 408 ||
+        e.status == 429 ||
+        e.status >= 500 ||
+        e.status < 400;
+  }
+  // Offline, timeouts and an account that is still reconnecting.
+  return true;
+}
+
 /// Reviewed meetings, their suggestions, and what this device has done with
-/// them. Shared by the Today line and the review sheet.
+/// them. It starts from the saved copy, applies every change there first and
+/// sends the changes in order when the server can be reached.
 class _Followups extends ChangeNotifier {
   _Followups(this.request, this.onAdded, this.store);
 
+  static const fresh = Duration(minutes: 10);
+
   final MeetingRequest request;
   final VoidCallback onAdded;
-  final MeetingSkipStore store;
+  final MeetingFollowupStore store;
 
   List<Map<String, dynamic>> reviews = [];
   int? head, before;
   int depth = 1;
-  bool loading = false, loaded = false;
+
+  /// Whether there is anything to show: a saved copy or a first answer.
+  bool loaded = false;
+  bool syncing = false, loadingOlder = false;
   String? error;
   final previews = <String, Map<String, dynamic>>{};
   final previewErrors = <String, String>{};
   final reviewErrors = <String, String>{};
   final skipped = <String, Set<int>>{};
-  final busy = <String>{};
-  final _requestIds = <String, String>{};
+  List<Map<String, dynamic>> pending = [];
   final _fetching = <String>{};
   final _clearTimers = <String, Timer>{};
   ({String key, int index})? lastSkip;
   Timer? _undoTimer;
-  bool _closed = false;
+  bool _closed = false, _again = false;
+  Future<void> _saving = Future.value();
 
   static String keyOf(Map r) => '${r['meeting_id']}/${r['analysis_id']}';
+  static String _path(Object? meeting) =>
+      'meetings/${Uri.encodeComponent(meeting as String)}/todo-push';
 
   void _changed() {
     if (!_closed) notifyListeners();
+  }
+
+  void _save() {
+    final snapshot = {
+      'v': 1,
+      'head': head,
+      'before': before,
+      'depth': depth,
+      'reviews': reviews,
+      'previews': previews,
+      'skipped': {
+        for (final e in skipped.entries)
+          if (e.value.isNotEmpty) e.key: e.value.toList()..sort(),
+      },
+      'pending': pending,
+      'savedAt': DateTime.now().toUtc().toIso8601String(),
+    };
+    final copy = object(jsonDecode(jsonEncode(snapshot)));
+    _saving = _saving.then((_) => store.write(copy));
   }
 
   List<dynamic> actionsOf(Map r) =>
@@ -125,9 +183,18 @@ class _Followups extends ChangeNotifier {
     return all.where((i) => i >= 0 && i < actions.length).toList();
   }
 
+  /// Indices added on this device that the server has not confirmed yet.
+  Set<int> waitingToAdd(Map r) => {
+    for (final op in pending)
+      if (op['kind'] == 'add' && op['key'] == keyOf(r))
+        for (final a in (op['body'] as Map)['actions'] as List)
+          (a as Map)['index'] as int,
+  };
+
   bool pushed(Map r, int i) {
     final actions = actionsOf(r);
-    return i < actions.length && actions[i]['pushed'] == true;
+    return (i < actions.length && actions[i]['pushed'] == true) ||
+        waitingToAdd(r).contains(i);
   }
 
   List<int> waiting(Map r) =>
@@ -146,17 +213,116 @@ class _Followups extends ChangeNotifier {
   Future<void> start() async {
     final saved = await store.read();
     if (_closed) return;
-    for (final e in saved.entries) {
-      skipped[e.key] = e.value.toSet();
+    if (saved != null) {
+      head = saved['head'] as int?;
+      before = saved['before'] as int?;
+      depth = saved['depth'] as int? ?? 1;
+      reviews = [
+        for (final r in saved['reviews'] as List? ?? const []) object(r),
+      ];
+      for (final e in object(saved['previews'] ?? {}).entries) {
+        previews[e.key] = object(e.value);
+      }
+      for (final e in object(saved['skipped'] ?? {}).entries) {
+        if (e.value is List) skipped[e.key] = Set<int>.from(e.value as List);
+      }
+      pending = [
+        for (final op in saved['pending'] as List? ?? const []) object(op),
+      ];
+      loaded = saved['savedAt'] != null;
+      _changed();
     }
-    await load();
+    await sync();
   }
 
-  Future<void> load({bool older = false}) async {
-    if (loading || (older && before == null)) return;
-    loading = true;
-    error = null;
-    _changed();
+  /// Sends waiting changes, then refreshes the list and any stale
+  /// suggestions. What is on screen stays until newer data arrives.
+  Future<void> sync() async {
+    if (syncing) {
+      _again = true;
+      return;
+    }
+    syncing = true;
+    try {
+      do {
+        _again = false;
+        await _flush();
+        await _refresh();
+      } while (_again && !_closed);
+    } finally {
+      syncing = false;
+      _changed();
+    }
+    unawaited(revalidate());
+  }
+
+  Future<void> _flush() async {
+    while (pending.isNotEmpty && !_closed) {
+      final op = pending.first;
+      try {
+        await _send(op);
+      } catch (e) {
+        if (_retryable(e)) return;
+        _refused(op, e);
+      }
+      if (_closed) return;
+      pending.remove(op);
+      _save();
+      _changed();
+    }
+  }
+
+  Future<void> _send(Map<String, dynamic> op) async {
+    switch (op['kind']) {
+      case 'add':
+        final body = object(op['body']);
+        final receipt = await request(_path(op['meeting_id']), body);
+        final records = receipt['records'];
+        if (receipt['source_revision'] != body['transcript_revision'] ||
+            records is! List ||
+            !records.whereType<Map>().any(
+              (row) =>
+                  row['record_type'] == 'task' &&
+                  row['record_id'] is String &&
+                  RegExp(r'^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$')
+                      .hasMatch(row['record_id']),
+            )) {
+          throw _Refused(
+            ui("Dockit did not confirm these tasks. Reload or retry."),
+          );
+        }
+        final actions = previews[op['key']]?['actions'] as List?;
+        for (final a in body['actions'] as List) {
+          final i = (a as Map)['index'] as int;
+          if (actions != null && i < actions.length) {
+            (actions[i] as Map)['pushed'] = true;
+          }
+        }
+        onAdded();
+      case 'clear':
+        await request('todo-reviews/clear', {
+          'through': op['through'],
+          'meeting_id': op['meeting_id'],
+        });
+      case 'clearAll':
+        await request('todo-reviews/clear', {'through': op['through']});
+    }
+  }
+
+  /// Undoes a change the server refused, so the screen matches it again.
+  void _refused(Map<String, dynamic> op, Object e) {
+    final key = op['key'] as String?;
+    if (op['kind'] == 'add' && key != null) {
+      // The meeting was finished only because of this add.
+      pending.removeWhere((o) => o['kind'] == 'clear' && o['key'] == key);
+      reviewErrors[key] = errorText(e);
+      previews[key]?.remove('fetchedAt');
+    } else if (key != null && !(e is CloudFailure && e.status == 409)) {
+      reviewErrors[key] = errorText(e);
+    }
+  }
+
+  Future<void> _refresh({bool older = false}) async {
     try {
       final rows = older ? [...reviews] : <Map<String, dynamic>>[];
       var cursor = older ? before : null;
@@ -181,31 +347,67 @@ class _Followups extends ChangeNotifier {
         cursor = packet['before'] as int?;
         pages++;
       } while (cursor != null && pages < target);
-      reviews = rows;
+      // Changes still on their way to the server stay applied.
+      final clearing = {
+        for (final op in pending)
+          if (op['kind'] == 'clear') op['key'],
+      };
+      final allThrough = pending
+          .where((op) => op['kind'] == 'clearAll')
+          .fold<int>(
+            0,
+            (n, op) => (op['through'] as int) > n ? op['through'] : n,
+          );
+      reviews = rows
+          .where((r) => !clearing.contains(keyOf(r)))
+          .where((r) => (r['sequence'] as int? ?? 1 << 30) > allThrough)
+          .toList();
       head = newest;
       before = cursor;
       depth = pages;
       loaded = true;
+      error = null;
       final keys = reviews.map(keyOf).toSet();
       previews.removeWhere((k, _) => !keys.contains(k));
+      skipped.removeWhere((k, _) => !keys.contains(k));
+      _save();
     } catch (e) {
-      error = errorText(e);
-    } finally {
-      loading = false;
-      _changed();
+      // With a saved copy on screen, a failed refresh stays quiet.
+      if (!loaded) error = errorText(e);
     }
-    unawaited(_fetchPreviews());
+    _changed();
   }
 
-  Future<void> _fetchPreviews() async {
-    final missing = reviews
-        .where((r) => !previews.containsKey(keyOf(r)))
+  Future<void> loadOlder() async {
+    if (loadingOlder || before == null) return;
+    loadingOlder = true;
+    _changed();
+    try {
+      await _refresh(older: true);
+    } finally {
+      loadingOlder = false;
+      _changed();
+    }
+    unawaited(revalidate());
+  }
+
+  bool _stale(Map r) {
+    final at = DateTime.tryParse(
+      previews[keyOf(r)]?['fetchedAt']?.toString() ?? '',
+    );
+    return at == null || DateTime.now().difference(at) > fresh;
+  }
+
+  /// Fetches missing suggestions and refreshes stale ones in the background.
+  Future<void> revalidate() async {
+    final due = reviews
+        .where(_stale)
         .where((r) => !_fetching.contains(keyOf(r)))
         .toList();
     var next = 0;
     Future<void> worker() async {
-      while (next < missing.length && !_closed) {
-        await fetch(missing[next++]);
+      while (next < due.length && !_closed) {
+        await fetch(due[next++]);
       }
     }
 
@@ -219,17 +421,18 @@ class _Followups extends ChangeNotifier {
     previewErrors.remove(key);
     _changed();
     try {
-      final value = await request(
-        'meetings/${Uri.encodeComponent(r['meeting_id'] as String)}/todo-push',
-      );
+      final value = await request(_path(r['meeting_id']));
       if (_closed) return;
       if (value['analysis_id'] != r['analysis_id']) {
         throw StateError(ui("The meeting analysis changed. Refresh the list."));
       }
+      value['fetchedAt'] = DateTime.now().toUtc().toIso8601String();
       previews[key] = value;
+      _save();
       _settle(r, after: Duration.zero);
     } catch (e) {
-      previewErrors[key] = errorText(e);
+      // A saved copy stays usable when it cannot be refreshed.
+      if (!previews.containsKey(key)) previewErrors[key] = errorText(e);
     } finally {
       _fetching.remove(key);
       _changed();
@@ -238,23 +441,22 @@ class _Followups extends ChangeNotifier {
 
   bool fetching(Map r) => _fetching.contains(keyOf(r));
 
-  Future<void> add(Map<String, dynamic> r, List<int> indices) async {
+  void add(Map<String, dynamic> r, List<int> indices) {
     final key = keyOf(r);
     final data = previews[key];
-    if (data == null || busy.contains(key) || indices.isEmpty) return;
-    busy.add(key);
+    if (data == null || indices.isEmpty) return;
     reviewErrors.remove(key);
-    _changed();
-    final path =
-        'meetings/${Uri.encodeComponent(r['meeting_id'] as String)}/todo-push';
-    try {
-      final actions = data['actions'] as List;
-      for (var start = 0; start < indices.length; start += 40) {
-        final chunk = indices.sublist(
-          start,
-          (start + 40).clamp(0, indices.length),
-        );
-        final body = {
+    final actions = data['actions'] as List;
+    for (var start = 0; start < indices.length; start += 40) {
+      final chunk = indices.sublist(
+        start,
+        (start + 40).clamp(0, indices.length),
+      );
+      pending.add({
+        'kind': 'add',
+        'key': key,
+        'meeting_id': r['meeting_id'],
+        'body': {
           'kind': 'tasks',
           'task_date': dateKey(DateTime.now()),
           'transcript_revision': data['transcript_revision'],
@@ -271,35 +473,13 @@ class _Followups extends ChangeNotifier {
                     : null,
               },
           ],
-        };
-        final requestId = _requestIds.putIfAbsent(jsonEncode(body), newId);
-        final receipt = await request(path, {...body, 'request_id': requestId});
-        final records = receipt['records'];
-        if (receipt['source_revision'] != data['transcript_revision'] ||
-            records is! List ||
-            !records.whereType<Map>().any(
-              (row) =>
-                  row['record_type'] == 'task' &&
-                  row['record_id'] is String &&
-                  RegExp(r'^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$')
-                      .hasMatch(row['record_id']),
-            )) {
-          throw StateError(
-            ui("Dockit did not confirm these tasks. Reload or retry."),
-          );
-        }
-        for (final i in chunk) {
-          actions[i]['pushed'] = true;
-        }
-        _changed();
-      }
-      onAdded();
-    } catch (e) {
-      reviewErrors[key] = errorText(e);
-    } finally {
-      busy.remove(key);
-      _changed();
+          'request_id': newId(),
+        },
+      });
     }
+    _save();
+    _changed();
+    unawaited(sync());
     // Leave the check marks in view briefly before the meeting goes.
     _settle(r, after: const Duration(milliseconds: 1200));
   }
@@ -313,7 +493,7 @@ class _Followups extends ChangeNotifier {
       lastSkip = null;
       _changed();
     });
-    unawaited(_saveSkips());
+    _save();
     _changed();
     // A finished meeting waits out the Undo window before it is cleared.
     _settle(r, after: const Duration(seconds: 6));
@@ -327,16 +507,11 @@ class _Followups extends ChangeNotifier {
     _clearTimers.remove(last.key)?.cancel();
     lastSkip = null;
     _undoTimer?.cancel();
-    unawaited(_saveSkips());
+    _save();
     _changed();
   }
 
-  Future<void> _saveSkips() => store.write({
-    for (final e in skipped.entries)
-      if (e.value.isNotEmpty) e.key: e.value.toList()..sort(),
-  });
-
-  /// Clears a meeting on the server once nothing of it is waiting.
+  /// Clears a meeting once nothing of it is waiting.
   void _settle(Map<String, dynamic> r, {required Duration after}) {
     final key = keyOf(r);
     if (!previews.containsKey(key) || waiting(r).isNotEmpty) return;
@@ -344,60 +519,46 @@ class _Followups extends ChangeNotifier {
     _clearTimers.remove(key)?.cancel();
     _clearTimers[key] = Timer(after, () {
       _clearTimers.remove(key);
-      if (!_closed && waiting(r).isEmpty) unawaited(clear(r));
+      if (_closed || waiting(r).isNotEmpty) return;
+      if (!reviews.any((row) => keyOf(row) == key)) return;
+      clear(r);
     });
   }
 
-  Future<void> clear(Map<String, dynamic> r) async {
+  void clear(Map<String, dynamic> r) {
     final key = keyOf(r);
-    if (busy.contains(key)) return;
-    busy.add(key);
     reviewErrors.remove(key);
+    reviews.removeWhere((row) => keyOf(row) == key);
+    previews.remove(key);
+    skipped.remove(key);
+    if (lastSkip?.key == key) lastSkip = null;
+    pending.add({
+      'kind': 'clear',
+      'key': key,
+      'meeting_id': r['meeting_id'],
+      'through': r['sequence'],
+    });
+    _save();
     _changed();
-    try {
-      await request('todo-reviews/clear', {
-        'through': r['sequence'],
-        'meeting_id': r['meeting_id'],
-      });
-      if (_closed) return;
-      reviews.removeWhere((row) => keyOf(row) == key);
-      previews.remove(key);
-      if (skipped.remove(key) != null) unawaited(_saveSkips());
-      if (lastSkip?.key == key) lastSkip = null;
-    } catch (e) {
-      reviewErrors[key] = errorText(e);
-    } finally {
-      busy.remove(key);
-      _changed();
-    }
+    unawaited(sync());
   }
 
-  Future<bool> skipAll() async {
+  void skipAll() {
     final through = head;
-    if (through == null || loading) return false;
-    loading = true;
-    error = null;
-    _changed();
-    try {
-      await request('todo-reviews/clear', {'through': through});
-      if (_closed) return true;
-      reviews = reviews.where((r) => (r['sequence'] as int) > through).toList();
-      before = null;
-      skipped.clear();
-      lastSkip = null;
-      for (final timer in _clearTimers.values) {
-        timer.cancel();
-      }
-      _clearTimers.clear();
-      unawaited(_saveSkips());
-      return true;
-    } catch (e) {
-      error = errorText(e);
-      return false;
-    } finally {
-      loading = false;
-      _changed();
+    if (through == null) return;
+    reviews = reviews.where((r) => (r['sequence'] as int) > through).toList();
+    before = null;
+    skipped.clear();
+    previews.removeWhere((k, _) => !reviews.any((r) => keyOf(r) == k));
+    lastSkip = null;
+    for (final timer in _clearTimers.values) {
+      timer.cancel();
     }
+    _clearTimers.clear();
+    pending.add({'kind': 'clearAll', 'through': through});
+    _save();
+    _changed();
+    unawaited(sync());
   }
 
   @override
@@ -416,12 +577,12 @@ class _Followups extends ChangeNotifier {
 class MeetingFollowups extends StatefulWidget {
   final MeetingRequest request;
   final VoidCallback onAdded;
-  final MeetingSkipStore? skips;
+  final MeetingFollowupStore? saved;
   const MeetingFollowups({
     super.key,
     required this.request,
     required this.onAdded,
-    this.skips,
+    this.saved,
   });
   @override
   State<MeetingFollowups> createState() => _MeetingFollowupsState();
@@ -431,6 +592,7 @@ class _MeetingFollowupsState extends State<MeetingFollowups>
     with WidgetsBindingObserver {
   late final _Followups model;
   Timer? timer;
+  Route<dynamic>? _sheet;
 
   @override
   void initState() {
@@ -438,41 +600,54 @@ class _MeetingFollowupsState extends State<MeetingFollowups>
     model = _Followups(
       (path, [body]) => widget.request(path, body),
       () => widget.onAdded(),
-      widget.skips ?? MemoryMeetingSkipStore(),
+      widget.saved ?? MemoryMeetingFollowupStore(),
     );
     WidgetsBinding.instance.addObserver(this);
     model.start();
     timer = Timer.periodic(const Duration(minutes: 1), (_) {
       if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
-        model.load();
+        model.sync();
       }
     });
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) model.load();
+    if (state == AppLifecycleState.resumed) model.sync();
   }
 
   @override
   void dispose() {
     timer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
-    model.dispose();
+    // An open review sheet leaves with the line that owns its data.
+    final sheet = _sheet;
+    if (sheet != null && sheet.isActive) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (sheet.isActive) sheet.navigator?.removeRoute(sheet);
+        model.dispose();
+      });
+    } else {
+      model.dispose();
+    }
     super.dispose();
   }
 
-  Future<void> open() => showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    showDragHandle: true,
-    backgroundColor: Theme.of(context).colorScheme.surface,
-    builder: (_) => FractionallySizedBox(
-      heightFactor: .92,
-      child: _ReviewSheet(model: model),
-    ),
-  );
+  Future<void> open() {
+    // Shows the saved copy at once and refreshes stale meetings behind it.
+    unawaited(model.revalidate());
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      builder: (_) => FractionallySizedBox(
+        heightFactor: .92,
+        child: _ReviewSheet(model: model, onRoute: (route) => _sheet = route),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -527,8 +702,9 @@ class _MeetingFollowupsState extends State<MeetingFollowups>
 }
 
 class _ReviewSheet extends StatefulWidget {
-  const _ReviewSheet({required this.model});
+  const _ReviewSheet({required this.model, required this.onRoute});
   final _Followups model;
+  final void Function(Route<dynamic>? route) onRoute;
   @override
   State<_ReviewSheet> createState() => _ReviewSheetState();
 }
@@ -545,6 +721,12 @@ class _ReviewSheetState extends State<_ReviewSheet> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    widget.onRoute(ModalRoute.of(context));
+  }
+
+  @override
   void dispose() {
     model.removeListener(_closeWhenDone);
     super.dispose();
@@ -556,7 +738,7 @@ class _ReviewSheetState extends State<_ReviewSheet> {
       _hadWork = true;
       return;
     }
-    if (_hadWork && !model.loading && mounted && !_closing) {
+    if (_hadWork && mounted && !_closing) {
       _closing = true;
       Navigator.of(context).pop();
     }
@@ -582,7 +764,7 @@ class _ReviewSheetState extends State<_ReviewSheet> {
         ],
       ),
     );
-    if (ok == true) await model.skipAll();
+    if (ok == true) model.skipAll();
   }
 
   @override
@@ -621,7 +803,7 @@ class _ReviewSheetState extends State<_ReviewSheet> {
                 ),
                 if (model.head != null && shown.isNotEmpty)
                   TextButton(
-                    onPressed: model.loading ? null : _skipAll,
+                    onPressed: _skipAll,
                     child: Text(tr(context, "Skip all")),
                   ),
                 IconButton(
@@ -632,7 +814,8 @@ class _ReviewSheetState extends State<_ReviewSheet> {
               ],
             ),
           ),
-          if (model.loading) const LinearProgressIndicator(minHeight: 2),
+          if (!model.loaded && model.syncing)
+            const LinearProgressIndicator(minHeight: 2),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 4, 12, 24),
@@ -641,7 +824,7 @@ class _ReviewSheetState extends State<_ReviewSheet> {
                   _ErrorLine(
                     text: model.error!,
                     action: tr(context, "Retry"),
-                    onPressed: () => model.load(),
+                    onPressed: () => model.sync(),
                   ),
                 if (!model.loaded && model.error == null)
                   Padding(
@@ -661,11 +844,9 @@ class _ReviewSheetState extends State<_ReviewSheet> {
                   Align(
                     alignment: Alignment.centerLeft,
                     child: TextButton(
-                      onPressed: model.loading
-                          ? null
-                          : () => model.load(older: true),
+                      onPressed: model.loadingOlder ? null : model.loadOlder,
                       child: Text(
-                        model.loading
+                        model.loadingOlder
                             ? tr(context, "Loading older reviews…")
                             : tr(context, "Older reviews"),
                       ),
@@ -779,7 +960,6 @@ class _MeetingGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final key = _Followups.keyOf(review);
-    final busy = model.busy.contains(key);
     final waiting = model.waiting(review);
     final stamp = DateTime.tryParse(review['reviewed_at']?.toString() ?? '');
     final actions = model.actionsOf(review);
@@ -815,7 +995,7 @@ class _MeetingGroup extends StatelessWidget {
               ),
               if (waiting.length >= 2)
                 TextButton(
-                  onPressed: busy ? null : () => model.add(review, waiting),
+                  onPressed: () => model.add(review, waiting),
                   child: Text(tr(context, "Add all")),
                 ),
             ],
@@ -832,18 +1012,13 @@ class _MeetingGroup extends StatelessWidget {
               onPressed: () => model.fetch(review),
             ),
           if (model.reviewErrors[key] case final error?)
-            _ErrorLine(
-              text: error,
-              // A failed add is retried with its own button.
-              action: waiting.isEmpty ? tr(context, "Retry") : null,
-              onPressed: busy ? null : () => model.clear(review),
-            ),
+            _ErrorLine(text: error, action: null, onPressed: null),
           for (final i in model.indicesOf(review))
             if (!skipped.contains(i) && i < actions.length)
               _Suggestion(
                 action: actions[i] as Map,
                 added: model.pushed(review, i),
-                busy: busy,
+                waitingToAdd: model.waitingToAdd(review).contains(i),
                 onAdd: () => model.add(review, [i]),
                 onSkip: () => model.skip(review, i),
                 onTranscript: () => _transcript(context, actions[i] as Map),
@@ -858,13 +1033,13 @@ class _Suggestion extends StatelessWidget {
   const _Suggestion({
     required this.action,
     required this.added,
-    required this.busy,
+    required this.waitingToAdd,
     required this.onAdd,
     required this.onSkip,
     required this.onTranscript,
   });
   final Map action;
-  final bool added, busy;
+  final bool added, waitingToAdd;
   final VoidCallback onAdd, onSkip, onTranscript;
 
   @override
@@ -908,7 +1083,9 @@ class _Suggestion extends StatelessWidget {
                   ),
                   if (added)
                     Text(
-                      tr(context, "Added to your Dockit notebook"),
+                      waitingToAdd
+                          ? tr(context, "Waiting to add")
+                          : tr(context, "Added to your Dockit notebook"),
                       style: const TextStyle(fontSize: 13, color: mutedInk),
                     )
                   else if (meta.isNotEmpty || hasEvidence)
@@ -963,12 +1140,12 @@ class _Suggestion extends StatelessWidget {
           if (!added) ...[
             IconButton(
               tooltip: tr(context, "Skip"),
-              onPressed: busy ? null : onSkip,
+              onPressed: onSkip,
               icon: const Icon(Icons.close, color: mutedInk),
             ),
             IconButton.filledTonal(
               tooltip: tr(context, "Add to today"),
-              onPressed: busy ? null : onAdd,
+              onPressed: onAdd,
               icon: const Icon(Icons.add),
             ),
           ],

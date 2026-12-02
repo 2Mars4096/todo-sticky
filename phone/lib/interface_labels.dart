@@ -1278,6 +1278,7 @@ const interfaceRows = <String, List<String>>{
   "Waiting for sign-in…": ["等待登录…", "等待登入…", "等緊登入…", "ログインを待っています…", "로그인 대기 중…", "En attente de connexion…", "Anmeldung wird abgewartet…", "Esperando el inicio de sesión…", "Aguardando o login…"],
   "Waiting for the task archive to become available.": ["等待任务归档文件可用。", "等待任務存檔可用。", "等待任務檔案變得可用。", "タスクアーカイブが利用可能になるのを待っています。", "작업 아카이브가 사용 가능해질 때까지 기다리고 있습니다.", "Attendez que l’archive de la tâche soit disponible.", "Warten auf die Verfügbarkeit der Aufgabenarchivierung.", "Esperando a que la archiva de la tarea esté disponible.", "Esperando que a arquivação da tarefa fique disponível."],
   "Waiting for this step · {0}s": ["正在等待此步骤 · {0}s。", "正在等待此步驟中的 {0}。", "等待此步驟 · {0}s 的處理。", "このステップ・{0}sの待機中。", "이 단계 · {0}을 기다리고 있습니다.", "Attendez que ce pas · {0}s", "Warten auf diesen Schritt · {0}s", "Esperando que se complete este paso · {0}s", "Aguardando este passo · {0}s"],
+  "Waiting to add": ["等待添加", "等待加入", "等緊加入", "追加待ち", "추가 대기 중", "En attente d’ajout", "Wartet auf Hinzufügen", "Pendiente de añadir", "Aguardando para adicionar"],
   "Waiting to sync": ["正在同步中。", "正在等待同步。", "正在同步中。", "同期の待機中。", "동기화를 기다리고 있습니다.", "Attendez la mise à jour", "Warten auf die Synchronisierung", "Esperando a sincronizar", "Aguardando sincronização"],
   "Week": ["周", "週", "週", "週", "주", "Semaine", "Woche", "Semana", "Semana"],
   "Weekdays": ["工作日", "工作日", "平日", "平日", "평일", "Jours de la semaine", "Wochentage", "Días de la semana", "Dias da semana"],

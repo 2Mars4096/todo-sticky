@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-02 — Android 3.0.8 (2055) and web/Mac: meeting follow-ups from a saved copy
+
+- [change] Phone and web/Mac keep the last meeting follow-ups on the device per account, so the line and review screen open at once and offline. Adding, skipping, finishing a meeting and Skip all happen locally first and are sent in order in the background; a suggestion still on its way shows “Waiting to add”. Suggestions are fetched again only when missing or older than 10 minutes. Signing out deletes the saved copy. [Plan 28](plans/28-notebook-polish-and-local-sign-in.md)
+- [fix] Phone: a review sheet left open when its account changes now closes instead of keeping stale data.
+- [infra] ARM64 release APK, original certificate, 16 KB aligned, SHA-256 `5e7d29d90358e1b12aad2aa6aaba2dbe8f6228796117eebce4a8e7e888c70f10`; copied to the pipedreams folder as `Dockit.apk`. 221 phone tests (11 for follow-ups, including offline start, queued add sent once, refused add undone, offline clear sent later, fresh/stale refetch), 35 Node suites and the 19-section meeting browser check pass; the APK launched on the emulator with no errors. The web build is not deployed.
+
 ## 2026-12-02 — Web notebook deployed
 
 - [infra] Published the web notebook at `https://dockit.pipedreams.work/app/` from `02d6508` (`STICKY_WEB_BASE=/app/ STICKY_SHARED_CUTOVER=1 VITE_SYNC_SERVER_URL=https://dear-diane-202610-api.web.app`, landing page copied from live). Hosting version `a38dea3c569e88b9` (release `1796168406037000`), was `ab7544c110b79fe0` from 26 November; roll back by releasing that version. It carries everything since then: one-step pipedreams sign-in, saved account first, nesting at every level with the tree drag, the Finished list, checklist copy, diagrams and the meeting follow-ups line and panel. Live `/app/` matches the build, its scripts and styles load, the landing and `/tasks/` routes answer 200, and the app starts in Chrome with no page errors. Not signed in.

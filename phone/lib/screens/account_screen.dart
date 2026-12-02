@@ -257,7 +257,7 @@ class _AccountEnabledAppState extends State<AccountEnabledApp>
             }
             return MeetingFollowups(
               key: ValueKey(session.owner),
-              skips: FileMeetingSkipStore(session.owner),
+              saved: FileMeetingFollowupStore(session.owner),
               request: (path, [body]) =>
                   account.meetingRequest(session.owner, path, body),
               onAdded: () {
@@ -557,7 +557,15 @@ class _AccountScreenState extends State<AccountScreen> {
                       OutlinedButton(
                         onPressed: unavailable
                             ? null
-                            : () => run(account.signOut),
+                            : () => run(() async {
+                                // Saved meeting follow-ups leave with the
+                                // account.
+                                final owner = account.session?.owner;
+                                await account.signOut();
+                                if (owner != null && account.session == null) {
+                                  await FileMeetingFollowupStore.forget(owner);
+                                }
+                              }),
                         child: Text(tr(context, "Sign out")),
                       ),
                       if (account.error != null)

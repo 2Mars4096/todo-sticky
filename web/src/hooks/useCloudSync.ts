@@ -4,6 +4,7 @@ import { onAuthStateChanged } from 'firebase/auth'
 import { invoke } from '../notebookCommand'
 import { api, waitForPendingWrites } from '../api'
 import { connectAccount, googleSignIn, requestJson, signOut, selectedSharedServiceOrigin, DIANE_SHARED_ORIGIN, type Auth, type User } from '../cloudAccount'
+import { forgetMeetingFollowups } from '../meetingFollowups'
 import { canonical, reconcile, syncServerUrl, validateRecords, goalPlanningSupported, hasGoalPlanningMetadata, migrateGoalMetadata, mergeSyncPayload, type MergeChoices, type CloudRecord, type SyncAction, type SyncBaseline, type SyncPayload } from '../cloudSync'
 import { nextSyncProgress, syncRecordLabel, yieldSyncUi, type SyncProgress } from '../syncProgress'
 import { preserveConflict, reviewedConflictMatches, type SyncRecoveryEntry } from '../syncConflicts'
@@ -212,7 +213,10 @@ export function useCloudSync(hooks: Hooks) {
     signInController.current?.abort()
     try {
       if (key) { const meta = metadata(key); meta.enabled = false; localStorage.setItem(key, JSON.stringify(meta)) }
+      const uid = auth.currentUser?.uid
       await signOut(auth); setEnabled(false); setMessage(ui("Signed out"))
+      // Meeting follow-ups saved on this device belong to the account that signed out; other accounts keep theirs.
+      if (uid) forgetMeetingFollowups(uid)
     } catch (cause) { setError(String(cause)) }
   }, [auth, key])
 

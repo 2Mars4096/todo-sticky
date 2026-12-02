@@ -58,6 +58,7 @@ async function fixture(options = {}) {
     } },
     '../cloudSync': load('src/cloudSync.ts', {}, { URL }), '../syncConflicts': load('src/syncConflicts.ts'),
     '../syncProgress': { ...load('src/syncProgress.ts'), yieldSyncUi: async () => {} },
+    '../meetingFollowups': { forgetMeetingFollowups() {} },
   }
   const exported = {}
   const source = fs.readFileSync('src/hooks/useCloudSync.ts', 'utf8').replace('import.meta.env.VITE_SYNC_SERVER_URL', "''")

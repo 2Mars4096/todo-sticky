@@ -1,5 +1,6 @@
 // Web/Mac meeting follow-ups: one line while suggestions wait, a side panel to add or skip them,
-// meetings that leave once decided, local skips with Undo, chunked Add all and Skip all.
+// meetings that leave once decided, local skips with Undo, chunked Add all and Skip all,
+// and the copy saved on the device: shown at once and offline, changes sent later in order.
 // Run against `npx vite --host 127.0.0.1 --port 5173 --strictPort` with the browser fixture settings.
 // Vite serves only web/, so the harness page is supplied here and loads tests/meeting-followups.tsx via /@fs.
 const assert = require('node:assert/strict')
@@ -31,6 +32,9 @@ async function start(browser, scenario, width, height = 800) {
 const calls = page => page.evaluate(() => window.__meetings.calls)
 const clears = async page => (await calls(page)).filter(call => call.path.endsWith('/todo-reviews/clear')).map(call => call.body)
 const pushes = async page => (await calls(page)).filter(call => call.path.endsWith('/todo-push') && call.body)
+const saved = page => page.evaluate(() => JSON.parse(localStorage.getItem('dockit.meeting-followups.v1.fixture-user') || 'null'))
+const previewGets = async (page, meeting) => (await calls(page)).filter(c => !c.body && c.path.endsWith(`/meetings/${meeting}/todo-push`)).length
+const refreshed = async page => (await calls(page)).filter(c => c.path.endsWith('/todo-reviews/refresh') && c.done).length
 const line = page => page.locator('button.meeting-line')
 const dialog = page => page.getByRole('dialog', { name: 'Meeting follow-ups' })
 const row = (page, text) => dialog(page).locator('li.meeting-suggestion').filter({ hasText: text })
@@ -120,7 +124,7 @@ async function shot(page, name) {
       await row(page, 'Book the venue walkthrough').waitFor()
       await dialog(page).getByRole('button', { name: 'Skip “Book the venue walkthrough”' }).click()
       await row(page, 'Book the venue walkthrough').waitFor({ state: 'detached' })
-      assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('dockit.meeting-skips.v1.fixture-user'))), { 'm1/m1-a1': [1] })
+      assert.deepEqual((await saved(page)).skipped, { 'm1/m1-a1': [1] })
       assert.equal((await line(page).innerText()).trim(), '2 follow-ups from 2 meetings')
       await page.reload()
       await line(page).waitFor()
@@ -133,7 +137,7 @@ async function shot(page, name) {
       await dialog(page).getByRole('button', { name: 'Add “Draft the press note” to today' }).click()
       await dialog(page).getByRole('heading', { name: 'Launch planning' }).waitFor({ state: 'detached' })
       assert.deepEqual((await clears(page)).at(-1), { through: 5, meeting_id: 'm1' })
-      assert.equal(await page.evaluate(() => localStorage.getItem('dockit.meeting-skips.v1.fixture-user')), null, 'skips of a cleared meeting are forgotten')
+      assert.deepEqual((await saved(page)).skipped, {}, 'skips of a cleared meeting are forgotten')
       assert.equal((await line(page).innerText()).trim(), '1 follow-up from 1 meeting')
       pass('a meeting with every suggestion added or skipped is cleared with its sequence and leaves')
 
@@ -214,6 +218,144 @@ async function shot(page, name) {
       await dialog(page).waitFor({ state: 'hidden' })
       assert.deepEqual(errors, [])
       pass('at 360px the line fits and the panel covers the full width')
+      await context.close()
+    }
+
+    // The saved copy: fresh previews are not fetched again, stale ones are revalidated, and offline the
+    // line and panel come straight from the copy; an Add and a finished meeting wait and are sent once back online.
+    {
+      const { page, context, errors } = await start(browser, 'two', 1280)
+      await line(page).waitFor()
+      await previewsLoaded(page, 2)
+      await page.waitForFunction(() => Object.keys(JSON.parse(localStorage.getItem('dockit.meeting-followups.v1.fixture-user') || '{}').previews || {}).length === 2)
+      const fetched = { m1: await previewGets(page, 'm1'), m2: await previewGets(page, 'm2') }
+      let lists = await refreshed(page)
+      await page.reload()
+      await line(page).waitFor()
+      assert.equal((await line(page).innerText()).trim(), '4 follow-ups from 2 meetings')
+      await page.waitForFunction(n => window.__meetings.calls.filter(c => c.path.endsWith('/todo-reviews/refresh') && c.done).length > n, lists)
+      await page.waitForTimeout(300)
+      assert.deepEqual({ m1: await previewGets(page, 'm1'), m2: await previewGets(page, 'm2') }, fetched, 'fresh previews are not fetched again')
+      pass('a reload keeps fresh saved previews without fetching them again')
+
+      await page.evaluate(() => {
+        const key = 'dockit.meeting-followups.v1.fixture-user', copy = JSON.parse(localStorage.getItem(key))
+        copy.previews['m2/m2-a1'].fetchedAt = Date.now() - 11 * 60 * 1000
+        localStorage.setItem(key, JSON.stringify(copy))
+      })
+      await page.reload()
+      await line(page).waitFor()
+      assert.equal((await line(page).innerText()).trim(), '4 follow-ups from 2 meetings', 'the stale preview still counts while it is checked')
+      await page.waitForFunction(n => window.__meetings.calls.filter(c => !c.body && c.path.endsWith('/meetings/m2/todo-push') && c.done).length > n, fetched.m2)
+      await page.waitForFunction(() => JSON.parse(localStorage.getItem('dockit.meeting-followups.v1.fixture-user')).previews['m2/m2-a1'].fetchedAt > Date.now() - 60000)
+      assert.equal(await previewGets(page, 'm1'), fetched.m1, 'only the stale preview is fetched')
+      pass('a preview older than ten minutes is revalidated in the background')
+
+      await page.evaluate(() => window.__offline(true))
+      lists = await refreshed(page)
+      await page.reload()
+      await line(page).waitFor({ timeout: 2000 })
+      assert.equal((await line(page).innerText()).trim(), '4 follow-ups from 2 meetings')
+      await page.waitForFunction(() => window.__meetings.offlineCalls.some(c => c.path.endsWith('/todo-reviews/refresh')))
+      assert.equal(await refreshed(page), lists, 'nothing reached the server')
+      await line(page).click()
+      await dialog(page).getByRole('heading', { name: 'Launch planning' }).waitFor()
+      await dialog(page).getByRole('heading', { name: 'Design review' }).waitFor()
+      assert.equal(await dialog(page).getByText(/Checking meetings|Loading suggestions/).count(), 0, 'no spinner when the copy has data')
+      assert.equal(await dialog(page).getByRole('alert').count(), 0, 'nothing alarming while offline')
+      await shot(page, 'web-meeting-panel-offline-1280')
+      pass('offline, a reload shows the line at once from the saved copy and the panel opens without a spinner')
+
+      await dialog(page).getByRole('button', { name: 'Add “Send the revised budget to Priya” to today' }).click()
+      await row(page, 'Send the revised budget').getByText('Waiting to add').waitFor()
+      assert.equal(await row(page, 'Send the revised budget').getByRole('button', { name: /Add “/ }).count(), 0)
+      assert.equal((await line(page).innerText()).trim(), '3 follow-ups from 2 meetings')
+      const [waiting] = (await saved(page)).pending
+      assert.equal(waiting.kind, 'add')
+      assert.deepEqual(waiting.body.actions, [{ index: 0, text: 'Send the revised budget to Priya', due_date: '2026-12-04' }])
+      assert.equal(waiting.body.task_date, iso(new Date()))
+      await page.reload()
+      await line(page).click()
+      await row(page, 'Send the revised budget').getByText('Waiting to add').waitFor()
+      assert.equal((await pushes(page)).length, 0, 'nothing delivered while offline')
+      assert.ok((await page.evaluate(() => window.__meetings.offlineCalls.filter(c => c.body?.request_id).length)) >= 1, 'the add was tried offline')
+      await page.evaluate(() => { window.__offline(false); window.dispatchEvent(new Event('online')) })
+      await row(page, 'Send the revised budget').getByText('Added to your Dockit notebook').waitFor()
+      const delivered = await pushes(page)
+      assert.equal(delivered.length, 1, 'sent exactly once')
+      assert.equal(delivered[0].body.request_id, waiting.body.request_id, 'with the request id fixed at the tap')
+      assert.equal(delivered[0].body.task_date, waiting.body.task_date)
+      assert.equal(await page.evaluate(() => window.__added), 1, 'the notebook syncs after the server confirms')
+      assert.deepEqual((await saved(page)).pending, [])
+      pass('an Add while offline waits, survives a reload and is sent once with the same request id when back online')
+
+      await page.evaluate(() => window.__offline(true))
+      await dialog(page).getByRole('button', { name: 'Skip “Share the updated mockups”' }).click()
+      await dialog(page).getByRole('heading', { name: 'Design review' }).waitFor({ state: 'detached' })
+      // The meeting is cleared once the Undo window has passed.
+      await page.waitForFunction(() => JSON.parse(localStorage.getItem('dockit.meeting-followups.v1.fixture-user')).pending.length, null, { timeout: 15000 })
+      assert.deepEqual((await saved(page)).pending, [{ kind: 'clear', key: 'm2/m2-a1', meeting_id: 'm2', through: 4 }])
+      assert.equal((await clears(page)).length, 0)
+      await page.reload()
+      await line(page).waitFor()
+      assert.equal((await line(page).innerText()).trim(), '2 follow-ups from 1 meeting')
+      await line(page).click()
+      await dialog(page).getByRole('heading', { name: 'Launch planning' }).waitFor()
+      assert.equal(await dialog(page).getByRole('heading', { name: 'Design review' }).count(), 0, 'a meeting with a clear waiting stays hidden')
+      await page.evaluate(() => { window.__offline(false); window.dispatchEvent(new Event('online')) })
+      await page.waitForFunction(() => window.__meetings.calls.some(c => c.path.endsWith('/todo-reviews/clear') && c.done))
+      assert.deepEqual(await clears(page), [{ through: 4, meeting_id: 'm2' }])
+      await page.waitForFunction(() => !JSON.parse(localStorage.getItem('dockit.meeting-followups.v1.fixture-user')).pending.length)
+      await page.waitForTimeout(300)
+      assert.equal(await dialog(page).getByRole('heading', { name: 'Design review' }).count(), 0)
+      assert.deepEqual(errors, [])
+      pass('a meeting finished offline is cleared on the server once back online')
+
+      assert.ok(await saved(page), 'the copy exists before sign-out')
+      await page.evaluate(() => {
+        localStorage.setItem('dockit.meeting-skips.v1.fixture-user', '{"m1/m1-a1":[1]}')
+        localStorage.setItem('dockit.meeting-followups.v1.other-user', '{"v":1}')
+        localStorage.setItem('dockit.meeting-skips.v1.other-user', '{}')
+        window.__forget('fixture-user')
+      })
+      assert.deepEqual(await page.evaluate(() => ['fixture-user', 'other-user'].flatMap(owner =>
+        ['dockit.meeting-followups.v1.', 'dockit.meeting-skips.v1.'].map(prefix => localStorage.getItem(prefix + owner) !== null))), [false, false, true, true])
+      await dialog(page).getByRole('button', { name: 'Skip “Book the venue walkthrough”' }).click()
+      await page.waitForTimeout(100)
+      assert.equal(await saved(page), null, 'a component still open for the signed-out account does not write the copy back')
+      pass('sign-out removes only that account\'s saved follow-ups')
+      await context.close()
+    }
+
+    // A rejected Add reverts its row and explains; skips saved by the earlier format are kept.
+    {
+      const { page, context, errors } = await start(browser, 'two', 1280)
+      await line(page).waitFor()
+      await previewsLoaded(page, 2)
+      await page.evaluate(() => {
+        localStorage.removeItem('dockit.meeting-followups.v1.fixture-user')
+        localStorage.setItem('dockit.meeting-skips.v1.fixture-user', '{"m1/m1-a1":[1]}')
+      })
+      await page.reload()
+      await line(page).waitFor()
+      assert.equal((await line(page).innerText()).trim(), '3 follow-ups from 2 meetings')
+      assert.equal(await page.evaluate(() => localStorage.getItem('dockit.meeting-skips.v1.fixture-user')), null)
+      assert.deepEqual((await saved(page)).skipped, { 'm1/m1-a1': [1] })
+      pass('skips saved by the earlier format move into the saved copy')
+
+      await line(page).click()
+      const before = await previewGets(page, 'm1')
+      await page.evaluate(() => window.__failPush(1, 422))
+      await dialog(page).getByRole('button', { name: 'Add “Draft the press note” to today' }).click()
+      await dialog(page).getByRole('alert').filter({ hasText: 'Fixture rejected these tasks' }).waitFor()
+      await dialog(page).getByRole('button', { name: 'Add “Draft the press note” to today' }).waitFor()
+      assert.equal(await row(page, 'Draft the press note').getByText(/Waiting to add|Added to your Dockit notebook/).count(), 0)
+      assert.equal((await line(page).innerText()).trim(), '3 follow-ups from 2 meetings')
+      assert.deepEqual((await saved(page)).pending, [])
+      await page.waitForFunction(n => window.__meetings.calls.filter(c => !c.body && c.path.endsWith('/meetings/m1/todo-push') && c.done).length > n, before)
+      assert.equal(await page.evaluate(() => window.__added), undefined)
+      assert.deepEqual(errors, [])
+      pass('a rejected Add reverts the row, refetches the meeting and shows the error under it')
       await context.close()
     }
 

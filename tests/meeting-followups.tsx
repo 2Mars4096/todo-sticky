@@ -2,7 +2,7 @@
 // with an in-page meeting-monitor server. Synthetic data only; no account or network is used.
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import { MeetingMonitor, type ReviewRequest } from '../web/src/components/MeetingMonitor'
+import { MeetingMonitor, forgetMeetingFollowups, type ReviewRequest } from '../web/src/components/MeetingMonitor'
 import { loadLanguage } from '../web/src/interfaceLocale'
 import '../web/src/styles/sticky.css'
 import '../web/src/styles/shell-refinements.css'
@@ -33,15 +33,27 @@ const scenarios: Record<string, () => Meeting[]> = {
 }
 
 // The fake server keeps its state for the tab, so a reload sees earlier adds and clears.
+// Offline, every request fails as fetch does without a network and is listed apart from delivered calls.
+type Call = { path: string; body?: any; at: number; done?: number }
 const storeKey = 'meeting-followups-server-' + scenario
-const state: { meetings: Meeting[]; calls: { path: string; body?: any; at: number; done?: number }[]; failClear: number } =
-  JSON.parse(sessionStorage.getItem(storeKey) || 'null') || { meetings: scenarios[scenario](), calls: [], failClear: 0 }
+const state: { meetings: Meeting[]; calls: Call[]; offlineCalls: Call[]; offline: boolean; failClear: number; clearStatus: number; failPush: number; pushStatus: number } =
+  { offlineCalls: [], offline: false, clearStatus: 400, failPush: 0, pushStatus: 422,
+    ...(JSON.parse(sessionStorage.getItem(storeKey) || 'null') || { meetings: scenarios[scenario](), calls: [], failClear: 0 }) }
 const save = () => sessionStorage.setItem(storeKey, JSON.stringify(state))
+const rejected = (text: string, status: number) => Object.assign(Error(text), { status })
 ;(window as any).__meetings = state
-;(window as any).__failClear = (n: number) => { state.failClear = n; save() }
+;(window as any).__failClear = (n: number, status = 400) => { state.failClear = n; state.clearStatus = status; save() }
+;(window as any).__failPush = (n: number, status = 422) => { state.failPush = n; state.pushStatus = status; save() }
+;(window as any).__offline = (on: boolean) => { state.offline = on; save() }
+;(window as any).__forget = forgetMeetingFollowups
 
 const request: ReviewRequest = async <T,>(path: string, body?: any): Promise<T> => {
-  const call = { path, body: body && structuredClone(body), at: performance.now() } as { path: string; body?: any; at: number; done?: number }
+  const call: Call = { path, body: body && structuredClone(body), at: performance.now() }
+  if (state.offline) {
+    state.offlineCalls.push(call); save()
+    await new Promise(resolve => setTimeout(resolve, 10))
+    throw new TypeError('Failed to fetch')
+  }
   state.calls.push(call); save()
   await new Promise(resolve => setTimeout(resolve, 30))
   const finish = (value: unknown) => { call.done = performance.now(); save(); return value as T }
@@ -49,7 +61,7 @@ const request: ReviewRequest = async <T,>(path: string, body?: any): Promise<T> 
   if (path.endsWith('/todo-reviews/refresh'))
     return finish({ head: Math.max(0, ...state.meetings.map(m => m.review.sequence)), before: null, reviews: live.map(m => m.review) })
   if (path.endsWith('/todo-reviews/clear')) {
-    if (state.failClear > 0) { state.failClear--; save(); throw Error('Fixture could not clear the review') }
+    if (state.failClear > 0) { state.failClear--; save(); throw rejected('Fixture could not clear the review', state.clearStatus) }
     for (const m of state.meetings) if (m.review.sequence <= body.through && (!body.meeting_id || body.meeting_id === m.review.meeting_id)) m.review.cleared = true
     return finish({})
   }
@@ -57,6 +69,7 @@ const request: ReviewRequest = async <T,>(path: string, body?: any): Promise<T> 
   const target = match && state.meetings.find(m => m.review.meeting_id === decodeURIComponent(match[1]))
   if (target && !body) return finish({ analysis_id: target.review.analysis_id, analysis_fingerprint: 'fp-' + target.review.meeting_id, transcript_revision: 3, actions: target.actions })
   if (target) {
+    if (state.failPush > 0) { state.failPush--; save(); throw rejected('Fixture rejected these tasks', state.pushStatus) }
     for (const item of body.actions) target.actions[item.index].pushed = true
     return finish({ source_revision: 3, records: [{ record_type: 'task', record_id: 'task-' + state.calls.length }] })
   }
