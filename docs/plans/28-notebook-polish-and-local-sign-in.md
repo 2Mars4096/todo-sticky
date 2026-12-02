@@ -39,7 +39,7 @@
   - [x] 12-2. Add, Skip, a finished meeting and Skip all apply locally first and are sent in order; retryable failures (offline, 401, 408, 429, 5xx, account reconnecting) wait for the next sync, refusals undo the change and show why. Rows waiting to reach the server say "Waiting to add".
   - [x] 12-3. A sync (start, every minute, on resume/visibility and on `online` on web) sends waiting changes, refreshes the list and refetches only missing suggestions or ones older than 10 minutes. Sign-out deletes the saved copy for that account.
   - [x] 12-4. Release APK 3.0.8 (2055).
-  - [ ] 12-5. Deploy the web build (blocked on 2 December pending the owner's approval for this change).
+  - [x] 12-5. Deployed the web build from `4fd5e76` on 2 December: Hosting version `a0bac4dd2f8f97e2` (release `1796185272851000`), was `a38dea3c569e88b9`. Live `/app/` and `/` match the staged files, and the app starts in Chrome with no page errors. Not signed in.
 
 ## Decisions
 - Tasks carry no completion time; Finished shows the notebook day. Adding a timestamp would change the sync schema.

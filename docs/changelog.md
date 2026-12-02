@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-02 — Web notebook deployed with saved meeting follow-ups
+
+- [infra] Published `https://dockit.pipedreams.work/app/` from `4fd5e76` after the owner approved; same build settings and live landing page as the previous release. Hosting version `a0bac4dd2f8f97e2` (release `1796185272851000`), was `a38dea3c569e88b9`; roll back by releasing that version. Live `/app/` and `/` match the staged files and the app starts in Chrome with no page errors. Not signed in. Branch pushed to `origin/main`.
+
 ## 2026-12-02 — Android 3.0.8 (2055) and web/Mac: meeting follow-ups from a saved copy
 
 - [change] Phone and web/Mac keep the last meeting follow-ups on the device per account, so the line and review screen open at once and offline. Adding, skipping, finishing a meeting and Skip all happen locally first and are sent in order in the background; a suggestion still on its way shows “Waiting to add”. Suggestions are fetched again only when missing or older than 10 minutes. Signing out deletes the saved copy. [Plan 28](plans/28-notebook-polish-and-local-sign-in.md)
