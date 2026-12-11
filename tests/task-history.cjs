@@ -226,5 +226,18 @@ check('plan undo preserves closed review metadata after stopping a previously re
   assert.equal(restored[0].finish.reviewReady, false)
 })
 
+check('undoing a completed parent restores each step and keeps later edits', () => {
+  const { statusUndo } = load('src/taskHistory.ts')
+  const step = (id, status, subtasks = []) => ({ id, text: id, status, subtasks })
+  const before = task('parent', { todaySubtasks: [step('a', 'done'), step('b', 'todo', [step('c', 'partial')])] })
+  const undo = statusUndo(day, before, 'Task completed')
+  const done = { ...before, status: 'done', todaySubtasks: [step('a', 'done'), { ...step('b', 'done', [step('c', 'done')]), text: 'renamed' }, step('new', 'todo')] }
+  const [restored] = restoreTaskChange([done], undo)
+  assert.equal(restored.status, before.status)
+  assert.equal(restored.todaySubtasks.map(item => item.status).join(), 'done,todo,todo')
+  assert.equal(restored.todaySubtasks[1].subtasks[0].status, 'partial')
+  assert.equal(restored.todaySubtasks[1].text, 'renamed')
+})
+
 console.log('Passed ' + passed + ' deletion/undo and generated-plan history scenarios')
 if (failed) { console.error('Failed ' + failed + ' history scenarios'); process.exitCode = 1 }

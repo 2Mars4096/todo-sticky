@@ -1,0 +1,72 @@
+/*
+ * The working note, written with ink: the web and Mac counterpart of the phone notebook.
+ * Motion confirms a change the person just made and nothing else. Loaded last.
+ */
+:root { --ink-strike: #5f5233; --ease-out-ink: cubic-bezier(.25, 1, .5, 1); }
+
+/* Paper grain belongs to the Paper material; glass materials keep their own light. */
+.app-shell[data-material='paper'] .sticky-container {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8 .55' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .1 0 0 0 .16 -.035'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #fff9e0 0%, #f8eec4 100%);
+}
+.app-shell[data-material='paper'] .sticky-header { box-shadow: 0 1px 0 rgba(255, 255, 255, .6); }
+
+/* Desk-calendar leaf, the same stamp as the phone header. */
+.date-leaf {
+  flex: none; display: inline-flex; flex-direction: column; justify-content: center; box-sizing: border-box;
+  width: 32px; height: 32px; border: 1px solid #c4a44a; border-radius: 7px; background: #f4dd8b; color: #3d3520;
+  box-shadow: 0 1px 0 rgba(122, 92, 24, .22); font-variant-numeric: tabular-nums; text-align: center;
+}
+.date-leaf-month { color: #6f5412; font-size: 8.5px; font-weight: 700; line-height: 10px; white-space: nowrap; }
+.date-leaf-day { font-size: 14.5px; font-weight: 750; line-height: 16px; }
+.date-title-content { display: flex; align-items: center; justify-content: center; gap: 9px; min-width: 0; }
+
+/* Ink strike. The background of an inline title is sliced across its lines, so one stroke crosses them in order. */
+.task-entry .task-text.done:not(.clamped) {
+  text-decoration: none;
+  background: linear-gradient(var(--ink-strike), var(--ink-strike)) 0 58% / 100% 1.4px no-repeat;
+}
+.task-entry .task-text.done.clamped { text-decoration-color: var(--ink-strike); }
+
+/* The part of the day that is done. */
+.day-progress { display: inline-flex; align-items: center; gap: 7px; }
+.day-progress svg { flex: none; width: 16px; height: 16px; transform: rotate(-90deg); }
+.day-progress circle { fill: none; stroke-width: 2.6; }
+.day-progress .track { stroke: rgba(150, 118, 40, .28); }
+.day-progress .value { stroke: #577546; stroke-linecap: round; }
+
+/* An ink-dark receipt instead of another strip of yellow. */
+.task-undo-notice { margin: 0 10px 8px; padding: 5px 6px 5px 14px; border: 0; border-radius: 9px; color: #fbf0cc; background: #3b301a; box-shadow: 0 3px 12px rgba(60, 44, 10, .24); }
+.task-undo-notice button { color: #ffd98a; border-radius: 5px; }
+.task-undo-notice button:hover { background: rgba(255, 233, 176, .14); }
+.app-shell .task-undo-notice button:focus-visible { outline-color: #ffd98a; }
+
+/* Aligned details. */
+.task-entry .diane-action:not(.diane-linked) { display: inline-grid; place-items: center; box-sizing: border-box; width: 28px; height: 28px; padding: 5px; border: 0; border-radius: 4px; background: transparent; color: #645536; }
+.task-entry .diane-action:disabled { opacity: .45; }
+.app-shell .interface-language { width: 32px; height: 32px; border-color: transparent; }
+.app-shell .interface-language:hover { background: rgba(166, 132, 43, .14); }
+.task-entry .task-finish .deadline-badge:not(.due):not(.overdue) { padding-inline: 0; }
+.mini-stat { width: 42px; }
+.mini-stat span { letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (pointer: coarse) { .app-shell .interface-language { width: 44px; height: 44px; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .task-entry .task-text.done.just-done:not(.clamped) { animation: ink-strike 300ms var(--ease-out-ink); }
+  .task-entry .task-checkbox.just-done::before { animation: ink-settle 260ms var(--ease-out-ink); }
+  .task-entry.fresh-ink > .task-item { animation: fresh-ink 1100ms ease-out; }
+  .day-progress .value { transition: stroke-dashoffset 360ms var(--ease-out-ink); }
+  .task-undo-notice { animation: receipt-in 200ms var(--ease-out-ink); }
+  .app-shell .add-task-row button:active:not(:disabled),
+  .app-shell .action-bar > button:active:not(:disabled),
+  .task-entry .task-text-action:active:not(:disabled) { transform: translateY(1px); }
+}
+@keyframes ink-strike { from { background-size: 0 1.4px; } }
+@keyframes ink-settle { from { transform: translate(-50%, -50%) scale(.72); } 60% { transform: translate(-50%, -50%) scale(1.1); } }
+@keyframes fresh-ink { from { background-color: rgba(226, 172, 52, .38); } to { background-color: transparent; } }
+@keyframes receipt-in { from { opacity: 0; transform: translateY(6px); } }
+@media (forced-colors: active) {
+  .task-entry .task-text.done:not(.clamped) { text-decoration: line-through; background: none; }
+}
+.starmap-control-readout { display: inline-grid; place-items: center; }

@@ -59,9 +59,36 @@ export function assignmentReceipt(value: any, id: string, workspace: string) {
   if (value?.id !== id || value.workspaceId !== workspace || !Object.prototype.hasOwnProperty.call(assignmentStates, value.state) ||
       !Number.isSafeInteger(value.revision) || value.revision < 1)
     throw Error(ui("Shiprite did not confirm this assignment. Check status or retry with the same task and recipient."))
-  return {label: assignmentStates[value.state as keyof typeof assignmentStates], revision: value.revision as number,
+  return {state: value.state as keyof typeof assignmentStates, label: assignmentStates[value.state as keyof typeof assignmentStates], revision: value.revision as number,
     url: 'https://shiprite.pipedreams.work/?workspace=' + encodeURIComponent(workspace) + '&assignment=' + id}
 }
+/**
+ * The last confirmed assignment of each task, kept on this device per account. The
+ * assignment id includes the date the task had when it was assigned, so a moved task
+ * keeps using that date and stays linked to the same Shiprite assignment.
+ */
+export interface SavedAssignment { workspace: string; assigneeUid: string; date: string; id: string; state: keyof typeof assignmentStates; revision: number; at: string }
+const assignmentsKey = (uid: string) => 'dockit-assignments-v1:dear-diane-202610:' + uid
+export const assignmentsChanged = 'dockit-assignments-changed'
+export function savedAssignments(uid: string): Record<string, SavedAssignment> {
+  try {
+    const value = JSON.parse(localStorage.getItem(assignmentsKey(uid)) ?? '{}')
+    return Object.fromEntries(Object.entries(value as Record<string, SavedAssignment>).filter(([, row]) => row && typeof row.id === 'string'
+      && idPattern.test(row.workspace) && typeof row.assigneeUid === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(row.date)
+      && Object.prototype.hasOwnProperty.call(assignmentStates, row.state) && Number.isSafeInteger(row.revision)))
+  } catch { return {} }
+}
+export function assignedDate(uid: string, workspace: string, taskId: string, assigneeUid: string, date: string) {
+  const saved = savedAssignments(uid)[taskId]
+  return saved && saved.workspace === workspace && saved.assigneeUid === assigneeUid ? saved.date : date
+}
+export function saveAssignment(uid: string, taskId: string, row: SavedAssignment) {
+  // Keep the newest 500; the assignment itself always stays in Shiprite.
+  const rows = Object.entries({...savedAssignments(uid), [taskId]: row}).sort(([,a],[,b]) => a.at < b.at ? 1 : -1).slice(0, 500)
+  try { localStorage.setItem(assignmentsKey(uid), JSON.stringify(Object.fromEntries(rows))); window.dispatchEvent(new Event(assignmentsChanged)) }
+  catch { /* The receipt stays on screen; only the shortcut on the task row is missing. */ }
+}
+
 export function datedNotebookTask(id: string) {
   const match = /^notebook\.(\d{4}-\d{2}-\d{2})\.([A-Za-z0-9_-]{1,128})$/.exec(id)
   return match ? {date:match[1],taskId:match[2]} : null

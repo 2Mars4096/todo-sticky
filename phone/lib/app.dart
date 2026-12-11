@@ -113,6 +113,20 @@ class _StickyAppState extends State<StickyApp> with WidgetsBindingObserver {
         surface: background,
         onSurface: ink,
         primary: amber,
+        // The seed turns these pink; menus and tabs stay on the notebook.
+        secondaryContainer: const Color(0xffeadba5),
+        onSecondaryContainer: ink,
+        surfaceContainerLowest: const Color(0xfffffdf2),
+        surfaceContainerLow: const Color(0xfffdf6dd),
+        surfaceContainer: const Color(0xfffbf2d2),
+        surfaceContainerHigh: const Color(0xfff7edc8),
+        surfaceContainerHighest: const Color(0xfff0e4ba),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: const BorderSide(color: Color(0xffe0cd8c)),
+        ),
       ),
       scaffoldBackgroundColor: background,
       appBarTheme: AppBarTheme(
@@ -327,6 +341,18 @@ class _StickyAppState extends State<StickyApp> with WidgetsBindingObserver {
                                               onPressed: store.initialize,
                                               child: Text(tr(context, "Retry")),
                                             ),
+                                            if (store.previousReadable) ...[
+                                              const SizedBox(height: 8),
+                                              TextButton(
+                                                onPressed: store.openPrevious,
+                                                child: Text(
+                                                  tr(
+                                                    context,
+                                                    "Open previous save",
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
                                           ],
                                         ),
                                       ),

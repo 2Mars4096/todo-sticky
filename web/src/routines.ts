@@ -20,6 +20,14 @@ export function readRoutineSchedules(raw: string | null): RoutineSchedules {
   }
   return Object.assign(Object.create(null), value)
 }
+/**
+ * Deleting today's routine task skips it: the stopped task stays in the saved day, so
+ * another device neither adds the task again nor brings it back. The day list hides it.
+ */
+export const isRoutineTask = (id: string, date: string) => id.startsWith('routine_') && id.endsWith('_' + date)
+export function skippedRoutine(task: { id: string; status: string; finish?: unknown; todaySubtasks?: unknown[]; subtasks?: unknown[] }) {
+  return task.id.startsWith('routine_') && task.status === 'stopped' && !task.finish && !(task.todaySubtasks ?? task.subtasks)?.length
+}
 export function nextOccurrence(schedule: RoutineSchedule, today: string): string | null {
   if (schedule.paused || schedule.cadence === 'manual') return null
   let candidate = parseISO(today > schedule.anchor ? today : schedule.anchor)
@@ -32,7 +40,8 @@ export function nextOccurrence(schedule: RoutineSchedule, today: string): string
   return null
 }
 export function routineTaskId(id: string, date: string) {
+  // Sync accepts IDs up to 128 characters: 8 for the prefix, 109 here and 11 for the date.
   // Goal IDs are normally short. Encode each code point without introducing Markdown delimiters.
   const encoded = Array.from(id).map(char => char.codePointAt(0)!.toString(16)).join('-')
-  return `routine_${encoded.length <= 120 ? encoded : `${planTextHash(id)}_${planTextHash(Array.from(id).reverse().join(''))}_${id.length}`}_${date}`
+  return `routine_${encoded.length <= 109 ? encoded : `${planTextHash(id)}_${planTextHash(Array.from(id).reverse().join(''))}_${id.length}`}_${date}`
 }

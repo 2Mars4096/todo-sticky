@@ -29,7 +29,22 @@ assert.equal(nextOccurrence(schedule('manual'), '2026-10-30'), null)
 assert.equal(nextOccurrence(schedule('daily', { handledThrough: '2026-11-01' }), '2026-10-30'), '2026-11-02', 'Skipped occurrence is not recreated')
 assert.equal(routineTaskId('阅读', '2026-10-30'), routineTaskId('阅读', '2026-10-30'))
 assert.notEqual(routineTaskId('r1', '2026-10-30'), routineTaskId('r1', '2026-10-31'))
-assert.ok(routineTaskId('a'.repeat(300), '2026-10-30').length < 200)
+// Every goal id length gives a task id the sync service accepts.
+for (let length = 1; length <= 300; length++) assert.match(routineTaskId('a'.repeat(length), '2026-10-30'), /^[A-Za-z0-9_-]{1,128}$/)
+{
+  // Deleting today's routine task skips it: hidden from the day, still saved as stopped for other devices.
+  const { deleteWithUndo, restoreTaskChange } = load('src/taskHistory.ts')
+  const { skippedRoutine } = load('src/routines.ts')
+  const row = (id, text = id) => ({ id, text, status: 'todo', todaySubtasks: [], otherSubtasks: [] })
+  const date = '2026-10-30', id = routineTaskId('r1', date), day = [row(id, 'Stretch'), row('b')]
+  const { tasks, undo } = deleteWithUndo(day, date, id, undefined, date)
+  assert.equal(tasks.map(task => task.id + ':' + task.status).join(' '), `b:todo ${id}:stopped`)
+  assert.ok(skippedRoutine(tasks[1]) && !skippedRoutine(tasks[0]))
+  assert.equal(JSON.stringify(restoreTaskChange(tasks, undo)), JSON.stringify(day))
+  assert.equal(deleteWithUndo(tasks, date, id, undefined, date).tasks.length, 1, 'A skipped routine can still be removed')
+  assert.equal(deleteWithUndo(day, date, id, undefined, '2026-10-31').tasks.length, 1, 'Past days delete normally')
+  assert.equal(deleteWithUndo(day, date, 'b', undefined, date).tasks.length, 1, 'Ordinary tasks delete normally')
+}
 assert.equal(readRoutineSchedules(null).constructor, undefined)
 assert.equal(readRoutineSchedules('{}').__proto__, undefined)
 assert.throws(() => readRoutineSchedules('{'))

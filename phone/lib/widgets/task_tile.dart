@@ -19,6 +19,7 @@ import 'tree_drag.dart';
 import 'notebook_capture_field.dart';
 import '../services/files.dart' show formatChecklist, splitMermaid;
 import '../models/models.dart';
+import '../models/workflow.dart';
 import '../state/sticky_store.dart';
 import '../services/ai_service.dart';
 import '../screens/goal_plan_screen.dart';
@@ -512,6 +513,9 @@ class _TaskTileState extends State<TaskTile> {
         .toList();
     // Earlier steps are only shown expanded; collapsed rows skip the
     // notebook-wide search on every rebuild.
+    final assigned = widget.depth == 0
+        ? AssignmentEntry.of(context)?.account.assignmentOf(task.id)
+        : null;
     final history = widget.depth == 0 && expanded
         ? widget.store.historicalSteps(widget.date, task)
         : const <DatedTask>[];
@@ -769,6 +773,7 @@ class _TaskTileState extends State<TaskTile> {
                                         ),
                                       ),
                                     if (task.finish?.by != null ||
+                                        assigned != null ||
                                         widget.showDate ||
                                         (widget.depth == 0 && goal != null) ||
                                         task.status == TaskStatus.stopped ||
@@ -842,6 +847,41 @@ class _TaskTileState extends State<TaskTile> {
                                                             ),
                                                           ),
                                                         ],
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            if (assigned != null)
+                                              Semantics(
+                                                button: true,
+                                                child: InkWell(
+                                                  onTap: () =>
+                                                      AssignmentEntry.of(
+                                                        context,
+                                                      )?.open(
+                                                        widget.date,
+                                                        task.id,
+                                                      ),
+                                                  child: Padding(
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          vertical: 4,
+                                                        ),
+                                                    child: Text(
+                                                      tr(
+                                                        context,
+                                                        "Shiprite · {0}",
+                                                        [
+                                                          tr(
+                                                            context,
+                                                            assigned.label,
+                                                          ),
+                                                        ],
+                                                      ),
+                                                      style: const TextStyle(
+                                                        fontSize: 12,
+                                                        color: mutedInk,
                                                       ),
                                                     ),
                                                   ),
@@ -1173,7 +1213,12 @@ class _TaskTileState extends State<TaskTile> {
                           ],
                           PopupMenuItem(
                             value: 'delete',
-                            child: Text(tr(context, "Delete task")),
+                            child: Text(
+                              widget.date == widget.store.today &&
+                                      isRoutineTask(task.id, widget.date)
+                                  ? tr(context, "Skip today")
+                                  : tr(context, "Delete task"),
+                            ),
                           ),
                         ],
                       ),

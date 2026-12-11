@@ -13,7 +13,7 @@
 - [x] 3. Visual, motion and feedback upgrade on the phone notebook
 - [x] 4. Tests for each fix; rendered and installed checks
 - [ ] 5. Exercise the upgraded build by touch on a simulator and a physical phone (needs simulator access or a device)
-- [ ] 6. P0 items below that need production services or cross-client changes
+- [x] 6. P0 code items below, fixed in [plan 29](29-release-review-december.md#fixed); the production and device gates moved there
 
 ## Verdict
 

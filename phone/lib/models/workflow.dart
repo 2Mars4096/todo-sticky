@@ -22,11 +22,25 @@ bool replaceablePlanStep(Task task, String date) {
 
 String routineTaskId(String id, String date) {
   final encoded = id.runes.map((code) => code.toRadixString(16)).join('-');
-  final key = encoded.length <= 120
+  // Sync accepts IDs up to 128 characters: 8 for the prefix, 109 here and 11
+  // for the date.
+  final key = encoded.length <= 109
       ? encoded
       : '${planTextHash(id)}_${planTextHash(String.fromCharCodes(id.runes.toList().reversed))}_${id.length}';
   return 'routine_${key}_$date';
 }
+
+bool isRoutineTask(String id, String date) =>
+    id.startsWith('routine_') && id.endsWith('_$date');
+
+/// Deleting today's routine task skips it: the stopped task stays in the saved
+/// day, so another device neither adds the task again nor brings it back. The
+/// day list hides it.
+bool skippedRoutine(Task task) =>
+    task.id.startsWith('routine_') &&
+    task.status == TaskStatus.stopped &&
+    task.finish == null &&
+    task.subtasks.isEmpty;
 
 class RoutineSchedule {
   final String cadence;

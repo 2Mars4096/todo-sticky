@@ -1,11 +1,15 @@
 # Todo
 
+- [x] Release review: fix the four P0 cross-device bugs, add completion Undo on web and Mac, light the Focus scene, and bring the phone's ink-and-paper notebook to web and Mac. [Plan 29](plans/29-release-review-december.md)
+- [ ] Public-release gates: real-account and two-device sync, Mac Developer ID and notarization, iPhone signing and app links, Android app bundle and app links, in-app deletion and a Dockit privacy policy. [P0](plans/29-release-review-december.md#p0-before-public-release)
+- [ ] Reminders, synced routine schedules and assignment links, large-history performance. [P1](plans/29-release-review-december.md#p1-early-access)
+
 - [x] Remove phone and web animation lag, align step grips, and open the saved account before any network check. [Plan 28](plans/28-notebook-polish-and-local-sign-in.md)
 - [x] Owner follow-ups: fewer lines, nested drag, long-text clamp, Mermaid, calmer errors, copy as checklist, Finished list. [Plan 28](plans/28-notebook-polish-and-local-sign-in.md)
 - [ ] Install 3.0.2 (2049) on a phone and exercise sideways nesting, Finished and offline sign-in by touch; build and check the Mac bundle.
 
 - [x] Review the phone app for release, fix data-safety and editing blockers, and add the tactile notebook upgrade. [Plan 27](plans/27-phone-release-polish.md)
-- [ ] Fix routine resurrection, date-independent Shiprite assignment status, schema-error load fallback and routine id length before public release. [P0](plans/27-phone-release-polish.md#p0-before-public-release)
+- [x] Fix routine resurrection, date-independent Shiprite assignment status, schema-error load fallback and routine id length before public release. [Plan 29](plans/29-release-review-december.md#fixed)
 - [ ] Exercise the upgraded phone build by touch on simulator and physical devices. [Verification](plans/27-phone-release-polish.md#verification-2026-11-28-branch-dockitfinal-release-polish)
 
 - [x] Consolidate the Dockit transfer, embedded editor and selected-day planning branches. [Planning](plans/4-50-today-first-planning.md) · [Editor](plans/22-plugin-continuous-editing.md)

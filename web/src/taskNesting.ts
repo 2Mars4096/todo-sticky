@@ -1,3 +1,4 @@
+import { skippedRoutine } from './routines'
 import type { AggregatedTask, Task } from './types'
 
 /** Steps nest up to 12 levels below a task, as on the phone. */
@@ -230,7 +231,8 @@ export function indentPlace(tasks: AggregatedTask[], id: string): TreePlace | nu
   const source = locate(tasks, id)
   if (!source || source.index === 0) return null
   const siblings: TreeNode[] = source.parentId === null ? today(tasks) : childrenOf(locate(tasks, source.parentId)!.node)
-  const above = siblings[source.index - 1]
+  const above = siblings.slice(0, source.index).reverse().find(node => !skippedRoutine(node))
+  if (!above) return null
   const place = { parentId: above.id, index: childrenOf(above).length }
   return canPlace(tasks, id, place) ? place : null
 }

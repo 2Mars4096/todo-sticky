@@ -1,7 +1,9 @@
+import { format } from 'date-fns'
 import { ui } from './interfaceLocale'
 import type { AggregatedTask, Task } from './types'
 import type { PlannedBlock } from './taskPlanning'
 import { planStepPrefix, planTextHash, isReplaceablePlanStep } from './taskPlanning'
+import { isRoutineTask, skippedRoutine } from './routines'
 import { mapStep, siblingsOf, stepPath } from './taskNesting'
 
 interface PositionedTask {
@@ -18,6 +20,13 @@ export type TaskUndo = {
   root: PositionedTask
   /** `parentId` is the step that held it; absent for a step of the task itself. */
   step?: { task: Task; index: number; previousId?: string; nextId?: string; parentId?: string }
+} | {
+  /** A task or step was finished or reopened; `states` holds every status in its tree. */
+  kind: 'status'
+  date: string
+  label: string
+  taskId: string
+  states: Record<string, { status: Task['status']; reviewReady?: boolean }>
 } | {
   /** A task or step moved to another place or level. */
   kind: 'structure'
@@ -43,7 +52,7 @@ function insertAtOriginalPosition<T extends { id: string }>(
   return [...items.slice(0, insertAt), item, ...items.slice(insertAt)]
 }
 
-export function deleteWithUndo(tasks: AggregatedTask[], date: string, taskId: string, subtaskId?: string) {
+export function deleteWithUndo(tasks: AggregatedTask[], date: string, taskId: string, subtaskId?: string, today = format(new Date(), 'yyyy-MM-dd')) {
   const index = tasks.findIndex(task => task.id === taskId)
   if (index < 0) return null
   const task = tasks[index]
@@ -67,6 +76,11 @@ export function deleteWithUndo(tasks: AggregatedTask[], date: string, taskId: st
       ...candidate,
       todaySubtasks: parent ? mapStep(candidate.todaySubtasks, parent.id, item => ({ ...item, subtasks: remove(item.subtasks) })) : remove(candidate.todaySubtasks),
     }) }
+  }
+  if (date === today && isRoutineTask(taskId, date) && !skippedRoutine(task)) {
+    const skipped: AggregatedTask = { id: task.id, text: task.text, status: 'stopped', todaySubtasks: [], otherSubtasks: [] }
+    const undo: TaskUndo = { kind: 'delete', date, label: ui("Routine skipped for today"), root }
+    return { undo, tasks: [...tasks.filter(candidate => candidate.id !== taskId), skipped] }
   }
   const undo: TaskUndo = { kind: 'delete', date, label: ui("Task deleted"), root }
   return { undo, tasks: tasks.filter(candidate => candidate.id !== taskId) }
@@ -106,7 +120,26 @@ export function applyPlanWithUndo(tasks: AggregatedTask[], date: string, schedul
 }
 
 /** Reverse only the recorded operation; later edits and new tasks remain intact. */
+/** Completing a parent finishes its steps too, so undo has to remember each of them. */
+export function statusUndo(date: string, before: AggregatedTask, label: string): TaskUndo {
+  const states: Record<string, { status: Task['status']; reviewReady?: boolean }> = {
+    [before.id]: { status: before.status, reviewReady: before.finish?.reviewReady },
+  }
+  const collect = (steps: Task[]) => steps.forEach(step => { states[step.id] = { status: step.status, reviewReady: step.finish?.reviewReady }; collect(step.subtasks) })
+  collect(before.todaySubtasks)
+  return { kind: 'status', date, label, taskId: before.id, states }
+}
+
 export function restoreTaskChange(tasks: AggregatedTask[], undo: TaskUndo): AggregatedTask[] {
+  if (undo.kind === 'status') {
+    // Only statuses return; steps, text and dates edited since then stay.
+    const state = <T extends { id: string; status: Task['status']; finish?: Task['finish'] }>(item: T): T => {
+      const old = undo.states[item.id]
+      return old ? { ...item, status: old.status, ...(item.finish ? { finish: { ...item.finish, reviewReady: old.reviewReady } } : {}) } : item
+    }
+    const steps = (list: Task[]): Task[] => list.map(step => ({ ...state(step), subtasks: steps(step.subtasks) }))
+    return tasks.map(task => task.id === undo.taskId ? { ...state(task), todaySubtasks: steps(task.todaySubtasks) } : task)
+  }
   if (undo.kind === 'structure') {
     // Only while the day is exactly as the move left it, so later edits stay.
     const day = tasks.filter(task => !task.sourceDate)
@@ -115,6 +148,7 @@ export function restoreTaskChange(tasks: AggregatedTask[], undo: TaskUndo): Aggr
   }
   if (undo.kind === 'delete') {
     const { root, step } = undo
+    if (!step) tasks = tasks.filter(task => task.id !== root.task.id || !skippedRoutine(task))
     if (!step || !tasks.some(task => task.id === root.task.id)) {
       return insertAtOriginalPosition(tasks, root.task, root.index, root.previousId, root.nextId)
     }

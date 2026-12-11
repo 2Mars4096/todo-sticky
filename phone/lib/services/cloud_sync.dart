@@ -1564,11 +1564,22 @@ class CloudSyncController extends ChangeNotifier {
     String assignee, {
     bool statusOnly = false,
   }) async {
+    final recipient = assignee.trim(), workspace = selectedWorkspace;
+    final owner = session!.owner;
+    // The assignment id includes the date the task had when it was assigned. A
+    // moved task keeps using that date, so it stays linked to its assignment.
+    final saved = _savedAssignment(owner, row.task.id);
+    final date =
+        saved != null &&
+            saved['workspace'] == workspace &&
+            saved['assigneeUid'] == recipient
+        ? saved['date'] as String
+        : row.date;
     final assignment = WorkspaceAssignment.fromTask(
       session!.uid,
-      selectedWorkspace,
-      row,
-      assignee.trim(),
+      workspace,
+      DatedTask(date, row.task),
+      recipient,
     );
     final receipt = await _workspaceRequest(
       statusOnly
@@ -1576,7 +1587,50 @@ class CloudSyncController extends ChangeNotifier {
           : assignment.path,
       body: statusOnly ? null : assignment.body,
     );
-    return assignment.receipt(receipt);
+    final confirmed = assignment.receipt(receipt);
+    store.syncMetadata['dockit-assignment:$owner:${row.task.id}'] = {
+      'workspace': workspace,
+      'assigneeUid': recipient,
+      'date': date,
+      'state': receipt['state'],
+      'revision': confirmed.revision,
+    };
+    store.changed();
+    return confirmed;
+  }
+
+  Map<String, dynamic>? _savedAssignment(String owner, String taskId) {
+    final value = store.syncMetadata['dockit-assignment:$owner:$taskId'];
+    if (value is! Map ||
+        value['date'] is! String ||
+        value['workspace'] is! String ||
+        value['assigneeUid'] is! String) {
+      return null;
+    }
+    try {
+      parseDate(value['date'] as String);
+    } on FormatException {
+      return null;
+    }
+    return Map<String, dynamic>.from(value);
+  }
+
+  /// The last confirmed Shiprite assignment of a task, for its row and for
+  /// reopening it with the same recipient.
+  ({String label, String workspace, String assignee})? assignmentOf(
+    String taskId,
+  ) {
+    final owner = session?.owner;
+    if (owner == null) return null;
+    final saved = _savedAssignment(owner, taskId);
+    final label = WorkspaceAssignment.states[saved?['state']];
+    return saved == null || label == null
+        ? null
+        : (
+            label: label,
+            workspace: saved['workspace'] as String,
+            assignee: saved['assigneeUid'] as String,
+          );
   }
 
   Future<Map<String, dynamic>> requestAgent(

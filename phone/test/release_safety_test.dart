@@ -1,16 +1,21 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sticky_todo/app.dart';
 import 'package:sticky_todo/models/models.dart';
+import 'package:sticky_todo/models/workflow.dart';
 import 'package:sticky_todo/services/persistence.dart';
 import 'package:sticky_todo/state/sticky_store.dart';
 import 'package:sticky_todo/widgets/task_tile.dart';
 
-Future<StickyStore> notebook([MemoryPersistence? persistence]) async {
+Future<StickyStore> notebook([
+  MemoryPersistence? persistence,
+  StatePersistence? files,
+]) async {
   final store = StickyStore(
-    persistence: persistence ?? MemoryPersistence(),
+    persistence: files ?? persistence ?? MemoryPersistence(),
     credentials: MemoryCredentials(),
   );
   await store.initialize();
@@ -18,6 +23,77 @@ Future<StickyStore> notebook([MemoryPersistence? persistence]) async {
 }
 
 void main() {
+  test('deleting a routine skips it for every device', () async {
+    final persistence = MemoryPersistence();
+    final store = await notebook(persistence);
+    final goal = GoalItem(id: 'stretch', text: 'Stretch');
+    store.goals.recurring.add(goal);
+    store.configureRoutine(goal.id, 'daily');
+    final id = routineTaskId(goal.id, store.today);
+    expect(store.tasksFor(store.today).single.status, TaskStatus.todo);
+    store.addTask('Other');
+    store.deleteTask(store.today, id);
+    expect(skippedRoutine(store.findTask(store.today, id)!), isTrue);
+    expect(store.tasksFor(store.today).first.text, 'Other');
+    store.undo();
+    expect(store.tasksFor(store.today).first.id, id);
+    expect(store.tasksFor(store.today).first.status, TaskStatus.todo);
+    expect(store.tasksFor(store.today).length, 2);
+    store.deleteTask(store.today, id);
+    await store.flush();
+    final reopened = await notebook(persistence);
+    expect(
+      reopened
+          .tasksFor(reopened.today)
+          .where((t) => !skippedRoutine(t))
+          .map((t) => t.text),
+      ['Other'],
+    );
+    reopened.dispose();
+    store.dispose();
+  });
+
+  test('every goal id length gives a routine id that can sync', () {
+    for (var length = 1; length <= 300; length++) {
+      expect(
+        routineTaskId('a' * length, '2026-12-12').length,
+        lessThanOrEqualTo(128),
+      );
+    }
+  });
+
+  test('a notebook that fails validation offers the previous save', () async {
+    final folder = await Directory.systemTemp.createTemp('dockit-previous-');
+    final file = File('${folder.path}/sticky-todo.json');
+    final first = await notebook(null, FilePersistence(folder));
+    first.addTask('Keep me');
+    await first.flush();
+    first.addTask('And me');
+    await first.flush();
+    first.dispose();
+    // Readable JSON whose contents do not validate.
+    const broken = '{"schemaVersion":1,"days":{"2026-12-12":"not a list"}}';
+    await file.writeAsString(broken);
+    final store = await notebook(null, FilePersistence(folder));
+    expect(store.ready, isFalse);
+    expect(store.previousReadable, isTrue);
+    expect(
+      await file.readAsString(),
+      broken,
+      reason: 'Nothing is replaced until the person chooses it',
+    );
+    await store.openPrevious();
+    expect(store.ready, isTrue);
+    expect(store.tasksFor(store.today).first.text, 'Keep me');
+    expect(store.notice, isNotNull);
+    final kept = folder.listSync().whereType<File>().singleWhere(
+      (f) => f.path.contains('corrupt'),
+    );
+    expect(await kept.readAsString(), broken);
+    store.dispose();
+    await folder.delete(recursive: true);
+  });
+
   test('an unreadable notebook is never overwritten by defaults', () async {
     final unreadable = {
       'schemaVersion': 1,

@@ -1,5 +1,12 @@
 # Bugs And Failed Approaches
 
+## 2026-12-12 — Release review findings
+- The Focus sun was a `PointLight(…, 2.6, 420, 2)`. Since three.js uses physical falloff, intensity 2.6 at a distance of 40 to 200 units is close to zero, so planets were lit by ambient light alone. Use decay 0 for this stylised scene.
+- The first translation guard fingerprinted whole files, so any edit marked every review in that file stale (727 after one merge) and failed `npm test` and builds. Reviews now follow the code around each message; whole-file checks are `npm run check:translations:release`.
+- A routine tombstone cannot be a new field: the production sync service rejects unknown keys. A stopped routine task in the day record is understood by every installed client.
+- Browser checks run Chrome in the system language. On a Chinese Mac, pass `CHROMIUM_ARGS='["--lang=en-US"]'` or they time out waiting for English labels.
+- `flutter build ios` rewrites the Xcode project for CocoaPods. Revert `phone/ios/Runner.xcodeproj`, the workspace and `Podfile.lock` afterwards.
+
 ## 2026-12-01 — Sideways drags at the left edge
 - The drawer's edge swipe (20 dp) took sideways drags from top-level task grips, so neither the grip drag nor the row swipe started. The edge swipe is off; the menu button opens the drawer.
 - Android's system back gesture (25–30 dp on the emulator) took a pure sideways start from a top-level grip and left the app. Fixed in 3.0.6: top-level grips start 12 dp in (`backSwipeClearance`), so the grip dots sit at about 25–35 dp; the progress ring moved with them.

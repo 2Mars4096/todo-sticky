@@ -1,6 +1,8 @@
 import { ui, taskStatusLabel, formatLanguage } from '../interfaceLocale'
 import { Chevron } from 'react-day-picker'
 import { AssignmentEntry } from '../assignmentEntry'
+import { assignmentStates } from '../suiteWorkspace'
+import { isRoutineTask } from '../routines'
 import { useContext } from 'react'
 import { TaskCitation } from './MynitCitation'
 import { DeleteAction } from './DeleteAction'
@@ -143,6 +145,8 @@ interface Props {
   depth?: number
   /** Changing this number shows the task's steps (after a move into them). */
   revealSteps?: number
+  /** Just added to the open day. */
+  fresh?: boolean
 }
 
 export function TaskItem({
@@ -151,11 +155,20 @@ export function TaskItem({
   isFocusSelected, isFocusLocked, onToggle, onDelete, onPush, onTextChange,
   onCopyTask, onFocusSelect, onFocusSubtask, onAddSubtask, onAIBreakdown,
   todaySubtasks, otherSubtasks, onToggleSubtask, onDeleteSubtask, onPushSubtask, onSubtaskTextChange,
-  sortable, getSubtaskSortable, parentText, selectedFocusId, finish, onUpdateFinish, onReview, depth, revealSteps,
+  sortable, getSubtaskSortable, parentText, selectedFocusId, finish, onUpdateFinish, onReview, depth, revealSteps, fresh,
 }: Props) {
   const level = depth ?? (isSubtask ? 1 : 0)
   const assignment = useContext(AssignmentEntry)
+  const assignmentState = assignment?.state?.(id)
   const [selected, setSelected] = useState(false)
+  // The ink strike draws only when this row is finished now, not when a finished day opens.
+  const lastStatus = useRef(status)
+  const [justDone, setJustDone] = useState(false)
+  useEffect(() => {
+    if (status === lastStatus.current) return
+    lastStatus.current = status
+    setJustDone(status === 'done')
+  }, [status])
   const [dateOpen, setDateOpen] = useState(false)
   const [stepsOpen, setStepsOpen] = useState(false)
   const [pointerDisclosure, setPointerDisclosure] = useState(false)
@@ -304,7 +317,7 @@ export function TaskItem({
     event.preventDefault(); sortable?.onMove(event.key === 'ArrowUp' ? -1 : 1)
   }
 
-  return <div className={`task-entry${selected ? ' task-entry-selected' : ''}${isSubtask ? ' task-entry-step' : ''}`}
+  return <div className={`task-entry${selected ? ' task-entry-selected' : ''}${isSubtask ? ' task-entry-step' : ''}${fresh ? ' fresh-ink' : ''}`}
     ref={groupRef} onBlur={event => {
       const target = event.relatedTarget as HTMLElement | null
       if (target?.closest('.diane-details')) return
@@ -321,7 +334,7 @@ export function TaskItem({
         onKeyDown={handleReorderKeyDown} title={sortable.tree ? ui("Drag up or down to reorder, right or left to change the level. Arrow Up or Down reorders; Alt+Arrow Right or Left changes the level.") : ui("Drag to reorder. Use Arrow Up or Arrow Down from this handle.")} aria-label={sortable.label}>
         <DragHandleIcon />
       </button>}
-      <button type="button" className={`task-checkbox ${status === 'done' ? 'done' : ''} ${status === 'partial' ? 'partial' : ''} ${status === 'stopped' ? 'stopped' : ''}`}
+      <button type="button" className={`task-checkbox ${status === 'done' ? 'done' : ''}${justDone ? ' just-done' : ''} ${status === 'partial' ? 'partial' : ''} ${status === 'stopped' ? 'stopped' : ''}`}
         onClick={onToggle} disabled={isOtherDate}
         title={isOtherDate ? ui("Historical step · read only") : closed ? ui("Reopen task") : finish?.doneWhen ? ui("Review outcome") : ui("Complete task")}
         aria-label={ui("{0}. Status {1}. Change status", [text, taskStatusLabel(status)])} />
@@ -333,7 +346,7 @@ export function TaskItem({
               if (event.nativeEvent.isComposing) return
               if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) { event.preventDefault(); commitEdit(true) }
               if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); cancelEdit() }
-            }} /> : <span ref={titleRef} className={`task-text ${status === 'done' ? 'done' : ''}${longText && !fullText ? ' clamped' : ''}`}
+            }} /> : <span ref={titleRef} className={`task-text ${status === 'done' ? 'done' : ''}${justDone ? ' just-done' : ''}${longText && !fullText ? ' clamped' : ''}`}
               role={isOtherDate ? undefined : 'button'} tabIndex={isOtherDate ? undefined : 0}
               onClick={() => setSelected(true)} onDoubleClick={beginEditing} onKeyDown={isOtherDate ? undefined : handleTaskTextKeyDown}
               title={isOtherDate ? undefined : ui("Select task. Double-click or press Enter to edit title.")}>{shownText || ui("Diagram")}</span>}
@@ -354,9 +367,11 @@ export function TaskItem({
             <option value="" disabled={Boolean(goalId)}>{ui("No project")}</option>{projects.filter(project=>!project.done||project.id===goalId).map(project=><option key={project.id} value={project.id}>{project.text.split('\n')[0]}</option>)}
           </select> : goalId && <button onClick={()=>onOpenProject?.(goalId)} title={ui("Open project")}>{projects.find(project=>project.id===goalId)?.text.split('\n')[0]??ui("Project")}</button>}
         </div>}
+        {!isOtherDate && assignmentState && <button type="button" className={`task-assignment assignment-${assignmentState}`} title={ui("Check status")}
+          onClick={() => assignment?.open(id,dianeSourceDate ?? sourceDate)}>{ui("Shiprite · {0}", [ui(assignmentStates[assignmentState])])}</button>}
         {!isSubtask && steps.length > 0 && <div className="task-steps-summary">
           <button type="button" className="task-steps-toggle" aria-expanded={stepsOpen} aria-controls={stepsId}
-            aria-label={ui("{0} steps for {1}. {2} of {3} done", [stepsOpen ? 'Hide' : 'Show', text, doneSteps, steps.length])}
+            aria-label={stepsOpen ? ui("Hide steps for {0}. {1} of {2} done", [text, doneSteps, steps.length]) : ui("Show steps for {0}. {1} of {2} done", [text, doneSteps, steps.length])}
             data-pointer-disclosure={pointerDisclosure || undefined}
             onClick={event => { setPointerDisclosure(event.detail > 0); setStepsOpen(value => !value) }}>
             <span className="step-disclosure-icon" aria-hidden="true"><Chevron orientation="right" size={14}/></span>
@@ -379,7 +394,7 @@ export function TaskItem({
           <button type="button" className="task-text-action task-icon-action" title={ui("Copy as checklist")} aria-label={ui("Copy {0} as checklist", [text])} onClick={() => void copyChecklist()}><CopyIcon /></button>
           {!isOtherDate && onPush && <button type="button" className="task-text-action task-icon-action" title={ui("Move to {0} · due date stays unchanged", [moveTargetLabel])}
             onClick={() => { onPush() }} aria-label={ui("Move {0} to {1}", [text, moveTargetLabel])}><PushIcon /></button>}
-          {!isOtherDate && <DeleteAction label={ui("Delete {0}", [text])} onClick={onDelete} />}
+          {!isOtherDate && <DeleteAction label={isRoutineTask(id, format(new Date(), 'yyyy-MM-dd')) && !isSubtask ? ui("Skip {0} today", [text]) : ui("Delete {0}", [text])} onClick={onDelete} />}
         </div>}
         {breakingDown && <span className="task-inline-status" role="status">{ui("Preparing suggested steps…")}</span>}
         {copyStatus && <span className="task-inline-status" role="status">{copyStatus}</span>}

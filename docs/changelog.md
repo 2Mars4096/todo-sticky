@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-12 — Release review: cross-device fixes and ink on paper
+
+- [fix] A daily routine finished on one device no longer raises a conflict on another, and deleting today's routine task skips it on every device. Routine ids always fit the sync limit.
+- [fix] A task moved to another day stays linked to its Shiprite assignment, and its row shows the last known status.
+- [fix] Phone: a notebook that fails validation offers **Open previous save** and keeps the rejected file.
+- [fix] Web and Mac: completing a parent can be undone, restoring each step. Focus planets are lit by the sun again. Lost connections, archive dates, the Routines rail label and due-date alignment read correctly.
+- [change] Web and Mac share the phone's notebook: paper grain, the amber date stamp, a progress ring, an ink stroke on finishing, fresh ink on new tasks, a sliding page turn and ink-dark receipts. Reduced motion removes the motion. Phone menus and tabs use notebook amber.
+- [infra] 37 Node suites, 77 plugin tests, 229 phone tests, `flutter analyze`, 46 Rust tests, the strict translation check, the web build, an Android preview on the emulator and an iPhone simulator build pass. Nothing was deployed or signed. [Plan 29](plans/29-release-review-december.md)
+
 ## 2026-12-12 — Translation review merged with the current clients
 
 - [change] All 1,440 interface messages are reviewed in context in nine languages. Project, step, goal and nesting level now use one word each per language, and wrong or stiff labels are corrected (for example German meeting follow-ups, Korean Refresh history, Spanish and Portuguese Reconnect).
