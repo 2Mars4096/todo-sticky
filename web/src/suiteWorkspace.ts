@@ -41,7 +41,7 @@ export async function taskAssignment(uid: string, workspace: string, date: strin
   }
   steps(task.subtasks, '')
   const instructions = lines.join('\n')
-  if (!lines[0] || [...instructions].length > 12000 || [...assigneeUid].length > 128) throw Error(ui("Use a task with at most 12,000 characters including its steps and a valid member UID."))
+  if (!lines[0] || [...instructions].length > 12000 || [...assigneeUid].length > 128) throw Error(ui("Use a task of at most 12,000 characters including its steps, and a valid member UID if you specify a recipient."))
   const identity = JSON.stringify(['dockit-v1', uid, workspace, date, task.id, assigneeUid])
   const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(identity)))
   bytes[6] = (bytes[6] & 15) | 128

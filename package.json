@@ -11,7 +11,10 @@
     "test": "node scripts/run-tests.cjs",
     "task-api": "cargo run --quiet --manifest-path src-tauri/Cargo.toml --bin sticky-todo-api --",
     "release": "npm version patch && git push --follow-tags",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check:translations": "node scripts/audit-interface.cjs && python3 scripts/sync-interface.py --check && python3 scripts/check-translation-contexts.py && python3 tests/translation-contexts.py && node tests/translation-literals.cjs",
+    "pretest": "npm run check:translations",
+    "check:translations:release": "npm run check:translations && python3 scripts/check-translation-contexts.py --strict && python3 scripts/check-dart-translation-ast.py && python3 tests/dart-translation-ast.py"
   },
   "dependencies": {
     "@tauri-apps/api": "~2.10.1",

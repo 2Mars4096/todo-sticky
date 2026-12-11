@@ -175,7 +175,7 @@ export function TaskList({
     }
     if (index < 0 || !target) return
     onReorderTask(taskId, target.id, direction < 0 ? 'before' : 'after')
-    setReorderNotice(ui("Task moved {0} {1}.", [direction < 0 ? 'before' : 'after', target.text]))
+    setReorderNotice(direction < 0 ? ui("Task moved before {0}.", [target.text]) : ui("Task moved after {0}.", [target.text]))
   }
 
   const moveSubtaskByKeyboard = (taskId: string, subtaskId: string, direction: -1 | 1) => {
@@ -184,7 +184,7 @@ export function TaskList({
     const target = parent?.todaySubtasks[index + direction]
     if (index < 0 || !target) return
     onReorderSubtask(taskId, subtaskId, target.id, direction < 0 ? 'before' : 'after')
-    setReorderNotice(ui("Step moved {0} {1}.", [direction < 0 ? 'before' : 'after', target.text]))
+    setReorderNotice(direction < 0 ? ui("Step moved before {0}.", [target.text]) : ui("Step moved after {0}.", [target.text]))
   }
 
   if (loading) {
@@ -299,7 +299,7 @@ export function TaskList({
       ))}
       {carriedOpen && carriedCount > carriedLimit && <button
         className="carried-toggle" type="button" onClick={() => setCarriedLimit(limit => limit + 40)}
-      >{ui("Show more earlier tasks (")}{carriedCount - carriedLimit}{" " + ui("remaining)")}</button>}
+      >{ui("Show more earlier tasks ({0} remaining)", [carriedCount - carriedLimit])}</button>}
       <AddTask inline onAdd={onAddTask} disabled={loading || Boolean(loadError)} />
     </div>
   )

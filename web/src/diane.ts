@@ -75,7 +75,8 @@ export async function dianeRequest<T>(action: string, requestId?: string, body?:
   return value as T
 }
 export const statusLabels: Record<DianeStatus, string> = {
-  queued: 'Queued', running: 'Running', attention: 'Needs input', ready: 'Finished · Review', stopped: 'Stopped', failed: 'Failed',
+  get queued(){return ui('Queued')}, get running(){return ui('Running')}, get attention(){return ui('Needs input')},
+  get ready(){return ui('Finished · Review')}, get stopped(){return ui('Stopped')}, get failed(){return ui('Failed')},
 }
 
 /** Carried rows decorate IDs for rendering; session identity uses the stored task ID. */

@@ -30,3 +30,32 @@ The 0.1.19 baseline tarball SHA-256 is `c7dbf208c3088c60b63518824b0d1d6bc4cfe278
 The source audit reports zero missing, extra, empty or invalid-placeholder values for every target locale and zero known model-instruction artifacts. Some entries legitimately match the English spelling (for example product names, file paths and international technical abbreviations). No runtime translator is needed.
 
 All 33 Node suites, 75 embedded tests and 153 Flutter tests passed; one existing Flutter test remained skipped. TypeScript, the plugin typecheck and the focused Flutter analyzer passed. The final Android preview APK SHA-256 is `8df70f3f071167af88e38a5fffc3fa2e04b962ed54124cd26b04a5c617024a15`. Reopening it in French used a newly captured accessibility tree and a painted notebook screenshot after force-stop. [APK](../../output/clients/Dockit-debug.apk) · [Mac app](../../output/clients/Dockit.app).
+
+## Contextual follow-up — 2026-11-26
+
+**Branch:** `codex/contextual-translations-20261126`. Source and local package changes; no publication or installation by this review.
+
+- [x] Review all 1,388 active messages in all nine target locales against their actual controls, state transitions and consequences. Separate rest breaks, focus sessions, task status, recipients, date/count placeholders, save/sync, approval and deletion meanings.
+- [x] Replace fragmented deadline, archive, backup, count and scheduling text with complete templates; preserve authored records and external identifiers. Translate closed task, sync-stage, planet and conflict vocabularies only at the display boundary.
+- [x] Add source-consumer/translation fingerprints, exact placeholder and generated-copy checks, raw-copy detection, production-source inventory and pull-request CI.
+- [x] Independently extract Flutter calls with the Dart analyzer: 39 files, 538 unique literal keys, zero missing catalog keys or parse errors. Explicitly classify six dynamic calls and three protected brand/URL literals; source/extractor changes invalidate the snapshot.
+- [x] Pass 35 Node suites, 77 embedded tests, 175 Flutter tests (one optional preview skipped), 10 context-guard and nine AST-guard tests; TypeScript, frontend and embedded production builds pass. Existing frontend chunk-size warning remains.
+- [x] Exercise 180 compact web and 110 embedded state visits across ten language choices, with zero route gaps. Twenty narrow/wide reconciliation-layout cases pass with authored drafts unchanged.
+- [x] Build a fresh local embedded producer archive and source-hash receipt in `output/contextual-translations-20261126/producer-dockit-v1/` for Shiprite integration.
+- [ ] Finish host integration verification and installed Mac/iPhone/Android acceptance for this exact source revision. Source-context review and browser fixtures do not establish physical-device or native-speaker acceptance.
+
+`docs/reviews/translation-contexts.json` records every reviewed meaning, source-consumer hash and translation hash. Each review is tied to the lines around every use of its message and to its nine translations, so a change there invalidates it and unrelated edits in the same file do not. After examining all consumers, record only that key with `python3 scripts/check-translation-contexts.py --record-reviewed 'KEY'`. Inventory generation never approves a translation.
+
+`npm test` and the Translation coverage workflow run `npm run check:translations`. Before a release, run `npm run check:translations:release` on the exact revision: it also requires a review for every message, an unchanged production source inventory (`--record-sources` after inspecting raw text) and a current Dart analyzer snapshot.
+
+Edit only `phone/assets/interface/*.json`; regenerate with `python3 scripts/sync-interface.py`. `--check` verifies Flutter, sign-in and embedded byte parity. Distinct meanings require distinct source phrases. Arbitrary OS/provider diagnostics and authored content are preserved, not blindly translated.
+
+The Dart snapshot is `docs/reviews/dart-translation-ast.json`. Run `scripts/extract-dart-translations.dart` using the matching Flutter SDK's analyzer package configuration with `--root=phone/lib --callee=ui,tr,_report --argument-index=tr:1 --exclude=interface_labels.dart`. Review the resulting literal, dynamic and raw candidates before updating the snapshot and file hashes; `scripts/check-dart-translation-ast.py` checks freshness in ordinary Node/Python CI. The working SDK here is Flutter 3.47.8 (Dart 3.13); the older PATH SDK cannot consume this checkout's package configuration.
+
+Evidence lives under `output/contextual-translations-20261126/`: `browser-final`, `layout-final`, `dart-ast.json` and the producer receipt. Historical checks above describe earlier revisions, not this branch's installed-client status.
+
+### Merge with current clients — 2026-12-12
+
+- [x] Merged the review with `main` at `6a541a7` (Android 3.0.8). 1,440 active messages: 1,117 reviews carried over because the code around them was unchanged, 150 re-read at their new call sites, and 61 new messages reviewed in nine locales.
+- [x] Unified mixed terms: project (项目 / 專案), Portuguese step (etapa) and goal (meta), Korean nesting level (수준). Corrected wrong or stiff labels found on the way, and removed full stops that the English labels do not have.
+- [x] Replaced the whole-file fingerprints in the everyday check. They marked 727 reviews stale after unrelated edits and would have failed every later build.

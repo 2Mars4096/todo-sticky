@@ -180,7 +180,7 @@ export function TaskFinish({ taskText, finish, selected, dateOpen, setDateOpen, 
             {dateDraft && <button type="button" onClick={() => setDateDraft('')}>{ui("Clear date")}</button>}
           </div>
           {changes.length > 0 && <details className="deadline-history"><summary>{ui("Deadline history")}</summary>
-            <small>{ui("Original:") + " "}{finish?.originalBy}{ui(". Changed") + " "}{changes.length} {changes.length === 1 ? ui("time") : ui("times")}.</small>
+            <small>{ui("Original due date: {0}. Changes: {1}.", [finish?.originalBy, changes.length])}</small>
           </details>}
         </div> : finish?.by ? <DeadlineBadge by={finish.by} closed={closed} onClick={openDate} />
           : <button type="button" className="due-empty" onClick={openDate}>{ui("Add due date")}</button>}

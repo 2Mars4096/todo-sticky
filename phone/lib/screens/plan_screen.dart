@@ -251,7 +251,13 @@ class _PlanScreenState extends State<PlanScreen> {
                                 }
                               },
                         child: Text(
-                          '${field == 'start' ? 'From' : 'Until'} ${unavailable[i][field]}',
+                          field == 'start'
+                              ? tr(context, "Start time: {0}", [
+                                  unavailable[i][field],
+                                ])
+                              : tr(context, "End time: {0}", [
+                                  unavailable[i][field],
+                                ]),
                         ),
                       ),
                     IconButton(
@@ -390,7 +396,7 @@ class _PlanScreenState extends State<PlanScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              '${store.findTask(block.sourceDate, block.taskId)?.text ?? 'Task'}${block.assignedTo == 'human' ? '' : ' · ${block.assignedTo}'}',
+                              '${store.findTask(block.sourceDate, block.taskId)?.text ?? tr(context, "Task")}${block.assignedTo == 'human' ? '' : ' · ${block.assignedTo}'}',
                               style: const TextStyle(
                                 fontSize: 12,
                                 color: mutedInk,

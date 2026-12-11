@@ -1,4 +1,4 @@
-import { ui } from '../interfaceLocale'
+import { ui, taskStatusLabel, hostFormatLanguage } from '../interfaceLocale'
 import { TaskEditorBridge, useTaskEditor } from '../TaskEditor'
 import { useTodoPort } from '../TodoPortContext'
 import { TaskDianeAction } from '../TaskDianeAction'
@@ -276,10 +276,11 @@ export function TaskItem({
     finally { setBreakingDown(false) }
   }
   const dateLabel = sourceDate
-    ? (isOtherDate ? format(new Date(sourceDate + 'T00:00:00'), 'MMMd')
-      : ui("Carried from {0}", [sourceDate === format(subDays(new Date(), 1), 'yyyy-MM-dd') ? 'yesterday' : format(new Date(sourceDate + 'T00:00:00'), 'MMM d, yyyy')]))
+    ? (isOtherDate ? new Intl.DateTimeFormat(hostFormatLanguage(), {month:'short',day:'numeric'}).format(new Date(sourceDate + 'T00:00:00'))
+      : sourceDate === format(subDays(new Date(), 1), 'yyyy-MM-dd') ? ui("Carried from yesterday")
+      : ui("Carried from {0}", [new Intl.DateTimeFormat(hostFormatLanguage(), {year:'numeric',month:'short',day:'numeric'}).format(new Date(sourceDate + 'T00:00:00'))]))
     : undefined
-  const statusLabel = status === 'done' ? ui("Complete") : status === 'stopped' ? ui("Stopped")
+  const statusLabel = status === 'done' ? ui("Task completed") : status === 'stopped' ? ui("Stopped")
     : finish?.reviewReady ? '' : status === 'partial' ? ui("In progress") : status === 'question' ? ui("Needs a decision") : ''
   const cls = [
     'task-item', isSubtask ? 'subtask' : 'main-task', isOtherDate ? 'other-date' : '',
@@ -310,7 +311,7 @@ export function TaskItem({
       <button type="button" className={`task-checkbox ${status === 'done' ? 'done' : ''} ${status === 'partial' ? 'partial' : ''} ${status === 'stopped' ? 'stopped' : ''}`}
         onClick={onToggle} disabled={isOtherDate}
         title={isOtherDate ? ui("Historical step · read only") : closed ? ui("Reopen task") : finish?.doneWhen ? ui("Review outcome") : ui("Complete task")}
-        aria-label={ui("{0}. Status {1}. Change status", [text, status])} />
+        aria-label={ui("{0}. Status {1}. Change status", [text, taskStatusLabel(status)])} />
       <div className={`task-content-flow${isOtherDate ? '' : ' editable'}${editing ? ' editing' : ''}`}>
         <div className="task-title-line" onBlur={event => {
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) commitEdit()
@@ -380,7 +381,7 @@ export function TaskItem({
         sortable={getSubtaskSortable?.(sub.id, sub.text)} />)}
     </div>}
     {!isSubtask && history.length > 0 && <details className="task-earlier-steps">
-      <summary>{ui("Earlier steps (")}{history.length})</summary>
+      <summary>{ui("Earlier steps ({0})", [history.length])}</summary>
       {history.map(sub => <TaskItem key={`${sub.sourceDate}-${sub.id}`} id={sub.id} text={sub.text} status={sub.status}
         isSubtask isOtherDate sourceDate={sub.sourceDate} moveTargetLabel={moveTargetLabel}
         onToggle={() => {}} onDelete={() => {}} onPush={() => {}} onTextChange={() => {}} parentText={text} />)}

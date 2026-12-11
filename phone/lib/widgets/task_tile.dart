@@ -1,5 +1,6 @@
 import '../date_labels.dart';
 import '../interface_locale.dart';
+import '../services/sync_display.dart';
 
 import 'dart:convert';
 import 'dart:math' as math;
@@ -1238,7 +1239,7 @@ class _TaskTileState extends State<TaskTile> {
                               style: const TextStyle(fontSize: 13),
                             ),
                             subtitle: Text(
-                              '${dayLabel(old.date)} · ${tr(context, const {TaskStatus.todo: "To do", TaskStatus.done: "Completed", TaskStatus.partial: "In progress", TaskStatus.question: "Needs a decision", TaskStatus.stopped: "Stopped"}[old.task.status]!)}',
+                              '${dayLabel(old.date)} · ${taskStatusDisplayLabel(old.task.status.name)}',
                             ),
                           ),
                       ],

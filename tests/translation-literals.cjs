@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),ts=require('typescript');
+const {jsxCopy,dartCopy}=require('../scripts/translation-literals.cjs');
+const parse=text=>ts.createSourceFile('fixture.tsx',text,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
+assert.equal(jsxCopy(ts,parse('<button title="Please wait">Save</button>')).length,2);
+assert.equal(jsxCopy(ts,parse('<button title={ui("Please wait")}>{ui("Save")}</button>')).length,0);
+assert.equal(jsxCopy(ts,parse('<span>{task.text}</span>')).length,0,'Authored values are not translated as UI labels');
+assert.equal(jsxCopy(ts,parse('<><b>Dockit</b><input placeholder="https://example.invalid" /></>')).length,0);
+assert.equal(dartCopy("Text('Save')").length,1);
+assert.equal(dartCopy("InputDecoration(labelText: 'Pending')").length,1);
+assert.equal(dartCopy('Text(tr(context, "Save"))').length,0);
+assert.equal(dartCopy("Text('Dockit')").length,0);
+console.log('Passed unwrapped static-copy detection without rewriting authored values or protocol examples');

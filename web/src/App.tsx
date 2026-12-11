@@ -935,8 +935,9 @@ export default function App() {
               )}
               {PROVIDER_ORDER.filter(provider => isTauri() || provider === 'diane').map(provider => (
                 <option key={provider} value={provider}>
-                  {PROVIDER_PRESETS[provider].shortLabel}
-                  {aiSettings && !isProviderConfigured(aiSettings, provider) ? ui(" · Set up") : ''}
+                  {aiSettings && !isProviderConfigured(aiSettings, provider)
+                    ? ui("Set up {0}", [PROVIDER_PRESETS[provider].shortLabel])
+                    : PROVIDER_PRESETS[provider].shortLabel}
                 </option>
               ))}
             </select>

@@ -36,7 +36,8 @@
     "test:dist": "node dev/check-dist.mjs",
     "package:check": "node dev/check-package.mjs",
     "check": "npm run typecheck && npm test && npm run build && npm run test:dist && npm run package:check",
-    "check:host": "node dev/check-host-contract.mjs"
+    "check:host": "node dev/check-host-contract.mjs",
+    "prebuild": "npm --prefix .. run check:translations"
   },
   "devDependencies": {
     "@types/node": "24.10.13",

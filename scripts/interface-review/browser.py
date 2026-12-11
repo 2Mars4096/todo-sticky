@@ -62,7 +62,9 @@ def run(profile,cycles):
  origin='https://dockit.example.test';dist=ROOT/'dist'
  build=hashlib.sha256(next((dist/'assets').glob('index-*.js')).read_bytes()).hexdigest()
  if profile=='embedded': build=hashlib.sha256((OUT/'embedded/index.js').read_bytes()).hexdigest()
- if profile=='signin': build=hashlib.sha256((ROOT/'backend/signin.js').read_bytes()).hexdigest()
+ if profile=='signin':
+  # Copy-only catalog changes must invalidate cached rendered observations too.
+  build=hashlib.sha256(b''.join((ROOT/'backend'/name).read_bytes() for name in ('signin.js','signin-interface.js','signin.html'))).hexdigest()
  seed=subprocess.check_output(['node','-p',"require('./tests/helpers/browser-fixture.cjs').seedBridge.toString()"],cwd=ROOT,text=True) if profile=='mac-shared' else ''
  w={'web-compact':340,'web-wide':1100,'mac-shared':460,'embedded':480,'signin':400}[profile]
  results=[];gaps=[];states=0

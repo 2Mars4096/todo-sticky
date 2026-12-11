@@ -1,4 +1,5 @@
 import '../interface_locale.dart';
+import '../services/sync_display.dart';
 
 import 'dart:async';
 import 'dart:math';
@@ -59,11 +60,11 @@ class _FocusScreenState extends State<FocusScreen> {
             1.0,
           );
     final next = [
-      'Moon',
-      'Venus',
-      'Mars',
-      'Saturn',
-      'Earth',
+      tr(context, "Moon"),
+      tr(context, "Venus"),
+      tr(context, "Mars"),
+      tr(context, "Saturn"),
+      tr(context, "Earth"),
     ][focus.lastOrbitIndex % 5];
     return ListView(
       controller: scroll,
@@ -355,7 +356,7 @@ class _FocusScreenState extends State<FocusScreen> {
             title: Text(mission.taskText),
             subtitle: Text(
               tr(context, "{0} · {1} min planned\n{2}", [
-                mission.orbitLabel,
+                focusDestinationLabel(mission.orbitLabel),
                 mission.durationMinutes,
                 DateFormat.MMMd().add_Hm().format(
                   DateTime.fromMillisecondsSinceEpoch(mission.completedAt),

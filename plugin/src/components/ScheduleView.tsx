@@ -1,9 +1,8 @@
-import { ui } from '../interfaceLocale'
+import { ui, hostFormatLanguage } from '../interfaceLocale'
 import { useMemo } from 'react'
 import { pluginScope } from '@diane/plugin-sdk/client'
 import { storageForAccount } from '../storage'
 import { useEffect, useId, useRef, useState } from 'react'
-import { format } from 'date-fns'
 import { createTodoApi } from '../api'
 import { useTodoPort } from '../TodoPortContext'
 import { aiErrorMessage } from '../aiErrors'
@@ -101,7 +100,7 @@ export function ScheduleView({ date, tasks, tasksLoading, machines, onApply, onC
       <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId}
         className="day-plan-panel" onClick={event => event.stopPropagation()}>
         <header className="day-plan-header">
-          <div><h2 id={titleId}>{ui("Plan day")}</h2><p>{format(new Date(`${date}T12:00:00`), 'EEE, MMM d, yyyy')}</p></div>
+          <div><h2 id={titleId}>{ui("Plan day")}</h2><p>{new Intl.DateTimeFormat(hostFormatLanguage(), {weekday:'short',year:'numeric',month:'short',day:'numeric'}).format(new Date(`${date}T12:00:00`))}</p></div>
           <button onClick={onClose} aria-label={ui("Close day plan")}>✕</button>
         </header>
         <div className="day-plan-body">
@@ -158,7 +157,7 @@ export function ScheduleView({ date, tasks, tasksLoading, machines, onApply, onC
           {error && <p className="day-plan-error" role="alert">{error}</p>}
           {proposal && (
             <section aria-label={ui("Proposed plan")} className="day-plan-proposal">
-              <h3 ref={proposalHeading} tabIndex={-1}>{proposal.result.schedule.length}{" " + ui("proposed") + " "}{proposal.result.schedule.length === 1 ? ui("block") : ui("blocks")}</h3>
+              <h3 ref={proposalHeading} tabIndex={-1}>{ui("Proposed time blocks: {0}", [proposal.result.schedule.length])}</h3>
               {proposal.result.plan && <p>{proposal.result.plan}</p>}
               <ol className="day-plan-timeline">
                 {proposal.result.schedule.map((block, index) => (
@@ -170,7 +169,7 @@ export function ScheduleView({ date, tasks, tasksLoading, machines, onApply, onC
                   </li>
                 ))}
               </ol>
-              {deferred.length > 0 && <details><summary>{deferred.length} {deferred.length === 1 ? ui("task") : ui("tasks")}{" " + ui("left unscheduled")}</summary>
+              {deferred.length > 0 && <details><summary>{ui("Unscheduled tasks: {0}", [deferred.length])}</summary>
                 <ul>{deferred.map(task => <li key={task.id}>{task.text}</li>)}</ul>
               </details>}
               <p className="day-plan-hint">{ui("Apply adds these blocks to your tasks and replaces untouched suggestions from this date’s previous plan. Edited, started and older untracked steps stay. You can undo the change.")}</p>

@@ -1,4 +1,4 @@
-import { ui } from '../interfaceLocale'
+import { ui, formatLanguage } from '../interfaceLocale'
 import { open as chooseDirectory } from '@tauri-apps/plugin-dialog'
 import { suggestDianeSetup } from '../dianePreparation'
 import { suggestWorkspace } from '../dianeWorkspace'
@@ -203,7 +203,7 @@ export function DianeAction({ id, text, sourceDate, parent = '', steps = [] }: {
   const suggested=suggestWorkspace(context.projects,[text,parent,...steps].join('\n'))
   const projectId=selectedProject??suggested?.id??''
   const project=context.projects.find(item=>item.id===projectId)
-  const title = !receipt && !context.connected ? ui("Push to Shiprite · Local Shiprite is not connected") : receipt ? ui("{0}. Open details for {1}", [label, text]) : ui("Push to Shiprite · {0}", [project?.name||'Choose workspace'])
+  const title = !receipt && !context.connected ? ui("Push to Shiprite · Local Shiprite is not connected") : receipt ? ui("{0}. Open details for {1}", [label, text]) : ui("Push to Shiprite · {0}", [project?.name||ui('Choose workspace')])
   return <span ref={root} className="diane-action-wrap" title={title} onKeyDown={event => { if (event.key === 'Escape') { setExpanded(false); root.current?.querySelector('button')?.focus() } }}>
     <button type="button" className={`task-action diane-action${receipt ? " diane-linked" : ""}`} title={title} aria-label={title}
       aria-expanded={expanded} aria-haspopup="dialog" disabled={busy || (!receipt && !context.connected) || (!receipt && Boolean(context.storageError))}
@@ -235,7 +235,7 @@ export function DianeAction({ id, text, sourceDate, parent = '', steps = [] }: {
       </> : <>
       {result && <span>{result.project_name}</span>}
       <span>{receipt.error || result?.summary || ui("Waiting for Shiprite to acknowledge this request.")}</span>
-      {unavailable && receipt.checkedAt && <small>{ui("Last checked {0}", [new Date(receipt.checkedAt).toLocaleString()])}</small>}
+      {unavailable && receipt.checkedAt && <small>{ui("Last checked {0}", [new Date(receipt.checkedAt).toLocaleString(formatLanguage())])}</small>}
       {result?.artifacts.map((artifact, index) => <span key={index}>{String(artifact.path || artifact.title || artifact.name || ui("Artifact available in Shiprite"))}</span>)}
       <span className="diane-detail-actions">
         <button type="button" disabled={busy || !context.connected || !result} onClick={() => void context.action(key, 'open')}>{ui("Open in Shiprite")}</button>

@@ -1,4 +1,5 @@
 import '../interface_locale.dart';
+import '../services/sync_display.dart';
 
 import 'dart:async';
 
@@ -43,12 +44,16 @@ class _SyncProgressViewState extends State<SyncProgressView> {
           Semantics(
             liveRegion: true,
             child: Text(
-              '${p.stage}${p.detail == null ? '' : ' · ${p.detail}'}',
+              '${syncStageLabel(p.stage)}${p.page != null
+                  ? ' · ${tr(context, "Page {0}", [p.page])}'
+                  : p.detail == null
+                  ? ''
+                  : ' · ${syncDetailLabel(p.detail)}'}',
             ),
           ),
           const SizedBox(height: 8),
           LinearProgressIndicator(
-            semanticsLabel: 'Sync progress',
+            semanticsLabel: tr(context, "Sync progress"),
             value: p.total == null
                 ? null
                 : p.completed / (p.total! > 0 ? p.total! : 1),

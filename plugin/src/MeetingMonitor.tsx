@@ -163,7 +163,7 @@ export function MeetingMonitor({request, onAdded}: {request: ReviewRequest; onAd
         aria-expanded={!!r.count && expanded.get(r.analysis_id)} onClick={() => toggle(r.analysis_id)}>
         <span>{r.title}</span><span className="meeting-count">{r.cleared ? ui("Cleared") : r.count || ui("Reviewed · no follow-ups")}</span>
       </button>
-      {!!r.sequence && <DeleteAction label={ui("Dismiss follow-ups: ") + r.title} disabled={clearing}
+      {!!r.sequence && <DeleteAction label={ui("Dismiss follow-ups: {0}", [r.title])} disabled={clearing}
         onClick={() => void clear(r.sequence!, r.meeting_id)}/>}
       </div>
       {expanded.has(r.analysis_id) && !!r.count && <div hidden={!expanded.get(r.analysis_id)}>

@@ -1,3 +1,4 @@
+import { journeyStopLabel } from '../starFocusLabels'
 import { formatLanguage } from '../interfaceLocale'
 import { ui } from '../interfaceLocale'
 import { Component, Suspense, lazy, useRef, useState, type ReactNode } from 'react'
@@ -103,9 +104,9 @@ function RouteReadout({
     <div className="solar-route-readout">
       <div className="solar-route-stop origin">
         <span>{ui("From")}</span>
-        <strong>{leg.origin.name}</strong>
+        <strong>{journeyStopLabel(leg.origin)}</strong>
       </div>
-      <div className="solar-route-track" aria-label={ui("{0} to {1}", [leg.origin.name, leg.destination.name])}>
+      <div className="solar-route-track" aria-label={ui("{0} to {1}", [journeyStopLabel(leg.origin), journeyStopLabel(leg.destination)])}>
         <span className="solar-route-line" />
         <span
           className={`solar-route-craft ${arrived ? 'arrived' : ''}`}
@@ -114,7 +115,7 @@ function RouteReadout({
       </div>
       <div className="solar-route-stop destination">
         <span>{ui("To")}</span>
-        <strong>{leg.destination.name}</strong>
+        <strong>{journeyStopLabel(leg.destination)}</strong>
       </div>
     </div>
   )
@@ -210,7 +211,7 @@ export function TrackingStationOverlay({
       variant="overlay"
       className={`tracking-starmap-viewport ${phaseTheme}`}
       liveLabel={liveLabel}
-      destinationLabel={displayLeg.destination.name}
+      destinationLabel={journeyStopLabel(displayLeg.destination)}
       missionHistory={missionHistory}
       activeSession={activeSession}
       activeSnapshot={activeSnapshot}
@@ -241,7 +242,7 @@ export function TrackingStationOverlay({
           <div className="tracking-heading">
             <span className="mission-kicker">{ui("Star Focus · Solar Route")}</span>
             <strong>{ui("Focus Mode")}</strong>
-            <span className="tracking-route-summary">{ui("{0} → {1} · Tour {2}, leg {3} of {4}", [displayLeg.origin.name, displayLeg.destination.name, displayLeg.tour, displayLeg.legNumber, displayLeg.legCount])}</span>
+            <span className="tracking-route-summary">{ui("{0} → {1} · Tour {2}, leg {3} of {4}", [journeyStopLabel(displayLeg.origin), journeyStopLabel(displayLeg.destination), displayLeg.tour, displayLeg.legNumber, displayLeg.legCount])}</span>
           </div>
           <div className="tracking-header-actions">
             <span className={`tracking-live-chip ${activeSession ? activeSnapshot?.isPaused ? 'paused' : 'live' : completedLeg ? 'complete' : selectedTaskText ? 'armed' : 'idle'}`}>
@@ -265,7 +266,7 @@ export function TrackingStationOverlay({
                     <TrackingStationOrbitalMap3D
                       className={`tracking-starmap-viewport ${phaseTheme}`}
                       liveLabel={liveLabel}
-                      destinationLabel={displayLeg.destination.name}
+                      destinationLabel={journeyStopLabel(displayLeg.destination)}
                       missionHistory={missionHistory}
                       activeSession={activeSession}
                       activeSnapshot={activeSnapshot}
@@ -323,8 +324,8 @@ export function TrackingStationOverlay({
               ) : latestCompletedMission && completedLeg ? (
                 <div className="focus-session complete">
                   <div className="focus-arrival-mark" aria-hidden="true">✓</div>
-                  <span className="focus-eyebrow">{ui("Session saved · Arrived at")}</span>
-                  <h2>{completedLeg.destination.name}</h2>
+                  <span className="focus-eyebrow">{ui("Session saved · Arrived")}</span>
+                  <h2>{journeyStopLabel(completedLeg.destination)}</h2>
                   <p className="focus-complete-task">{latestCompletedMission.taskText}</p>
                   <div className="focus-complete-meta">
                     <span>{ui("{0} planned", [formatDuration(latestCompletedMission.durationMinutes)])}</span>
@@ -363,8 +364,8 @@ export function TrackingStationOverlay({
                 <div className="focus-session idle">
                   <div className="focus-idle-orbit" aria-hidden="true"><span /></div>
                   <span className="focus-eyebrow">{ui("Next destination")}</span>
-                  <h2>{displayLeg.destination.name}</h2>
-                  <p>{taskCount === 1 ? ui("Choose one of your {0} task, then start a focus session.", [taskCount || ui("sticky")]) : ui("Choose one of your {0} tasks, then start a focus session.", [taskCount || ui("sticky")])}</p>
+                  <h2>{journeyStopLabel(displayLeg.destination)}</h2>
+                  <p>{taskCount === 0 ? ui("Add a task to start a focus session.") : taskCount === 1 ? ui("Choose your task, then start a focus session.") : ui("Choose one of your {0} tasks, then start a focus session.", [taskCount])}</p>
                   <button className="focus-btn primary wide" onClick={onClose}>{ui("Choose a task")}</button>
                 </div>
               )}
@@ -394,7 +395,7 @@ export function TrackingStationOverlay({
                       <article key={mission.id} className="tracking-history-card">
                         <div className="tracking-history-top">
                           <div className="tracking-history-code">
-                            <strong>{leg.destination.name}</strong>
+                            <strong>{journeyStopLabel(leg.destination)}</strong>
                             <span>{mission.vehicleCode}</span>
                           </div>
                           <span className="tracking-history-burn">{ui("{0} planned", [formatDuration(mission.durationMinutes)])}</span>

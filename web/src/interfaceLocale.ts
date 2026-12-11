@@ -1,3 +1,4 @@
+import type { Task } from './types'
 export const languages: Record<string,string> = {"en": "English", "zh-Hans": "简体中文", "zh-Hant": "繁體中文", "yue": "廣東話", "ja": "日本語", "ko": "한국어", "fr": "Français", "de": "Deutsch", "es": "Español", "pt": "Português"}
 const systemNames:Record<string,string> = {"en": "System default", "zh-Hans": "跟随系统", "zh-Hant": "跟隨系統", "yue": "跟系統", "ja": "システム設定", "ko": "시스템 기본값", "fr": "Langue du système", "de": "Systemsprache", "es": "Idioma del sistema", "pt": "Idioma do sistema"}
 const languageNames:Record<string,string> = {"en": "Display language", "zh-Hans": "显示语言", "zh-Hant": "顯示語言", "yue": "顯示語言", "ja": "表示言語", "ko": "표시 언어", "fr": "Langue d’affichage", "de": "Anzeigesprache", "es": "Idioma de visualización", "pt": "Idioma de exibição"}
@@ -82,4 +83,10 @@ export function ui(source:string,args:readonly unknown[]=[]){
   const tag=displayLanguage()
   const text=source==='System default'?systemNames[tag]:source==='Display language'?languageNames[tag]:labels[source]??source
   return args.length?text.replace(/\{(\d+)\}/g,(match,index)=>Number(index)<args.length?String(args[Number(index)]):match):text
+}
+
+// A new task state must acquire a translated display label before compilation succeeds.
+export function taskStatusLabel(status:string):string {
+  const labels = {todo:ui('To do'),done:ui('Task completed'),partial:ui('In progress'),question:ui('Needs a decision'),stopped:ui('Stopped')} satisfies Record<Task['status'],string>;
+  return Object.prototype.hasOwnProperty.call(labels,status) ? labels[status as keyof typeof labels] : status;
 }

@@ -1,3 +1,4 @@
+import {ui,hostFormatLanguage} from '../interfaceLocale';
 // @vitest-environment happy-dom
 import {act,createElement as h} from 'react';
 import {createRoot} from 'react-dom/client';
@@ -75,4 +76,22 @@ it('defers pointer focus until the details click lands so editor blur cannot mov
  await act(async()=>root.render(h(TaskItem,props())));await act(async()=>host.querySelector<HTMLElement>('.task-text')!.click());const input=host.querySelector('textarea')!,more=host.querySelector<HTMLButtonElement>('.task-more-button')!;
  const down=new PointerEvent('pointerdown',{button:0,bubbles:true,cancelable:true});await act(async()=>more.dispatchEvent(down));expect(down.defaultPrevented).toBe(true);expect(document.activeElement).toBe(input);
  await act(async()=>more.click());expect(host.querySelector<HTMLElement>('.task-details-panel')!.hidden).toBe(false);expect(document.activeElement).toBe(more);
+});
+
+
+it('localizes yesterday and calendar dates in carried task labels without changing authored titles',async()=>{
+ const previous=localStorage.getItem('pipedreams.displayLanguage');
+ vi.useFakeTimers({toFake:['Date']});vi.setSystemTime(new Date(2026,10,26,12));
+ const p={...props(),text:'Author title · {0}'};
+ try {
+  for(const locale of ['zh-Hans','zh-Hant','yue','ja','ko','fr','de','es','pt','en']) {
+   localStorage.setItem('pipedreams.displayLanguage',locale);
+   await act(async()=>root.render(h(TaskItem,{...p,sourceDate:'2026-11-25'})));
+   expect(host.textContent).toContain(ui('Carried from yesterday'));
+   expect(host.querySelector('.task-text')?.textContent).toBe(p.text);
+   await act(async()=>root.render(h(TaskItem,{...p,isOtherDate:true,sourceDate:'2026-11-08'})));
+   expect(host.textContent).toContain(new Intl.DateTimeFormat(hostFormatLanguage(),{month:'short',day:'numeric'}).format(new Date(2026,10,8)));
+   expect(p.onTextChange).not.toHaveBeenCalled();
+  }
+ } finally {vi.useRealTimers();if(previous===null)localStorage.removeItem('pipedreams.displayLanguage');else localStorage.setItem('pipedreams.displayLanguage',previous);}
 });

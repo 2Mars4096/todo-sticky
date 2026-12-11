@@ -23,6 +23,14 @@ The first ink strike laid out a separate `TextPainter`, which wrapped differentl
 
 The transfer and editor branches diverged before Dockit’s current account routing and localization. Their older trees would reintroduce retired code. The consolidation keeps the current client surfaces and restores the editor’s missing backend adapter and tests. The host regression inspects FastAPI’s effective OpenAPI paths because recent FastAPI versions defer expansion of included routers.
 
+## 2026-11-26 — Local Flutter SDK mismatch
+
+The PATH Flutter executable uses Dart 3.11, while this checkout’s existing package configuration targets Dart 3.13. Tests failed before compilation with language-version/engine API mismatches. Running `/Volumes/data/codex-tmp/pipedreams-flutter-3.47.8/bin/flutter test --no-pub` uses the already-configured SDK and passes; no dependency downgrade is needed.
+
+## 2026-11-26 — Contextual translation and evidence gaps
+
+The deeper pass found Discard translated as output/delete, Account as clothing, pending login as already complete, and backup export warnings that also instructed import. A fragmented task-count sentence leaked translator instructions. Corrected catalogs now preserve exact operation and retention scope. The sign-in browser-cache hash omitted its generated catalog; it now hashes that catalog and HTML too. Source-key parity alone also missed new raw literals, so the guard fingerprints production files independently.
+
 ## 2026-11-24 — Work albums read as photo albums
 
 The Chinese music panel used 相册 or 相冊 for a recording. The revised catalogs use 专辑 or 專輯 in headings, actions, loading and errors. The browser regression renders the panel in all three Chinese locales. [Release checks](plans/23-dockit-transfer.md#album-language-and-client-release)
@@ -459,6 +467,10 @@ A temporary phone-only copy cannot run sync_merge_test.dart without the reposito
 - November10 local .app packaging completed; automatic updater archive signing then refused because no private release key was supplied. The staged .app is separately ad-hoc-signed and verified; it is not an updater release.
 
 - 2026-11-13: Plugin browser fixtures outside `plugin/` resolve root React18 by default and cause duplicate-React hook failures. Explicitly alias React and React DOM to `plugin/node_modules` (React19), include the full production styles and use host-equivalent border-box sizing. Corrected synthetic fixture passes; no production runtime defect inferred. Npm package checks need a writable cache in this sandbox (`npm_config_cache=/private/tmp/todo-npm-cache`).
+
+## 2026-11-26 — Translation checks missed meaning and stale text
+
+Previous key/placeholder checks accepted rest breaks as interrupts, remaining time as left-hand direction, assignees as assigners, and malformed translation-output suffixes. Fixed the reviewed catalog entries and broadened artifact detection. Dynamic archive sort strings bypassed literal extraction; their lookup now occurs at each literal. Occurrence-report output initially truncated when Node exited before flushing a large pipe; synchronous stdout writes resolve that. Context review remains incomplete and is tracked independently from catalog parity.
 
 ## 2026-11-26 — Final-review phone and fixture findings
 

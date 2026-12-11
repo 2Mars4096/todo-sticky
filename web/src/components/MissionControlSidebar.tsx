@@ -1,3 +1,4 @@
+import { journeyStopLabel } from '../starFocusLabels'
 import { formatLanguage } from '../interfaceLocale'
 import { ui } from '../interfaceLocale'
 import type { StarFocusMissionRecord, StarFocusSession } from '../types'
@@ -169,7 +170,7 @@ export function MissionControlSidebar({
             <div className="mission-route-readout">
               <span>{displayLeg.origin.code}</span>
               <i aria-hidden="true" />
-              <strong>{displayLeg.destination.name}</strong>
+              <strong>{journeyStopLabel(displayLeg.destination)}</strong>
               <small>{displayLeg.legNumber}/{displayLeg.legCount}</small>
             </div>
 
@@ -177,7 +178,7 @@ export function MissionControlSidebar({
               <div className={`mission-status-card active ${phaseTheme}`}>
                 <div className="mission-phase-banner">
                   <span>{activePhaseCopy?.callSign ?? ui("Flight Path")}</span>
-                  <strong>{activeSnapshot.isPaused ? ui("Timer Held") : ui("Tracking")}</strong>
+                  <strong>{activeSnapshot.isPaused ? ui("Timer paused") : ui("Tracking")}</strong>
                 </div>
                 <div className="mission-task-title">{activeSession.taskText}</div>
                 <div className="mission-flag-row">
@@ -187,7 +188,7 @@ export function MissionControlSidebar({
                 </div>
                 <div className="mission-time-row">
                   <div>
-                    <span className="mission-metric-label">{activeSnapshot.isPaused ? ui("Time On Hold") : ui("Time Remaining")}</span>
+                    <span className="mission-metric-label">{activeSnapshot.isPaused ? ui("Remaining time (paused)") : ui("Time Remaining")}</span>
                     <strong>{formatClock(activeSnapshot.remainingMs)}</strong>
                   </div>
                   <div>
@@ -270,7 +271,7 @@ export function MissionControlSidebar({
               variant="sidebar"
               className={phaseTheme}
               liveLabel={liveLabel}
-              destinationLabel={displayLeg.destination.name}
+              destinationLabel={journeyStopLabel(displayLeg.destination)}
               missionHistory={missionHistory}
               activeSession={activeSession}
               activeSnapshot={activeSnapshot}
@@ -334,7 +335,7 @@ export function MissionControlSidebar({
                 className="mission-maintenance-btn"
                 onClick={onClearHistory}
                 disabled={!missionHistory.length}
-                title={missionHistory.length ? ui("Clear mission history but keep the current session shell") : ui("No mission history to clear")}
+                title={missionHistory.length ? ui("Clear focus history and keep the current session.") : ui("No mission history to clear")}
               >{ui("Clear History")}</button>
               <button
                 className="mission-maintenance-btn"

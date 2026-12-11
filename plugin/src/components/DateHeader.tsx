@@ -28,7 +28,7 @@ export function DateHeader({
 }: Props) {
   const calRef = useRef<HTMLDivElement>(null)
   const dateButtonRef = useRef<HTMLButtonElement>(null)
-  const shortDate = hostLanguage()!=='en' ? new Intl.DateTimeFormat(hostFormatLanguage(),{weekday:'short',day:'numeric',month:'short'}).format(selectedDate) : format(selectedDate, selectedDate.getFullYear() === new Date().getFullYear() ? 'EEE, MMM d' : 'EEE, MMM d, yyyy')
+  const shortDate = hostLanguage()!=='en' ? new Intl.DateTimeFormat(hostFormatLanguage(),{weekday:'short',day:'numeric',month:'short',...(selectedDate.getFullYear()!==new Date().getFullYear()?{year:'numeric' as const}:{})}).format(selectedDate) : format(selectedDate, selectedDate.getFullYear() === new Date().getFullYear() ? 'EEE, MMM d' : 'EEE, MMM d, yyyy')
 
   useEffect(() => {
     if (!calendarOpen) return
@@ -60,7 +60,7 @@ export function DateHeader({
             aria-label={ui("{0}. Open calendar", [displayDate])}
             title={ui("Task list for {0}. Deadlines are shown on each task.", [displayDate])}
           >
-            <span className="date-title-label">{isCurrentDay ? ui("Today · ") : ''}{shortDate}</span>
+            <span className="date-title-label">{isCurrentDay ? ui("Today · {0}", [shortDate]) : shortDate}</span>
             <span className="cal-chevron">{calendarOpen ? '▴' : '▾'}</span>
           </button>
           {calendarOpen && (

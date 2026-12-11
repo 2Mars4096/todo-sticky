@@ -1,11 +1,12 @@
-import { ui } from '../interfaceLocale'
+import { ui, formatLanguage, taskStatusLabel } from '../interfaceLocale'
 import { useEffect, useRef, useState } from 'react'
 import type { CloudAccount } from './AccountPanel'
 import { conflictFingerprint, conflictRows, rowDifference, visibleConflictRows, type SyncRecoveryEntry } from '../syncConflicts'
 import type { SyncAction, SyncPayload } from '../cloudSync'
 import { syncRecordLabel } from '../syncProgress'
 import { SyncProgressView } from './SyncProgressView'
-import { canonical, mergeValueText } from '../syncMerge'
+import { canonical } from '../syncMerge'
+import { mergeIssueDisplayLabel, displayMergeValue, differenceLabel, syncRecordDisplayLabel } from '../syncDisplay'
 
 type Entry = Pick<SyncAction, 'key' | 'local' | 'remote' | 'merge' | 'mergeProblem'> & { id: string; at?: string }
 function Version({ title, recordKey, payload, other, differences, emptyLabel }: {
@@ -19,8 +20,8 @@ function Version({ title, recordKey, payload, other, differences, emptyLabel }: 
       {!payload ? <p className="cloud-version-empty">{emptyLabel}</p> : !all.length ? <p className="cloud-version-empty">{ui("Empty")}</p> : !rows.length ? <p className="cloud-version-empty">{ui("No differences here")}</p> : rows.map((row, index) => <div key={`${row.group}:${row.id}`}>
         {row.group && row.group !== rows[index - 1]?.group && <h5>{row.group}</h5>}
         <div className="cloud-version-row" style={{ paddingLeft: Math.min(row.depth, 6) * 9 }}>
-          <div className="cloud-version-title"><span aria-label={row.status} title={row.status}>{({ done: '☑', partial: '◧', stopped: '−', question: '?' } as Record<string, string>)[row.status] ?? '□'}</span><span>{row.text || ui("(Blank task)")}</span></div>
-          {rowDifference(row, opposite) && <small className="cloud-diff-label">{rowDifference(row, opposite)}</small>}
+          <div className="cloud-version-title"><span aria-label={taskStatusLabel(row.status)} title={taskStatusLabel(row.status)}>{({ done: '☑', partial: '◧', stopped: '−', question: '?' } as Record<string, string>)[row.status] ?? '□'}</span><span>{row.text || ui("(Blank task)")}</span></div>
+          {rowDifference(row, opposite) && <small className="cloud-diff-label">{differenceLabel(rowDifference(row, opposite))}</small>}
           {row.details.map((detail, i) => <small className="cloud-version-detail" key={i}>{detail}</small>)}
         </div>
       </div>)}
@@ -50,10 +51,10 @@ function ItemInspector({ entry, account, onBack }: { entry: Entry; account: Clou
     {entry.mergeProblem && <p role="alert" className="settings-error">{entry.mergeProblem}</p>}
     <div className="cloud-review-options"><span>{ui("{0} remaining", [issues.length - Object.keys(selected).length])}</span><span className="cloud-saved-label">{ui("Both copies saved")}</span></div>
     <div className="cloud-item-conflicts">{issues.map(issue => <fieldset key={issue.path} className="cloud-item-conflict">
-      <legend>{issue.label}</legend>
+      <legend>{mergeIssueDisplayLabel(issue, entry.key)}</legend>
       <div className="cloud-item-versions">{(['local', 'cloud'] as const).map(choice => <label key={choice} className={selected[issue.path] === choice ? 'is-selected' : ''}>
         <span><input type="radio" name={`merge:${issue.path}`} checked={selected[issue.path] === choice} onChange={() => setPicks(previous => ({ ...previous, [issue.path]: { fingerprint: canonical(issue), choice } }))} />{choice === 'local' ? ui("This Mac") : ui("Cloud")}</span>
-        <span className="cloud-item-value">{mergeValueText(issue[choice])}</span>
+        <span className="cloud-item-value">{displayMergeValue(issue[choice], issue.path.split('/').slice(-1)[0])}</span>
       </label>)}</div>
     </fieldset>)}</div>
     <div className="cloud-review-footer">
@@ -79,7 +80,7 @@ export function ConflictReview({ account, initialHistory, onBack }: { account: C
     <div className="cloud-review-heading"><button type="button" className="cloud-quiet" onClick={onBack}>{ui("← Account")}</button><h3 ref={heading} tabIndex={-1} id="conflict-heading">{history ? ui("Recovery backups") : ui("Review sync changes")}</h3></div>
     <div className="cloud-review-tabs" role="group" aria-label={ui("Review type")}><button type="button" aria-pressed={!history} onClick={() => { setHistory(false); setSelected('') }}>{ui("Needs review {0}", [account.conflicts.length])}</button><button type="button" aria-pressed={history} onClick={() => { setHistory(true); setSelected('') }}>{ui("Backups {0}", [account.recovery.length])}</button></div>
     {entry ? <>
-      <label className="cloud-review-select">{history ? ui("Saved backup") : ui("Conflict")}<select aria-label={history ? ui("Saved backup") : ui("Conflict")} value={entry.id} onChange={e => setSelected(e.target.value)}>{entries.map(item => <option key={item.id} value={item.id}>{syncRecordLabel(item.key)}{item.at ? ` · ${new Date(item.at).toLocaleString()}` : ''}</option>)}</select></label>
+      <label className="cloud-review-select">{history ? ui("Saved backup") : ui("Conflict")}<select aria-label={history ? ui("Saved backup") : ui("Conflict")} value={entry.id} onChange={e => setSelected(e.target.value)}>{entries.map(item => <option key={item.id} value={item.id}>{syncRecordDisplayLabel(item.key)}{item.at ? ` · ${new Date(item.at).toLocaleString(formatLanguage())}` : ''}</option>)}</select></label>
       {history ? <SavedInspector key={entry.id} entry={entry} account={account} /> : <ItemInspector key={entry.id} entry={entry} account={account} onBack={onBack} />}
     </> : <p className="cloud-review-empty">{history ? ui("No recovery backups") : ui("No conflicts to resolve")}</p>}
     {account.progress && !account.background && <SyncProgressView progress={account.progress} />}

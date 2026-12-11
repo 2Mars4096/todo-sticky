@@ -1,4 +1,4 @@
-import { ui } from '../interfaceLocale'
+import { ui, taskStatusLabel, formatLanguage } from '../interfaceLocale'
 import { Chevron } from 'react-day-picker'
 import { AssignmentEntry } from '../assignmentEntry'
 import { useContext } from 'react'
@@ -286,10 +286,11 @@ export function TaskItem({
     finally { setBreakingDown(false) }
   }
   const dateLabel = sourceDate
-    ? (isOtherDate ? format(new Date(sourceDate + 'T00:00:00'), 'MMMd')
-      : ui("From {0}", [sourceDate === format(subDays(new Date(), 1), 'yyyy-MM-dd') ? 'yesterday' : sourceDate]))
+    ? (isOtherDate ? new Intl.DateTimeFormat(formatLanguage(), {month:'short',day:'numeric'}).format(new Date(sourceDate + 'T00:00:00'))
+      : sourceDate === format(subDays(new Date(), 1), 'yyyy-MM-dd') ? ui("From yesterday")
+      : ui("From {0}", [new Intl.DateTimeFormat(formatLanguage(), {year:'numeric',month:'short',day:'numeric'}).format(new Date(sourceDate + 'T00:00:00'))]))
     : undefined
-  const statusLabel = status === 'done' ? ui("Complete") : status === 'stopped' ? ui("Stopped")
+  const statusLabel = status === 'done' ? ui("Task completed") : status === 'stopped' ? ui("Stopped")
     : finish?.reviewReady ? '' : status === 'partial' ? ui("In progress") : status === 'question' ? ui("Needs a decision") : ''
   const cls = [
     'task-item', isSubtask ? 'subtask' : 'main-task', isOtherDate ? 'other-date' : '',
@@ -323,7 +324,7 @@ export function TaskItem({
       <button type="button" className={`task-checkbox ${status === 'done' ? 'done' : ''} ${status === 'partial' ? 'partial' : ''} ${status === 'stopped' ? 'stopped' : ''}`}
         onClick={onToggle} disabled={isOtherDate}
         title={isOtherDate ? ui("Historical step · read only") : closed ? ui("Reopen task") : finish?.doneWhen ? ui("Review outcome") : ui("Complete task")}
-        aria-label={ui("{0}. Status {1}. Change status", [text, status])} />
+        aria-label={ui("{0}. Status {1}. Change status", [text, taskStatusLabel(status)])} />
       <div className={`task-content-flow${isOtherDate ? '' : ' editable'}${editing ? ' editing' : ''}`}>
         <div className="task-title-line">
           {editing ? <ParagraphInput ref={inputRef} aria-label={ui("Edit title: {0}", [text])} className="task-text-input task-inline-edit"

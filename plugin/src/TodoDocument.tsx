@@ -1,4 +1,4 @@
-import { ui } from './interfaceLocale'
+import { ui, taskStatusLabel } from './interfaceLocale'
 import { useEffect, useRef, useState, type ReactNode, type ComponentType } from 'react';
 import { pluginScope } from '@diane/plugin-sdk/client';
 import { storageForAccount } from './storage';
@@ -60,20 +60,20 @@ export function TodoDocument({scope,host,editor:Editor,review:Review,onClose,onS
       </select></header>
     {error&&<p role="alert">{error}</p>}
     {snapshot&&<>
-      <Editor key={snapshot.document} documentId={`${scope}:${snapshot.document}`} content={draft} readOnly={busy||snapshot.pending} onChange={changed} renderBlockActions={markdown=>!dirty&&!preview&&!snapshot.pending&&!busy?snapshot.tasks.filter(span=>markdown.includes(`sticky-todo:id=${span.id} `)&&!snapshot.projection.created.includes(span.id)).map(span=><span key={span.id}><button onClick={()=>setSelected(span.id)} aria-label={ui("Task actions: {0}", [span.task.text])}>{span.task.status}{" " + ui("· Task")}</button></span>):null}/>
+      <Editor key={snapshot.document} documentId={`${scope}:${snapshot.document}`} content={draft} readOnly={busy||snapshot.pending} onChange={changed} renderBlockActions={markdown=>!dirty&&!preview&&!snapshot.pending&&!busy?snapshot.tasks.filter(span=>markdown.includes(`sticky-todo:id=${span.id} `)&&!snapshot.projection.created.includes(span.id)).map(span=><span key={span.id}><button onClick={()=>setSelected(span.id)} aria-label={ui("Task actions: {0}", [span.task.text])}>{ui("Task · {0}", [taskStatusLabel(span.task.status)])}</button></span>):null}/>
       {snapshot.pending?<p role="alert">{ui("File saved; record reconciliation is pending.") + " "}<button disabled={busy} onClick={()=>void perform(async()=>{const pending=await host.recover(snapshot.path,snapshot.document);if(!current())return;await host.save(pending);if(current()){const storage=storageForAccount(scope),key=draftKey(snapshot),saved=storage.getItem(key);if(saved&&JSON.parse(saved).content===draft)storage.removeItem(key);await open(snapshot.path);await onSaved();}})}>{ui("Retry reconciliation")}</button> <button disabled={busy} onClick={()=>void perform(async()=>{const fresh=await host.read(snapshot.path);if(!current())return;await host.reviewAgain(fresh);if(current())await open(snapshot.path);})}>{ui("Review again")}</button></p>:<div className="todo-document-actions">
         <button disabled={busy} onClick={()=>void perform(async()=>{const value=await host.preview(write());if(current()){setPreview(value);setAccepted(!Review);setChoice(!value.projection.canonicalContent||value.projection.canonicalContent===value.content);}})}>{ui("Review changes")}</button>
         <button disabled={busy||!dirty} onClick={()=>{setDraft(snapshot.content);setPreview(undefined);}}>{ui("Discard draft")}</button>
         <button disabled={busy||dirty} onClick={()=>void perform(()=>open(snapshot.path))}>{ui("Reload")}</button>
       </div>}
-      {preview&&<section aria-label={ui("Reconciliation preview")}>
-        <p>{preview.projection.initial?ui("Initial linkage. "):''}{preview.projection.created.length}{" " + ui("new tasks;") + " "}{preview.projection.removed.length}{" " + ui("removed. Removed tasks retain execution history; runs continue.")}</p>
+      {preview&&<section className="todo-reconciliation-preview" aria-label={ui("Reconciliation preview")}>
+        <p>{preview.projection.initial?ui("Initial linkage. "):''}{ui("New tasks: {0}. Removed tasks: {1}. Removed tasks retain execution history; runs continue.", [preview.projection.created.length, preview.projection.removed.length])}</p>
         {preview.projection.canonicalContent&&preview.projection.canonicalContent!==preview.content&&<section><p>{ui("Saved task text or status differs. Choose which version to keep.")}</p><details><summary>{ui("Saved task version")}</summary><pre>{preview.projection.canonicalContent}</pre></details><button disabled={busy} onClick={()=>setChoice(true)}>{ui("Keep document task edits")}</button><button disabled={busy} onClick={()=>changed(preview.projection.canonicalContent!)}>{ui("Use saved task text and status")}</button></section>}
         {Review&&<Review before={snapshot.content} after={preview.content} onAccept={content=>{if(content!==undefined&&content!==preview.content){changed(content);}else setAccepted(true);}} onReject={()=>{setPreview(undefined);setAccepted(false);}}/>}
         {!Review&&<pre aria-label={ui("Proposed Markdown")}>{preview.content}</pre>}
         <button disabled={busy||!accepted||!choice} onClick={()=>void perform(async()=>{try {await host.save({...write(),content:preview.content});} catch(error) {try {const fresh=await host.read(snapshot.path);if(current()&&fresh.pending)setSnapshot(fresh);} catch {} throw error;}if(current()){const storage=storageForAccount(scope),key=draftKey(snapshot),saved=storage.getItem(key);if(saved&&JSON.parse(saved).content===draft)storage.removeItem(key);await open(snapshot.path);await onSaved();}})}>{ui("Save changes")}</button>
       </section>}
-      <nav aria-label={ui("Task lines")}>{snapshot.tasks.map(span=><button key={span.id} disabled={busy||dirty||snapshot.pending||!!preview} onClick={()=>setSelected(span.id)}>{ui("Line") + " "}{span.line}: {span.task.text} · {span.task.status}</button>)}</nav>
+      <nav aria-label={ui("Task lines")}>{snapshot.tasks.map(span=><button key={span.id} disabled={busy||dirty||snapshot.pending||!!preview} onClick={()=>setSelected(span.id)}>{ui("Line {0}: {1} · {2}", [span.line, span.task.text, taskStatusLabel(span.task.status)])}</button>)}</nav>
       {selected&&!dirty&&!preview&&!snapshot.pending&&!snapshot.projection.created.includes(selected)&&snapshot.projection.links[selected]&&<TaskDianeAction id={snapshot.projection.links[selected]}/>}
     </>}
   </section>;
