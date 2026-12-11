@@ -15,6 +15,7 @@ const collections = new Set(['tasks', 'subtasks', 'targets', 'recurring', 'plan'
 const object = (v: any): v is Record<string, any> => v !== missing && v !== null && typeof v === 'object' && !Array.isArray(v)
 const same = (a: any, b: any) => a === missing || b === missing ? a === b : canonical(a) === canonical(b)
 const copy = (v: any): any => v === missing ? missing : JSON.parse(JSON.stringify(v))
+const untouched = (v: any) => object(v) && v.status === 'todo' && !v.subtasks?.length && !v.finish && !v.goalId
 const compare = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0
 const child = (path: string, key: string) => path + '/' + key.replace(/~/g, '~0').replace(/\//g, '~1')
 
@@ -33,6 +34,9 @@ export function mergeSyncPayload(key: string, ancestor: unknown, local: unknown,
     if (same(right, base)) return copy(left)
     if (key.startsWith('focus:')) return conflict(path, 'Focus session', left, right)
     if (left === missing || right === missing || left === null || right === null) return conflict(path, label, left, right)
+    // Each device makes the same daily routine task on its own. One nobody has touched
+    // gives way to the copy that was finished, edited or skipped elsewhere.
+    if (base === missing && /^\/tasks\/routine_[^/]+$/.test(path) && untouched(left) !== untouched(right)) return copy(untouched(left) ? right : left)
     if (atomicTasks && /^\/tasks\/[^/]+$/.test(path)) return conflict(path, label, left, right)
     if (Array.isArray(left) && Array.isArray(right) && collections.has(field) && (base === missing || Array.isArray(base))) {
       const lists: any[][] = [base === missing ? [] : base, left, right]

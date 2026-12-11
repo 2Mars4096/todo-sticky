@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:sticky_todo/app.dart';
+import 'package:sticky_todo/models/models.dart';
 import 'package:sticky_todo/screens/account_screen.dart';
 import 'package:sticky_todo/services/cloud_sync.dart';
 import 'package:sticky_todo/services/persistence.dart';
@@ -146,6 +147,21 @@ void main() {
       await tap(find.text('Check status'));
       expect(writes.last.method, 'GET');
       expect(find.text('Awaiting review · Revision 3'), findsOneWidget);
+      // Moving the task to another day keeps the same assignment.
+      final task = store.days[store.today]!.first;
+      final tomorrow = dateKey(
+        parseDate(store.today).add(const Duration(days: 1)),
+      );
+      store.moveTask(store.today, task.id, tomorrow);
+      expect(account.assignmentOf(task.id)?.label, 'Awaiting review');
+      final asked = writes.last.url;
+      final moved = await account.assignTask(
+        DatedTask(tomorrow, store.findTask(tomorrow, task.id)!),
+        'studio-member',
+        statusOnly: true,
+      );
+      expect(moved.revision, 3);
+      expect(writes.last.url, asked);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
       account.dispose();

@@ -15,13 +15,14 @@ class WorkspaceAssignment {
   String get path =>
       '/api/connected-apps/workspaces/$workspace/shiprite/assignments';
 
+  static const states = {
+    'ready': 'Ready to start',
+    'working': 'In progress',
+    'review': 'Awaiting review',
+    'approved': 'Approved',
+  };
+
   ({String label, int revision, Uri url}) receipt(Map<String, dynamic> value) {
-    const states = {
-      'ready': 'Ready to start',
-      'working': 'In progress',
-      'review': 'Awaiting review',
-      'approved': 'Approved',
-    };
     final state = states[value['state']], revision = value['revision'];
     if (value['id'] != id ||
         value['workspaceId'] != workspace ||

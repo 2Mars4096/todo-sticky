@@ -45,6 +45,12 @@ bool _same(dynamic a, dynamic b) =>
     identical(a, _missing) || identical(b, _missing)
     ? identical(a, b)
     : canonicalJson(a) == canonicalJson(b);
+bool _untouched(dynamic value) =>
+    value is Map &&
+    value['status'] == 'todo' &&
+    (value['subtasks'] as List? ?? const []).isEmpty &&
+    value['finish'] == null &&
+    value['goalId'] == null;
 dynamic _copy(dynamic value) =>
     identical(value, _missing) ? _missing : jsonDecode(jsonEncode(value));
 String _child(String path, String key) =>
@@ -107,6 +113,13 @@ MergeResult mergeSyncPayload(
         left == null ||
         right == null) {
       return conflict(path, label, left, right);
+    }
+    // Each device makes the same daily routine task on its own. One nobody has
+    // touched gives way to the copy finished, edited or skipped elsewhere.
+    if (identical(base, _missing) &&
+        RegExp(r'^/tasks/routine_[^/]+$').hasMatch(path) &&
+        _untouched(left) != _untouched(right)) {
+      return _copy(_untouched(left) ? right : left);
     }
     if (atomicTasks && RegExp(r'^/tasks/[^/]+$').hasMatch(path)) {
       return conflict(path, label, left, right);

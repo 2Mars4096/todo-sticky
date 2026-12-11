@@ -57,6 +57,18 @@ class _WorkspaceAssignmentsState extends State<WorkspaceAssignments> {
     }
   }
 
+  /// A task assigned before opens with the recipient it was sent to, so Check
+  /// status finds it.
+  void _restoreRecipient() {
+    final at = taskKey.indexOf(':');
+    final saved = at < 0
+        ? null
+        : widget.account.assignmentOf(taskKey.substring(at + 1));
+    if (saved != null && saved.workspace == widget.account.selectedWorkspace) {
+      member.text = saved.assignee;
+    }
+  }
+
   Future<void> refresh() => run(() async {
     loaded = false;
     receipt = null;
@@ -68,6 +80,7 @@ class _WorkspaceAssignmentsState extends State<WorkspaceAssignments> {
         .map((item) => '${item.date}:${item.task.id}')
         .toList();
     if (widget.initialTask == null && keys.length == 1) taskKey = keys.single;
+    _restoreRecipient();
     loaded = true;
   });
 
@@ -188,6 +201,7 @@ class _WorkspaceAssignmentsState extends State<WorkspaceAssignments> {
                   ? null
                   : (key) => setState(() {
                       taskKey = key ?? '';
+                      _restoreRecipient();
                       receipt = null;
                       notice = '';
                     }),
@@ -209,8 +223,8 @@ class _WorkspaceAssignmentsState extends State<WorkspaceAssignments> {
                 tr(context, "Visible to members of {0}. {1}", [
                   workspaces[selected],
                   member.text.trim().isEmpty
-                      ? "Any editor can start this assignment."
-                      : "The recipient needs editor access.",
+                      ? tr(context, "Any editor can start this assignment.")
+                      : tr(context, "The recipient needs editor access."),
                 ]),
               ),
             ),

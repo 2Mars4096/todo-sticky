@@ -6,6 +6,7 @@ import { MeetingMonitor, type ReviewRequest } from './components/MeetingMonitor'
 import { CitationLookup,TaskCitationContext } from './components/MynitCitation'
 import type { MynitSource } from './mynitSource'
 import { AssignmentEntry } from './assignmentEntry'
+import { assignmentsChanged, savedAssignments } from './suiteWorkspace'
 import { datedNotebookTask } from './suiteWorkspace'
 import { requestJson, assertSharedNotebookOwner, notebookCitation } from './cloudAccount'
 import { listen } from '@tauri-apps/api/event'
@@ -151,6 +152,15 @@ export default function App() {
     goals: { targets: goals.targets, recurring: goals.recurring }, missions: starFocus.missionHistory,
     applyGoals: goals.applyCloudGoals, applyMission: starFocus.applyCloudMission,
   })
+  // The last known Shiprite status of assigned tasks, shown on their rows.
+  const assignmentOwner = account.user?.uid
+  const [assignments, setAssignments] = useState<ReturnType<typeof savedAssignments>>({})
+  useEffect(() => {
+    const read = () => setAssignments(assignmentOwner ? savedAssignments(assignmentOwner) : {})
+    read()
+    window.addEventListener(assignmentsChanged, read)
+    return () => window.removeEventListener(assignmentsChanged, read)
+  }, [assignmentOwner])
   const routines = useRoutines(aiSettings?.kbPath ?? '', format(new Date(), 'yyyy-MM-dd'), calendar.isCurrentDay && !tasks.loading && !tasks.loadError && !tasks.saveError && !tasks.rolloverLoading && !tasks.rolloverError && !goals.storageError && !account.applying, goals.recurring, tasks.ensureRoutineTask)
   useEffect(() => {
     if (!account.applying) return
@@ -683,7 +693,7 @@ export default function App() {
     <CitationLookup.Provider value={lookupCitation}><AssignmentEntry.Provider value={{requested:assignmentKey,open:(id,date) => {
       setAssignmentKey((date || calendar.dateStr) + ':' + id)
       setSettingsAccount(true); setShowSettings(true)
-    }}}><TaskCitationContext.Provider value={citation && citation.uid === account.user?.uid && citation.date === calendar.dateStr ? citation : undefined}><div data-material={noteMaterial.material} className={`app-shell ${isCompactWindow ? 'is-compact' : 'is-wide'}`}>
+    },state:id => assignments[id]?.state}}><TaskCitationContext.Provider value={citation && citation.uid === account.user?.uid && citation.date === calendar.dateStr ? citation : undefined}><div data-material={noteMaterial.material} className={`app-shell ${isCompactWindow ? 'is-compact' : 'is-wide'}`}>
       {isTauri() && /Mac/.test(navigator.platform) && <SentScreenshots date={calendar.dateStr}
         disabled={tasks.loading || Boolean(tasks.loadError) || tasks.dataDate !== calendar.dateStr}
         onAdd={(title, steps) => { tasks.addTaskBundle(title, steps); if (firstRun) dismissIntro() }} />}

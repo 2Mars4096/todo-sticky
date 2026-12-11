@@ -1,32 +1,32 @@
 {
   "schema": 1,
   "sources": {
-    "phone/lib/app.dart": "ce0468871e4617c078a26a4527b78f6ff207e6f98dd6faaf2ad59a08f76b1a30",
+    "phone/lib/app.dart": "e981ac0252e40769a572f9daeafb14f0fd3ed7f4f440abb5a955f131753ee9be",
     "phone/lib/date_labels.dart": "adcb5228d0d7c051aec349dfc24b893e49e01f43756834ef9ab354bbaa677d8e",
     "phone/lib/interface_locale.dart": "23bfac0c0b4277b06193483d74711f8e953fc623c5e2f316326c9c28bd36d05f",
     "phone/lib/main.dart": "f6d32d9b1012704e28a6d2f41621f19282d2ef05aa6ebfbb211ff0647d18b6a3",
     "phone/lib/models/goal_progress.dart": "eaf1d65d549a306ac411f1c211e87a13a727149b40bf1181eaf8f28bcfe280d1",
     "phone/lib/models/models.dart": "1b3260ebc0db28419c72937c7b882c16cb763429dee9b4069bb1a899d237b6e8",
     "phone/lib/models/project_plan.dart": "ca7d6de07883b9e3e245fcd11faf91d2d62f68941c49e57e10c2567d20de3850",
-    "phone/lib/models/workflow.dart": "8b9082e7af1162f3e6c68caef12b611d9eeb66d75d676c149fac2e8a511ddb5a",
+    "phone/lib/models/workflow.dart": "fff61fbd9895c3e75e3325f0a0b65116ac9acedf3c9ed69566eb98975437d85b",
     "phone/lib/screens/account_screen.dart": "dfa55a4735f399c4930d42e351ddfbeeff9e33fbf5014713bf788182e085b2a8",
     "phone/lib/screens/albums_screen.dart": "202014d8069128db3b5cef92be05ddb3c800c0b650c7b3d27173b5cf1497be30",
     "phone/lib/screens/archive_screen.dart": "b240fad5968a4e25e4692f17a85d971ae98709137168cbe22644f0e23fbc2e73",
     "phone/lib/screens/focus_screen.dart": "6d5ff4ff78173277e8be60d44e9744634157e938d3beba417fbe6a1537f8c728",
     "phone/lib/screens/goal_plan_screen.dart": "717264f3925481996b6579ea3ffbf2a2398e24f8620ce001ee54ef96f42bd442",
     "phone/lib/screens/goals_screen.dart": "2af950b2f59d3c0c2afd2aeef27d8b29733aebd64545f1b08f18764e7ede9d89",
-    "phone/lib/screens/home_screen.dart": "dcad957665073f66e76d831a7cd89cb4c985c74299a1747632a1218c1beced18",
+    "phone/lib/screens/home_screen.dart": "c39c688b04459a703f2a1389054c21f0d98bb67a7d7a6e6eafffb2f159f2e6c4",
     "phone/lib/screens/plan_screen.dart": "feec2ab3e425d92d974674928e563b041ed6259e871e3316ef21f6ade2af7c67",
     "phone/lib/screens/project_schedule_screen.dart": "21b15700139dc54e9c8d95049a49e9bf4e67ad3604388dd22bc646bf972cae7c",
     "phone/lib/screens/settings_screen.dart": "9795e956c6158fb2d48718b4b82808310e2531d5978b02a25d78dc8c43262191",
     "phone/lib/services/ai_service.dart": "2c4defffbb3a4b909fd34a8f7f1345e53021a9efd95776d1534da267a4c47670",
-    "phone/lib/services/cloud_sync.dart": "d53d39e15ac570b2250f75a5e3ee52bfc73ac48cd963223ab9ffe1fa07850439",
+    "phone/lib/services/cloud_sync.dart": "aad64cf64d6d1673b84a35d313adfe1aeb4549a9ba6afbf328d3a42c7dce5aeb",
     "phone/lib/services/files.dart": "6206f3aa6a108b65171c4bbf5be2b9efda4759ad9b4994d29ef4d2e34a561960",
-    "phone/lib/services/persistence.dart": "5ba3b419fbd0759ba3d0696ccf480a6599be8b05b5d80cd21d2be6995c6c9013",
+    "phone/lib/services/persistence.dart": "702af4a6338be0c9604e6b31e815c34f4a94b3a95996d27a40103b426679275a",
     "phone/lib/services/sync_display.dart": "9e89ee24f4e4468abdb7f63e2c0d2a4a72e4966ca3ce2b08b48a257b93c7dc3b",
-    "phone/lib/services/sync_merge.dart": "fbecbe07b68626fa5f41f0265cc6ed2d461f8c4b10d014c26a64314c08fb6e57",
-    "phone/lib/services/workspace_assignment.dart": "838b23462638bfbd129c003da5691f29ed69d318b3eae25fda6e31957771d066",
-    "phone/lib/state/sticky_store.dart": "779c6ba4096aefe2883cbae3a2c6e16f844370524d33e6b761eeae4757fbdfea",
+    "phone/lib/services/sync_merge.dart": "ff97519c25f490b6df766810848b7de4c2299a6e9c9de73b2c00c6baa0d2ca99",
+    "phone/lib/services/workspace_assignment.dart": "db8f47992220f7d7743169f91f49c59a851d37f2dc4506fc459de862ace690d7",
+    "phone/lib/state/sticky_store.dart": "595cfb7a753b3866d5e3fe0c06aa84adef236f7ac08e637cb6baa33137a35b43",
     "phone/lib/suite_destination_label.dart": "c91a64028c8cbd8fcdb9b063268ba4548602059c8cea515637a05a88538e770d",
     "phone/lib/widgets/assignment_entry.dart": "fc049261b7a8535b5c634f0ea7e13735bb59195d84efa022008b5ac4164001a8",
     "phone/lib/widgets/cloud_sync_button.dart": "6a92b2a02ef072ca6b3fd5c9421f74a077151b570bdbabdb841a6949ec8f6114",
@@ -40,9 +40,9 @@
     "phone/lib/widgets/notebook_refresh.dart": "0f88c91acbf5524d161e8cfefffd0460d761dec29e3a560f71c3e4f745eaf2a9",
     "phone/lib/widgets/sync_progress.dart": "233176621c711ba0141e5ff5919e069d442892d8555ad7643b35f7099c997646",
     "phone/lib/widgets/task_grip.dart": "28fd7cc9ff02cf2ba0d3b18f97f4afd33dd7dc476ee2e11beeeeb2c4ad38095a",
-    "phone/lib/widgets/task_tile.dart": "a3ddf582a105a413ad89f076391dd224473dcd6cb1f37318fd2dfdd1e9b0c866",
+    "phone/lib/widgets/task_tile.dart": "85cf219e73a19c5cb049745438a606329b22e121697350c4b916ff3f9a63f809",
     "phone/lib/widgets/tree_drag.dart": "f3523aac65bb8409d1289d04f8842f19428303589e054759bbd68f134f13d37e",
-    "phone/lib/widgets/workspace_assignments.dart": "bfa115be9c1ea78e3e69b1ee9dd313556c6f4dac3503840ced02d824699e8015"
+    "phone/lib/widgets/workspace_assignments.dart": "11198ee398bcc180bc95738aa492e29e5c0dde1eb37ea922f2fdf612e8dbcb99"
   },
   "extractorSha256": "23e5ba07b8318939e6c6d0e6cc17c5ef5ddbe92b35027c4dc51b5dbca51c5850",
   "ast": {
@@ -156,7 +156,15 @@
       },
       {
         "file": "app.dart",
-        "line": 474,
+        "line": 337,
+        "column": 53,
+        "key": "Open previous save",
+        "kind": "call",
+        "literal": "Open previous save"
+      },
+      {
+        "file": "app.dart",
+        "line": 486,
         "column": 52,
         "key": "Notes",
         "kind": "call",
@@ -164,7 +172,7 @@
       },
       {
         "file": "app.dart",
-        "line": 479,
+        "line": 491,
         "column": 52,
         "key": "Goals",
         "kind": "call",
@@ -172,7 +180,7 @@
       },
       {
         "file": "app.dart",
-        "line": 490,
+        "line": 502,
         "column": 52,
         "key": "Focus",
         "kind": "call",
@@ -380,7 +388,7 @@
       },
       {
         "file": "models/workflow.dart",
-        "line": 45,
+        "line": 59,
         "column": 32,
         "key": "Invalid routine schedule",
         "kind": "call",
@@ -1860,7 +1868,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 213,
+        "line": 214,
         "column": 28,
         "key": "Move {0} to Today",
         "kind": "call",
@@ -1868,7 +1876,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 215,
+        "line": 216,
         "column": 43,
         "key": "Move to Today",
         "kind": "call",
@@ -1876,7 +1884,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 220,
+        "line": 221,
         "column": 32,
         "key": "Drag to Today",
         "kind": "call",
@@ -1884,7 +1892,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 269,
+        "line": 272,
         "column": 30,
         "key": "Choose a date",
         "kind": "call",
@@ -1892,7 +1900,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 289,
+        "line": 292,
         "column": 41,
         "key": "Today",
         "kind": "call",
@@ -1900,7 +1908,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 330,
+        "line": 333,
         "column": 40,
         "key": "Search tasks",
         "kind": "call",
@@ -1908,7 +1916,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 335,
+        "line": 338,
         "column": 38,
         "key": "Previous day",
         "kind": "call",
@@ -1916,7 +1924,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 353,
+        "line": 356,
         "column": 38,
         "key": "Next day",
         "kind": "call",
@@ -1924,7 +1932,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 361,
+        "line": 364,
         "column": 40,
         "key": "Progress",
         "kind": "call",
@@ -1932,7 +1940,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 373,
+        "line": 376,
         "column": 31,
         "key": "What needs doing?",
         "kind": "call",
@@ -1940,7 +1948,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 374,
+        "line": 377,
         "column": 38,
         "key": "Add task",
         "kind": "call",
@@ -1948,7 +1956,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 396,
+        "line": 399,
         "column": 43,
         "key": "Today",
         "kind": "call",
@@ -1956,7 +1964,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 400,
+        "line": 403,
         "column": 35,
         "key": "Hide completed tasks",
         "kind": "call",
@@ -1964,7 +1972,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 401,
+        "line": 404,
         "column": 35,
         "key": "Show completed tasks",
         "kind": "call",
@@ -1972,7 +1980,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 422,
+        "line": 425,
         "column": 41,
         "key": "Plan",
         "kind": "call",
@@ -1980,7 +1988,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 425,
+        "line": 428,
         "column": 38,
         "key": "Music for this work",
         "kind": "call",
@@ -1988,7 +1996,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 493,
+        "line": 496,
         "column": 55,
         "key": "No tasks yet",
         "kind": "call",
@@ -1996,7 +2004,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 517,
+        "line": 520,
         "column": 43,
         "key": "No open tasks on this day",
         "kind": "call",
@@ -2004,7 +2012,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 527,
+        "line": 530,
         "column": 55,
         "key": "Show finished tasks",
         "kind": "call",
@@ -2012,7 +2020,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 592,
+        "line": 595,
         "column": 53,
         "key": "Earlier tasks ({0})",
         "kind": "call",
@@ -2020,7 +2028,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 659,
+        "line": 662,
         "column": 48,
         "key": "Undo",
         "kind": "call",
@@ -2028,7 +2036,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 687,
+        "line": 690,
         "column": 33,
         "key": "Open focus",
         "kind": "call",
@@ -2036,7 +2044,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 881,
+        "line": 884,
         "column": 25,
         "key": "{0} of {1} complete",
         "kind": "call",
@@ -3220,7 +3228,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 1589,
+        "line": 1643,
         "column": 12,
         "key": "Sign in to the pipedreams account in Settings → Account.",
         "kind": "call",
@@ -3228,7 +3236,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 1596,
+        "line": 1650,
         "column": 11,
         "key": "These notes belong to another account. Verify the shared account link first.",
         "kind": "call",
@@ -3236,7 +3244,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 1602,
+        "line": 1656,
         "column": 27,
         "key": "Account changed before the request.",
         "kind": "call",
@@ -3244,7 +3252,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 1623,
+        "line": 1677,
         "column": 11,
         "key": "Account changed while Shiprite was working; the result belongs to the earlier account.",
         "kind": "call",
@@ -3252,7 +3260,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 1717,
+        "line": 1771,
         "column": 29,
         "key": "Your account session expired. Sign in again.",
         "kind": "call",
@@ -3260,7 +3268,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 1722,
+        "line": 1776,
         "column": 27,
         "key": "Account changed; session renewal stopped.",
         "kind": "call",
@@ -3268,7 +3276,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 1729,
+        "line": 1783,
         "column": 11,
         "key": "The refreshed session belongs to a different account. Sign in again.",
         "kind": "call",
@@ -3276,7 +3284,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 1747,
+        "line": 1801,
         "column": 27,
         "key": "Account changed; session renewal stopped.",
         "kind": "call",
@@ -3284,7 +3292,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 1778,
+        "line": 1832,
         "column": 20,
         "key": "Signed out. Local notes kept.",
         "kind": "call",
@@ -3292,7 +3300,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 1789,
+        "line": 1843,
         "column": 27,
         "key": "These notes belong to another account.",
         "kind": "call",
@@ -3300,7 +3308,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 1797,
+        "line": 1851,
         "column": 14,
         "key": "Sync enabled.",
         "kind": "call",
@@ -3308,7 +3316,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 1798,
+        "line": 1852,
         "column": 14,
         "key": "Sync paused. Local notes remain available.",
         "kind": "call",
@@ -3316,7 +3324,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 1823,
+        "line": 1877,
         "column": 20,
         "key": "Save your local changes before syncing.",
         "kind": "call",
@@ -3324,7 +3332,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 1829,
+        "line": 1883,
         "column": 20,
         "key": "Waiting for editing to finish",
         "kind": "call",
@@ -3332,7 +3340,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 1855,
+        "line": 1909,
         "column": 13,
         "key": "Saving local edits",
         "kind": "call",
@@ -3340,7 +3348,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 1859,
+        "line": 1913,
         "column": 29,
         "key": "Account changed; sync stopped safely.",
         "kind": "call",
@@ -3348,7 +3356,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 1866,
+        "line": 1920,
         "column": 14,
         "key": "Enable sync to link these notes to this account.",
         "kind": "call",
@@ -3356,7 +3364,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 1870,
+        "line": 1924,
         "column": 15,
         "key": "Checking account",
         "kind": "call",
@@ -3364,7 +3372,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 1873,
+        "line": 1927,
         "column": 15,
         "key": "Reading local history",
         "kind": "call",
@@ -3372,7 +3380,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 1891,
+        "line": 1945,
         "column": 13,
         "key": "The sync service needs the goal-planning update. Your notebook is saved on this device; no cloud notes were replaced.",
         "kind": "call",
@@ -3380,7 +3388,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 1904,
+        "line": 1958,
         "column": 17,
         "key": "Reading cloud",
         "kind": "call",
@@ -3388,7 +3396,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 1917,
+        "line": 1971,
         "column": 36,
         "key": "Incompatible sync response.",
         "kind": "call",
@@ -3396,7 +3404,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 1922,
+        "line": 1976,
         "column": 15,
         "key": "The sync service did not return goal-aware notes. No local data was changed.",
         "kind": "call",
@@ -3404,7 +3412,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 1932,
+        "line": 1986,
         "column": 18,
         "key": "Incompatible conditional sync response.",
         "kind": "call",
@@ -3412,7 +3420,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 1950,
+        "line": 2004,
         "column": 17,
         "key": "Cloud records changed during paging. Sync again; local notes are unchanged.",
         "kind": "call",
@@ -3420,7 +3428,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 1962,
+        "line": 2016,
         "column": 18,
         "key": "The service returned a duplicate record.",
         "kind": "call",
@@ -3428,7 +3436,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 1969,
+        "line": 2023,
         "column": 36,
         "key": "The service returned a repeated page.",
         "kind": "call",
@@ -3436,7 +3444,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 1996,
+        "line": 2050,
         "column": 28,
         "key": "Waiting for editing to finish",
         "kind": "call",
@@ -3444,7 +3452,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 2026,
+        "line": 2080,
         "column": 15,
         "key": "Comparing changes",
         "kind": "call",
@@ -3452,7 +3460,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 2074,
+        "line": 2128,
         "column": 29,
         "key": "Conflict changed. Review again.",
         "kind": "call",
@@ -3460,7 +3468,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 2095,
+        "line": 2149,
         "column": 15,
         "key": "Comparing changes",
         "kind": "call",
@@ -3468,7 +3476,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 2104,
+        "line": 2158,
         "column": 17,
         "key": "Checking changes",
         "kind": "call",
@@ -3476,7 +3484,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 2121,
+        "line": 2175,
         "column": 20,
         "key": "Choose a version for each conflicting item.",
         "kind": "call",
@@ -3484,7 +3492,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 2148,
+        "line": 2202,
         "column": 26,
         "key": "Waiting for editing to finish",
         "kind": "call",
@@ -3492,7 +3500,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 2159,
+        "line": 2213,
         "column": 21,
         "key": "Combining changes",
         "kind": "call",
@@ -3500,7 +3508,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 2186,
+        "line": 2240,
         "column": 19,
         "key": "Uploading",
         "kind": "call",
@@ -3508,7 +3516,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 2225,
+        "line": 2279,
         "column": 18,
         "key": "The sync acknowledgement did not match your note.",
         "kind": "call",
@@ -3516,7 +3524,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 2241,
+        "line": 2295,
         "column": 24,
         "key": "Waiting for editing to finish",
         "kind": "call",
@@ -3524,7 +3532,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 2249,
+        "line": 2303,
         "column": 17,
         "key": "Applying downloads",
         "kind": "call",
@@ -3532,7 +3540,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 2285,
+        "line": 2339,
         "column": 16,
         "key": "Up to date across your devices.",
         "kind": "call",
@@ -3540,7 +3548,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 2286,
+        "line": 2340,
         "column": 16,
         "key": "{0} notes need your choice. Both versions are preserved.",
         "kind": "call",
@@ -3548,7 +3556,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 2302,
+        "line": 2356,
         "column": 18,
         "key": "Offline. Changes are saved here and sync when you reconnect.",
         "kind": "call",
@@ -3556,7 +3564,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 2303,
+        "line": 2357,
         "column": 18,
         "key": "The sync service is not responding. Retrying automatically.",
         "kind": "call",
@@ -3564,7 +3572,7 @@
       },
       {
         "file": "services/cloud_sync.dart",
-        "line": 2313,
+        "line": 2367,
         "column": 22,
         "key": "Sync stopped. Local notes are safe; retry when ready.",
         "kind": "call",
@@ -3596,7 +3604,7 @@
       },
       {
         "file": "services/persistence.dart",
-        "line": 50,
+        "line": 59,
         "column": 9,
         "key": "Recovered the previous local save. The unreadable file was kept for recovery.",
         "kind": "call",
@@ -3852,7 +3860,7 @@
       },
       {
         "file": "services/workspace_assignment.dart",
-        "line": 33,
+        "line": 34,
         "column": 11,
         "key": "Shiprite did not confirm this assignment. Check status or retry with the same task and recipient.",
         "kind": "call",
@@ -3860,7 +3868,7 @@
       },
       {
         "file": "services/workspace_assignment.dart",
-        "line": 54,
+        "line": 55,
         "column": 27,
         "key": "Choose a workspace.",
         "kind": "call",
@@ -3868,7 +3876,7 @@
       },
       {
         "file": "services/workspace_assignment.dart",
-        "line": 71,
+        "line": 72,
         "column": 11,
         "key": "Use a task of at most 12,000 characters including its steps, and a valid member UID if you specify a recipient.",
         "kind": "call",
@@ -3876,7 +3884,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 56,
+        "line": 61,
         "column": 9,
         "key": "Your saved notebook could not be read. Your files have not been replaced. Retry or restore an exported backup.",
         "kind": "call",
@@ -3884,7 +3892,15 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 64,
+        "line": 91,
+        "column": 7,
+        "key": "Recovered the previous local save. The unreadable file was kept for recovery.",
+        "kind": "call",
+        "literal": "Recovered the previous local save. The unreadable file was kept for recovery."
+      },
+      {
+        "file": "state/sticky_store.dart",
+        "line": 98,
         "column": 32,
         "key": "Unsupported notebook version",
         "kind": "call",
@@ -3892,7 +3908,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 70,
+        "line": 104,
         "column": 52,
         "key": "Invalid date tasks",
         "kind": "call",
@@ -3900,7 +3916,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 104,
+        "line": 138,
         "column": 34,
         "key": "Duplicate task IDs in a day",
         "kind": "call",
@@ -3908,7 +3924,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 128,
+        "line": 162,
         "column": 32,
         "key": "Backup exceeds 20 MB",
         "kind": "call",
@@ -3916,7 +3932,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 179,
+        "line": 213,
         "column": 11,
         "key": "Changes are only on this screen. Retry saving before closing the app.",
         "kind": "call",
@@ -3924,7 +3940,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 472,
+        "line": 506,
         "column": 37,
         "key": "Notebook is loading",
         "kind": "call",
@@ -3932,7 +3948,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 474,
+        "line": 508,
         "column": 43,
         "key": "This goal was removed.",
         "kind": "call",
@@ -3940,7 +3956,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 476,
+        "line": 510,
         "column": 27,
         "key": "Reopen this goal before changing its plan.",
         "kind": "call",
@@ -3948,7 +3964,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 484,
+        "line": 518,
         "column": 27,
         "key": "This goal changed. Generate a fresh plan.",
         "kind": "call",
@@ -3956,7 +3972,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 491,
+        "line": 525,
         "column": 32,
         "key": "Steps must contain 1–5,000 characters.",
         "kind": "call",
@@ -3964,7 +3980,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 496,
+        "line": 530,
         "column": 27,
         "key": "A goal can contain up to 200 steps.",
         "kind": "call",
@@ -3972,7 +3988,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 506,
+        "line": 540,
         "column": 43,
         "key": "This step was removed.",
         "kind": "call",
@@ -3980,7 +3996,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 508,
+        "line": 542,
         "column": 27,
         "key": "Edit this step in its daily task.",
         "kind": "call",
@@ -3988,7 +4004,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 511,
+        "line": 545,
         "column": 30,
         "key": "Steps must contain 1–5,000 characters.",
         "kind": "call",
@@ -3996,7 +4012,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 533,
+        "line": 567,
         "column": 11,
         "key": "This older goal cannot be linked safely. Create a new goal before scheduling its steps.",
         "kind": "call",
@@ -4004,7 +4020,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 541,
+        "line": 575,
         "column": 12,
         "key": "The selected plan changed. Select the steps again.",
         "kind": "call",
@@ -4012,7 +4028,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 553,
+        "line": 587,
         "column": 13,
         "key": "A task with this identity already exists. No steps were scheduled.",
         "kind": "call",
@@ -4020,7 +4036,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 582,
+        "line": 616,
         "column": 12,
         "key": "Create a new project before linking this older goal.",
         "kind": "call",
@@ -4028,7 +4044,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 586,
+        "line": 620,
         "column": 43,
         "key": "This task was moved or removed.",
         "kind": "call",
@@ -4036,7 +4052,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 614,
+        "line": 648,
         "column": 12,
         "key": "Project or daily work changed. Generate a fresh proposal.",
         "kind": "call",
@@ -4044,7 +4060,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 619,
+        "line": 653,
         "column": 12,
         "key": "Create a new project before scheduling this older goal.",
         "kind": "call",
@@ -4052,7 +4068,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 635,
+        "line": 669,
         "column": 11,
         "key": "This work already belongs to the project. Edit its existing daily task instead.",
         "kind": "call",
@@ -4060,7 +4076,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 641,
+        "line": 675,
         "column": 27,
         "key": "A project can contain up to 200 steps.",
         "kind": "call",
@@ -4068,7 +4084,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 653,
+        "line": 687,
         "column": 14,
         "key": "A task with this identity already exists. No plan was applied.",
         "kind": "call",
@@ -4076,7 +4092,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 709,
+        "line": 743,
         "column": 37,
         "key": "Notebook is loading",
         "kind": "call",
@@ -4084,7 +4100,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 711,
+        "line": 745,
         "column": 52,
         "key": "Write a task first",
         "kind": "call",
@@ -4092,27 +4108,11 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 720,
+        "line": 754,
         "column": 29,
         "key": "This task is no longer available",
         "kind": "call",
         "literal": "This task is no longer available"
-      },
-      {
-        "file": "state/sticky_store.dart",
-        "line": 723,
-        "column": 29,
-        "key": "Steps can be nested up to 12 levels.",
-        "kind": "call",
-        "literal": "Steps can be nested up to 12 levels."
-      },
-      {
-        "file": "state/sticky_store.dart",
-        "line": 736,
-        "column": 30,
-        "key": "Keep each task under 5,000 characters.",
-        "kind": "call",
-        "literal": "Keep each task under 5,000 characters."
       },
       {
         "file": "state/sticky_store.dart",
@@ -4124,7 +4124,23 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 780,
+        "line": 770,
+        "column": 30,
+        "key": "Keep each task under 5,000 characters.",
+        "kind": "call",
+        "literal": "Keep each task under 5,000 characters."
+      },
+      {
+        "file": "state/sticky_store.dart",
+        "line": 791,
+        "column": 29,
+        "key": "Steps can be nested up to 12 levels.",
+        "kind": "call",
+        "literal": "Steps can be nested up to 12 levels."
+      },
+      {
+        "file": "state/sticky_store.dart",
+        "line": 814,
         "column": 29,
         "key": "This task is no longer available",
         "kind": "call",
@@ -4132,15 +4148,23 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 839,
-        "column": 20,
+        "line": 884,
+        "column": 30,
+        "key": "Routine skipped for today",
+        "kind": "call",
+        "literal": "Routine skipped for today"
+      },
+      {
+        "file": "state/sticky_store.dart",
+        "line": 884,
+        "column": 64,
         "key": "Task deleted",
         "kind": "call",
         "literal": "Task deleted"
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 871,
+        "line": 916,
         "column": 29,
         "key": "Task completed",
         "kind": "call",
@@ -4148,7 +4172,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 872,
+        "line": 917,
         "column": 32,
         "key": "Task stopped",
         "kind": "call",
@@ -4156,7 +4180,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 873,
+        "line": 918,
         "column": 29,
         "key": "Task reopened",
         "kind": "call",
@@ -4164,7 +4188,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 874,
+        "line": 919,
         "column": 15,
         "key": "Status changed",
         "kind": "call",
@@ -4172,7 +4196,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 950,
+        "line": 1001,
         "column": 27,
         "key": "This step cannot move there.",
         "kind": "call",
@@ -4180,7 +4204,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 952,
+        "line": 1003,
         "column": 33,
         "key": "Step moved",
         "kind": "call",
@@ -4188,7 +4212,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 970,
+        "line": 1021,
         "column": 33,
         "key": "Step moved",
         "kind": "call",
@@ -4196,7 +4220,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 1070,
+        "line": 1121,
         "column": 27,
         "key": "This step cannot move there.",
         "kind": "call",
@@ -4204,7 +4228,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 1074,
+        "line": 1125,
         "column": 29,
         "key": "Task moved",
         "kind": "conditional",
@@ -4212,7 +4236,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 1074,
+        "line": 1125,
         "column": 44,
         "key": "Step moved",
         "kind": "conditional",
@@ -4220,7 +4244,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 1109,
+        "line": 1160,
         "column": 27,
         "key": "This task already exists on the destination date",
         "kind": "call",
@@ -4228,7 +4252,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 1127,
+        "line": 1178,
         "column": 11,
         "key": "This task or one of its steps already exists on the destination date",
         "kind": "call",
@@ -4236,7 +4260,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 1135,
+        "line": 1186,
         "column": 14,
         "key": "This task already exists on the destination date",
         "kind": "call",
@@ -4244,7 +4268,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 1202,
+        "line": 1253,
         "column": 11,
         "key": "The task changed while the suggestion was being generated. Please try again.",
         "kind": "call",
@@ -4252,7 +4276,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 1220,
+        "line": 1271,
         "column": 12,
         "key": "Tasks changed while this plan was open. Generate a fresh plan.",
         "kind": "call",
@@ -4260,7 +4284,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 1279,
+        "line": 1330,
         "column": 20,
         "key": "Plan applied",
         "kind": "call",
@@ -4268,7 +4292,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 1285,
+        "line": 1336,
         "column": 27,
         "key": "Finish the current focus session first",
         "kind": "call",
@@ -4276,7 +4300,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 1400,
+        "line": 1451,
         "column": 36,
         "key": "Invalid synced day",
         "kind": "call",
@@ -4284,7 +4308,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 1410,
+        "line": 1461,
         "column": 34,
         "key": "Invalid mission ID",
         "kind": "call",
@@ -4292,7 +4316,7 @@
       },
       {
         "file": "state/sticky_store.dart",
-        "line": 1425,
+        "line": 1476,
         "column": 32,
         "key": "Unknown sync record",
         "kind": "call",
@@ -4692,7 +4716,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 122,
+        "line": 123,
         "column": 29,
         "key": "Suggested steps",
         "kind": "call",
@@ -4700,7 +4724,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 144,
+        "line": 145,
         "column": 45,
         "key": "Discard",
         "kind": "call",
@@ -4708,7 +4732,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 149,
+        "line": 150,
         "column": 45,
         "key": "Add steps",
         "kind": "call",
@@ -4716,7 +4740,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 198,
+        "line": 199,
         "column": 27,
         "key": "What happened?",
         "kind": "call",
@@ -4724,7 +4748,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 206,
+        "line": 207,
         "column": 39,
         "key": "Complete",
         "kind": "call",
@@ -4732,7 +4756,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 207,
+        "line": 208,
         "column": 42,
         "key": "The outcome is reached.",
         "kind": "call",
@@ -4740,7 +4764,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 212,
+        "line": 213,
         "column": 39,
         "key": "Revise",
         "kind": "call",
@@ -4748,7 +4772,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 213,
+        "line": 214,
         "column": 42,
         "key": "Keep working, adjust the outcome.",
         "kind": "call",
@@ -4756,7 +4780,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 218,
+        "line": 219,
         "column": 39,
         "key": "Stop",
         "kind": "call",
@@ -4764,7 +4788,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 220,
+        "line": 221,
         "column": 29,
         "key": "Close deliberately without marking it achieved.",
         "kind": "call",
@@ -4772,7 +4796,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 267,
+        "line": 268,
         "column": 35,
         "key": "Move to today",
         "kind": "call",
@@ -4780,7 +4804,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 268,
+        "line": 269,
         "column": 35,
         "key": "Move to {0}",
         "kind": "call",
@@ -4788,7 +4812,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 276,
+        "line": 277,
         "column": 39,
         "key": "Choose another date",
         "kind": "call",
@@ -4796,7 +4820,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 307,
+        "line": 308,
         "column": 29,
         "key": "Add a project under Goals first.",
         "kind": "call",
@@ -4804,7 +4828,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 316,
+        "line": 317,
         "column": 46,
         "key": "Assign to project",
         "kind": "call",
@@ -4812,7 +4836,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 364,
+        "line": 365,
         "column": 39,
         "key": "Copied",
         "kind": "call",
@@ -4820,7 +4844,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 495,
+        "line": 496,
         "column": 23,
         "key": "Diagram",
         "kind": "call",
@@ -4828,7 +4852,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 587,
+        "line": 591,
         "column": 52,
         "key": "Reorder {0}",
         "kind": "call",
@@ -4836,7 +4860,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 590,
+        "line": 594,
         "column": 47,
         "key": "Move up",
         "kind": "call",
@@ -4844,7 +4868,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 594,
+        "line": 598,
         "column": 47,
         "key": "Move down",
         "kind": "call",
@@ -4852,7 +4876,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 598,
+        "line": 602,
         "column": 47,
         "key": "Make a step of the task above",
         "kind": "call",
@@ -4860,7 +4884,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 605,
+        "line": 609,
         "column": 49,
         "key": "Move out a level",
         "kind": "call",
@@ -4868,7 +4892,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 612,
+        "line": 616,
         "column": 56,
         "key": "Drag to reorder",
         "kind": "call",
@@ -4876,7 +4900,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 626,
+        "line": 630,
         "column": 49,
         "key": "Reopen task",
         "kind": "call",
@@ -4884,7 +4908,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 627,
+        "line": 631,
         "column": 49,
         "key": "Complete task",
         "kind": "call",
@@ -4892,7 +4916,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 714,
+        "line": 718,
         "column": 49,
         "key": "Mermaid diagram · drawn on web and Mac",
         "kind": "call",
@@ -4900,7 +4924,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 753,
+        "line": 757,
         "column": 61,
         "key": "Show less",
         "kind": "call",
@@ -4908,7 +4932,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 754,
+        "line": 758,
         "column": 61,
         "key": "Show more",
         "kind": "call",
@@ -4916,7 +4940,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 762,
+        "line": 766,
         "column": 55,
         "key": "Outcome · {0}",
         "kind": "call",
@@ -4924,7 +4948,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 788,
+        "line": 793,
         "column": 51,
         "key": "Open goal {0}",
         "kind": "call",
@@ -4932,7 +4956,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 794,
+        "line": 799,
         "column": 53,
         "key": "Open goal plan",
         "kind": "call",
@@ -4940,7 +4964,15 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 852,
+        "line": 874,
+        "column": 57,
+        "key": "Shiprite · {0}",
+        "kind": "call",
+        "literal": "Shiprite · {0}"
+      },
+      {
+        "file": "widgets/task_tile.dart",
+        "line": 892,
         "column": 61,
         "key": "Due {0}",
         "kind": "call",
@@ -4948,7 +4980,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 881,
+        "line": 921,
         "column": 61,
         "key": "Stopped",
         "kind": "call",
@@ -4956,7 +4988,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 892,
+        "line": 932,
         "column": 51,
         "key": "Ready for outcome review",
         "kind": "call",
@@ -4964,7 +4996,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 910,
+        "line": 950,
         "column": 51,
         "key": "All steps finished",
         "kind": "call",
@@ -4972,7 +5004,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 913,
+        "line": 953,
         "column": 61,
         "key": "1 step left{0}",
         "kind": "call",
@@ -4980,7 +5012,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 916,
+        "line": 956,
         "column": 61,
         "key": "{0} steps left{1}",
         "kind": "call",
@@ -4988,7 +5020,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 944,
+        "line": 984,
         "column": 43,
         "key": "Hide task actions and steps",
         "kind": "call",
@@ -4996,7 +5028,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 948,
+        "line": 988,
         "column": 43,
         "key": "Show task actions and steps",
         "kind": "call",
@@ -5004,7 +5036,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 989,
+        "line": 1029,
         "column": 46,
         "key": "Focus on task",
         "kind": "call",
@@ -5012,7 +5044,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1003,
+        "line": 1043,
         "column": 48,
         "key": "Add a step",
         "kind": "call",
@@ -5020,7 +5052,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1010,
+        "line": 1050,
         "column": 45,
         "key": "Preparing suggested steps",
         "kind": "call",
@@ -5028,7 +5060,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1011,
+        "line": 1051,
         "column": 45,
         "key": "Suggest steps with AI",
         "kind": "call",
@@ -5036,7 +5068,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1029,
+        "line": 1069,
         "column": 27,
         "key": "Move task · due date stays unchanged",
         "kind": "call",
@@ -5044,7 +5076,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1035,
+        "line": 1075,
         "column": 46,
         "key": "Edit task",
         "kind": "call",
@@ -5052,7 +5084,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1046,
+        "line": 1086,
         "column": 46,
         "key": "More task actions",
         "kind": "call",
@@ -5060,7 +5092,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1090,
+        "line": 1130,
         "column": 49,
         "key": "Agent prompt copied",
         "kind": "call",
@@ -5068,7 +5100,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1122,
+        "line": 1162,
         "column": 55,
         "key": "Assign in Shiprite",
         "kind": "call",
@@ -5076,7 +5108,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1126,
+        "line": 1166,
         "column": 53,
         "key": "Assign to project",
         "kind": "call",
@@ -5084,7 +5116,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1130,
+        "line": 1170,
         "column": 53,
         "key": "Edit task",
         "kind": "call",
@@ -5092,7 +5124,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1134,
+        "line": 1174,
         "column": 53,
         "key": "Copy as checklist",
         "kind": "call",
@@ -5100,7 +5132,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1138,
+        "line": 1178,
         "column": 53,
         "key": "Copy as agent prompt",
         "kind": "call",
@@ -5108,7 +5140,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1152,
+        "line": 1192,
         "column": 45,
         "key": "Make a step of the task above",
         "kind": "call",
@@ -5116,7 +5148,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1158,
+        "line": 1198,
         "column": 55,
         "key": "Move out a level",
         "kind": "call",
@@ -5124,7 +5156,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1163,
+        "line": 1203,
         "column": 55,
         "key": "Mark as question",
         "kind": "call",
@@ -5132,7 +5164,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1167,
+        "line": 1207,
         "column": 55,
         "key": "Mark partly done",
         "kind": "call",
@@ -5140,7 +5172,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1171,
+        "line": 1211,
         "column": 55,
         "key": "Stop task",
         "kind": "call",
@@ -5148,15 +5180,23 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1176,
-        "column": 53,
+        "line": 1219,
+        "column": 49,
+        "key": "Skip today",
+        "kind": "call",
+        "literal": "Skip today"
+      },
+      {
+        "file": "widgets/task_tile.dart",
+        "line": 1220,
+        "column": 49,
         "key": "Delete task",
         "kind": "call",
         "literal": "Delete task"
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1189,
+        "line": 1234,
         "column": 43,
         "key": "Add a step",
         "kind": "call",
@@ -5164,7 +5204,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1190,
+        "line": 1235,
         "column": 50,
         "key": "Add step",
         "kind": "call",
@@ -5172,7 +5212,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1221,
+        "line": 1266,
         "column": 37,
         "key": "Earlier steps ({0})",
         "kind": "call",
@@ -5180,7 +5220,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1288,
+        "line": 1333,
         "column": 33,
         "key": "Discard your changes?",
         "kind": "call",
@@ -5188,7 +5228,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1292,
+        "line": 1337,
         "column": 37,
         "key": "Keep editing",
         "kind": "call",
@@ -5196,7 +5236,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1296,
+        "line": 1341,
         "column": 37,
         "key": "Discard",
         "kind": "call",
@@ -5204,7 +5244,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1394,
+        "line": 1439,
         "column": 25,
         "key": "Edit task",
         "kind": "call",
@@ -5212,7 +5252,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1405,
+        "line": 1450,
         "column": 38,
         "key": "Task",
         "kind": "call",
@@ -5220,7 +5260,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1407,
+        "line": 1452,
         "column": 33,
         "key": "Write a task first",
         "kind": "call",
@@ -5228,7 +5268,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1417,
+        "line": 1462,
         "column": 64,
         "key": "Done when…",
         "kind": "call",
@@ -5236,7 +5276,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1448,
+        "line": 1493,
         "column": 37,
         "key": "Suggest outcome",
         "kind": "call",
@@ -5244,7 +5284,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1462,
+        "line": 1507,
         "column": 33,
         "key": "Unsaved suggestion",
         "kind": "call",
@@ -5252,7 +5292,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1471,
+        "line": 1516,
         "column": 45,
         "key": "Use suggestion",
         "kind": "call",
@@ -5260,7 +5300,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1480,
+        "line": 1525,
         "column": 41,
         "key": "No due date",
         "kind": "call",
@@ -5268,7 +5308,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1494,
+        "line": 1539,
         "column": 42,
         "key": "Clear due date",
         "kind": "call",
@@ -5276,7 +5316,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1501,
+        "line": 1546,
         "column": 39,
         "key": "Deadline history",
         "kind": "call",
@@ -5284,7 +5324,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1508,
+        "line": 1553,
         "column": 63,
         "key": "No due date",
         "kind": "call",
@@ -5292,7 +5332,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1508,
+        "line": 1553,
         "column": 156,
         "key": "No due date",
         "kind": "call",
@@ -5300,7 +5340,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1519,
+        "line": 1564,
         "column": 41,
         "key": "Cancel",
         "kind": "call",
@@ -5308,7 +5348,7 @@
       },
       {
         "file": "widgets/task_tile.dart",
-        "line": 1524,
+        "line": 1569,
         "column": 41,
         "key": "Save",
         "kind": "call",
@@ -5332,7 +5372,7 @@
       },
       {
         "file": "widgets/workspace_assignments.dart",
-        "line": 82,
+        "line": 95,
         "column": 33,
         "key": "Invalid workspace selection",
         "kind": "call",
@@ -5340,7 +5380,7 @@
       },
       {
         "file": "widgets/workspace_assignments.dart",
-        "line": 85,
+        "line": 98,
         "column": 35,
         "key": "Clear selection",
         "kind": "call",
@@ -5348,7 +5388,7 @@
       },
       {
         "file": "widgets/workspace_assignments.dart",
-        "line": 107,
+        "line": 120,
         "column": 31,
         "key": "Assign in Shiprite",
         "kind": "call",
@@ -5356,7 +5396,7 @@
       },
       {
         "file": "widgets/workspace_assignments.dart",
-        "line": 110,
+        "line": 123,
         "column": 45,
         "key": "Personal notebook",
         "kind": "call",
@@ -5364,7 +5404,7 @@
       },
       {
         "file": "widgets/workspace_assignments.dart",
-        "line": 121,
+        "line": 134,
         "column": 38,
         "key": "Workspace for assignments and AI usage",
         "kind": "call",
@@ -5372,7 +5412,7 @@
       },
       {
         "file": "widgets/workspace_assignments.dart",
-        "line": 128,
+        "line": 141,
         "column": 41,
         "key": "Personal account",
         "kind": "call",
@@ -5380,7 +5420,7 @@
       },
       {
         "file": "widgets/workspace_assignments.dart",
-        "line": 134,
+        "line": 147,
         "column": 43,
         "key": "{0} (check access)",
         "kind": "call",
@@ -5388,7 +5428,7 @@
       },
       {
         "file": "widgets/workspace_assignments.dart",
-        "line": 161,
+        "line": 174,
         "column": 15,
         "key": "You need editor access to a workspace to assign tasks.",
         "kind": "call",
@@ -5396,7 +5436,7 @@
       },
       {
         "file": "widgets/workspace_assignments.dart",
-        "line": 165,
+        "line": 178,
         "column": 28,
         "key": "Add a task to your notebook to assign it.",
         "kind": "call",
@@ -5404,7 +5444,7 @@
       },
       {
         "file": "widgets/workspace_assignments.dart",
-        "line": 172,
+        "line": 185,
         "column": 40,
         "key": "Task and steps",
         "kind": "call",
@@ -5412,7 +5452,7 @@
       },
       {
         "file": "widgets/workspace_assignments.dart",
-        "line": 176,
+        "line": 189,
         "column": 38,
         "key": "Choose task",
         "kind": "call",
@@ -5420,7 +5460,7 @@
       },
       {
         "file": "widgets/workspace_assignments.dart",
-        "line": 200,
+        "line": 214,
         "column": 41,
         "key": "Included steps",
         "kind": "call",
@@ -5428,7 +5468,7 @@
       },
       {
         "file": "widgets/workspace_assignments.dart",
-        "line": 209,
+        "line": 223,
         "column": 29,
         "key": "Visible to members of {0}. {1}",
         "kind": "call",
@@ -5436,7 +5476,23 @@
       },
       {
         "file": "widgets/workspace_assignments.dart",
+        "line": 226,
+        "column": 37,
+        "key": "Any editor can start this assignment.",
+        "kind": "call",
+        "literal": "Any editor can start this assignment."
+      },
+      {
+        "file": "widgets/workspace_assignments.dart",
         "line": 227,
+        "column": 37,
+        "key": "The recipient needs editor access.",
+        "kind": "call",
+        "literal": "The recipient needs editor access."
+      },
+      {
+        "file": "widgets/workspace_assignments.dart",
+        "line": 241,
         "column": 38,
         "key": "Assignee UID (optional)",
         "kind": "call",
@@ -5444,7 +5500,7 @@
       },
       {
         "file": "widgets/workspace_assignments.dart",
-        "line": 236,
+        "line": 250,
         "column": 41,
         "key": "Assign in Shiprite",
         "kind": "call",
@@ -5452,7 +5508,7 @@
       },
       {
         "file": "widgets/workspace_assignments.dart",
-        "line": 240,
+        "line": 254,
         "column": 41,
         "key": "Check status",
         "kind": "call",
@@ -5460,7 +5516,7 @@
       },
       {
         "file": "widgets/workspace_assignments.dart",
-        "line": 248,
+        "line": 262,
         "column": 29,
         "key": "{0} · Revision {1}",
         "kind": "call",
@@ -5468,7 +5524,7 @@
       },
       {
         "file": "widgets/workspace_assignments.dart",
-        "line": 259,
+        "line": 273,
         "column": 45,
         "key": "Could not open Shiprite.",
         "kind": "call",
@@ -5476,7 +5532,7 @@
       },
       {
         "file": "widgets/workspace_assignments.dart",
-        "line": 264,
+        "line": 278,
         "column": 36,
         "key": "Open in Shiprite",
         "kind": "call",
@@ -5484,7 +5540,7 @@
       },
       {
         "file": "widgets/workspace_assignments.dart",
-        "line": 271,
+        "line": 285,
         "column": 35,
         "key": "Refresh workspaces",
         "kind": "call",
@@ -5528,8 +5584,15 @@
         "kind": "call"
       },
       {
+        "file": "widgets/task_tile.dart",
+        "line": 878,
+        "column": 61,
+        "expression": "assigned.label",
+        "kind": "call"
+      },
+      {
         "file": "widgets/workspace_assignments.dart",
-        "line": 249,
+        "line": 263,
         "column": 31,
         "expression": "confirmed.label",
         "kind": "call"
@@ -5619,8 +5682,18 @@
       },
       {
         "candidate": {
+          "file": "widgets/task_tile.dart",
+          "line": 878,
+          "column": 61,
+          "expression": "assigned.label",
+          "kind": "call"
+        },
+        "meaning": "Closed assignment status labels from WorkspaceAssignment.states, all in the canonical catalog."
+      },
+      {
+        "candidate": {
           "file": "widgets/workspace_assignments.dart",
-          "line": 249,
+          "line": 263,
           "column": 31,
           "expression": "confirmed.label",
           "kind": "call"

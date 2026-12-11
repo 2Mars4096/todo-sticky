@@ -7,7 +7,7 @@ import type { Auth, User } from '../cloudAccount'
 import { DIANE_SHARED_ORIGIN, assertSharedNotebookOwner, requestJson } from '../cloudAccount'
 import { api } from '../api'
 import { canonical } from '../cloudSync'
-import { assignmentReceipt, assignmentTaskSelection, chooseWorkspace, editorWorkspaces, selectedWorkspace, taskAssignment, type Membership } from '../suiteWorkspace'
+import { assignedDate, assignmentReceipt, assignmentTaskSelection, saveAssignment, savedAssignments, chooseWorkspace, editorWorkspaces, selectedWorkspace, taskAssignment, type Membership } from '../suiteWorkspace'
 import type { ExtractedTaskDate } from '../types'
 
 export function WorkspaceAssignments({auth, user, flush}: {auth: Auth; user: User; flush: () => Promise<void>}) {
@@ -60,6 +60,11 @@ export function WorkspaceAssignments({auth, user, flush}: {auth: Auth; user: Use
   const tasks = archiveRows(days).map(row => ({...row,key:row.date + ':' + row.task.id}))
   const selected = tasks.find(item => item.key === taskKey)
   const eligible = members.some(row => row.id === workspace)
+  // A task assigned before opens with the recipient it was sent to, so Check status finds it.
+  useEffect(() => {
+    const saved = selected && savedAssignments(user.uid)[selected.task.id]
+    if (saved && saved.workspace === workspace) setMember(saved.assigneeUid)
+  }, [taskKey, workspace, loaded])
   async function assign(statusOnly = false) {
     if (!selected || !eligible || busy || locked.current) return
     locked.current = true
@@ -69,12 +74,16 @@ export function WorkspaceAssignments({auth, user, flush}: {auth: Auth; user: Use
       const history = await api.extractTaskApi({date: selected.date, canonicalDates: true})
       const latest = archiveRows(history.dates).find(row => row.date === selected.date && row.task.id === selected.task.id)?.task
       if (!latest || canonical(latest) !== canonical(selected.task)) throw Error(ui("This task changed. Refresh and select it again."))
-      const draft = await taskAssignment(user.uid, workspace, selected.date, selected.task, member.trim())
+      const recipient = member.trim()
+      const date = assignedDate(user.uid, workspace, selected.task.id, recipient, selected.date)
+      const draft = await taskAssignment(user.uid, workspace, date, selected.task, recipient)
       if (selectedWorkspace(user.uid) !== workspace) throw Error(ui("Workspace changed. Select your task again."))
       const response = statusOnly ? await request(draft.path + '/' + draft.id + '/receipt')
         : await request(draft.path, {method:'POST', body:JSON.stringify(draft.body)})
       if (selectedWorkspace(user.uid) !== workspace) throw Error(ui("Workspace changed. Check status in the original workspace."))
-      setReceipt(assignmentReceipt(response,draft.id,workspace))
+      const confirmed = assignmentReceipt(response,draft.id,workspace)
+      saveAssignment(user.uid, selected.task.id, {workspace, assigneeUid: recipient, date, id: draft.id, state: confirmed.state, revision: confirmed.revision, at: new Date().toISOString()})
+      setReceipt(confirmed)
     } catch (error) { setNotice(error instanceof Error ? error.message : String(error)) }
     finally { locked.current = false; setBusy(false) }
   }

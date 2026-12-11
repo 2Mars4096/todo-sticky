@@ -14,6 +14,14 @@ abstract interface class StatePersistence {
   Future<void> save(Map<String, dynamic> data);
 }
 
+/// A store that keeps the save before the current one.
+abstract interface class PreviousPersistence {
+  Future<Map<String, dynamic>?> loadPrevious();
+
+  /// Makes the previous save current and keeps the replaced file for recovery.
+  Future<void> adoptPrevious();
+}
+
 /// A store that accepts an already-encoded snapshot, so a save never decodes
 /// the notebook again on the UI isolate.
 abstract interface class EncodedPersistence {
@@ -31,7 +39,8 @@ class MemoryPersistence implements StatePersistence {
   }
 }
 
-class FilePersistence implements StatePersistence, EncodedPersistence {
+class FilePersistence
+    implements StatePersistence, EncodedPersistence, PreviousPersistence {
   final Directory directory;
   String? recoveryNotice;
   FilePersistence(this.directory);
@@ -51,6 +60,31 @@ class FilePersistence implements StatePersistence, EncodedPersistence {
       );
     }
     return result.data;
+  }
+
+  @override
+  Future<Map<String, dynamic>?> loadPrevious() {
+    final path = directory.path;
+    return Isolate.run(() async {
+      final backup = File('$path/sticky-todo.previous.json');
+      if (!await backup.exists()) return null;
+      return object(jsonDecode(await backup.readAsString()));
+    });
+  }
+
+  @override
+  Future<void> adoptPrevious() {
+    final path = directory.path;
+    final stamp = DateTime.now().millisecondsSinceEpoch;
+    return Isolate.run(() async {
+      final file = File('$path/sticky-todo.json');
+      if (await file.exists()) {
+        await file.copy('$path/sticky-todo.corrupt-$stamp.json');
+      }
+      final pending = File('$path/sticky-todo.pending.json');
+      await File('$path/sticky-todo.previous.json').copy(pending.path);
+      await pending.rename(file.path);
+    });
   }
 
   @override

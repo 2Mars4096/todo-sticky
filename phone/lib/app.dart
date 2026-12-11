@@ -327,6 +327,18 @@ class _StickyAppState extends State<StickyApp> with WidgetsBindingObserver {
                                               onPressed: store.initialize,
                                               child: Text(tr(context, "Retry")),
                                             ),
+                                            if (store.previousReadable) ...[
+                                              const SizedBox(height: 8),
+                                              TextButton(
+                                                onPressed: store.openPrevious,
+                                                child: Text(
+                                                  tr(
+                                                    context,
+                                                    "Open previous save",
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
                                           ],
                                         ),
                                       ),

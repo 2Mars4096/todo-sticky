@@ -1,6 +1,7 @@
 import { ui } from '../interfaceLocale'
 import { Fragment, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { effectiveProject } from '../projectPlanning'
+import { skippedRoutine } from '../routines'
 import type { GoalItem, AggregatedTask, Task, FinishPromise } from '../types'
 import type { ReorderPosition } from '../hooks/useTasks'
 import { TaskItem } from './TaskItem'
@@ -81,8 +82,8 @@ export function TaskList({
     catch { /* Disclosure remains usable without storage. */ }
   }, [carriedOpen])
   const [carriedLimit, setCarriedLimit] = useState(40)
-  const orderedTasks = [...tasks.filter(task => !task.sourceDate), ...tasks.filter(task => task.sourceDate).slice(0, carriedLimit)]
-  const dated = tasks.filter(task => !task.sourceDate)
+  const orderedTasks = [...tasks.filter(task => !task.sourceDate && !skippedRoutine(task)), ...tasks.filter(task => task.sourceDate).slice(0, carriedLimit)]
+  const dated = tasks.filter(task => !task.sourceDate && !skippedRoutine(task))
   const openTasks = dated.filter(task => task.status !== 'done' && task.status !== 'stopped')
   const finishedCount = dated.length - openTasks.length
   const firstCarriedId = orderedTasks.find(task => task.sourceDate)?.id
@@ -395,7 +396,7 @@ export function TaskList({
     )
   }
 
-  if (tasks.length === 0 && !rolloverError && !rolloverLoading) {
+  if (orderedTasks.length === 0 && !rolloverError && !rolloverLoading) {
     return (
       <div className="task-list empty">
         <div className="task-empty-state">

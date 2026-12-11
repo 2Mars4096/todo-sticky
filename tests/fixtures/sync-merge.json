@@ -1165,5 +1165,142 @@
     "issuePaths": [
       "/tasks/a/$project"
     ]
+  },
+  {
+    "name": "untouched routine yields to the one finished elsewhere",
+    "key": "day:2026-12-12",
+    "ancestor": null,
+    "local": {
+      "date": "2026-12-12",
+      "tasks": [
+        {
+          "id": "routine_61_2026-12-12",
+          "text": "Stretch",
+          "status": "todo",
+          "subtasks": []
+        }
+      ]
+    },
+    "cloud": {
+      "date": "2026-12-12",
+      "tasks": [
+        {
+          "id": "routine_61_2026-12-12",
+          "text": "Stretch",
+          "status": "done",
+          "subtasks": []
+        }
+      ]
+    },
+    "hasAncestor": false,
+    "choices": {},
+    "expected": {
+      "date": "2026-12-12",
+      "tasks": [
+        {
+          "id": "routine_61_2026-12-12",
+          "text": "Stretch",
+          "status": "done",
+          "subtasks": []
+        }
+      ]
+    },
+    "issuePaths": []
+  },
+  {
+    "name": "untouched routine yields to the one skipped elsewhere",
+    "key": "day:2026-12-12",
+    "ancestor": null,
+    "local": {
+      "date": "2026-12-12",
+      "tasks": [
+        {
+          "id": "routine_61_2026-12-12",
+          "text": "Stretch",
+          "status": "todo",
+          "subtasks": []
+        }
+      ]
+    },
+    "cloud": {
+      "date": "2026-12-12",
+      "tasks": [
+        {
+          "id": "routine_61_2026-12-12",
+          "text": "Stretch",
+          "status": "stopped",
+          "subtasks": []
+        }
+      ]
+    },
+    "hasAncestor": false,
+    "choices": {},
+    "expected": {
+      "date": "2026-12-12",
+      "tasks": [
+        {
+          "id": "routine_61_2026-12-12",
+          "text": "Stretch",
+          "status": "stopped",
+          "subtasks": []
+        }
+      ]
+    },
+    "issuePaths": []
+  },
+  {
+    "name": "routine with steps is kept over an untouched copy",
+    "key": "day:2026-12-12",
+    "ancestor": null,
+    "local": {
+      "date": "2026-12-12",
+      "tasks": [
+        {
+          "id": "routine_61_2026-12-12",
+          "text": "Stretch",
+          "status": "partial",
+          "subtasks": [
+            {
+              "id": "s",
+              "text": "Neck",
+              "status": "done",
+              "subtasks": []
+            }
+          ]
+        }
+      ]
+    },
+    "cloud": {
+      "date": "2026-12-12",
+      "tasks": [
+        {
+          "id": "routine_61_2026-12-12",
+          "text": "Stretch",
+          "status": "todo",
+          "subtasks": []
+        }
+      ]
+    },
+    "hasAncestor": false,
+    "choices": {},
+    "expected": {
+      "date": "2026-12-12",
+      "tasks": [
+        {
+          "id": "routine_61_2026-12-12",
+          "text": "Stretch",
+          "status": "partial",
+          "subtasks": [
+            {
+              "id": "s",
+              "text": "Neck",
+              "status": "done",
+              "subtasks": []
+            }
+          ]
+        }
+      ]
+    },
+    "issuePaths": []
   }
 ]

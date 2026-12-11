@@ -28,6 +28,10 @@ class StickyStore extends ChangeNotifier {
   String _today = dateKey(DateTime.now());
   String? saveError;
   String? loadError;
+
+  /// The save before the current one can be opened instead of an unreadable
+  /// notebook. Nothing is replaced until the person chooses it.
+  bool previousReadable = false;
   String? notice;
   bool ready = false;
   int revision = 0;
@@ -49,13 +53,43 @@ class StickyStore extends ChangeNotifier {
       }
       ready = true;
       loadError = null;
+      previousReadable = false;
       if (_materializeRoutines()) changed();
     } catch (_) {
       // An unreadable store is never treated as an empty notebook.
       loadError = ui(
         "Your saved notebook could not be read. Your files have not been replaced. Retry or restore an exported backup.",
       );
+      previousReadable = await _readablePrevious() != null;
     }
+    _notify();
+  }
+
+  Future<Map<String, dynamic>?> _readablePrevious() async {
+    final source = persistence;
+    if (source is! PreviousPersistence) return null;
+    try {
+      final data = await (source as PreviousPersistence).loadPrevious();
+      if (data == null) return null;
+      // Parse into a scratch store; a failure must not touch this one.
+      StickyStore(persistence: MemoryPersistence(), credentials: credentials)
+        .._load(data)
+        ..dispose();
+      return data;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Opens the previous readable save. The unreadable file is kept beside it.
+  Future<void> openPrevious() async {
+    if (ready || await _readablePrevious() == null) return;
+    await (persistence as PreviousPersistence).adoptPrevious();
+    await initialize();
+    if (!ready) return;
+    notice = ui(
+      "Recovered the previous local save. The unreadable file was kept for recovery.",
+    );
     _notify();
   }
 
@@ -829,14 +863,25 @@ class StickyStore extends ChangeNotifier {
     if (list == null) return;
     final index = list.indexWhere((t) => t.id == id);
     final deleted = list.removeAt(index).clone();
+    final skipped =
+        date == today && isRoutineTask(id, date) && !skippedRoutine(deleted);
+    if (skipped) {
+      (days[date] ??= []).add(
+        Task(id: id, text: deleted.text)..status = TaskStatus.stopped,
+      );
+    }
     _undo = () {
-      if (findTask(date, id) != null) return;
+      final current = findTask(date, id);
+      if (current != null) {
+        if (!skipped || !skippedRoutine(current)) return;
+        _siblings(date, id)!.remove(current);
+      }
       // A parent may have been removed after this deletion; preserve by restoring as a root.
       final destination = _locateList(date, list) ? list : (days[date] ??= []);
       destination.insert(min(index, destination.length), deleted);
       _normalizeParents(tasksFor(date));
     };
-    undoLabel = ui("Task deleted");
+    undoLabel = skipped ? ui("Routine skipped for today") : ui("Task deleted");
     _normalizeParents(tasksFor(date));
     changed();
   }
@@ -907,7 +952,13 @@ class StickyStore extends ChangeNotifier {
   Task? taskAbove(String date, String id) {
     final list = _siblings(date, id);
     final index = list?.indexWhere((t) => t.id == id) ?? -1;
-    return index > 0 ? list![index - 1] : null;
+    if (index <= 0) return null;
+    return list!
+        .take(index)
+        .toList()
+        .reversed
+        .where((t) => !skippedRoutine(t))
+        .firstOrNull;
   }
 
   /// Whether [id] is a step that can move up a level.

@@ -1,7 +1,9 @@
+import { format } from 'date-fns'
 import { ui } from './interfaceLocale'
 import type { AggregatedTask, Task } from './types'
 import type { PlannedBlock } from './taskPlanning'
 import { planStepPrefix, planTextHash, isReplaceablePlanStep } from './taskPlanning'
+import { isRoutineTask, skippedRoutine } from './routines'
 import { mapStep, siblingsOf, stepPath } from './taskNesting'
 
 interface PositionedTask {
@@ -43,7 +45,7 @@ function insertAtOriginalPosition<T extends { id: string }>(
   return [...items.slice(0, insertAt), item, ...items.slice(insertAt)]
 }
 
-export function deleteWithUndo(tasks: AggregatedTask[], date: string, taskId: string, subtaskId?: string) {
+export function deleteWithUndo(tasks: AggregatedTask[], date: string, taskId: string, subtaskId?: string, today = format(new Date(), 'yyyy-MM-dd')) {
   const index = tasks.findIndex(task => task.id === taskId)
   if (index < 0) return null
   const task = tasks[index]
@@ -67,6 +69,11 @@ export function deleteWithUndo(tasks: AggregatedTask[], date: string, taskId: st
       ...candidate,
       todaySubtasks: parent ? mapStep(candidate.todaySubtasks, parent.id, item => ({ ...item, subtasks: remove(item.subtasks) })) : remove(candidate.todaySubtasks),
     }) }
+  }
+  if (date === today && isRoutineTask(taskId, date) && !skippedRoutine(task)) {
+    const skipped: AggregatedTask = { id: task.id, text: task.text, status: 'stopped', todaySubtasks: [], otherSubtasks: [] }
+    const undo: TaskUndo = { kind: 'delete', date, label: ui("Routine skipped for today"), root }
+    return { undo, tasks: [...tasks.filter(candidate => candidate.id !== taskId), skipped] }
   }
   const undo: TaskUndo = { kind: 'delete', date, label: ui("Task deleted"), root }
   return { undo, tasks: tasks.filter(candidate => candidate.id !== taskId) }
@@ -115,6 +122,7 @@ export function restoreTaskChange(tasks: AggregatedTask[], undo: TaskUndo): Aggr
   }
   if (undo.kind === 'delete') {
     const { root, step } = undo
+    if (!step) tasks = tasks.filter(task => task.id !== root.task.id || !skippedRoutine(task))
     if (!step || !tasks.some(task => task.id === root.task.id)) {
       return insertAtOriginalPosition(tasks, root.task, root.index, root.previousId, root.nextId)
     }

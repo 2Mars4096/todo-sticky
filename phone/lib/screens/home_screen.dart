@@ -11,6 +11,7 @@ import 'package:intl/intl.dart';
 
 import '../app.dart';
 import '../models/models.dart';
+import '../models/workflow.dart';
 import '../state/sticky_store.dart';
 import '../services/ai_service.dart';
 import '../widgets/task_tile.dart';
@@ -242,7 +243,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final store = widget.store;
     final date = parseDate(store.selectedDate);
     final keyboardOpen = View.of(context).viewInsets.bottom > 0;
-    final tasks = store.selectedTasks;
+    final tasks = store.selectedTasks
+        .where((row) => !skippedRoutine(row.task))
+        .toList();
     final visibleTasks = tasks
         .where((row) => store.preferences.showCompleted || !row.task.closed)
         .toList();

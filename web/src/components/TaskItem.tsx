@@ -1,6 +1,8 @@
 import { ui, taskStatusLabel, formatLanguage } from '../interfaceLocale'
 import { Chevron } from 'react-day-picker'
 import { AssignmentEntry } from '../assignmentEntry'
+import { assignmentStates } from '../suiteWorkspace'
+import { isRoutineTask } from '../routines'
 import { useContext } from 'react'
 import { TaskCitation } from './MynitCitation'
 import { DeleteAction } from './DeleteAction'
@@ -155,6 +157,7 @@ export function TaskItem({
 }: Props) {
   const level = depth ?? (isSubtask ? 1 : 0)
   const assignment = useContext(AssignmentEntry)
+  const assignmentState = assignment?.state?.(id)
   const [selected, setSelected] = useState(false)
   const [dateOpen, setDateOpen] = useState(false)
   const [stepsOpen, setStepsOpen] = useState(false)
@@ -354,9 +357,11 @@ export function TaskItem({
             <option value="" disabled={Boolean(goalId)}>{ui("No project")}</option>{projects.filter(project=>!project.done||project.id===goalId).map(project=><option key={project.id} value={project.id}>{project.text.split('\n')[0]}</option>)}
           </select> : goalId && <button onClick={()=>onOpenProject?.(goalId)} title={ui("Open project")}>{projects.find(project=>project.id===goalId)?.text.split('\n')[0]??ui("Project")}</button>}
         </div>}
+        {!isOtherDate && assignmentState && <button type="button" className={`task-assignment assignment-${assignmentState}`} title={ui("Check status")}
+          onClick={() => assignment?.open(id,dianeSourceDate ?? sourceDate)}>{ui("Shiprite · {0}", [ui(assignmentStates[assignmentState])])}</button>}
         {!isSubtask && steps.length > 0 && <div className="task-steps-summary">
           <button type="button" className="task-steps-toggle" aria-expanded={stepsOpen} aria-controls={stepsId}
-            aria-label={ui("{0} steps for {1}. {2} of {3} done", [stepsOpen ? 'Hide' : 'Show', text, doneSteps, steps.length])}
+            aria-label={stepsOpen ? ui("Hide steps for {0}. {1} of {2} done", [text, doneSteps, steps.length]) : ui("Show steps for {0}. {1} of {2} done", [text, doneSteps, steps.length])}
             data-pointer-disclosure={pointerDisclosure || undefined}
             onClick={event => { setPointerDisclosure(event.detail > 0); setStepsOpen(value => !value) }}>
             <span className="step-disclosure-icon" aria-hidden="true"><Chevron orientation="right" size={14}/></span>
@@ -379,7 +384,7 @@ export function TaskItem({
           <button type="button" className="task-text-action task-icon-action" title={ui("Copy as checklist")} aria-label={ui("Copy {0} as checklist", [text])} onClick={() => void copyChecklist()}><CopyIcon /></button>
           {!isOtherDate && onPush && <button type="button" className="task-text-action task-icon-action" title={ui("Move to {0} · due date stays unchanged", [moveTargetLabel])}
             onClick={() => { onPush() }} aria-label={ui("Move {0} to {1}", [text, moveTargetLabel])}><PushIcon /></button>}
-          {!isOtherDate && <DeleteAction label={ui("Delete {0}", [text])} onClick={onDelete} />}
+          {!isOtherDate && <DeleteAction label={isRoutineTask(id, format(new Date(), 'yyyy-MM-dd')) && !isSubtask ? ui("Skip {0} today", [text]) : ui("Delete {0}", [text])} onClick={onDelete} />}
         </div>}
         {breakingDown && <span className="task-inline-status" role="status">{ui("Preparing suggested steps…")}</span>}
         {copyStatus && <span className="task-inline-status" role="status">{copyStatus}</span>}
