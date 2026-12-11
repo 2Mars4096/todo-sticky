@@ -1,4 +1,5 @@
 import '../interface_locale.dart';
+import '../services/sync_display.dart';
 
 import 'package:flutter/material.dart';
 
@@ -58,7 +59,7 @@ class _ConflictItemsState extends State<ConflictItems>
           for (final issue in issues) ...[
             const SizedBox(height: 16),
             Text(
-              issue.label,
+              mergeIssueDisplayLabel(issue, conflict.key),
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
             RadioGroup<String>(
@@ -85,8 +86,9 @@ class _ConflictItemsState extends State<ConflictItems>
                             : tr(context, "Cloud"),
                       ),
                       subtitle: Text(
-                        mergeValueText(
+                        displayMergeValue(
                           choice == 'local' ? issue.local : issue.cloud,
+                          issue.path.split('/').last,
                         ),
                       ),
                     ),

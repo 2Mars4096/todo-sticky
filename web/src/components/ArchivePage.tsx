@@ -92,10 +92,10 @@ export function ArchivePage({ goals=noGoals, initialQuery = '', folder, mode, da
       {mode === 'progress' && !validDate && <p role="status">{ui("Choose a date to view progress.")}</p>}
       {loading && <p role="status">{ui("Loading history…")}</p>}
       {error && <p role="alert" className="workflow-error">{error} <button disabled={loading} onClick={() => setAttempt(value => value + 1)}>{ui("Retry")}</button></p>}
-      {unavailable > 0 && <p role="status">{ui("Partial history: {0} {1} unavailable.", [unavailable, unavailable === 1 ? ui("file is") : ui("files are")])}</p>}
+      {unavailable > 0 && <p role="status">{ui("History is incomplete. Unavailable files: {0}.", [unavailable])}</p>}
       {!loading && !error && validDate && mode === 'progress' && <section className="progress-summary" aria-label={ui("Progress summary")}>
         <p className="archive-meta">{ui("{0} · by task list date", [from === until ? from : ui("{0} to {1}", [from, until])])}</p>
-        <p><strong>{ui("{0} completed", [summary.done])}</strong> · {summary.open}{" " + ui("unfinished ·") + " "}{summary.stopped}{" " + ui("stopped")}</p>
+        <p>{ui("Completed: {0} · Unfinished: {1} · Stopped: {2}", [summary.done, summary.open, summary.stopped])}</p>
         <progress aria-label={ui("Completed parent tasks")} value={summary.done} max={summary.roots.length || 1} />
         {project&&goals.find(goal=>goal.id===project)?.plan?.length ? <p>{ui("Project plan (all dates): {0}/{1} steps completed", [projectProgress(goals.find(goal=>goal.id===project)!,rows).completed, goals.find(goal=>goal.id===project)!.plan!.length])}</p>:null}
         <p>{ui("{0}/{1} steps completed", [summary.stepsDone, summary.stepsTotal])}</p>

@@ -15,7 +15,7 @@ import { applyStepsWithUndo } from '../stepProposal'
 // A stalled archive must not leave the entire task surface waiting forever.
 function readWithTimeout<T>(request: Promise<T>, milliseconds = 8000): Promise<T> {
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(ui("TASK_LOAD_TIMEOUT"))), milliseconds)
+    const timer = setTimeout(() => reject(new Error(ui("Task loading timed out."))), milliseconds)
     request.then(value => { clearTimeout(timer); resolve(value) }, error => { clearTimeout(timer); reject(error) })
   })
 }
@@ -596,7 +596,7 @@ export function useTasks(dateStr: string, isCurrentDay = false) {
   },[persist,setTasks])
 
   const addAISubtasks = useCallback((taskId: string, subtasks: { text: string }[], expectedDate: string, expectedTaskKey: string) => {
-    if (loadingRef.current) throw new Error(ui("Wait for the current tasks before adding suggestions."))
+    if (loadingRef.current) throw new Error(ui("Wait for the current tasks to load before adding suggestions."))
     setTasks(prev => {
       if (loadingRef.current || expectedDate !== loadedDateRef.current) throw new Error(ui("The selected day changed. Generate new suggestions."))
       const target = prev.find(task => task.id === taskId)

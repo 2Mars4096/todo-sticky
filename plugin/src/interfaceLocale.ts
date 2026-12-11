@@ -1,3 +1,4 @@
+import type { Task } from './types'
 import { interfaceRows, interfaceTags } from './interfaceLabels';
 
 const key = 'pipedreams.displayLanguage';
@@ -28,4 +29,10 @@ export function ui(source:string,args:readonly unknown[]=[]){
   const index=interfaceTags.indexOf(hostLanguage());
   const text=index<0?source:interfaceRows[source]?.[index]??source;
   return args.length?text.replace(/\{(\d+)\}/g,(m,i)=>Number(i)<args.length?String(args[Number(i)]):m):text;
+}
+
+// A new task state must acquire a translated display label before compilation succeeds.
+export function taskStatusLabel(status:string):string {
+  const labels = {todo:ui('To do'),done:ui('Task completed'),partial:ui('In progress'),question:ui('Needs a decision'),stopped:ui('Stopped')} satisfies Record<Task['status'],string>;
+  return Object.prototype.hasOwnProperty.call(labels,status) ? labels[status as keyof typeof labels] : status;
 }

@@ -66,7 +66,7 @@
 .todo-document button:disabled { opacity:.5; cursor:default; }
 .todo-document button:not(:disabled):hover { background:var(--wb-soft); }
 .todo-document select { flex:1; min-width:0; max-width:100%; }
-.todo-document > section[aria-label="Reconciliation preview"] { display:grid; gap:8px; }
+.todo-document > .todo-reconciliation-preview { display:grid; gap:8px; }
 .todo-document > section > button { justify-self:start; }
 .todo-document > nav { border-top:1px solid var(--wb-line); padding-top:8px; }
 .todo-document > nav button { text-align:left; overflow-wrap:anywhere; }

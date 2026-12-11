@@ -89,7 +89,7 @@ export function useCloudSync(hooks: Hooks) {
   }, [])
   const advance = useCallback(() => {
     const current = progressRef.current
-    if (current) report(current.stage, { detail: current.detail, completed: current.completed + 1 })
+    if (current) report(current.stage, { detail: current.detail, page: current.page, completed: current.completed + 1 })
   }, [report])
   const [applying, setApplying] = useState(false)
   const [signingIn, setSigningIn] = useState(false)
@@ -239,7 +239,7 @@ export function useCloudSync(hooks: Hooks) {
       let generationAvailable = true
       const cached = remoteSnapshot.current?.key===key && remoteSnapshot.current.schema===payloadSchemaVersion ? remoteSnapshot.current : null
       do {
-        report('Reading cloud', { detail: ui("Page {0}", [++pageNumber]) })
+        report('Reading cloud', { page: ++pageNumber })
         const parameters = new URLSearchParams()
         if (cursor) parameters.set('after', cursor)
         else if (cached) parameters.set('ifGeneration',cached.generation)

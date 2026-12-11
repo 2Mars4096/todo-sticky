@@ -1,9 +1,24 @@
 # Changelog
 
+## 2026-11-26 — Complete contextual catalog and source-bound upgrade checks
+
+Reviewed all 1,388 active messages across nine locales, consolidated complete templates and localized closed status/progress/conflict vocabularies at display boundaries. Added an independent Dart AST inventory with freshness and candidate-review guards. All 35 Node suites, 77 plugin tests, 175 phone tests (one optional skip), 290 browser state visits and 20 responsive layout cases pass. Packed the reviewed producer with exact source/archive fingerprints; native installation remains separate. See [plan 24](plans/24-interface-languages.md#contextual-follow-up--2026-11-26).
+
+## 2026-11-26 — Complete compact translation review
+
+Reviewed 1,097 active messages in nine locales, leaving 250 longer messages pending. Consolidated fragments and localized previously raw execution states, relative dates and phone scheduling receipts. Added typed task-state labels and removed translated-text-dependent styling. Existing 33 Node suites, 77 embedded tests and six phone goal/language tests passed at checkpoints. [Progress and remaining work](plans/24-interface-languages.md#complete-compact-copy-pass)
+
+## 2026-11-26 — Translation recovery and authentication follow-up
+
+Extended the context ledger to 137 meanings; corrected destructive/recovery and account wording across locales, and replaced fragmented task counts with one complete sentence. Added whole-source/raw-text drift detection, product-name checks and catalog-aware browser cache invalidation. Nine guard tests, 33 Node suites, 32 focused embedded tests, Vite build and 50 synthetic sign-in states pass. The remaining 1,231 messages and native-rendered acceptance stay open. [Details](plans/24-interface-languages.md#extended-destructive-action-and-account-review)
+
 ## 2026-11-26 — Final-review interaction and panel refinement
 
 Made the phone checklist importer scroll with the keyboard open, wrapped its actions, and expanded the Earlier drag handle hit area. Refined warm-paper panel edges, pressed/selected feedback and touch action sizes across web/Mac and phone. Updated navigation/gesture fixtures and added compact-keyboard import coverage. [Surface inventory, evidence and phased release gates](plans/26-final-release-review.md)
 
+## 2026-11-26 — Contextual translation corrections
+
+Corrected 24 ambiguous UI concepts across nine locales and repaired malformed and misleading catalog entries. Added explicit context fingerprints, generated-resource drift checks, six regression tests and translation CI. Source inventory now detects phone sort labels. All 33 Node suites and frontend build pass. Remaining contextual and rendered reviews stay open; no release was deployed. [Evidence](plans/24-interface-languages.md#contextual-follow-up--2026-11-26)
 
 ## 2026-11-26 — Major-version pre-review baseline
 

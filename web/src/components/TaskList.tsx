@@ -178,7 +178,7 @@ export function TaskList({
     }
     if (index < 0 || !target) return
     onReorderTask(taskId, target.id, direction < 0 ? 'before' : 'after')
-    setReorderNotice(ui("Task moved {0} {1}.", [direction < 0 ? 'before' : 'after', target.text]))
+    setReorderNotice(direction < 0 ? ui("Task moved before {0}.", [target.text]) : ui("Task moved after {0}.", [target.text]))
   }
 
   const moveSubtaskByKeyboard = (taskId: string, subtaskId: string, direction: -1 | 1) => {
@@ -187,7 +187,7 @@ export function TaskList({
     const target = parent?.todaySubtasks[index + direction]
     if (index < 0 || !target) return
     onReorderSubtask(taskId, subtaskId, target.id, direction < 0 ? 'before' : 'after')
-    setReorderNotice(ui("Step moved {0} {1}.", [direction < 0 ? 'before' : 'after', target.text]))
+    setReorderNotice(direction < 0 ? ui("Step moved before {0}.", [target.text]) : ui("Step moved after {0}.", [target.text]))
   }
 
   if (loading) {
@@ -236,7 +236,7 @@ export function TaskList({
   return (
     <div className="task-list" ref={listRef}>
       {finishedCount > 0 && <div className="day-remainder">
-        <span role="status">{ui("{0} on this day", [openTasks.length ? ui("{0} open", [openTasks.length]) : ui("No open tasks")])}</span>
+        <span role="status">{ui("Unfinished tasks: {0}", [openTasks.length])}</span>
         {openTasks.length > 0 && <button type="button" className="task-text-action" onClick={() => {
           const title = listRef.current?.querySelector<HTMLElement>(`[data-task-id="${CSS.escape(openTasks[0].id)}"] .task-text`)
           title?.focus()

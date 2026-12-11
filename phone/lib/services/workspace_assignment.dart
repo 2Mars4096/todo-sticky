@@ -68,7 +68,7 @@ class WorkspaceAssignment {
         assignee.runes.length > 128) {
       throw StateError(
         ui(
-          "Use a task with at most 12,000 characters including its steps and a valid member UID.",
+          "Use a task of at most 12,000 characters including its steps, and a valid member UID if you specify a recipient.",
         ),
       );
     }

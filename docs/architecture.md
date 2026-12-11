@@ -30,6 +30,10 @@ The [backend operations guide](backend-operations.md) lists the active shared ho
 
 ## Interface languages
 
+`taskStatusLabel` in each existing interface-locale module maps the typed task status vocabulary to current-locale labels. Display/a11y consumers use it instead of raw enum strings. Counts and context-bearing summaries use complete parameterized messages, and numeric/date arguments are formatted at their display boundary. Styling uses stable classes rather than translated accessibility text.
+
+The translation gate also fingerprints all production UI/native source files, including files with no wrapped translation calls. New or changed raw text requires explicit inspection. The context ledger is separate from this coverage baseline; only reviewed messages receive meaning/translation evidence. Reconciliation counts use a whole sentence with two numbered slots instead of separately translated fragments.
+
 The source English keys and nine translated catalogs live under `phone/assets/interface/`. React reads them at build time. `scripts/sync-interface.py` generates synchronous Flutter, embedded-plugin and standalone sign-in lookups. `node scripts/audit-interface.cjs` checks the source inventory, language parity and numbered placeholders. Interpolation arguments are inserted after translation. The runtime never submits notebook data for translation.
 
 The standalone browser and Mac shell use `pipedreams.displayLanguage`. Flutter stores `interfaceLanguage` in its existing local preferences and supplies Material localization delegates. The embedded plugin follows the host without writing its preference. Cantonese application text uses a separate catalog; Flutter's system-provided Material labels and date formatting use Hong Kong Chinese where a Cantonese library delegate is unavailable.
@@ -510,3 +514,9 @@ Android Today mounts the optional meeting widget for the active shared owner. Re
 The pipedreams icon source and prepared platform inputs live in [assets/brand/pipedreams-ink](../assets/brand/pipedreams-ink/HANDOFF.md). Staged web files live in web/public/brand/pipedreams-ink. The package is a handoff input; the existing runtime icon configuration determines what builds display.
 
 The web and Flutter notebook resolve source metadata under the signed-in owner's canonical record. Both construct the same dated Shiprite assignment ID. The receiver validates optional Dockit origin metadata and serves a minimal creator-scoped receipt. Desktop links use the native product URL handler. [Integration checks](plans/23-dockit-transfer.md#suite-ui-and-record-handoffs)
+
+## Translation maintenance
+
+`phone/assets/interface` owns shared source-key catalogs. `scripts/sync-interface.py` generates Flutter, standalone sign-in and embedded lookups; `--check` rejects stale generated files without writing. `npm run check:translations` runs source/placeholder/artifact checks and validates explicit context evidence in `docs/reviews/translation-contexts.json`. Review fingerprints include every consuming source file and all nine translations. Changed consumers or wording require a new key-scoped review. Pending contexts remain counted separately from catalog coverage.
+
+The contextual translation gate also checks a checked-in Dart analyzer inventory (`docs/reviews/dart-translation-ast.json`). Every phone source and the extractor are hashed; newly added files, changed sources, unresolved dynamic/raw candidates and omitted literal keys fail ordinary CI. Regeneration requires contextual inspection; it does not approve catalog values.

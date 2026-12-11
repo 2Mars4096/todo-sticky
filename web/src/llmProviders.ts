@@ -38,7 +38,7 @@ export const PROVIDER_PRESETS: Record<Provider, ProviderPreset> = {
   },
   openrouter: {
     label: 'OpenRouter',
-    get shortLabel(){ return ui("Router") },
+    shortLabel: 'OpenRouter',
     apiBase: 'https://openrouter.ai/api/v1',
     model: 'moonshotai/kimi-k3',
     models: [

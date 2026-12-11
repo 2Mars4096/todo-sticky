@@ -1,4 +1,5 @@
 import '../interface_locale.dart';
+import '../services/sync_display.dart';
 
 import 'dart:convert';
 
@@ -864,7 +865,7 @@ class _TaskTileState extends State<TaskTile> {
                           style: const TextStyle(fontSize: 13),
                         ),
                         subtitle: Text(
-                          '${old.date} · ${tr(context, const {TaskStatus.todo: "To do", TaskStatus.done: "Completed", TaskStatus.partial: "In progress", TaskStatus.question: "Needs a decision", TaskStatus.stopped: "Stopped"}[old.task.status]!)}',
+                          '${old.date} · ${taskStatusDisplayLabel(old.task.status.name)}',
                         ),
                       ),
                   ],
@@ -1041,7 +1042,7 @@ class _TaskEditorState extends State<TaskEditor> {
                   ListTile(
                     dense: true,
                     title: Text(
-                      '${change['from'] ?? 'No date'} → ${change['to'] ?? 'No date'}',
+                      '${change['from'] ?? tr(context, "No due date")} → ${change['to'] ?? tr(context, "No due date")}',
                     ),
                     subtitle: Text(change['at'] as String? ?? ''),
                   ),

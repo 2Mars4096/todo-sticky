@@ -1,4 +1,5 @@
 import '../interface_locale.dart';
+import '../services/sync_display.dart';
 import '../widgets/notebook_refresh.dart';
 import '../widgets/notebook_date_picker.dart';
 
@@ -289,14 +290,14 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
                           }),
                           itemBuilder: (_) => [
                             for (final entry in {
-                              'newest': 'Newest first',
-                              'oldest': 'Oldest first',
-                              'title': 'Task title',
+                              'newest': tr(context, 'Newest first'),
+                              'oldest': tr(context, 'Oldest first'),
+                              'title': tr(context, 'Task title'),
                             }.entries)
                               CheckedPopupMenuItem(
                                 value: entry.key,
                                 checked: ordering == entry.key,
-                                child: Text(tr(context, entry.value)),
+                                child: Text(entry.value),
                               ),
                           ],
                         ),
@@ -438,7 +439,7 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
                                 : row.task.text,
                           ),
                           subtitle: Text(
-                            '${row.parents.isEmpty ? '' : '${row.parents.join(' › ')}\n'}${row.date} · ${tr(context, statusText(row.task.status))}${row.task.finish?.by == null ? '' : ' · ${tr(context, "Due {0}", [row.task.finish!.by])}'}',
+                            '${row.parents.isEmpty ? '' : '${row.parents.join(' › ')}\n'}${row.date} · ${taskStatusDisplayLabel(row.task.status.name)}${row.task.finish?.by == null ? '' : ' · ${tr(context, "Due {0}", [row.task.finish!.by])}'}',
                           ),
                           trailing: const Icon(Icons.chevron_right, size: 18),
                           onTap: () => Navigator.push(

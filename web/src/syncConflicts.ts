@@ -1,3 +1,4 @@
+import { ui, formatLanguage } from './interfaceLocale'
 import { canonical, type SyncAction, type SyncPayload, type CloudRecord } from './cloudSync'
 export interface SyncRecoveryEntry { key: string; local: SyncPayload; remote: CloudRecord | null; at: string }
 export function conflictFingerprint(value: Pick<SyncAction, 'key' | 'local' | 'remote'>): string {
@@ -26,25 +27,25 @@ export function conflictRows(key: string, payload: SyncPayload): ConflictRow[] {
   if (key.startsWith('day:')) {
     const tasks = (items: unknown, depth = 0, path = '') => list(items).forEach((item, index) => {
       const finish = object(item.finish), details: string[] = []
-      if (finish.doneWhen) details.push(`Outcome: ${finish.doneWhen}`)
-      if (finish.by) details.push(`Due: ${finish.by}`)
-      if (finish.originalBy && finish.originalBy !== finish.by) details.push(`Original due: ${finish.originalBy}`)
-      if (finish.reviewReady) details.push('Ready for review')
-      for (const change of list(finish.deadlineChanges)) details.push(`${change.from ?? 'No date'} → ${change.to ?? 'No date'} · ${change.at ?? ''}`)
+      if (finish.doneWhen) details.push(ui('Outcome: {0}',[finish.doneWhen]))
+      if (finish.by) details.push(ui('Due: {0}',[finish.by]))
+      if (finish.originalBy && finish.originalBy !== finish.by) details.push(ui('Original due: {0}',[finish.originalBy]))
+      if (finish.reviewReady) details.push(ui('Ready for review'))
+      for (const change of list(finish.deadlineChanges)) details.push(`${change.from ?? ui('No due date')} → ${change.to ?? ui('No due date')} · ${change.at ?? ''}`)
       const position = `${path}/${index}`
       add(item, depth, '', position, details)
       tasks(item.subtasks, depth + 1, position)
     })
     tasks(payload.tasks)
   } else if (key === 'goals') {
-    for (const [field, title] of [['targets', 'Goals'], ['recurring', 'Routines']]) list(payload[field]).forEach((item, index) => {
+    for (const [field, title] of [['targets', ui('Goals')], ['recurring', ui('Routines')]]) list(payload[field]).forEach((item, index) => {
       const path = `${field}/${index}`
       add(item, 0, title, path)
       list(item.plan).forEach((step, stepIndex) => add(step, 1, title, `${path}/plan/${stepIndex}`))
     })
   } else {
     const p = object(payload), date = new Date(Number(p.completedAt))
-    add(p, 0, '', 'focus', [`${p.durationMinutes} min planned`, `Route: ${p.orbitLabel}`, `Vehicle: ${p.vehicleCode}`, Number.isNaN(date.getTime()) ? '' : date.toLocaleString()].filter(Boolean))
+    add(p, 0, '', 'focus', [ui('{0} min planned',[p.durationMinutes]), ui('Route: {0}',[p.orbitLabel]), ui('Vehicle: {0}',[p.vehicleCode]), Number.isNaN(date.getTime()) ? '' : date.toLocaleString(formatLanguage())].filter(Boolean))
   }
   return rows
 }

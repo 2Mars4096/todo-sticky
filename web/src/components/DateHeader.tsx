@@ -88,7 +88,7 @@ export function DateHeader({
             aria-label={ui("{0}. Open calendar", [displayDate])}
             title={ui("Task list for {0}. Deadlines are shown on each task.", [displayDate])}
           >
-            <span className="date-title-label">{isCurrentDay ? ui("Today · ") : ''}{shortDate}</span>
+            <span className="date-title-label">{isCurrentDay ? ui("Today · {0}", [shortDate]) : shortDate}</span>
             <Chevron className="cal-chevron" orientation={calendarOpen ? 'up' : 'down'} size={12}/>
           </button>
           {calendarOpen && (

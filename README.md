@@ -373,3 +373,7 @@ Expand a synced task to inspect its Mynit quotation and open the timestamped pas
 ### Local Flutter phone exports
 
 See the [per-platform verification record](docs/plans/25-interface-element-review.md) for the signed Android release APKs, separate Preview APK, iPhone Simulator app and unsigned iPhone device app/IPA. The production Android release preserves the original package/signing identity. The unsigned iPhone device export requires provisioning and signing before installation.
+
+### Translation changes
+
+Run `npm run check:translations` before submitting interface-copy changes. Edit shared catalogs in `phone/assets/interface`, then regenerate derived clients with `python3 scripts/sync-interface.py`. [Context review and remaining acceptance](docs/plans/24-interface-languages.md#contextual-follow-up--2026-11-26).

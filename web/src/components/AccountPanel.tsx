@@ -1,4 +1,4 @@
-import { ui } from '../interfaceLocale'
+import { ui, formatLanguage } from '../interfaceLocale'
 import { waitForPendingWrites } from '../api'
 import { WorkspaceAssignments } from './WorkspaceAssignments'
 import { useEffect, useRef, useState } from 'react'
@@ -31,7 +31,7 @@ export function AccountPanel({ account, flush = waitForPendingWrites }: { accoun
         <button type="button" className="cloud-primary" onClick={() => { void account.sync() }} disabled={account.busy}>{account.busy && !account.background ? ui("Syncing…") : ui("Sync")}</button>
       </div>
       {account.busy && !account.background && account.progress ? <SyncProgressView progress={account.progress} /> : <p role="status" className="cloud-sync-status">{account.message}</p>}
-      {account.lastSynced && <time className="cloud-last-sync" title={new Date(account.lastSynced).toLocaleString()}>{ui("Checked {0}", [new Date(account.lastSynced).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })])}</time>}
+      {account.lastSynced && <time className="cloud-last-sync" title={new Date(account.lastSynced).toLocaleString(formatLanguage())}>{ui("Checked {0}", [new Date(account.lastSynced).toLocaleTimeString(formatLanguage(), { hour: '2-digit', minute: '2-digit' })])}</time>}
       <div className="cloud-review-launchers"><button ref={reviewButton} type="button" className={account.conflicts.length ? 'cloud-review-needed' : 'cloud-quiet'} onClick={() => setReview('pending')}>{ui("Needs review") + " "}<span>{account.conflicts.length}</span></button><button type="button" className="cloud-quiet" onClick={() => setReview('history')}>{ui("Recovery backups") + " "}<span>{account.recovery.length}</span></button></div>
     </> : <div className="cloud-login-actions"><button type="button" className="cloud-primary" onClick={() => { void account.login() }} disabled={!account.connected || account.signingIn}>{account.signingIn
       ? shared ? ui("Waiting for sign-in…") : ui("Waiting for Google…")

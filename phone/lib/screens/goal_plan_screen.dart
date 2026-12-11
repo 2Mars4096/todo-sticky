@@ -47,8 +47,8 @@ class _GoalPlanScreenState extends State<GoalPlanScreen> {
   }
 
   String dayLabel(String value) => value == widget.store.today
-      ? 'Today'
-      : DateFormat('d MMM').format(parseDate(value));
+      ? tr(context, "Today")
+      : MaterialLocalizations.of(context).formatMediumDate(parseDate(value));
 
   void addSteps(List<String> steps, {String? fingerprint}) {
     final before =
@@ -131,10 +131,9 @@ class _GoalPlanScreenState extends State<GoalPlanScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            tr(context, "{0} {1} added to {2}", [
-              count,
-              count == 1 ? 'task' : 'tasks',
+            tr(context, "Tasks added to {0}: {1}", [
               dayLabel(targetDate),
+              count,
             ]),
           ),
           action: widget.openDay == null
@@ -484,12 +483,14 @@ class _GoalPlanScreenState extends State<GoalPlanScreen> {
                                 onPressed: selected.isEmpty ? null : schedule,
                                 icon: const Icon(Icons.add_task, size: 18),
                                 label: Text(
-                                  tr(context, "Add{0} to {1}", [
-                                    selected.isEmpty
-                                        ? ''
-                                        : ' ${selected.length}',
-                                    dayLabel(date),
-                                  ]),
+                                  selected.isEmpty
+                                      ? tr(context, "Add to {0}", [
+                                          dayLabel(date),
+                                        ])
+                                      : tr(context, "Add to {0} ({1})", [
+                                          dayLabel(date),
+                                          selected.length,
+                                        ]),
                                   textAlign: TextAlign.center,
                                 ),
                               ),
@@ -508,10 +509,10 @@ class _GoalPlanScreenState extends State<GoalPlanScreen> {
     final step = progress.step;
     final dates = progress.tasks.map((task) => task.date).toSet();
     final state = progress.done
-        ? 'Completed'
+        ? tr(context, "Step completed")
         : progress.stopped
-        ? 'Stopped'
-        : 'Scheduled';
+        ? tr(context, "Step stopped")
+        : tr(context, "Step scheduled");
     return ListTile(
       key: ValueKey('goal-step-${step.id}'),
       contentPadding: EdgeInsets.zero,
@@ -542,7 +543,7 @@ class _GoalPlanScreenState extends State<GoalPlanScreen> {
       ),
       subtitle: progress.scheduled
           ? Text(
-              '${dates.length == 1 ? dayLabel(dates.single) : '${dates.length} dates'} · $state',
+              '${dates.length == 1 ? dayLabel(dates.single) : tr(context, "Dates: {0}", [dates.length])} · $state',
               style: const TextStyle(color: mutedInk, fontSize: 12),
             )
           : null,

@@ -12,7 +12,7 @@ import { planningTaskKey, type PlannedBlock } from '../taskPlanning'
 // A stalled archive must not leave the entire task surface waiting forever.
 function readWithTimeout<T>(request: Promise<T>, milliseconds = 8000): Promise<T> {
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(ui("TASK_LOAD_TIMEOUT"))), milliseconds)
+    const timer = setTimeout(() => reject(new Error(ui("Task loading timed out."))), milliseconds)
     request.then(value => { clearTimeout(timer); resolve(value) }, error => { clearTimeout(timer); reject(error) })
   })
 }

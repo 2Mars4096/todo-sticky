@@ -270,9 +270,8 @@ class SyncRecord {
   factory SyncRecord.fromJson(Map<String, dynamic> j) {
     final key = j['key'];
     if (key is! String ||
-        !RegExp(
-          r'^(day:\d{4}-\d{2}-\d{2}|goals|focus:[A-Za-z0-9_-]{1,128})$',
-        ).hasMatch(key) ||
+        !RegExp(r'^(day:\d{4}-\d{2}-\d{2}|goals|focus:[A-Za-z0-9_-]{1,128})$')
+            .hasMatch(key) ||
         j['revision'] is! int ||
         (j['revision'] as int) < 1 ||
         j['deleted'] is! bool ||
@@ -687,8 +686,7 @@ List<SyncAction> reconcileRecords(
       if (action.merge!.issues.isEmpty && valid(action.merge!.payload)) {
         action.kind = SyncKind.merge;
       } else if (action.merge!.issues.isEmpty) {
-        action.mergeProblem =
-            'Combined changes exceed sync limits. Shorten the affected list or plan before syncing.';
+        action.mergeProblem = 'Combined changes exceed sync limits. Shorten the affected list or plan before syncing.';
       }
     }
     actions.add(action);
@@ -734,12 +732,14 @@ class AccountSession {
 
 class CloudSyncProgress {
   final String stage;
+  final int? page;
   final String? detail;
   final int completed;
   final int? total;
   final DateTime startedAt, updatedAt;
   const CloudSyncProgress({
     required this.stage,
+    this.page,
     this.detail,
     required this.completed,
     this.total,
@@ -810,10 +810,17 @@ class CloudSyncController extends ChangeNotifier {
   String? error;
   bool busy = false, background = false, signingIn = false, ready = false;
   CloudSyncProgress? progress;
-  void _report(String stage, {String? detail, int? completed, int? total}) {
+  void _report(
+    String stage, {
+    String? detail,
+    int? page,
+    int? completed,
+    int? total,
+  }) {
     final now = DateTime.now(), previous = progress;
     progress = CloudSyncProgress(
       stage: stage,
+      page: page,
       detail: detail,
       completed: completed ?? previous?.completed ?? 0,
       total: total ?? previous?.total,
@@ -829,6 +836,7 @@ class CloudSyncController extends ChangeNotifier {
       _report(
         current.stage,
         detail: current.detail,
+        page: current.page,
         completed: current.completed + 1,
       );
     }
@@ -1729,9 +1737,9 @@ class CloudSyncController extends ChangeNotifier {
     if (value) _schedule();
   }
 
-  Map<String, Map<String, dynamic>> _snapshot() => object(
-    jsonDecode(jsonEncode(store.syncRecords())),
-  ).map((key, value) => MapEntry(key, object(value)));
+  Map<String, Map<String, dynamic>> _snapshot() =>
+      object(jsonDecode(jsonEncode(store.syncRecords())))
+          .map((key, value) => MapEntry(key, object(value)));
   Future<void> synchronize({
     String? resolveKey,
     bool useCloud = false,
@@ -1826,7 +1834,7 @@ class CloudSyncController extends ChangeNotifier {
       String? observedGeneration;
       var generationAvailable = true;
       do {
-        _report('Reading cloud', detail: 'Page ${++pageNumber}');
+        _report('Reading cloud', page: ++pageNumber);
         final uri = Uri.parse('$origin/v1/sync').replace(
           queryParameters: {
             'pageSize': '20',

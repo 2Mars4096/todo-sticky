@@ -1,12 +1,16 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const ts = require('typescript');
+const {jsxCopy,dartCopy}=require('./translation-literals.cjs');
+const rawCopy=[];
 const root = path.resolve(__dirname,'..');
 const keys = new Set(['System default', 'Display language']);
 const counts = {};
 const pluginKeys = new Set();
+const occurrences = {};
 function record(file,key) {
   keys.add(key);
+  (occurrences[key] ||= new Set()).add(file);
   if(file.startsWith('plugin/')) pluginKeys.add(key);
   counts[file] = (counts[file] || 0) + 1;
 }
@@ -19,8 +23,9 @@ function files(dir,callback) {
 for(const subtree of ['web/src','plugin/src']) files(path.join(root,subtree),name=>{
   if(!/\.tsx?$/.test(name)||name.includes('/__tests__/')||name.endsWith('interfaceLabels.ts')) return;
   const source=ts.createSourceFile(name,fs.readFileSync(name,'utf8'),ts.ScriptTarget.Latest,true,name.endsWith('.tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS);
+  rawCopy.push(...jsxCopy(ts,source).map(row=>({file:path.relative(root,name),...row})));
   function walk(node) {
-    if(ts.isCallExpression(node) && node.expression.getText(source)==='ui' && node.arguments[0] && ts.isStringLiteralLike(node.arguments[0])) {
+    if(ts.isCallExpression(node) && (node.expression.getText(source)==='ui'||(name.endsWith('/hooks/useCloudSync.ts')&&node.expression.getText(source)==='report')) && node.arguments[0] && ts.isStringLiteralLike(node.arguments[0])) {
       record(path.relative(root,name),node.arguments[0].text);
     }
     ts.forEachChild(node,walk);
@@ -30,7 +35,9 @@ for(const subtree of ['web/src','plugin/src']) files(path.join(root,subtree),nam
 files(path.join(root,'phone/lib'),name=>{
   if(!name.endsWith('.dart') || name.endsWith('/interface_labels.dart'))return;
   const source=fs.readFileSync(name,'utf8');
+  if(name.includes('/screens/')||name.includes('/widgets/'))rawCopy.push(...dartCopy(source).map(row=>({file:path.relative(root,name),...row})));
   const pattern=/\b(?:tr\(\s*context\s*,\s*|ui\(\s*)("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/gs;
+  if(name.endsWith('/services/cloud_sync.dart')) for(const m of source.matchAll(/\b_report\(\s*(['"])([^'"]+)\1/g)) record(path.relative(root,name),m[2]);
   for(const m of source.matchAll(pattern)) {
     const raw=m[1],unescape=raw.slice(1,-1).replace(/\\(["'\\$])/g,'$1').replace(/\\n/g,'\n');
     record(path.relative(root,name),unescape);
@@ -44,6 +51,17 @@ for(const m of signinJs.matchAll(/ui\(("(?:\\.|[^"\\])*")\)/g))record('backend/s
 for(const value of ['A file picker is already open.','A document picker is open.','Open Dockit before choosing a file.','No file picker is available.','The export exceeds 20 MB.'])keys.add(value);
 // Closed status vocabulary from Shiprite receipts and local task enums, localized at the display boundary.
 for (const label of ["Ready to start", "In progress", "Awaiting review", "Approved", "To do", "Completed", "Needs a decision", "Stopped"]) keys.add(label);
+// Enum and native declarations have display consumers but are not literal ui()/tr() calls.
+// Locate their declarations so they can receive an explicit context review; never approve them here.
+const indirect=[...keys].filter(key=>!occurrences[key]?.size);
+for(const subtree of ['web/src','plugin/src','phone/lib','src-tauri/src','phone/android/app/src/main','phone/ios/Runner']) {
+  files(path.join(root,subtree), name=>{
+    if(!/\.(?:ts|tsx|dart|rs|kt|swift)$/.test(name)||name.includes('/__tests__/')||/interface_?Labels?\.(?:ts|dart)$/i.test(name)||name.endsWith('/interface_labels.dart'))return;
+    const source=fs.readFileSync(name,'utf8');
+    for(const key of indirect) if(source.includes(JSON.stringify(key))||source.includes("'"+key.replaceAll("'","\\'")+"'")) record(path.relative(root,name),key);
+  });
+}
+if(process.argv.includes('--occurrences')) { fs.writeFileSync(1, JSON.stringify(Object.fromEntries([...keys].sort().map(key => [key, [...(occurrences[key] || [])].sort()])))); process.exit(0); }
 if(process.argv.includes('--plugin-keys')) {console.log(JSON.stringify([...pluginKeys].sort()));process.exit(0)}
 const ordered=[...keys].sort();
 const directory=path.join(root,'phone/assets/interface');
@@ -60,8 +78,16 @@ for(const tag of ['zh-Hans','zh-Hant','yue','ja','ko','fr','de','es','pt']) {
   const extra=Object.keys(copy).filter(k=>!keys.has(k));
   const args=v=>(v.match(/\{\d+\}/g)||[]).sort().join('|');
   const placeholders=ordered.filter(k=>copy[k] && args(k)!==args(copy[k]));
-  const badCopy = ordered.filter(k => copy[k] && (/\[X\d+\]|<think>|只輸出|佔位符|保留原文|唔需要解釋|只输出|占位符|output only|placeholder like|以下.*翻[譯訳译]|訳文のみ|翻訳のみ|プレースホルダ|번역문만|단일 작업 노트북 UI|Traduction :|Traducción:|Übersetzung:/i.test(copy[k]) || (copy[k].includes('\n') && !k.includes('\n'))));
-  result.locales[tag]={suspectCopy:badCopy.length,entries:ordered.length-missing.length,missing:missing.length,extra:extra.length,invalidPlaceholders:placeholders.length};
-  if(!process.argv.includes('--update-inventory') && (missing.length||extra.length||placeholders.length||badCopy.length))process.exitCode=1;
+  const badCopy = ordered.filter(k => copy[k] && (/\[X\d+\]|<think>|只輸出|佔位符|保留原文|唔需要解釋|只输出|占位符|output only|placeholder like|以下.*翻[譯訳译]|訳文のみ|翻訳のみ|プレースホルダ|번역문만|단일 작업 노트북 UI|Message de l.interface utilisateur|Mensagem de interface de usuário|Traduction :|Traducción:|Übersetzung:|JSON objeto|Sin comentarios|[”’]\s*[,}]\s*$/i.test(copy[k]) || (copy[k].includes('\n') && !k.includes('\n'))));
+  const brands=['pipedreams','Dockit','Shiprite','Mynit','Zilo','Zethea','OpenRouter'];
+  const lostBrands=ordered.filter(k=>copy[k] && brands.some(brand=>k.includes(brand)&&!copy[k].includes(brand)));
+  const literals=['content/to-do','index.md','~/Documents/Sticky Todo','https://sticky-sync.example.com'];
+  const lostLiterals=ordered.filter(k=>copy[k]&&literals.some(token=>k.includes(token)&&!copy[k].includes(token)));
+  const braces=v=>(v.match(/[{}]/g)||[]).sort().join('');
+  const debris=ordered.filter(k=>copy[k]&&(braces(k)!==braces(copy[k])||[...copy[k].matchAll(/<\/?[a-z][^>]*>/ig)].some(match=>!k.includes(match[0]))));
+  result.locales[tag]={suspectCopy:badCopy.length,entries:ordered.length-missing.length,missing:missing.length,extra:extra.length,invalidPlaceholders:placeholders.length,missingBrands:lostBrands.length,missingLiterals:lostLiterals.length,markupDebris:debris.length};
+  if(!process.argv.includes('--update-inventory') && (missing.length||extra.length||placeholders.length||badCopy.length||lostBrands.length||lostLiterals.length||debris.length))process.exitCode=1;
 }
+result.unwrappedStaticCopy=rawCopy;
+if(rawCopy.length&&!process.argv.includes('--update-inventory'))process.exitCode=1;
 console.log(JSON.stringify(result,null,2));

@@ -107,7 +107,7 @@ void main() {
           key,
           'goal-plan-${scale == 1 ? 'normal' : 'large'}',
         );
-        await tester.tap(find.text('Add 1 to Today'));
+        await tester.tap(find.text('Add to Today (1)'));
         await tester.pumpAndSettle();
         expect(store.tasksFor(store.today).single.goalId, goal.id);
         expect(store.tasksFor(store.today).single.goalStepId, step.id);
@@ -243,7 +243,7 @@ void main() {
         'Test the key workflow',
       ]);
       expect(store.tasksFor(store.today), isEmpty);
-      await tester.tap(find.text('Add 2 to Today'));
+      await tester.tap(find.text('Add to Today (2)'));
       await tester.pumpAndSettle();
       expect(store.tasksFor(store.today).map((task) => task.text), [
         'Choose the first users',

@@ -3,6 +3,10 @@
 - [x] Improve final-review nested action panels and phone import/grip behavior. [Review and release gates](plans/26-final-release-review.md)
 - [ ] Complete production identity/sync/handoffs and exact signed-device acceptance before public release. [P0 roadmap](plans/26-final-release-review.md#p0--before-public-release)
 
+- [x] Correct ambiguous translation meanings and add contextual/generated-resource drift checks. [Translation follow-up](plans/24-interface-languages.md#contextual-follow-up--2026-11-26)
+- [x] Complete all 1,388 contextual message reviews across nine locales, source-drift guards and web/embedded layout checks. [Scope and evidence](plans/24-interface-languages.md#contextual-follow-up--2026-11-26)
+- [ ] Verify the new embedded archive in Shiprite and installed native clients for this exact translation revision.
+
 - [x] Prepare the 3.0.0 pre-review baseline with existing work preserved. [Baseline](plans/23-dockit-transfer.md#major-version-pre-review-baseline)
 - [x] Complete the source/build final review after all suite baselines; signed-device and connected acceptance remain P0. [Evidence](plans/26-final-release-review.md)
 
