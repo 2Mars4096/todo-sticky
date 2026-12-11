@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "sources": {
-    "phone/lib/app.dart": "e981ac0252e40769a572f9daeafb14f0fd3ed7f4f440abb5a955f131753ee9be",
+    "phone/lib/app.dart": "54ac03b77dcf4783eae3b88c5c73615f70a373c1f1207393441ffa67d1fd96c0",
     "phone/lib/date_labels.dart": "adcb5228d0d7c051aec349dfc24b893e49e01f43756834ef9ab354bbaa677d8e",
     "phone/lib/interface_locale.dart": "23bfac0c0b4277b06193483d74711f8e953fc623c5e2f316326c9c28bd36d05f",
     "phone/lib/main.dart": "f6d32d9b1012704e28a6d2f41621f19282d2ef05aa6ebfbb211ff0647d18b6a3",
@@ -108,7 +108,7 @@
     "messages": [
       {
         "file": "app.dart",
-        "line": 220,
+        "line": 234,
         "column": 49,
         "key": "Settings",
         "kind": "call",
@@ -116,7 +116,7 @@
       },
       {
         "file": "app.dart",
-        "line": 241,
+        "line": 255,
         "column": 49,
         "key": "Finished",
         "kind": "call",
@@ -124,7 +124,7 @@
       },
       {
         "file": "app.dart",
-        "line": 264,
+        "line": 278,
         "column": 51,
         "key": "Account & sync",
         "kind": "call",
@@ -132,7 +132,7 @@
       },
       {
         "file": "app.dart",
-        "line": 292,
+        "line": 306,
         "column": 55,
         "key": "Retry save",
         "kind": "call",
@@ -140,7 +140,7 @@
       },
       {
         "file": "app.dart",
-        "line": 305,
+        "line": 319,
         "column": 55,
         "key": "Dismiss",
         "kind": "call",
@@ -148,7 +148,7 @@
       },
       {
         "file": "app.dart",
-        "line": 328,
+        "line": 342,
         "column": 71,
         "key": "Retry",
         "kind": "call",
@@ -156,7 +156,7 @@
       },
       {
         "file": "app.dart",
-        "line": 337,
+        "line": 351,
         "column": 53,
         "key": "Open previous save",
         "kind": "call",
@@ -164,7 +164,7 @@
       },
       {
         "file": "app.dart",
-        "line": 486,
+        "line": 500,
         "column": 52,
         "key": "Notes",
         "kind": "call",
@@ -172,7 +172,7 @@
       },
       {
         "file": "app.dart",
-        "line": 491,
+        "line": 505,
         "column": 52,
         "key": "Goals",
         "kind": "call",
@@ -180,7 +180,7 @@
       },
       {
         "file": "app.dart",
-        "line": 502,
+        "line": 516,
         "column": 52,
         "key": "Focus",
         "kind": "call",
@@ -5601,7 +5601,7 @@
     "raw": [
       {
         "file": "app.dart",
-        "line": 213,
+        "line": 227,
         "column": 27,
         "value": "Dockit",
         "widget": "Text",
@@ -5705,7 +5705,7 @@
       {
         "candidate": {
           "file": "app.dart",
-          "line": 213,
+          "line": 227,
           "column": 27,
           "value": "Dockit",
           "widget": "Text",

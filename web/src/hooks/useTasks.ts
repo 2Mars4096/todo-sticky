@@ -1,12 +1,12 @@
 import { ui } from '../interfaceLocale'
-import { mapSiblings, mapStep, placeTask as placeInTree, stepPath, type TreePlace } from '../taskNesting'
+import { findStep, mapSiblings, mapStep, placeTask as placeInTree, stepPath, type TreePlace } from '../taskNesting'
 import { useState, useCallback, useRef, useEffect } from 'react'
 import type { AggregatedTask, ExtractedTaskDate, Task, FinishPromise } from '../types'
 import { api, waitForPendingWrites } from '../api'
 import { resolveTaskCarryForwardTarget } from '../taskCarryForward'
 
 import { carriedTasks, completeTree, flattenTasks, mergeCarriedSection, moveCarriedToToday } from '../taskRollover'
-import { applyPlanWithUndo, deleteWithUndo, restoreTaskChange, type TaskUndo } from '../taskHistory'
+import { applyPlanWithUndo, deleteWithUndo, restoreTaskChange, statusUndo, type TaskUndo } from '../taskHistory'
 import { assignTaskProject } from '../projectPlanning'
 import { dayPlanCoverage, planningTaskKey, type PlannedBlock } from '../taskPlanning'
 
@@ -404,6 +404,12 @@ export function useTasks(dateStr: string, isCurrentDay = false) {
         }
         return t
       })
+      const before = prev.find(t => t.id === taskId), after = next.find(t => t.id === taskId)
+      if (before && after) {
+        const changed = subtaskId ? findStep(after.todaySubtasks, subtaskId)?.status : after.status
+        const previous = subtaskId ? findStep(before.todaySubtasks, subtaskId)?.status : before.status
+        if (changed !== previous) setUndo(statusUndo(loadedDateRef.current, before, changed === 'done' ? ui("Task completed") : ui("Status changed")))
+      }
       persist(next)
       return next
     })
@@ -448,6 +454,13 @@ export function useTasks(dateStr: string, isCurrentDay = false) {
       return change.tasks
     })
   }, [persist])
+
+  // Finishing is frequent, so its receipt leaves by itself; deletions and plans wait to be dismissed.
+  useEffect(() => {
+    if (undo?.kind !== 'status') return
+    const timer = setTimeout(() => setUndo(current => current === undo ? null : current), 8000)
+    return () => clearTimeout(timer)
+  }, [undo])
 
   const undoLastAction = useCallback(() => {
     if (loadingRef.current || !undo || undo.date !== loadedDateRef.current) return

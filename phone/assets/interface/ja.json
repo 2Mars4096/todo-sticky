@@ -282,6 +282,7 @@
   "Could not open the task": "タスクを開けませんでした",
   "Could not open your browser. Try again.": "ブラウザを開けませんでした。もう一度試みてください",
   "Could not open {0}.": "{0}を開けませんでした",
+  "Could not reach the service. Check your connection and try again.": "サービスに接続できませんでした。接続を確認して、もう一度お試しください。",
   "Could not read the saved draft. Recovery data has been retained.": "保存されたドラフトを読み取ることができませんでした。復元データは保持されました。",
   "Could not read workspace memberships.": "ワークスペースのメンバーシップを読み取れませんでした",
   "Could not save settings. Your changes are still here; try again.": "設定を保存できませんでした。未保存の変更はこの画面に残っています。もう一度お試しください。",

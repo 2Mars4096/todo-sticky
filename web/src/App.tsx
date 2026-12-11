@@ -795,6 +795,7 @@ export default function App() {
             rolloverLoading={tasks.rolloverLoading}
             rolloverError={tasks.rolloverError}
             tasks={tasks.tasks}
+            dateKey={calendar.dateStr}
             loading={tasks.loading}
             loadError={tasks.loadError}
 

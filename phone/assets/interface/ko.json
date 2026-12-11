@@ -282,6 +282,7 @@
   "Could not open the task": "작업을 열 수 없음",
   "Could not open your browser. Try again.": "브라우저를 열 수 없음. 다시 시도하십시오.",
   "Could not open {0}.": "{0}을 열 수 없음",
+  "Could not reach the service. Check your connection and try again.": "서비스에 연결할 수 없습니다. 연결을 확인한 후 다시 시도하세요.",
   "Could not read the saved draft. Recovery data has been retained.": "저장된 초안을 읽을 수 없습니다. 복구 데이터는 보관되었습니다.",
   "Could not read workspace memberships.": "워크스페이스 멤버십을 읽을 수 없음",
   "Could not save settings. Your changes are still here; try again.": "설정을 저장할 수 없음. 변경 사항은 여기에 남아 있습니다. 다시 시도하세요.",

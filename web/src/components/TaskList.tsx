@@ -38,6 +38,8 @@ interface Props {
 
   tasks: AggregatedTask[]
   loading?: boolean
+  /** The open day, yyyy-MM-dd; changing it turns the page. */
+  dateKey?: string
   rolloverError?: boolean
   rolloverLoading?: boolean
   loadError?: 'cloud-only' | 'failed' | null
@@ -67,7 +69,7 @@ interface Props {
 
 export function TaskList({
   projects=[], onOpenProject, onAssignProject,
-  tasks, loading, loadError, rolloverError, rolloverLoading, selectedTaskId, focusLocked, isCurrentDay, moveTargetLabel,
+  tasks, loading, dateKey, loadError, rolloverError, rolloverLoading, selectedTaskId, focusLocked, isCurrentDay, moveTargetLabel,
   onToggle, onDelete, onPush, onCopyTask, onTextChange, onUpdateFinish, onReview,
   onAddSubtask, onAddTask, onMoveToToday, onReorderTask, onReorderSubtask, onPlaceTask,
   onAIBreakdown, onFocusTask, onGoToday, onRetryLoad,
@@ -88,6 +90,23 @@ export function TaskList({
   const finishedCount = dated.length - openTasks.length
   const firstCarriedId = orderedTasks.find(task => task.sourceDate)?.id
   const carriedCount = tasks.filter(task => task.sourceDate).length
+  // A task added to an open day is washed with fresh ink once; a day that loads is not.
+  const knownIds = useRef<Set<string> | null>(null)
+  const [freshId, setFreshId] = useState('')
+  const datedIds = dated.map(task => task.id).join('\n')
+  useEffect(() => {
+    if (loading) { knownIds.current = null; return }
+    const ids = new Set(datedIds ? datedIds.split('\n') : [])
+    const known = knownIds.current
+    knownIds.current = ids
+    if (!known) return
+    const added = [...ids].filter(id => !known.has(id))
+    if (added.length === 1 && [...known].every(id => ids.has(id))) {
+      setFreshId(added[0])
+      // In a small window the new row can land below the fold.
+      listRef.current?.querySelector(`[data-task-id="${CSS.escape(added[0])}"]`)?.scrollIntoView?.({ block: 'nearest' })
+    }
+  }, [datedIds, loading])
   const [draggedItem, setDraggedItem] = useState<DraggedItem | null>(null)
   const [dropTarget, setDropTarget] = useState<DropTarget | null>(null)
 
@@ -100,6 +119,15 @@ export function TaskList({
     tree?: { depth: number; height: number; exclude: Set<string>; baseX: number; indent: number }
   } | null>(null)
   const targetRef = useRef<DropTarget | null>(null)
+  // Opening another day slides it in from the side it lies on.
+  const shownDay = useRef(dateKey)
+  useEffect(() => {
+    if (loading || !dateKey || shownDay.current === dateKey) return
+    const from = shownDay.current && shownDay.current > dateKey ? -16 : 16
+    shownDay.current = dateKey
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    listRef.current?.animate?.([{ opacity: 0, transform: `translateX(${from}px)` }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.25, 1, .5, 1)' })
+  }, [dateKey, loading])
   // Moving into a task whose steps are folded shows them.
   const [reveal, setReveal] = useState<{ id: string; count: number }>({ id: '', count: 0 })
 
@@ -398,7 +426,7 @@ export function TaskList({
 
   if (orderedTasks.length === 0 && !rolloverError && !rolloverLoading) {
     return (
-      <div className="task-list empty">
+      <div className="task-list empty" ref={listRef}>
         <div className="task-empty-state">
           <img src={`${import.meta.env.BASE_URL}brand/pipedreams-ink/icon-48.png`} width={28} height={28} style={{borderRadius: 6}} alt="" />
           <strong>{isCurrentDay ? ui("No tasks yet") : ui("No tasks on this day")}</strong>
@@ -413,7 +441,12 @@ export function TaskList({
   return (
     <div className="task-list" ref={listRef}>
       {finishedCount > 0 && <div className="day-remainder">
-        <span role="status">{ui("Unfinished tasks: {0}", [openTasks.length])}</span>
+        <span className="day-progress">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <circle className="track" cx="10" cy="10" r="8" /><circle className="value" cx="10" cy="10" r="8" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - finishedCount / dated.length} />
+          </svg>
+          <span role="status">{ui("Unfinished tasks: {0}", [openTasks.length])}</span>
+        </span>
         {openTasks.length > 0 && <button type="button" className="task-text-action" onClick={() => {
           const title = listRef.current?.querySelector<HTMLElement>(`[data-task-id="${CSS.escape(openTasks[0].id)}"] .task-text`)
           title?.focus()
@@ -440,7 +473,7 @@ export function TaskList({
             <span aria-hidden="true">{carriedOpen ? '▾' : '▸'}</span>
             <span>{ui("Earlier tasks")}</span>{!carriedOpen && <span className="carried-attention" aria-hidden="true" />}<span className="carried-rule" /><span>{carriedCount}</span>
           </button>}
-          {(!task.sourceDate || carriedOpen) && <TaskItem
+          {(!task.sourceDate || carriedOpen) && <TaskItem fresh={task.id === freshId}
             projects={projects} goalId={effectiveProject(task,projects)} onOpenProject={onOpenProject} onAssignProject={onAssignProject ? (value,step)=>onAssignProject(task.id,value,step):undefined}
             id={task.id}
             sourceDate={task.sourceDate}

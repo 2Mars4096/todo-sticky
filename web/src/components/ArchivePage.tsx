@@ -1,4 +1,4 @@
-import { ui } from '../interfaceLocale'
+import { formatLanguage, ui } from '../interfaceLocale'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { addDays, format, isValid, parseISO, startOfWeek } from 'date-fns'
 import { readTaskArchive } from '../taskArchiveReader'
@@ -8,6 +8,12 @@ import type { GoalItem, StarFocusMissionRecord } from '../types'
 import '../styles/workflow.css'
 
 const noGoals: GoalItem[]=[]
+/** A readable date in the chosen language, with the year only when it is another one. */
+function dayLabel(key: string) {
+  const day = parseISO(key)
+  if (!isValid(day)) return key
+  return new Intl.DateTimeFormat(formatLanguage(), {weekday: 'short', month: 'short', day: 'numeric', ...(day.getFullYear() !== new Date().getFullYear() ? {year: 'numeric' as const} : {})}).format(day)
+}
 interface Props {
   goals?: GoalItem[]
   initialQuery?: string
@@ -98,7 +104,7 @@ export function ArchivePage({ goals=noGoals, initialQuery = '', folder, mode: pa
       {error && <p role="alert" className="workflow-error">{error} <button disabled={loading} onClick={() => setAttempt(value => value + 1)}>{ui("Retry")}</button></p>}
       {unavailable > 0 && <p role="status">{ui("History is incomplete. Unavailable files: {0}.", [unavailable])}</p>}
       {!loading && !error && validDate && mode === 'progress' && <section className="progress-summary" aria-label={ui("Progress summary")}>
-        <p className="archive-meta">{ui("{0} · by task list date", [from === until ? from : ui("{0} to {1}", [from, until])])}</p>
+        <p className="archive-meta">{ui("{0} · by task list date", [from === until ? dayLabel(from) : ui("{0} to {1}", [dayLabel(from), dayLabel(until)])])}</p>
         <p>{ui("Completed: {0} · Unfinished: {1} · Stopped: {2}", [summary.done, summary.open, summary.stopped])}</p>
         <progress aria-label={ui("Completed parent tasks")} value={summary.done} max={summary.roots.length || 1} />
         {project&&goals.find(goal=>goal.id===project)?.plan?.length ? <p>{ui("Project plan (all dates): {0}/{1} steps completed", [projectProgress(goals.find(goal=>goal.id===project)!,rows).completed, goals.find(goal=>goal.id===project)!.plan!.length])}</p>:null}
@@ -119,7 +125,7 @@ export function ArchivePage({ goals=noGoals, initialQuery = '', folder, mode: pa
           <button disabled={opening} onClick={() => void open(row)}>
             <span className="archive-result-title">{row.task.text || ui("Untitled task")}</span>
             {row.parents.length > 0 && <span className="archive-meta">{row.parents.join(' › ')}</span>}
-            <span className="archive-meta">{row.date} · {{ done: ui("Completed"), todo: ui("To do"), partial: ui("In progress"), question: ui("Needs a decision"), stopped: ui("Stopped") }[row.task.status]}{row.task.finish?.by ? ' · ' + ui("Due {0}", [row.task.finish.by]) : ''}</span>
+            <span className="archive-meta">{dayLabel(row.date)} · {{ done: ui("Completed"), todo: ui("To do"), partial: ui("In progress"), question: ui("Needs a decision"), stopped: ui("Stopped") }[row.task.status]}{row.task.finish?.by ? ' · ' + ui("Due {0}", [dayLabel(row.task.finish.by)]) : ''}</span>
           </button>
         </li>)}</ul>
         {results.length > limit && <button onClick={() => setLimit(value => value + 40)}>{ui("Show more ({0})", [results.length - limit])}</button>}

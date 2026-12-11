@@ -1,11 +1,9 @@
 import { formatLanguage } from '../interfaceLocale'
-import { displayLanguage } from '../interfaceLocale'
 import { InterfaceLanguage } from './InterfaceLanguage'
 import { ui } from '../interfaceLocale'
 import { createElement, useRef, useEffect, useId } from 'react'
 import { isTauri } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
-import { format } from 'date-fns'
 import { Chevron } from 'react-day-picker'
 import { MiniCalendar } from './MiniCalendar'
 import '../styles/settings-navigation.css'
@@ -34,7 +32,9 @@ export function DateHeader({
   const calendarId = useId()
   const calRef = useRef<HTMLDivElement>(null)
   const dateButtonRef = useRef<HTMLButtonElement>(null)
-  const shortDate = displayLanguage() !== 'en' ? new Intl.DateTimeFormat(formatLanguage(),{weekday:'short',month:'short',day:'numeric',...(selectedDate.getFullYear() !== new Date().getFullYear()?{year:'numeric' as const}:{})}).format(selectedDate) : format(selectedDate, selectedDate.getFullYear() === new Date().getFullYear() ? 'EEE, MMM d' : 'EEE, MMM d, yyyy')
+  // The leaf carries month and day, so the title only adds the weekday, and the year when it differs.
+  const leafMonth = new Intl.DateTimeFormat(formatLanguage(), {month: 'short'}).format(selectedDate)
+  const weekday = new Intl.DateTimeFormat(formatLanguage(), {weekday: 'long', ...(selectedDate.getFullYear() !== new Date().getFullYear() ? {year: 'numeric' as const} : {})}).format(selectedDate)
 
   const handleDragMouseDown = (event: React.MouseEvent<HTMLElement>) => {
     if (!isTauri() || event.button !== 0) return
@@ -88,7 +88,11 @@ export function DateHeader({
             aria-label={ui("{0}. Open calendar", [displayDate])}
             title={ui("Task list for {0}. Deadlines are shown on each task.", [displayDate])}
           >
-            <span className="date-title-label">{isCurrentDay ? ui("Today · {0}", [shortDate]) : shortDate}</span>
+            <span className="date-title-content"><span className="date-leaf" aria-hidden="true">
+              <span className="date-leaf-month">{leafMonth}</span>
+              <span className="date-leaf-day">{selectedDate.getDate()}</span>
+            </span>
+            <span className="date-title-label">{isCurrentDay ? ui("Today · {0}", [weekday]) : weekday}</span></span>
             <Chevron className="cal-chevron" orientation={calendarOpen ? 'up' : 'down'} size={12}/>
           </button>
           {calendarOpen && (

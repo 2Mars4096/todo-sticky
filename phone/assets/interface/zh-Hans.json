@@ -282,6 +282,7 @@
   "Could not open the task": "无法打开任务",
   "Could not open your browser. Try again.": "无法打开浏览器。请重新尝试",
   "Could not open {0}.": "无法打开{0}",
+  "Could not reach the service. Check your connection and try again.": "无法连接到服务。请检查网络连接后重试。",
   "Could not read the saved draft. Recovery data has been retained.": "无法读取保存的草稿。恢复数据已被保留。",
   "Could not read workspace memberships.": "无法读取工作区成员资格",
   "Could not save settings. Your changes are still here; try again.": "无法保存设置。您的更改仍保留在此处；请重试。",

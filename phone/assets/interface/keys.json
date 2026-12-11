@@ -282,6 +282,7 @@
   "Could not open the task",
   "Could not open your browser. Try again.",
   "Could not open {0}.",
+  "Could not reach the service. Check your connection and try again.",
   "Could not read the saved draft. Recovery data has been retained.",
   "Could not read workspace memberships.",
   "Could not save settings. Your changes are still here; try again.",

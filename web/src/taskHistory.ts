@@ -21,6 +21,13 @@ export type TaskUndo = {
   /** `parentId` is the step that held it; absent for a step of the task itself. */
   step?: { task: Task; index: number; previousId?: string; nextId?: string; parentId?: string }
 } | {
+  /** A task or step was finished or reopened; `states` holds every status in its tree. */
+  kind: 'status'
+  date: string
+  label: string
+  taskId: string
+  states: Record<string, { status: Task['status']; reviewReady?: boolean }>
+} | {
   /** A task or step moved to another place or level. */
   kind: 'structure'
   date: string
@@ -113,7 +120,26 @@ export function applyPlanWithUndo(tasks: AggregatedTask[], date: string, schedul
 }
 
 /** Reverse only the recorded operation; later edits and new tasks remain intact. */
+/** Completing a parent finishes its steps too, so undo has to remember each of them. */
+export function statusUndo(date: string, before: AggregatedTask, label: string): TaskUndo {
+  const states: Record<string, { status: Task['status']; reviewReady?: boolean }> = {
+    [before.id]: { status: before.status, reviewReady: before.finish?.reviewReady },
+  }
+  const collect = (steps: Task[]) => steps.forEach(step => { states[step.id] = { status: step.status, reviewReady: step.finish?.reviewReady }; collect(step.subtasks) })
+  collect(before.todaySubtasks)
+  return { kind: 'status', date, label, taskId: before.id, states }
+}
+
 export function restoreTaskChange(tasks: AggregatedTask[], undo: TaskUndo): AggregatedTask[] {
+  if (undo.kind === 'status') {
+    // Only statuses return; steps, text and dates edited since then stay.
+    const state = <T extends { id: string; status: Task['status']; finish?: Task['finish'] }>(item: T): T => {
+      const old = undo.states[item.id]
+      return old ? { ...item, status: old.status, ...(item.finish ? { finish: { ...item.finish, reviewReady: old.reviewReady } } : {}) } : item
+    }
+    const steps = (list: Task[]): Task[] => list.map(step => ({ ...state(step), subtasks: steps(step.subtasks) }))
+    return tasks.map(task => task.id === undo.taskId ? { ...state(task), todaySubtasks: steps(task.todaySubtasks) } : task)
+  }
   if (undo.kind === 'structure') {
     // Only while the day is exactly as the move left it, so later edits stay.
     const day = tasks.filter(task => !task.sourceDate)

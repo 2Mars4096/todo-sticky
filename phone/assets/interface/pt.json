@@ -282,6 +282,7 @@
   "Could not open the task": "Não foi possível abrir a tarefa",
   "Could not open your browser. Try again.": "Não foi possível abrir o seu navegador. Tente novamente",
   "Could not open {0}.": "Não foi possível abrir o {0}",
+  "Could not reach the service. Check your connection and try again.": "Não foi possível acessar o serviço. Verifique sua conexão e tente novamente.",
   "Could not read the saved draft. Recovery data has been retained.": "Não foi possível ler o rascunho salvo. Os dados de recuperação foram mantidos.",
   "Could not read workspace memberships.": "Não foi possível ler as associações aos espaços de trabalho.",
   "Could not save settings. Your changes are still here; try again.": "Não conseguiu salvar as configurações. Suas alterações ainda estão aqui; tente novamente.",

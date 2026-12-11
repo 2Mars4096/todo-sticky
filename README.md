@@ -44,6 +44,8 @@ Download the latest installer from [Releases](https://github.com/2Mars4096/todo-
 | **Windows** | `.msi` or `.exe` |
 | **Linux** | `.deb` or `.AppImage` |
 
+Delete today's routine task to skip it: it stays skipped on your other devices, and Undo brings it back. Completing a task with steps can be undone on every client.
+
 On phones, choose **Settings → Display language**. On web and Mac, use the globe in the notebook header. **System default** follows your device. Dockit remembers an explicit choice on the device or in the current browser profile. English, 简体中文, 繁體中文, 廣東話, 日本語, 한국어, Français, Deutsch, Español and Português are available offline. Changing language preserves an open draft and the original task text.
 
 First launch opens the task list with the **What needs doing?** field ready. Write a task, then choose **Add** or press **Cmd/Ctrl+Enter**. Enter inserts a new line. Paragraphs and blank lines stay with the task. After adding, keep typing in the same field to capture the next task. Phones also accept Cmd/Ctrl+Enter on a hardware keyboard. AI setup is optional and can wait until you need it.

@@ -2321,7 +2321,8 @@ export function StarFocusOrbitalMap3D({
 
       const ambientLight = new THREE.AmbientLight(0x9a8763, 0.7)
       const hemisphereLight = new THREE.HemisphereLight(0x87c8ff, 0x1b110a, 0.52)
-      const sunLight = new THREE.PointLight(0xffd390, 2.6, 420, 2)
+      // No distance falloff: planets sit 40-200 units out, where physical falloff left them unlit.
+      const sunLight = new THREE.PointLight(0xffd390, 2.6, 0, 0)
       sunLight.position.set(0, 0, 0)
       sunLight.castShadow = true
       sunLight.shadow.mapSize.set(1536, 1536)
@@ -2339,32 +2340,33 @@ export function StarFocusOrbitalMap3D({
         new THREE.SphereGeometry(12, 40, 40),
         new THREE.MeshBasicMaterial({
           color: 0xffc861,
+          // Drawn after the haze, so no layer cuts across the disc.
+          transparent: true,
         }),
       )
-      const sunCoronaMaterial = new THREE.MeshBasicMaterial({
+      sunCore.renderOrder = 20
+      // Soft sprites: translucent shells drew two flat, hard-edged rings around the sun.
+      const sunGlowTexture = createPointSpriteTexture()
+      const sunCoronaMaterial = new THREE.SpriteMaterial({
+        map: sunGlowTexture,
         color: 0xffa84a,
         transparent: true,
         opacity: 0.16,
-        side: THREE.BackSide,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       })
-      const sunCorona = new THREE.Mesh(
-        new THREE.SphereGeometry(18, 32, 32),
-        sunCoronaMaterial,
-      )
-      const sunHaloMaterial = new THREE.MeshBasicMaterial({
+      const sunCorona = new THREE.Sprite(sunCoronaMaterial)
+      sunCorona.scale.setScalar(58)
+      const sunHaloMaterial = new THREE.SpriteMaterial({
+        map: sunGlowTexture,
         color: 0xffe4a6,
         transparent: true,
         opacity: 0.08,
-        side: THREE.BackSide,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       })
-      const sunHalo = new THREE.Mesh(
-        new THREE.SphereGeometry(24, 28, 28),
-        sunHaloMaterial,
-      )
+      const sunHalo = new THREE.Sprite(sunHaloMaterial)
+      sunHalo.scale.setScalar(92)
       const solarFlareTexture = createSolarFlareTexture(7, [
         'rgba(255, 234, 194, 0.42)',
         'rgba(255, 181, 97, 0.34)',
