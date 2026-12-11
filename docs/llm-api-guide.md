@@ -16,6 +16,8 @@ In Today, accepting meeting follow-ups for the same project and list date create
 
 `/api/plugins/todo/meeting-monitor` uses the authenticated pipedreams account. `POST /todo-reviews/refresh` scans up to five meetings from the saved account cursor and returns the newest review page. `GET /todo-reviews?before=N` pages backward using the returned `before` value. `GET /meetings/{id}/todo-push` returns the current analysis ID, fingerprint, draft indices, suggested wording and source evidence. `POST` to that meeting path uses the existing revision-guarded structured push body and receipt. A review with zero drafts is complete.
 
+Clients clear a single meeting with `POST /todo-reviews/clear {through: <review sequence>, meeting_id}` when every suggestion is added or skipped; there is no per-suggestion dismissal, so a skip stays on the device until its meeting is cleared.
+
 Use the local `sticky-todo-api` command to read and mutate the same Markdown archive as the desktop app. The API does not call an LLM and does not require the app window to be open.
 
 ## Entry Point
@@ -297,7 +299,7 @@ The hosted page now sends `/v1/auth/complete` immediately after the explicitly i
 Cloud date records retain legacy blank checklist titles as strings; task size/type/status/tree constraints still apply. Conflict resolution is based on the exact reviewed local payload and cloud revision/payload, not only the date key. Both original versions are saved locally before applying a choice.
 
 
-Desktop planning may attach `planning: { preferenceOrder, maximumMinutes, unavailable: [{ start, end }] }` to each task in the `llmSchedule` request. `maximumMinutes: null` permits an AI estimate; explicit budgets bound the total scheduled time for that task. Unavailable periods are excluded for all assignees. These are proposal inputs, not new persisted Task/CLI fields. Generation and application remain separate, with stale-context and Undo protections.
+Desktop planning may attach `planning: { preferenceOrder, maximumMinutes, unavailable: [{ start, end }] }` to each task in the `llmSchedule` request. `maximumMinutes: null` permits an AI estimate; explicit budgets bound the total scheduled time for that task. Unavailable periods are excluded for all assignees. These are proposal inputs, not new persisted Task/CLI fields. The web and Mac preview requires at least one block for every unfinished selected-date task and rejects earlier work scheduled ahead of a selected-date task on the same resource. Generation and application remain separate, with stale-context and Undo protections.
 
 
 Android uses the same `_h<original-text-hash>` replacement policy for generated plan steps received through sync. Its AI request carries `planning.estimates` keyed by `sourceDate/taskId` and `planning.unavailable` periods; validation enforces the same budgets and exclusions. Device-local routine schedules are not callable task-API or cloud records; their generated tasks use ordinary stable IDs and existing CRUD/sync contracts.

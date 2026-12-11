@@ -87,9 +87,46 @@ async function migrateSharedOwner(origin:string,auth:Auth,user:User,kbPath?:stri
   migrateVerifiedOwner(localStorage,{origin,projectId:String(auth.app.options.projectId),uid:user.uid,kbPath,identity})
 }
 
+const CONFIG_CACHE = 'todo-sticky-account-config-v1:'
+export function cachedAccountConfig(origin: string): any | null {
+  try {
+    const raw = localStorage.getItem(CONFIG_CACHE + syncServerUrl(origin))
+    return raw ? JSON.parse(raw) : null
+  } catch { return null }
+}
+function rememberAccountConfig(origin: string, config: any) {
+  try { localStorage.setItem(CONFIG_CACHE + origin, JSON.stringify({ schemaVersion: config.schemaVersion, firebase: config.firebase, login: config.login })) }
+  catch { /* The next launch fetches the configuration again. */ }
+}
+
+/**
+ * Local first: a remembered service configuration opens Firebase Auth at once,
+ * so the saved session (IndexedDB) restores without waiting for the network.
+ * The configuration refreshes in the background and applies on the next launch.
+ */
 export async function connectAccount(origin: string, kbPath?: string): Promise<Auth> {
   origin = syncServerUrl(origin)
+  const cached = cachedAccountConfig(origin)
+  if (cached && validAccountConfig(origin, cached)) {
+    const auth = await openAccount(origin, cached, kbPath)
+    void requestJson(origin, accountConfigPath(origin)).then(fresh => {
+      if (validAccountConfig(origin, fresh)) rememberAccountConfig(origin, fresh)
+    }).catch(() => { /* Offline or slow: the remembered configuration stays. */ })
+    return auth
+  }
   const config = await requestJson(origin, accountConfigPath(origin))
+  const auth = await openAccount(origin, config, kbPath)
+  rememberAccountConfig(origin, config)
+  return auth
+}
+
+function validAccountConfig(origin: string, config: any) {
+  const firebase = config?.firebase as FirebaseOptions | undefined
+  return config?.schemaVersion === 1 && Boolean(firebase?.apiKey && firebase.authDomain && firebase.projectId && firebase.appId)
+    && (origin !== DIANE_SHARED_ORIGIN || firebase?.projectId === 'dear-diane-202610')
+}
+
+async function openAccount(origin: string, config: any, kbPath?: string): Promise<Auth> {
   const firebase = config.firebase as FirebaseOptions
   if (config.schemaVersion !== 1 || !firebase?.apiKey || !firebase.authDomain || !firebase.projectId || !firebase.appId) throw new Error('The account service needs its Firebase web configuration before sign-in is available.')
   if (origin === DIANE_SHARED_ORIGIN && firebase.projectId !== 'dear-diane-202610') throw new Error('The shared sign-in service returned an unexpected identity project.')
@@ -110,20 +147,21 @@ function randomCode(): string {
 
 export async function googleSignIn(origin: string, auth: Auth, signal: AbortSignal, kbPath?: string): Promise<User> {
   const native = isTauri()
-  const popup = native ? null : window.open('about:blank', '_blank')
+  // A small window: Google's account chooser opens at once and the window closes on approval.
+  const popup = native ? null : window.open('about:blank', 'pipedreams-signin', 'popup,width=480,height=680')
   if (!native && !popup) throw new Error('Could not open the link in your browser.')
   if (popup) popup.opener = null
   try {
     return await completeGoogleSignIn(origin, auth, signal, url => {
       if (popup) popup.location.replace(url)
       else return invoke<void>('open_account_sign_in', { url })
-    }, kbPath)
+    }, kbPath, () => Boolean(popup?.closed))
   } finally {
     popup?.close()
   }
 }
 
-async function completeGoogleSignIn(origin: string, auth: Auth, signal: AbortSignal, open: (url: string) => void | Promise<void>, kbPath?: string): Promise<User> {
+async function completeGoogleSignIn(origin: string, auth: Auth, signal: AbortSignal, open: (url: string) => void | Promise<void>, kbPath?: string, abandoned: () => boolean = () => false): Promise<User> {
   const verifier = randomCode()
   const sessionId = randomCode()
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))
@@ -133,8 +171,9 @@ async function completeGoogleSignIn(origin: string, auth: Auth, signal: AbortSig
   if (signal.aborted) throw new Error('Sign-in cancelled.')
   await open(url)
   const expires = Date.now() + 5 * 60_000
+  let lastCheck = false
   while (Date.now() < expires && !signal.aborted) {
-    await new Promise(resolve => setTimeout(resolve, 1500))
+    if (!lastCheck) await new Promise(resolve => setTimeout(resolve, 1500))
     if (signal.aborted) break
     let result
     try { result = await requestJson(origin, brokerOrigins.has(origin)?'/api/connected-apps/auth/exchange':'/v1/auth/exchange', { method: 'POST', body: JSON.stringify({ sessionId, verifier, ...(brokerOrigins.has(origin)?{appId:'todo'}:{}) }), signal }) }
@@ -147,6 +186,8 @@ async function completeGoogleSignIn(origin: string, auth: Auth, signal: AbortSig
       if(signal.aborted){await signOut(auth);break}
       return credential.user
     }
+    // The sign-in window closes itself right after approval; check once more before cancelling.
+    if (abandoned()) { if (lastCheck) throw new Error('Sign-in cancelled.'); lastCheck = true }
   }
   throw new Error(signal.aborted ? 'Sign-in cancelled.' : 'Sign-in expired. Try again.')
 }

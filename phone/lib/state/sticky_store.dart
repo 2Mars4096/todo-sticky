@@ -11,6 +11,7 @@ import '../models/goal_progress.dart';
 import '../models/workflow.dart';
 import '../models/project_plan.dart';
 import '../services/persistence.dart';
+import '../services/sync_merge.dart' show canonicalJson;
 
 class StickyStore extends ChangeNotifier {
   final StatePersistence persistence;
@@ -39,7 +40,10 @@ class StickyStore extends ChangeNotifier {
   Future<void> initialize() async {
     try {
       final data = await persistence.load();
-      if (data != null) _load(data);
+      if (data != null) {
+        _load(data);
+        revision++;
+      }
       if (persistence is FilePersistence) {
         notice = (persistence as FilePersistence).recoveryNotice;
       }
@@ -126,8 +130,20 @@ class StickyStore extends ChangeNotifier {
     final j = object(jsonDecode(value));
     final old = toJson();
     _load(j);
-    // Restore keeps this device's account baselines, never imported credentials.
+    // Restore keeps this device's account settings, never imported
+    // credentials. Sync baselines are cleared so the next sync compares the
+    // restored notebook with the cloud: newer cloud days download and
+    // differences become conflicts to review, never silent deletions.
     syncMetadata = object(old['syncMetadata'] ?? {});
+    for (final key in syncMetadata.keys.toList()) {
+      final value = syncMetadata[key];
+      if (!key.startsWith('account:') || value is! Map) continue;
+      syncMetadata[key] = {
+        ...Map<String, dynamic>.from(value),
+        'baseline': <String, dynamic>{},
+        'pending': <String, dynamic>{},
+      };
+    }
     ready = true;
     loadError = null;
     _undo = null;
@@ -137,21 +153,48 @@ class StickyStore extends ChangeNotifier {
   }
 
   void changed() {
+    if (!ready || loadError != null) {
+      // Never write defaults over a notebook that could not be read.
+      _notify();
+      return;
+    }
     _materializeRoutines();
     revision++;
-    final snapshot = object(jsonDecode(jsonEncode(toJson())));
+    // One encode on the UI isolate is the immutable snapshot. A file store
+    // validates and writes it in the background; only a changed save state
+    // rebuilds the notebook again.
+    final encoded = jsonEncode(toJson());
+    final target = persistence;
     _writing = _writing.then((_) async {
+      final before = saveError;
       try {
-        await persistence.save(snapshot);
+        if (target is EncodedPersistence) {
+          await (target as EncodedPersistence).saveEncoded(encoded);
+        } else {
+          await target.save(object(jsonDecode(encoded)));
+        }
         saveError = null;
       } catch (_) {
         saveError = ui(
           "Changes are only on this screen. Retry saving before closing the app.",
         );
       }
-      _notify();
+      if (saveError != before) _notify();
     });
     _notify();
+  }
+
+  int _fingerprintRevision = -1;
+  String _fingerprint = '';
+
+  /// Canonical sync records for the current revision, computed at most once
+  /// per change instead of on every listener and rebuild.
+  String get syncFingerprint {
+    if (_fingerprintRevision != revision) {
+      _fingerprint = canonicalJson(syncRecords());
+      _fingerprintRevision = revision;
+    }
+    return _fingerprint;
   }
 
   Future<void> flush() async {
@@ -274,10 +317,13 @@ class StickyStore extends ChangeNotifier {
     final matches = <DatedTask>[];
     final normalized = task.text.trim().toLowerCase();
     final goalId = goalIdForTask(task);
+    // One pass resolves every root's project; asking goalIdForTask per root
+    // rescanned the whole notebook for each earlier task.
+    final index = _goalIndex();
     for (final entry in days.entries) {
       if (entry.key.compareTo(date) >= 0) continue;
       for (final root in entry.value) {
-        if (goalIdForTask(root) == goalId &&
+        if ((_ownGoalId(root, index.steps) ?? index.byId[root.id]) == goalId &&
             (root.id == task.id ||
                 (root.goalStepId == task.goalStepId &&
                     root.text.trim().toLowerCase() == normalized))) {
@@ -304,13 +350,38 @@ class StickyStore extends ChangeNotifier {
   GoalItem? findGoal(String id) =>
       goals.targets.where((goal) => goal.id == id).firstOrNull;
 
-  String? _ownGoalId(Task task) {
+  String? _ownGoalId(Task task, [Map<String, String>? planSteps]) {
     if (task.goalId != null) return task.goalId;
+    if (planSteps != null) return planSteps[task.id];
     // The stable task ID also recovers provenance after a legacy client move.
     for (final goal in goals.targets) {
       if (goal.plan.any((step) => step.id == task.id)) return goal.id;
     }
     return null;
+  }
+
+  /// The same answers as [goalIdForTask] for every task ID, in one pass:
+  /// the first non-null project found for that ID in notebook order.
+  ({Map<String, String> steps, Map<String, String> byId}) _goalIndex() {
+    final steps = <String, String>{};
+    for (final goal in goals.targets) {
+      for (final step in goal.plan) {
+        steps.putIfAbsent(step.id, () => goal.id);
+      }
+    }
+    final byId = <String, String>{};
+    void visit(Task task, String? inherited) {
+      final goalId = _ownGoalId(task, steps) ?? inherited;
+      if (goalId != null) byId.putIfAbsent(task.id, () => goalId);
+      for (final child in task.subtasks) {
+        visit(child, goalId);
+      }
+    }
+
+    for (final root in days.values.expand((list) => list)) {
+      visit(root, null);
+    }
+    return (steps: steps, byId: byId);
   }
 
   String? goalIdForTask(Task task) {
@@ -638,6 +709,7 @@ class StickyStore extends ChangeNotifier {
     if (!ready) throw StateError(ui("Notebook is loading"));
     final normalized = text.trim();
     if (normalized.isEmpty) throw ArgumentError(ui("Write a task first"));
+    _checkTaskText(normalized);
     final d = date ?? selectedDate;
     final task = Task(text: normalized);
     if (parentId == null) {
@@ -647,6 +719,9 @@ class StickyStore extends ChangeNotifier {
       if (parent == null || parent.status == TaskStatus.stopped) {
         throw StateError(ui("This task is no longer available"));
       }
+      if (_depthOf(d, parentId) + 1 > maxStepDepth) {
+        throw StateError(ui("Steps can be nested up to 12 levels."));
+      }
       task.goalId = goalIdForTask(parent);
       parent.subtasks.add(task);
       if (parent.status == TaskStatus.done) parent.status = TaskStatus.partial;
@@ -654,6 +729,40 @@ class StickyStore extends ChangeNotifier {
     }
     changed();
     return task;
+  }
+
+  void _checkTaskText(String text) {
+    if (text.length > maxTaskTextLength) {
+      throw ArgumentError(ui("Keep each task under 5,000 characters."));
+    }
+  }
+
+  int _depthOf(String date, String id) {
+    int? visit(List<Task> list, int depth) {
+      for (final t in list) {
+        if (t.id == id) return depth;
+        final found = visit(t.subtasks, depth + 1);
+        if (found != null) return found;
+      }
+      return null;
+    }
+
+    return visit(tasksFor(date), 0) ?? 0;
+  }
+
+  /// Validates imported or generated tasks against the sync limits.
+  void checkTasksForStorage(List<Task> tasks) {
+    void visit(List<Task> list, int depth) {
+      if (depth > maxStepDepth) {
+        throw StateError(ui("Steps can be nested up to 12 levels."));
+      }
+      for (final t in list) {
+        _checkTaskText(t.text);
+        visit(t.subtasks, depth + 1);
+      }
+    }
+
+    visit(tasks, 0);
   }
 
   void updateTask(
@@ -666,7 +775,16 @@ class StickyStore extends ChangeNotifier {
     bool updateFinish = false,
   }) {
     final task = findTask(date, id);
-    if (task == null) return;
+    if (task == null) {
+      if (text != null || updateFinish) {
+        throw StateError(ui("This task is no longer available"));
+      }
+      return;
+    }
+    if (text != null && text.trim().isNotEmpty) _checkTaskText(text.trim());
+    if (status != null && status != task.status) {
+      _rememberStatuses(date, id, status);
+    }
     if (text != null && text.trim().isNotEmpty) task.text = text.trim();
     if (status == TaskStatus.done) {
       task.completeTree();
@@ -674,6 +792,17 @@ class StickyStore extends ChangeNotifier {
     } else if (status != null) {
       task.status = status;
       if (status == TaskStatus.stopped) task.finish?.reviewReady = false;
+      if (status == TaskStatus.todo &&
+          task.subtasks.isNotEmpty &&
+          task.subtasks.every((s) => s.status == TaskStatus.done)) {
+        // Reopening keeps finished steps; the latest one becomes open work.
+        var leaf = task.subtasks.last;
+        while (leaf.subtasks.isNotEmpty) {
+          leaf = leaf.subtasks.last;
+        }
+        leaf.status = TaskStatus.todo;
+        task.finish?.reviewReady = false;
+      }
     }
     if (updateFinish) {
       final f = task.finish ?? FinishPromise();
@@ -712,6 +841,40 @@ class StickyStore extends ChangeNotifier {
     changed();
   }
 
+  /// Completing a parent also completes its steps. Undo restores every
+  /// status in the affected tree, without removing steps added since.
+  void _rememberStatuses(String date, String id, TaskStatus next) {
+    final root = tasksFor(date).where((t) => t.find(id) != null).firstOrNull;
+    if (root == null) return;
+    final before = <String, (TaskStatus, bool)>{};
+    void collect(Task t) {
+      before[t.id] = (t.status, t.finish?.reviewReady ?? false);
+      t.subtasks.forEach(collect);
+    }
+
+    collect(root);
+    _undo = () {
+      final current = findTask(date, root.id);
+      if (current == null) return;
+      void restore(Task t) {
+        final previous = before[t.id];
+        if (previous != null) {
+          t.status = previous.$1;
+          t.finish?.reviewReady = previous.$2;
+        }
+        t.subtasks.forEach(restore);
+      }
+
+      restore(current);
+    };
+    undoLabel = switch (next) {
+      TaskStatus.done => ui("Task completed"),
+      TaskStatus.stopped => ui("Task stopped"),
+      TaskStatus.todo => ui("Task reopened"),
+      _ => ui("Status changed"),
+    };
+  }
+
   bool _locateList(String date, List<Task> candidate) {
     bool visit(List<Task> list) =>
         identical(list, candidate) || list.any((t) => visit(t.subtasks));
@@ -725,6 +888,204 @@ class StickyStore extends ChangeNotifier {
     _undo = null;
     undoLabel = null;
     changed();
+  }
+
+  Task? _parentOf(String date, String id) {
+    Task? search(List<Task> list) {
+      for (final t in list) {
+        if (t.subtasks.any((child) => child.id == id)) return t;
+        final found = search(t.subtasks);
+        if (found != null) return found;
+      }
+      return null;
+    }
+
+    return search(tasksFor(date));
+  }
+
+  /// The task directly above [id] in its own list, which Indent nests under.
+  Task? taskAbove(String date, String id) {
+    final list = _siblings(date, id);
+    final index = list?.indexWhere((t) => t.id == id) ?? -1;
+    return index > 0 ? list![index - 1] : null;
+  }
+
+  /// Whether [id] is a step that can move up a level.
+  bool canOutdent(String date, String id) => _parentOf(date, id) != null;
+
+  /// Whether [id], with all of its steps, may become the last step of
+  /// [parentId]: never into itself or its own steps, never past
+  /// [maxStepDepth], and never to the parent it already has.
+  bool canNest(String date, String id, String parentId) {
+    final task = findTask(date, id);
+    final parent = findTask(date, parentId);
+    if (task == null || parent == null || id == parentId) return false;
+    if (task.find(parentId) != null) return false;
+    if (parent.subtasks.any((t) => t.id == id)) return false;
+    int height(Task t) =>
+        t.subtasks.isEmpty ? 0 : 1 + t.subtasks.map(height).reduce(max);
+    return _depthOf(date, parentId) + 1 + height(task) <= maxStepDepth;
+  }
+
+  /// One undo for a structural move: it restores the day only while the day
+  /// is still exactly as the move left it, so later edits are never lost.
+  void _rememberStructure(String date, String label, void Function() move) {
+    final before = tasksFor(date).map((t) => t.clone()).toList();
+    move();
+    _normalizeParents(tasksFor(date));
+    final after = jsonEncode(tasksFor(date).map((t) => t.toJson()).toList());
+    _undo = () {
+      if (jsonEncode(tasksFor(date).map((t) => t.toJson()).toList()) != after) {
+        return;
+      }
+      days[date] = before;
+    };
+    undoLabel = label;
+    changed();
+  }
+
+  /// Moves [id] and its steps to the end of [parentId]'s steps.
+  void nestTask(String date, String id, String parentId) {
+    if (!canNest(date, id, parentId)) {
+      throw StateError(ui("This step cannot move there."));
+    }
+    _rememberStructure(date, ui("Step moved"), () {
+      final task = findTask(date, id)!;
+      _siblings(date, id)!.removeWhere((t) => t.id == id);
+      findTask(date, parentId)!.subtasks.add(task);
+    });
+  }
+
+  /// Makes [id] the last step of the task directly above it.
+  void indentTask(String date, String id) {
+    final above = taskAbove(date, id);
+    if (above == null) return;
+    nestTask(date, id, above.id);
+  }
+
+  /// Moves step [id] and its own steps up one level, right after its parent.
+  void outdentTask(String date, String id) {
+    final parent = _parentOf(date, id);
+    if (parent == null) return;
+    _rememberStructure(date, ui("Step moved"), () {
+      final task = findTask(date, id)!;
+      // Keep the project it had through its parent.
+      task.goalId ??= goalIdForTask(task);
+      parent.subtasks.removeWhere((t) => t.id == id);
+      final list = _siblings(date, parent.id)!;
+      list.insert(list.indexWhere((t) => t.id == parent.id) + 1, task);
+    });
+  }
+
+  /// Where [id] lands when dropped in the gap below [rowId] (or above it,
+  /// when [above]) at nesting [level]: the row's own level and below place
+  /// it after the row or after the row's ancestor at that level; one deeper
+  /// makes it the row's first step, or its last when [stepsShown] is false
+  /// because the row's steps are folded. Null when the drop would change nothing,
+  /// put a task inside its own steps, or nest deeper than [maxStepDepth].
+  ({String? parentId, int index})? dropPlace(
+    String date,
+    String id,
+    String rowId, {
+    required int level,
+    bool above = false,
+    bool stepsShown = true,
+  }) {
+    final task = findTask(date, id);
+    final row = findTask(date, rowId);
+    if (task == null || row == null) return null;
+    final depth = _depthOf(date, rowId);
+    String? parentId;
+    int index;
+    if (rowId == id) {
+      // Sliding sideways over its own row: left moves it out after the
+      // ancestor at [level]; one right makes it the last step of the row
+      // above it, as Indent does.
+      if (level < depth && level >= 0) {
+        var anchor = task;
+        for (var d = depth; d > level; d--) {
+          anchor = _parentOf(date, anchor.id)!;
+        }
+        parentId = _parentOf(date, anchor.id)?.id;
+        index =
+            _siblings(date, anchor.id)!.indexWhere((t) => t.id == anchor.id) +
+            1;
+      } else if (level == depth + 1) {
+        final previous = taskAbove(date, id);
+        if (previous == null) return null;
+        parentId = previous.id;
+        index = previous.subtasks.length;
+      } else {
+        return null;
+      }
+    } else if (task.find(rowId) != null) {
+      return null;
+    } else if (above) {
+      if (level != depth) return null;
+      parentId = _parentOf(date, rowId)?.id;
+      index = _siblings(date, rowId)!.indexWhere((t) => t.id == rowId);
+    } else if (level == depth + 1) {
+      // Right below a row whose steps show, it is the first of them; under
+      // a folded row it goes last, as Indent does.
+      parentId = rowId;
+      index = stepsShown ? 0 : row.subtasks.length;
+    } else if (level >= 0 && level <= depth) {
+      var anchor = row;
+      for (var d = depth; d > level; d--) {
+        anchor = _parentOf(date, anchor.id)!;
+      }
+      parentId = _parentOf(date, anchor.id)?.id;
+      index =
+          _siblings(date, anchor.id)!.indexWhere((t) => t.id == anchor.id) + 1;
+    } else {
+      return null;
+    }
+    if (parentId != null) {
+      int height(Task t) =>
+          t.subtasks.isEmpty ? 0 : 1 + t.subtasks.map(height).reduce(max);
+      if (_depthOf(date, parentId) + 1 + height(task) > maxStepDepth) {
+        return null;
+      }
+    }
+    final from = _siblings(date, id)!.indexWhere((t) => t.id == id);
+    if (_parentOf(date, id)?.id == parentId &&
+        (index == from || index == from + 1)) {
+      return null;
+    }
+    return (parentId: parentId, index: index);
+  }
+
+  /// Moves [id] with its steps to position [index] of [parentId]'s steps, or
+  /// of the day's tasks when [parentId] is null. One undo restores it.
+  void placeTask(
+    String date,
+    String id, {
+    String? parentId,
+    required int index,
+  }) {
+    final task = findTask(date, id);
+    if (task == null) return;
+    if (parentId != null &&
+        (task.find(parentId) != null || findTask(date, parentId) == null)) {
+      throw StateError(ui("This step cannot move there."));
+    }
+    _rememberStructure(
+      date,
+      ui(parentId == null ? "Task moved" : "Step moved"),
+      () {
+        // A step leaving its parent keeps the project it had through it.
+        if (_parentOf(date, id) != null) task.goalId ??= goalIdForTask(task);
+        final from = _siblings(date, id)!;
+        final oldIndex = from.indexWhere((t) => t.id == id);
+        final target = parentId == null
+            ? days[date]!
+            : findTask(date, parentId)!.subtasks;
+        from.removeAt(oldIndex);
+        var at = index;
+        if (identical(from, target) && oldIndex < index) at--;
+        target.insert(at.clamp(0, target.length), task);
+      },
+    );
   }
 
   void reorder(String date, String? parentId, int oldIndex, int newIndex) {
@@ -927,7 +1288,7 @@ class StickyStore extends ChangeNotifier {
     focus.sessionDurationMinutes = minutes.clamp(1, 240);
     focus.activeSession = FocusSession(
       taskId: task.id,
-      taskText: task.text,
+      taskText: focusTaskLabel(task.text),
       durationMinutes: focus.sessionDurationMinutes,
       startedAt: now,
       endsAt: now + focus.sessionDurationMinutes * 60000,

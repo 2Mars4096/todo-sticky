@@ -17,8 +17,11 @@ class CloudSyncButton extends StatelessWidget {
       final attention = account.error != null || account.conflicts.isNotEmpty;
       final local = !account.enabled;
       final foreground = account.busy && !account.background;
+      final waitingForNetwork = !attention && account.offline;
       final label = attention
           ? ui("Sync needs attention")
+          : waitingForNetwork
+          ? account.message
           : local
           ? ui("Sync is off")
           : foreground
@@ -28,6 +31,8 @@ class CloudSyncButton extends StatelessWidget {
           : ui("Waiting to sync");
       final icon = attention
           ? Icons.error_outline
+          : waitingForNetwork
+          ? Icons.cloud_off_outlined
           : local
           ? Icons.cloud_off_outlined
           : account.upToDate

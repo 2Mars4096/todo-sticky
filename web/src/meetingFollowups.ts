@@ -1,0 +1,98 @@
+// Meeting follow-ups saved on this device for one account, so the review shows at once and offline.
+// The copy holds the server's review list, cached previews, local skips and changes not yet sent.
+import type { MynitExcerpt } from './mynitSource'
+
+export type Review = { sequence?: number; cleared?: boolean; meeting_id: string; analysis_id: string; title: string; indices: number[]; count: number; reviewed_at: string }
+export type Action = { text: string; todo_text?: string; owner?: string; due_date?: string; evidence: MynitExcerpt[]; pushed: boolean }
+export type Preview = { todo_indices?: number[]; analysis_id: string; analysis_fingerprint: string; transcript_revision: number; actions: Action[] }
+export type SavedPreview = Preview & { fetchedAt: number }
+export type Skips = Record<string, number[]>
+export type AddBody = {
+  kind: 'tasks'; task_date: string; transcript_revision: number; analysis_fingerprint: string; request_id: string
+  actions: { index: number; text: string; due_date: string | null }[]
+}
+/** A change already applied here and waiting to reach the server, sent in order. */
+export type Op =
+  | { kind: 'add'; key: string; meeting_id: string; body: AddBody }
+  | { kind: 'clear'; key: string; meeting_id: string; through: number }
+  | { kind: 'clearAll'; through: number }
+export type Copy = {
+  v: 1; head: number | null; before: number | null; depth: number
+  reviews: Review[]; previews: Record<string, SavedPreview>; skipped: Skips; pending: Op[]; savedAt: number
+}
+
+const copyKey = (owner: string) => 'dockit.meeting-followups.v1.' + owner
+const legacySkipKey = (owner: string) => 'dockit.meeting-skips.v1.' + owner
+// Owners signed out in this session: a component still unmounting must not write their copy back.
+const forgotten = new Set<string>()
+
+export const emptyCopy = (): Copy => ({ v: 1, head: null, before: null, depth: 1, reviews: [], previews: {}, skipped: {}, pending: [], savedAt: 0 })
+
+const isObject = (value: unknown): value is Record<string, any> => !!value && typeof value === 'object' && !Array.isArray(value)
+const isInt = (value: unknown): value is number => Number.isInteger(value)
+const text = (value: unknown): value is string => typeof value === 'string'
+
+function readSkips(value: unknown): Skips {
+  const out: Skips = {}
+  if (isObject(value)) for (const [key, list] of Object.entries(value))
+    if (Array.isArray(list)) out[key] = list.filter(isInt)
+  return out
+}
+function readOp(op: unknown): Op | undefined {
+  if (!isObject(op)) return
+  if (op.kind === 'add' && text(op.key) && text(op.meeting_id) && isObject(op.body) && text(op.body.request_id) && Array.isArray(op.body.actions)
+      && op.body.actions.every((a: unknown) => isObject(a) && isInt(a.index))) return op as Op
+  if (op.kind === 'clear' && text(op.key) && text(op.meeting_id) && isInt(op.through)) return op as Op
+  if (op.kind === 'clearAll' && isInt(op.through)) return op as Op
+}
+
+/** Reads the saved copy; `found` is false when this device has none yet. Folds in skips saved by the earlier format. */
+export function readCopy(owner: string): { copy: Copy; found: boolean } {
+  forgotten.delete(owner)
+  let copy = emptyCopy(), found = false
+  try {
+    const value = JSON.parse(localStorage.getItem(copyKey(owner)) || 'null')
+    if (isObject(value) && value.v === 1) {
+      found = true
+      const previews: Record<string, SavedPreview> = {}
+      if (isObject(value.previews)) for (const [key, p] of Object.entries(value.previews))
+        if (isObject(p) && Array.isArray(p.actions) && text(p.analysis_id)) previews[key] = { ...p, fetchedAt: Number(p.fetchedAt) || 0 } as SavedPreview
+      copy = {
+        v: 1,
+        head: isInt(value.head) ? value.head : null,
+        before: isInt(value.before) ? value.before : null,
+        depth: isInt(value.depth) && value.depth > 0 ? value.depth : 1,
+        reviews: Array.isArray(value.reviews) ? value.reviews.filter((r: unknown) => isObject(r) && text(r.meeting_id) && text(r.analysis_id) && Array.isArray(r.indices)) : [],
+        previews,
+        skipped: readSkips(value.skipped),
+        pending: Array.isArray(value.pending) ? value.pending.map(readOp).filter((op: Op | undefined): op is Op => !!op) : [],
+        savedAt: Number(value.savedAt) || 0,
+      }
+    }
+  } catch { /* An unreadable copy is replaced by the next sync. */ }
+  try {
+    const legacy = localStorage.getItem(legacySkipKey(owner))
+    if (legacy !== null) {
+      const skipped = { ...copy.skipped }
+      for (const [key, list] of Object.entries(readSkips(JSON.parse(legacy))))
+        skipped[key] = [...new Set([...(skipped[key] ?? []), ...list])]
+      copy = { ...copy, skipped }
+      if (saveCopy(owner, copy)) localStorage.removeItem(legacySkipKey(owner))
+    }
+  } catch { /* The earlier skips stay where they are until storage works. */ }
+  return { copy, found }
+}
+
+/** Saves the copy; returns false when storage is unavailable, and the caller keeps working in memory. */
+export function saveCopy(owner: string, copy: Copy): boolean {
+  if (forgotten.has(owner)) return false
+  try { localStorage.setItem(copyKey(owner), JSON.stringify({ ...copy, savedAt: Date.now() })); return true }
+  catch { return false }
+}
+
+/** Removes the meeting follow-ups saved for an account that signed out on this device. */
+export function forgetMeetingFollowups(owner: string) {
+  forgotten.add(owner)
+  try { localStorage.removeItem(copyKey(owner)) } catch { /* Nothing to remove without storage. */ }
+  try { localStorage.removeItem(legacySkipKey(owner)) } catch { /* Nothing to remove without storage. */ }
+}

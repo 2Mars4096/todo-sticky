@@ -67,14 +67,17 @@ String mergeIssueDisplayLabel(MergeIssue issue, String recordKey) {
     if (_collections.contains(parts[i]) &&
         !(parts[i + 1] == r'$order' &&
             i + 2 == parts.length &&
-            issue.local is List))
+            issue.local is List)) {
       authored = true;
+    }
   }
   if (!authored) {
-    if (recordKey == 'goals' && base == 'Goals and routines')
+    if (recordKey == 'goals' && base == 'Goals and routines') {
       base = ui('Goals and routines');
-    if (recordKey.startsWith('focus:') && base == 'Focus session')
+    }
+    if (recordKey.startsWith('focus:') && base == 'Focus session') {
       base = ui('Focus session');
+    }
   }
   return suffix.isNotEmpty && issue.label.endsWith(suffix)
       ? '$base · ${syncFieldLabel(last)}'
@@ -84,25 +87,29 @@ String mergeIssueDisplayLabel(MergeIssue issue, String recordKey) {
 String displayMergeValue(Object? value, [String field = '']) {
   if (value == null) return ui('Deleted');
   if (value is bool) return value ? ui('Yes') : ui('No');
-  if (value is String)
+  if (value is String) {
     return field == 'status' ? taskStatusDisplayLabel(value) : value;
+  }
   if (value is num) return '$value';
-  if (value is List)
+  if (value is List) {
     return value.isEmpty
         ? ui('Empty')
         : value.map((v) => displayMergeValue(v, field)).join('\n');
+  }
   final item = (value as Map).cast<String, dynamic>();
-  if (item['goalId'] != null)
+  if (item['goalId'] != null) {
     return ui('Project: {0}', [item['goalId']]) +
         (item['goalStepId'] != null
             ? '\n${ui('Project step: {0}', [item['goalStepId']])}'
             : '');
-  if (item['text'] is String)
+  }
+  if (item['text'] is String) {
     return <String>[
       item['text'],
       if (item['subtasks'] is List)
         ...(item['subtasks'] as List).map((v) => displayMergeValue(v)),
     ].join('\n');
+  }
   return item.entries
       .where((e) => !['id', 'goalId', 'goalStepId'].contains(e.key))
       .map(

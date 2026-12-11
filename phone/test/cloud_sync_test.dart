@@ -490,11 +490,17 @@ void main() {
     try {
       await tester.pump(const Duration(milliseconds: 900));
       expect(requests, 1);
-      expect(rig.sync.error, isNotNull);
+      // A background failure is a calm status that retries with backoff,
+      // not an error that asks for attention.
+      expect(rig.sync.error, isNull);
+      expect(rig.sync.message, contains('not responding'));
+      await tester.pump(const Duration(seconds: 3));
+      expect(requests, 1, reason: 'the 15-second poll waits out the backoff');
       offline = false;
-      await tester.pump(const Duration(milliseconds: 14100));
+      await tester.pump(const Duration(seconds: 2));
       expect(requests, 2);
       expect(rig.sync.error, isNull);
+      expect(rig.sync.offline, isFalse);
       expect(rig.store.syncRecord(dayKey), day('Recovered'));
     } finally {
       rig.dispose();
@@ -875,33 +881,51 @@ void main() {
     rig.store.dispose();
   });
 
-  test('cold launch finishes the pending request from secure storage', () async {
-    final secure = MemoryCredentials();
-    final opened = Completer<Uri>();
-    final before = await fixture(firebaseResponse, signedIn: false, owner: null,
-      credentials: secure, openBrowser: (uri) async { opened.complete(uri); return true; });
-    before.sync.setActive(false);
-    final abandoned = before.sync.signIn();
-    final approval = await opened.future;
-    before.dispose();
-    await abandoned;
-    final fragment = Uri.splitQueryString(approval.fragment);
-    var exchanges = 0;
-    final after = await fixture((request) {
-      if (request.url.path == '/v1/auth/exchange') {
-        final body = jsonDecode(request.body);
-        expect(body['sessionId'], fragment['sessionId']);
-        exchanges++;
+  test(
+    'cold launch finishes the pending request from secure storage',
+    () async {
+      final secure = MemoryCredentials();
+      final opened = Completer<Uri>();
+      final before = await fixture(
+        firebaseResponse,
+        signedIn: false,
+        owner: null,
+        credentials: secure,
+        openBrowser: (uri) async {
+          opened.complete(uri);
+          return true;
+        },
+      );
+      before.sync.setActive(false);
+      final abandoned = before.sync.signIn();
+      final approval = await opened.future;
+      before.dispose();
+      await abandoned;
+      final fragment = Uri.splitQueryString(approval.fragment);
+      var exchanges = 0;
+      final after = await fixture(
+        (request) {
+          if (request.url.path == '/v1/auth/exchange') {
+            final body = jsonDecode(request.body);
+            expect(body['sessionId'], fragment['sessionId']);
+            exchanges++;
+          }
+          return firebaseResponse(request);
+        },
+        signedIn: false,
+        owner: null,
+        credentials: secure,
+        openBrowser: (_) async => throw StateError('Reopened the browser'),
+      );
+      addTearDown(after.dispose);
+      while (after.sync.signingIn) {
+        await Future<void>.delayed(const Duration(milliseconds: 1));
       }
-      return firebaseResponse(request);
-    }, signedIn: false, owner: null, credentials: secure,
-       openBrowser: (_) async => throw StateError('Reopened the browser'));
-    addTearDown(after.dispose);
-    while (after.sync.signingIn) { await Future<void>.delayed(const Duration(milliseconds: 1)); }
-    expect(exchanges, 1);
-    expect(after.sync.session?.uid, uid);
-    expect(await secure.read(CloudSyncController.pendingLoginKey), isEmpty);
-  });
+      expect(exchanges, 1);
+      expect(after.sync.session?.uid, uid);
+      expect(await secure.read(CloudSyncController.pendingLoginKey), isEmpty);
+    },
+  );
 
   test('conflicts are saved once on detection and stale choices cannot replace notes', () async {
     var remote = record(dayKey, day('Cloud version'), revision: 2);
@@ -1149,6 +1173,52 @@ void main() {
         rig.store.exportJson(),
         isNot(contains('private-rotated-refresh-token')),
       );
+    });
+
+    test('an unreachable or failing renewal keeps the saved session', () async {
+      for (final failure in [
+        () => throw http.ClientException('offline'),
+        () => http.Response('{"error":{"message":"INTERNAL"}}', 503),
+      ]) {
+        final rig = await fixture((request) async {
+          expect(request.url.host, 'securetoken.googleapis.com');
+          return failure();
+        }, expired: true);
+        final before = await rig.credentials.read(
+          CloudSyncController.sessionKey,
+        );
+        await rig.sync.synchronize();
+        expect(rig.sync.error, isNotNull);
+        expect(rig.sync.session, isNotNull);
+        expect(
+          await rig.credentials.read(CloudSyncController.sessionKey),
+          before,
+        );
+        rig.dispose();
+      }
+    });
+
+    test('a credential Google rejects ends only the session', () async {
+      final rig = await fixture(
+        (request) async {
+          expect(request.url.host, 'securetoken.googleapis.com');
+          return http.Response(
+            '{"error":{"code":400,"message":"INVALID_REFRESH_TOKEN"}}',
+            400,
+          );
+        },
+        expired: true,
+        local: {dayKey: day('Kept note')},
+      );
+      addTearDown(rig.dispose);
+      await rig.sync.synchronize();
+      expect(rig.sync.session, isNull);
+      expect(
+        await rig.credentials.read(CloudSyncController.sessionKey),
+        anyOf(isNull, isEmpty),
+      );
+      expect(rig.store.tasksFor(date).single.text, 'Kept note');
+      expect(rig.store.syncMetadata[metadataKey]['enabled'], isTrue);
     });
 
     test(

@@ -112,3 +112,8 @@
 .cloud-signin .cloud-account-manage a:hover { background: #faf3d7; }
 .cloud-signin .cloud-connection { margin: 0; }
 .cloud-signin .cloud-connection summary { display: list-item; min-height: 36px; padding: 9px 0; }
+
+.assignment-summary { overflow-wrap: anywhere; }
+/* A remembered account while its session restores or the service is unreachable. */
+.cloud-account .cloud-restoring { display: grid; justify-items: start; gap: 6px; }
+.cloud-account .cloud-restoring .cloud-sync-status { margin: 0; }

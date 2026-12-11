@@ -202,11 +202,8 @@ void main() {
       });
       account.server = dianeSharedOrigin;
       await openAccount(tester, account, GlobalKey());
-      expect(find.text('Continue with pipedreams'), findsOneWidget);
-      expect(find.text('Continue with Google'), findsNothing);
-      final signIn = tester.getRect(
-        buttonWithLabel('Continue with pipedreams'),
-      );
+      expect(find.text('Continue with Google'), findsOneWidget);
+      final signIn = tester.getRect(buttonWithLabel('Continue with Google'));
       final manage = tester.getRect(buttonWithLabel('Manage sign-in methods'));
       expect(manage.left, closeTo(signIn.left, 0.01));
       expect(manage.right, closeTo(signIn.right, 0.01));
@@ -217,6 +214,27 @@ void main() {
       expect(opened, [Uri.https('pipedreams.work', '/account')]);
     },
   );
+
+  testWidgets('no sign-in action appears while the saved session is read', (
+    tester,
+  ) async {
+    final account = await makeAccount([]);
+    addTearDown(() {
+      account.dispose();
+      account.store.dispose();
+    });
+    account.server = dianeSharedOrigin;
+    account.ready = false;
+    await tester.pumpWidget(MaterialApp(home: AccountScreen(account: account)));
+    await tester.pump();
+    expect(find.text('Continue with Google'), findsNothing);
+    expect(find.text('Opening your account…'), findsOneWidget);
+    account.ready = true;
+    account.refresh();
+    await tester.pump();
+    expect(find.text('Continue with Google'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('service setup works at 360px with 150% text', (tester) async {
     final requests = <Uri>[];

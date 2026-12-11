@@ -6,6 +6,8 @@ import 'package:sticky_todo/models/models.dart';
 import 'package:sticky_todo/services/persistence.dart';
 import 'package:sticky_todo/state/sticky_store.dart';
 
+import 'drag_helpers.dart';
+
 void main() {
   for (final reduced in [false, true]) {
     testWidgets(
@@ -33,7 +35,10 @@ void main() {
             )
             .first;
         final icon = find
-            .descendant(of: button, matching: find.byIcon(Icons.chevron_right))
+            .descendant(
+              of: button,
+              matching: find.byIcon(Icons.chevron_right_rounded),
+            )
             .first;
         double turns() => tester
             .widget<RotationTransition>(
@@ -125,7 +130,8 @@ void main() {
       expect(undoBefore, isNotNull);
       await tester.pumpWidget(StickyApp(store: store));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('3 November 1969'));
+      await tester.tap(find.byKey(const ValueKey('notebook-date')));
+      expect(find.bySemanticsLabel('Monday, November 3, 1969'), findsOneWidget);
       await tester.pumpAndSettle();
       expect(
         tester
@@ -137,7 +143,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(store.undoLabel, undoBefore);
       expect(find.text('Historical note'), findsOneWidget);
-      await tester.tap(find.text('3 November 1969'));
+      await tester.tap(find.byKey(const ValueKey('notebook-date')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('4').last);
       await tester.tap(find.text('OK'));
@@ -146,7 +152,8 @@ void main() {
       expect(find.text('Historical note'), findsNothing);
       store.selectDate('2101-12-31');
       await tester.pumpAndSettle();
-      await tester.tap(find.text('31 December 2101'));
+      expect(find.text('2101'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('notebook-date')));
       await tester.pumpAndSettle();
       expect(
         tester.widget<DatePickerDialog>(find.byType(DatePickerDialog)).lastDate,
@@ -217,8 +224,11 @@ void main() {
     await tester.pumpAndSettle();
     final grip = find.byTooltip('Drag to reorder');
     expect(grip, findsNWidgets(3));
-    await tester.drag(grip.first, const Offset(0, 220));
-    await tester.pumpAndSettle();
+    await dragGripTo(
+      tester,
+      grip.first,
+      besideTitle(tester, 'Third task', x: tester.getCenter(grip.first).dx),
+    );
     expect(store.tasksFor(store.selectedDate).map((t) => t.text), [
       'Second task',
       'Third task',
@@ -265,12 +275,16 @@ void main() {
     await tester.pumpAndSettle();
     final grips = find.byTooltip('Drag to reorder');
     expect(grips, findsNWidgets(2));
-    await tester.timedDrag(
+    await dragGripTo(
+      tester,
       grips.last,
-      const Offset(0, -100),
-      const Duration(milliseconds: 600),
+      besideTitle(
+        tester,
+        'First',
+        x: tester.getCenter(grips.last).dx,
+        upper: true,
+      ),
     );
-    await tester.pumpAndSettle();
     expect(store.tasksFor(store.selectedDate).map((t) => t.text), [
       'Last',
       'First',

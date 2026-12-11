@@ -1,8 +1,24 @@
 # Architecture
 
+## Task nesting, checklists and diagrams
+
+`web/src/taskNesting.ts` holds pure nest/move-out operations used by `useTasks.nestTask` and `moveTaskOut`; `StickyStore.nestTask`, `indentTask` and `outdentTask` do the same on the phone with cycle and depth checks. `formatChecklist` (web `taskTransfer.ts`, phone `services/files.dart`) writes the importer's checklist marks. `MermaidDiagram.tsx` lazy-loads the bundled `mermaid` package (separate chunk); `splitMermaid` exists on both clients. Background sync failures classified by `connectionProblem` (web) and `_transient` (phone) back off instead of raising errors.
+
+## Local-first account startup and notebook saves
+
+Phone `FilePersistence` loads and saves on a background isolate (`Isolate.run`); `StickyStore.changed()` encodes one snapshot and notifies again only when the save state changes. `StickyStore.syncFingerprint` memoizes canonical sync records per `revision`; `CloudSyncController` ignores notifications without a new revision. Web/Mac `connectAccount` opens Firebase Auth from the configuration remembered under `todo-sticky-account-config-v1:<origin>` and refreshes it in the background; `useCloudSync.knownAccount` (`todo-sticky-known-account-v1:<origin>`) keeps the account shown until Firebase confirms signed out. [Plan 28](plans/28-notebook-polish-and-local-sign-in.md)
+
+## Phone notebook motion and limits
+
+`phone/lib/widgets/notebook_motion.dart` holds the phone motion vocabulary: durations, ease-out curves, haptics, paper grain, ink strike, fresh-ink wash and the Undo receipt. Every effect checks `MediaQuery.disableAnimations`. `phone/lib/date_labels.dart` formats stored `yyyy-MM-dd` keys with locale skeletons; storage and sync keep ISO keys. `maxTaskTextLength` (5,000) and `maxStepDepth` (12) in `models.dart` mirror the sync validator and are enforced by `StickyStore` at input and import. `StickyStore.changed()` never persists before a successful load. Status changes register a tree-wide Undo. [Plan 27](plans/27-phone-release-polish.md)
+
+## Selected-day planning
+
+The web and Mac planner groups open tasks by selected date and checks coverage both in preview and immediately before mutating tasks. Earlier work uses unclaimed resources or follows selected-day work on the same resource. Existing time budgets, unavailable periods, stale-context checks and Undo still apply.
+
 ## Signed-out account layout
 
-The signed-out React Account panel has one bounded stack for sign-in and account management. On phones the equivalent actions use full-width 48 px controls. The Sync service disclosure follows the actions for a configured service; a fresh independent service opens setup first. Signed-in notebook controls keep their existing hierarchy.
+The signed-out React Account panel has one bounded stack for sign-in and account management. On phones the equivalent actions use full-width 48 px controls. The Sync service disclosure follows the actions for a configured service; a fresh independent service opens setup first. Signed-in notebook controls lead with personal Sync/recovery; optional Shiprite assignments follow. Membership discovery runs only on explicit expansion. A sole local task can be implicit, but shared destination selection remains explicit because it scopes both assignments and AI usage.
 
 ## Shared account settings
 
@@ -450,7 +466,7 @@ As of 2026-11-01 the personal Cloud Run service runs `sticky-todo-sync-00012-z9w
 `phone/lib/widgets/task_grip.dart` owns the six-dot visual, 44px drag slot and text-scaled first-line control height, shared by daily reorder and Earlier drag. TaskTile derives action/history insets from whether a grip exists. Desktop task controls retain fixed 24px flex sizing and text has zero decorative horizontal padding/margin, keeping paragraph and short-title geometry consistent.
 
 
-The compact phone correction in plan 14-1 narrows TaskGrip to 24px and TaskTile's checkbox slot to 40px, removes the root handle-row outer inset and derives its content inset as 66px. Child leading inset is 36px when the parent has a handle, preserving a 12px text indentation. Daily/Earlier share this geometry.
+The compact phone correction in plan 14-1 narrows TaskGrip to 24px and TaskTile's checkbox slot to 40px, removes the root handle-row outer inset and derives its content inset as 66px. Child leading inset is 36px when the parent has a handle, preserving a 12px text indentation. Daily/Earlier share this geometry. Since 3.0.4 a step's `leadingInset` is its grip position: each level moves the grip and checkbox 20px right together, so the grip-to-checkbox gap matches the task row; a step without a grip keeps the 24px slot. Web steps do the same (grip from `padding-left: 30px`, gripless steps at 49px) and the step rule sits left of the grips. Since 3.0.5 both clients render every step level and share one tree drag: phone `widgets/tree_drag.dart` (`TreeDrag`, `TreeDragScope` for edge auto-scroll and dimming, `TreeDropTarget` on each title line) resolved by `StickyStore.dropPlace`/`placeTask`; web `taskNesting.ts` (`dropPlace`, `placeTask`, `canPlace`, id-based tree helpers) with the drag in `TaskList.tsx` and `--step-depth`/`--step-indent` in `task-interactions.css`. Since 3.0.6 a top-level phone row with a grip starts `backSwipeClearance` (12px) in, clear of Android's back-swipe edge; the Today progress row shares that inset.
 
 
 ## Android project scheduling
@@ -507,7 +523,7 @@ Shiprite setup and linked-session details share one compact flex header for head
 
 Review dismissal stores monotonic per-account and per-meeting sequence cutoffs in the review index. Source meetings and canonical tasks keep their independent lifecycle.
 
-Android Today mounts the optional meeting widget for the active shared owner. Requests reuse CloudSyncController token refresh and account guards. Review state is independent of local task loading.
+Android Today mounts the optional meeting widget for the active shared owner. Requests reuse CloudSyncController token refresh and account guards. Review state is independent of local task loading. Since 3.0.7 (phone) and the matching web/Mac build, `MeetingFollowups` / `MeetingMonitor` render one line only while suggestions wait and open a review sheet (phone, `showModalBottomSheet`) or side panel (web, `useDialogFocus`). Each client caches one preview per meeting/analysis to count only loaded meetings, keeps skipped indices per owner on the device (`FileMeetingSkipStore` JSON in app support; localStorage `dockit.meeting-skips.v1.<owner>`), and clears a meeting with `todo-reviews/clear {through: sequence, meeting_id}` once every suggestion is added or skipped (after the 6 s Undo window for a skip). Add all sends chunks of 40. Since 3.0.8 both clients start from a saved copy (`MeetingFollowupStore` on the phone, `web/src/meetingFollowups.ts` on web) holding reviews, previews with `fetchedAt`, skips and a queue of pending `add`/`clear`/`clearAll` operations; changes apply locally, flush in order and retry on network-type failures. The embedded `plugin/` MeetingMonitor is unchanged.
 
 ## Selected icon assets
 

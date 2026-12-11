@@ -17,6 +17,7 @@ import 'screens/goals_screen.dart';
 import 'screens/focus_screen.dart';
 import 'screens/settings_screen.dart';
 import 'widgets/dockit_footer_mark.dart';
+import 'widgets/notebook_motion.dart';
 
 const double _footerHeight = 48;
 const paper = Color(0xfffff8dc);
@@ -92,6 +93,88 @@ class _StickyAppState extends State<StickyApp> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) widget.store.refreshClock();
   }
 
+  ThemeData? _theme;
+  Color? _themeBackground;
+
+  // ColorScheme.fromSeed and the text theme are rebuilt only when the
+  // notebook material changes, not on every notebook notification.
+  ThemeData _themeFor(Color background) {
+    if (_theme != null && _themeBackground == background) return _theme!;
+    final contentText = ThemeData(useMaterial3: true).textTheme.bodyLarge!
+        .copyWith(fontWeight: FontWeight.w400, height: 1.4, color: ink);
+    final emphasisText = contentText.copyWith(fontWeight: FontWeight.w600);
+    final bodyText = contentText.copyWith(fontSize: 14);
+    _themeBackground = background;
+    return _theme = ThemeData(
+      useMaterial3: true,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: amber,
+        brightness: Brightness.light,
+        surface: background,
+        onSurface: ink,
+        primary: amber,
+      ),
+      scaffoldBackgroundColor: background,
+      appBarTheme: AppBarTheme(
+        backgroundColor: background,
+        foregroundColor: ink,
+        centerTitle: false,
+        scrolledUnderElevation: 0,
+      ),
+      textTheme: TextTheme(
+        titleLarge: emphasisText.copyWith(fontSize: 22, height: 1.3),
+        titleMedium: emphasisText,
+        bodyLarge: contentText,
+        bodyMedium: bodyText,
+      ),
+      listTileTheme: ListTileThemeData(
+        titleTextStyle: contentText.copyWith(color: ink),
+        subtitleTextStyle: bodyText.copyWith(color: mutedInk),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: Colors.white.withValues(alpha: .45),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: Color(0xffe8d9a0)),
+        ),
+      ),
+      navigationBarTheme: const NavigationBarThemeData(
+        indicatorColor: Color(0xffeadba5),
+        height: _footerHeight,
+        backgroundColor: Colors.transparent,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
+      ),
+      dividerTheme: DividerThemeData(
+        color: ink.withValues(alpha: .12),
+        thickness: 1,
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: background,
+        surfaceTintColor: Colors.transparent,
+        elevation: 8,
+        dragHandleColor: mutedInk,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          side: BorderSide(color: Color(0xffe8d9a0)),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          side: const BorderSide(color: Color(0xffb7a56a)),
+          textStyle: emphasisText.copyWith(fontSize: 14),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          textStyle: emphasisText.copyWith(fontSize: 14),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: widget.store,
@@ -102,10 +185,6 @@ class _StickyAppState extends State<StickyApp> with WidgetsBindingObserver {
         'liquid' => const Color(0xffedf2e9),
         _ => paper,
       };
-      final contentText = ThemeData(useMaterial3: true).textTheme.bodyLarge!
-          .copyWith(fontWeight: FontWeight.w400, height: 1.4, color: ink);
-      final emphasisText = contentText.copyWith(fontWeight: FontWeight.w600);
-      final bodyText = contentText.copyWith(fontSize: 14);
       currentLanguage = resolveLanguage(store.preferences.interfaceLanguage);
       final locale = materialLocale(currentLanguage);
       Intl.defaultLocale = locale.toString();
@@ -118,88 +197,26 @@ class _StickyAppState extends State<StickyApp> with WidgetsBindingObserver {
           title: 'Dockit',
           navigatorKey: widget.navigatorKey,
           debugShowCheckedModeBanner: false,
-          theme: ThemeData(
-            useMaterial3: true,
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: amber,
-              brightness: Brightness.light,
-              surface: background,
-              onSurface: ink,
-              primary: amber,
-            ),
-            scaffoldBackgroundColor: background,
-            appBarTheme: AppBarTheme(
-              backgroundColor: background,
-              foregroundColor: ink,
-              centerTitle: false,
-              scrolledUnderElevation: 0,
-            ),
-            textTheme: TextTheme(
-              titleLarge: emphasisText.copyWith(fontSize: 22, height: 1.3),
-              titleMedium: emphasisText,
-              bodyLarge: contentText,
-              bodyMedium: bodyText,
-            ),
-            listTileTheme: ListTileThemeData(
-              titleTextStyle: contentText.copyWith(color: ink),
-              subtitleTextStyle: bodyText.copyWith(color: mutedInk),
-            ),
-            inputDecorationTheme: InputDecorationTheme(
-              filled: true,
-              fillColor: Colors.white.withValues(alpha: .45),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: Color(0xffe8d9a0)),
-              ),
-            ),
-            navigationBarTheme: const NavigationBarThemeData(
-              indicatorColor: Color(0xffeadba5),
-              height: _footerHeight,
-              backgroundColor: Colors.transparent,
-              labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
-            ),
-            dividerTheme: DividerThemeData(
-              color: ink.withValues(alpha: .12),
-              thickness: 1,
-            ),
-            bottomSheetTheme: BottomSheetThemeData(
-              backgroundColor: background,
-              surfaceTintColor: Colors.transparent,
-              elevation: 8,
-              dragHandleColor: mutedInk,
-              shape: const RoundedRectangleBorder(
-                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-                side: BorderSide(color: Color(0xffe8d9a0)),
-              ),
-            ),
-            outlinedButtonTheme: OutlinedButtonThemeData(
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(48, 48),
-                side: const BorderSide(color: Color(0xffb7a56a)),
-                textStyle: emphasisText.copyWith(fontSize: 14),
-              ),
-            ),
-            filledButtonTheme: FilledButtonThemeData(
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(48, 48),
-                textStyle: emphasisText.copyWith(fontSize: 14),
-              ),
-            ),
-          ),
+          theme: _themeFor(background),
           home: Builder(
             builder: (context) => Scaffold(
+              // The menu button opens the drawer. An edge swipe would take
+              // sideways drags from the task grips along the left edge.
+              drawerEdgeDragWidth: 0,
               drawer: Drawer(
                 child: SafeArea(
                   child: ListView(
                     children: [
                       ListTile(
+                        leading: const DockitFooterMark(size: 28),
                         title: Text(
                           'Dockit',
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
                       ),
+                      const SizedBox(height: 8),
                       ListTile(
-                        leading: const Icon(Icons.settings_outlined),
+                        leading: const Icon(Icons.settings_rounded),
                         title: Text(tr(context, "Settings")),
                         onTap: () {
                           Navigator.pop(context);
@@ -219,9 +236,31 @@ class _StickyAppState extends State<StickyApp> with WidgetsBindingObserver {
                           );
                         },
                       ),
+                      ListTile(
+                        leading: const Icon(Icons.task_alt_rounded),
+                        title: Text(tr(context, "Finished")),
+                        onTap: () {
+                          Navigator.pop(context);
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute<void>(
+                              builder: (_) => ArchiveScreen(
+                                store: store,
+                                ai: ai,
+                                initialStatus: 'done',
+                                openFocus: () {
+                                  Navigator.of(context)
+                                      .popUntil((route) => route.isFirst);
+                                  setState(() => tab = 2);
+                                },
+                              ),
+                            ),
+                          );
+                        },
+                      ),
                       if (widget.accountBuilder != null)
                         ListTile(
-                          leading: const Icon(Icons.account_circle_outlined),
+                          leading: const Icon(Icons.account_circle_rounded),
                           title: Text(tr(context, "Account & sync")),
                           onTap: () {
                             Navigator.pop(context);
@@ -237,135 +276,165 @@ class _StickyAppState extends State<StickyApp> with WidgetsBindingObserver {
                   ),
                 ),
               ),
-              body: SafeArea(
-                bottom: false,
-                child: Column(
-                  children: [
-                    if (store.saveError != null)
-                      MaterialBanner(
-                        content: Text(store.saveError!),
-                        leading: const Icon(Icons.cloud_off_outlined),
-                        actions: [
-                          TextButton(
-                            onPressed: store.retrySave,
-                            child: Text(tr(context, "Retry save")),
-                          ),
-                        ],
-                      ),
-                    if (store.notice != null)
-                      MaterialBanner(
-                        content: Text(store.notice!),
-                        actions: [
-                          TextButton(
-                            onPressed: () {
-                              store.notice = null;
-                              store.changed();
-                            },
-                            child: Text(tr(context, "Dismiss")),
-                          ),
-                        ],
-                      ),
-                    Expanded(
-                      child: !store.ready
-                          ? Center(
-                              child: store.loadError == null
-                                  ? const CircularProgressIndicator()
-                                  : Padding(
-                                      padding: const EdgeInsets.all(24),
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          const Icon(
-                                            Icons.folder_off_outlined,
-                                            size: 40,
-                                          ),
-                                          const SizedBox(height: 16),
-                                          Text(store.loadError!),
-                                          const SizedBox(height: 16),
-                                          FilledButton(
-                                            onPressed: store.initialize,
-                                            child: Text(tr(context, "Retry")),
-                                          ),
-                                        ],
+              body: PaperGrain(
+                enabled: store.preferences.material == 'paper',
+                child: SafeArea(
+                  bottom: false,
+                  child: Column(
+                    children: [
+                      if (store.saveError != null)
+                        MaterialBanner(
+                          content: Text(store.saveError!),
+                          leading: const Icon(Icons.cloud_off_outlined),
+                          actions: [
+                            TextButton(
+                              onPressed: store.retrySave,
+                              child: Text(tr(context, "Retry save")),
+                            ),
+                          ],
+                        ),
+                      if (store.notice != null)
+                        MaterialBanner(
+                          content: Text(store.notice!),
+                          actions: [
+                            TextButton(
+                              onPressed: () {
+                                store.notice = null;
+                                store.changed();
+                              },
+                              child: Text(tr(context, "Dismiss")),
+                            ),
+                          ],
+                        ),
+                      Expanded(
+                        child: !store.ready
+                            ? Center(
+                                child: store.loadError == null
+                                    ? const CircularProgressIndicator()
+                                    : Padding(
+                                        padding: const EdgeInsets.all(24),
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const Icon(
+                                              Icons.folder_off_outlined,
+                                              size: 40,
+                                            ),
+                                            const SizedBox(height: 16),
+                                            Text(store.loadError!),
+                                            const SizedBox(height: 16),
+                                            FilledButton(
+                                              onPressed: store.initialize,
+                                              child: Text(tr(context, "Retry")),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                              )
+                            : AnimatedSwitcher(
+                                duration: motion(context, motionState),
+                                reverseDuration: motion(
+                                  context,
+                                  const Duration(milliseconds: 120),
+                                ),
+                                switchInCurve: easeOutQuart,
+                                transitionBuilder: (child, animation) =>
+                                    FadeTransition(
+                                      opacity: animation,
+                                      child: ScaleTransition(
+                                        scale: Tween(
+                                          begin: .985,
+                                          end: 1.0,
+                                        ).animate(animation),
+                                        child: child,
                                       ),
                                     ),
-                            )
-                          : switch (tab) {
-                              1 => GoalsScreen(
-                                store: store,
-                                ai: ai,
-                                openFocus: () {
-                                  Navigator.of(context)
-                                      .popUntil((route) => route.isFirst);
-                                  setState(() => tab = 2);
-                                },
-                                openDay: (date) {
-                                  store.selectDate(date);
-                                  Navigator.of(context)
-                                      .popUntil((route) => route.isFirst);
-                                  setState(() => tab = 0);
-                                },
-                              ),
-                              2 => FocusScreen(
-                                store: store,
-                                onReview: (id, text) {
-                                  final matches = archiveRows(store.days)
-                                      .where(
-                                        (row) =>
-                                            row.task.id == id ||
-                                            '${row.date}:${row.task.id}' == id,
-                                      )
-                                      .toList();
-                                  void focusFromRoute() {
-                                    Navigator.of(context)
-                                        .popUntil((route) => route.isFirst);
-                                    setState(() => tab = 2);
-                                  }
-
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute<void>(
-                                      builder: (_) => matches.length == 1
-                                          ? TaskReviewScreen(
-                                              store: store,
-                                              ai: ai,
-                                              row: matches.single,
-                                              openFocus: focusFromRoute,
-                                            )
-                                          : ArchiveScreen(
-                                              store: store,
-                                              ai: ai,
-                                              initialQuery: text,
-                                              openFocus: focusFromRoute,
-                                            ),
-                                    ),
-                                  );
-                                },
-                              ),
-                              _ => HomeScreen(
-                                meetingBuilder: widget.meetingBuilder,
-                                openArchive: (progress) => Navigator.push(
-                                  context,
-                                  MaterialPageRoute<void>(
-                                    builder: (_) => ArchiveScreen(
+                                child: KeyedSubtree(
+                                  key: ValueKey('tab-$tab'),
+                                  child: switch (tab) {
+                                    1 => GoalsScreen(
                                       store: store,
                                       ai: ai,
-                                      progress: progress,
                                       openFocus: () {
                                         Navigator.of(context)
                                             .popUntil((route) => route.isFirst);
                                         setState(() => tab = 2);
                                       },
+                                      openDay: (date) {
+                                        store.selectDate(date);
+                                        Navigator.of(context)
+                                            .popUntil((route) => route.isFirst);
+                                        setState(() => tab = 0);
+                                      },
                                     ),
-                                  ),
+                                    2 => FocusScreen(
+                                      store: store,
+                                      onReview: (id, text) {
+                                        final matches = archiveRows(store.days)
+                                            .where(
+                                              (row) =>
+                                                  row.task.id == id ||
+                                                  '${row.date}:${row.task.id}' ==
+                                                      id,
+                                            )
+                                            .toList();
+                                        void focusFromRoute() {
+                                          Navigator.of(
+                                            context,
+                                          ).popUntil((route) => route.isFirst);
+                                          setState(() => tab = 2);
+                                        }
+
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute<void>(
+                                            builder: (_) => matches.length == 1
+                                                ? TaskReviewScreen(
+                                                    store: store,
+                                                    ai: ai,
+                                                    row: matches.single,
+                                                    openFocus: focusFromRoute,
+                                                  )
+                                                : ArchiveScreen(
+                                                    store: store,
+                                                    ai: ai,
+                                                    initialQuery: text,
+                                                    openFocus: focusFromRoute,
+                                                  ),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                    _ => HomeScreen(
+                                      meetingBuilder: widget.meetingBuilder,
+                                      syncIndicator:
+                                          widget.syncIndicatorBuilder,
+                                      openArchive: (progress) => Navigator.push(
+                                        context,
+                                        MaterialPageRoute<void>(
+                                          builder: (_) => ArchiveScreen(
+                                            store: store,
+                                            ai: ai,
+                                            progress: progress,
+                                            openFocus: () {
+                                              Navigator.of(context).popUntil(
+                                                (route) => route.isFirst,
+                                              );
+                                              setState(() => tab = 2);
+                                            },
+                                          ),
+                                        ),
+                                      ),
+                                      store: store,
+                                      ai: ai,
+                                      openFocus: () => setState(() => tab = 2),
+                                    ),
+                                  },
                                 ),
-                                store: store,
-                                ai: ai,
-                                openFocus: () => setState(() => tab = 2),
                               ),
-                            },
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
               bottomNavigationBar: Material(
@@ -394,8 +463,10 @@ class _StickyAppState extends State<StickyApp> with WidgetsBindingObserver {
                           removeBottom: true,
                           child: NavigationBar(
                             selectedIndex: tab,
-                            onDestinationSelected: (value) =>
-                                setState(() => tab = value),
+                            onDestinationSelected: (value) {
+                              if (value != tab) NotebookHaptics.tick();
+                              setState(() => tab = value);
+                            },
                             destinations: [
                               NavigationDestination(
                                 icon: Icon(Icons.sticky_note_2_outlined),
@@ -434,23 +505,33 @@ class _StickyAppState extends State<StickyApp> with WidgetsBindingObserver {
   );
 }
 
+/// Readable error text without Dart exception prefixes.
+String errorText(Object error) => error.toString().replaceFirst(
+  RegExp(
+    r'^(Bad state|FormatException|Invalid argument\(s\)|Exception|AiException|StateError|ArgumentError): ?',
+  ),
+  '',
+);
+
 void showError(BuildContext context, Object error) =>
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(error.toString().replaceFirst('Bad state: ', '')),
+        content: Text(errorText(error)),
         duration: const Duration(seconds: 8),
       ),
     );
-Future<T?> showNoteSheet<T>(BuildContext context, Widget child) =>
-    showModalBottomSheet<T>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (context) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        child: child,
-      ),
-    );
+Future<T?> showNoteSheet<T>(
+  BuildContext context,
+  Widget child, {
+  bool enableDrag = true,
+}) => showModalBottomSheet<T>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  enableDrag: enableDrag,
+  showDragHandle: enableDrag,
+  builder: (context) => Padding(
+    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+    child: child,
+  ),
+);

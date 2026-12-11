@@ -127,8 +127,10 @@ class _AccountEnabledAppState extends State<AccountEnabledApp>
 
   Future<void> _openPendingLink() async {
     final id = widget.store.syncMetadata['pendingSharedTaskLink'];
+    // Decide about sign-in only after the saved session has been read.
     if (!mounted ||
         !widget.store.ready ||
+        !account.ready ||
         id is! String ||
         openingLink ||
         account.busy ||
@@ -255,6 +257,7 @@ class _AccountEnabledAppState extends State<AccountEnabledApp>
             }
             return MeetingFollowups(
               key: ValueKey(session.owner),
+              saved: FileMeetingFollowupStore(session.owner),
               request: (path, [body]) =>
                   account.meetingRequest(session.owner, path, body),
               onAdded: () {
@@ -465,7 +468,8 @@ class _AccountScreenState extends State<AccountScreen> {
                     account.session!.email,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
-                  if (account.session!.origin == dianeSharedOrigin)
+                  if (account.session!.origin == dianeSharedOrigin &&
+                      widget.assignmentKey != null)
                     WorkspaceAssignments(
                       key: ValueKey(account.session!.owner),
                       initialTask: widget.assignmentKey,
@@ -473,7 +477,23 @@ class _AccountScreenState extends State<AccountScreen> {
                     ),
                   const SizedBox(height: 16),
                 ],
-                if (account.session == null) ...[
+                if (!account.ready)
+                  // The saved session is still being read; never flash the
+                  // sign-in action at someone who is already signed in.
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Row(
+                      children: [
+                        const SizedBox.square(
+                          dimension: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(tr(context, "Opening your account…")),
+                      ],
+                    ),
+                  )
+                else if (account.session == null) ...[
                   if (account.server.isEmpty) ...[
                     serviceSetup(account, unavailable),
                     const SizedBox(height: 12),
@@ -486,11 +506,7 @@ class _AccountScreenState extends State<AccountScreen> {
                         ? null
                         : () => run(account.signIn),
                     icon: const Icon(Icons.account_circle_outlined),
-                    label: Text(
-                      account.server == dianeSharedOrigin
-                          ? tr(context, "Continue with pipedreams")
-                          : tr(context, "Continue with Google"),
-                    ),
+                    label: Text(tr(context, "Continue with Google")),
                   ),
                   if (account.signingIn)
                     TextButton(
@@ -541,7 +557,15 @@ class _AccountScreenState extends State<AccountScreen> {
                       OutlinedButton(
                         onPressed: unavailable
                             ? null
-                            : () => run(account.signOut),
+                            : () => run(() async {
+                                // Saved meeting follow-ups leave with the
+                                // account.
+                                final owner = account.session?.owner;
+                                await account.signOut();
+                                if (owner != null && account.session == null) {
+                                  await FileMeetingFollowupStore.forget(owner);
+                                }
+                              }),
                         child: Text(tr(context, "Sign out")),
                       ),
                       if (account.error != null)
@@ -594,6 +618,12 @@ class _AccountScreenState extends State<AccountScreen> {
                       ),
                     ),
                 ],
+                if (account.session?.origin == dianeSharedOrigin &&
+                    widget.assignmentKey == null)
+                  WorkspaceAssignments(
+                    key: ValueKey(account.session!.owner),
+                    account: account,
+                  ),
                 if (account.session == null && account.server.isNotEmpty) ...[
                   const SizedBox(height: 16),
                   serviceSetup(account, unavailable),

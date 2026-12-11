@@ -8,7 +8,17 @@
 .task-entry > .task-item.task-selected {
   background: rgba(196, 164, 74, .08);
 }
-.task-entry > .task-item.subtask { --task-title-size: 13px; padding-left: 30px; }
+.task-list, .task-entry { --row-inline: 10px; --step-indent: 20px; }
+/* Each step level moves its grip and checkbox one indent right together, so the
+   grip-to-checkbox gap matches the task row. A step without a grip keeps its slot.
+   The step rule runs at the left edge of that level's grip. */
+.task-entry > .task-item.subtask {
+  --task-title-size: 13px;
+  --step-inset: calc(var(--row-inline) + var(--step-depth, 1) * var(--step-indent));
+  padding-left: var(--step-inset);
+}
+.task-entry > .task-item.subtask:not(.has-handle) { padding-left: calc(var(--step-inset) + 19px); }
+.task-entry > .task-item.subtask::before { left: calc(var(--step-inset) - 8px); }
 .task-entry > .task-item.other-date { opacity: 1; color: #6d6144; }
 .task-entry .task-content-flow,
 .task-entry .task-content-flow.editing { display: block; cursor: default; min-width: 0; }
@@ -111,10 +121,25 @@
 .task-entry input:focus-visible,
 .task-entry textarea:focus-visible,
 .task-entry summary:focus-visible { outline: 2px solid #8c6b20; outline-offset: 2px; }
+/* The drop line starts at the destination level's checkbox and names the destination. */
+.task-list { position: relative; }
+.tree-drop-line {
+  position: absolute; z-index: 3; right: var(--row-inline); height: 2px; margin-top: -1px;
+  border-radius: 999px; background: var(--accent); pointer-events: none;
+}
+.tree-drop-line::before {
+  content: ''; position: absolute; left: -3px; top: -3px; width: 8px; height: 8px; box-sizing: border-box;
+  border: 2px solid var(--accent); border-radius: 50%; background: var(--sticky-bg);
+}
+.tree-drop-label {
+  position: absolute; right: 0; bottom: 4px; max-width: min(70%, 260px); padding: 1px 6px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  border-radius: 4px; background: var(--accent); color: var(--text-primary); font-size: 11px; font-weight: 600; line-height: 1.5;
+}
 .task-reorder-status { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 @media (max-width: 380px) {
-  .task-entry > .task-item { padding-inline: 7px; gap: 3px; }
-  .task-entry > .task-item.subtask { padding-left: 23px; }
+  .task-list, .task-entry { --row-inline: 7px; --step-indent: 16px; }
+  .task-entry > .task-item { padding-inline: var(--row-inline); gap: 3px; }
   .task-entry .task-step-composer { padding-left: 47px; padding-right: 7px; }
   .task-entry .finish-field { grid-template-columns: 44px minmax(0, 1fr); gap: 4px; }
 }
@@ -154,3 +179,15 @@
 .screenshot-task button[type="button"] { background: transparent; border-color: transparent; }
 
 .screenshot-task :is(input, textarea):focus-visible { outline-offset: -2px; }
+
+/* Long notes: a few lines, then a text toggle. */
+.task-entry .task-text.clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden; }
+.task-entry .task-text-toggle { display: inline-flex; align-items: center; min-height: 24px; margin: 2px 0 0; padding: 0; border: 0; background: transparent; color: #645536; font: inherit; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.task-entry .task-text-toggle:hover { color: var(--text-primary); }
+
+/* Mermaid diagrams inside a task: drawn below the title, source shown until drawn or on failure. */
+.task-entry .task-diagram { margin: 6px 0 2px; max-width: 100%; overflow-x: auto; }
+.task-entry .task-diagram-canvas svg { display: block; max-width: 100%; height: auto; }
+.task-entry .task-diagram-source { margin: 0; padding: 6px 8px; border-radius: 4px; background: rgba(196, 164, 74, .08); font: 11px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: #5d4f31; white-space: pre-wrap; overflow-wrap: anywhere; }
+.task-entry .task-diagram.is-drawing .task-diagram-source { opacity: .6; }
+.task-entry .task-diagram figcaption { margin-top: 3px; font-size: 11px; color: #8d382d; }

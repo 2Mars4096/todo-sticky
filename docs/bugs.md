@@ -1,5 +1,28 @@
 # Bugs And Failed Approaches
 
+## 2026-12-01 — Sideways drags at the left edge
+- The drawer's edge swipe (20 dp) took sideways drags from top-level task grips, so neither the grip drag nor the row swipe started. The edge swipe is off; the menu button opens the drawer.
+- Android's system back gesture (25–30 dp on the emulator) took a pure sideways start from a top-level grip and left the app. Fixed in 3.0.6: top-level grips start 12 dp in (`backSwipeClearance`), so the grip dots sit at about 25–35 dp; the progress ring moved with them.
+- Flutter `DragTarget.onMove` must read the finger from `details.offset` (rows use `pointerDragAnchorStrategy`); a drag object kept on the grip's closure went stale when the tile rebuilt mid-drag and dropped one row too high.
+- Browser checks: `check-task-reorder.cjs` loads `/tests/finish-ui.html`, but Vite's root is `web/`, so it gets the app; `check-task-interactions`, `check-workflow-improvements` and `check-materials-and-promotion` fail at the same points on a clean HEAD; `check-step-capture.cjs` failed once in six runs after an IndexedDB reload. None are in `npm test`. Run browser checks with `locale: 'en-US'`; under the Chinese system locale they time out on English labels.
+- Pressing and holding a grip showed its tooltip and the long press won the gesture arena, so the drag never started. Fixed in 3.0.7 with `TooltipTriggerMode.manual` on both grips (mouse hover still shows it).
+
+## 2026-12-01 — Phone lag came from whole-notebook work per tap
+
+Each completion or edit ran five full JSON passes plus two canonical sync serializations on the UI isolate, rebuilt the app twice, and expanded tasks rescanned the notebook once per earlier task. Paper grain was re-recorded every animation frame. Web sign-in waited for a network configuration fetch, so offline launches looked signed out. The interface inventory also still listed the retired “Continue with pipedreams” label. [Plan 28](plans/28-notebook-polish-and-local-sign-in.md)
+
+## 2026-11-28 — Phone limits and recovery paths disagreed
+
+The phone loader accepted 20,000-character text and 32 levels while sync accepted 5,000 and 12, and Focus labels had to be single-line. Saves ran even after a failed load, and restore kept baselines so missing days were pushed as deletions. All four are fixed in [plan 27](plans/27-phone-release-polish.md). Remaining cross-client risks: routine tasks can be resurrected by a second device, and Shiprite assignment ids include the task date.
+
+## 2026-11-28 — Ink strike measured its own text layout
+
+The first ink strike laid out a separate `TextPainter`, which wrapped differently from the rendered `Text` at 1.5× scale and drew strokes below the row. It now reads line boxes from the rendered `RenderParagraph`.
+
+## 2026-11-27 — Older branches overlap current client code
+
+The transfer and editor branches diverged before Dockit’s current account routing and localization. Their older trees would reintroduce retired code. The consolidation keeps the current client surfaces and restores the editor’s missing backend adapter and tests. The host regression inspects FastAPI’s effective OpenAPI paths because recent FastAPI versions defer expansion of included routers.
+
 ## 2026-11-26 — Local Flutter SDK mismatch
 
 The PATH Flutter executable uses Dart 3.11, while this checkout’s existing package configuration targets Dart 3.13. Tests failed before compilation with language-version/engine API mismatches. Running `/Volumes/data/codex-tmp/pipedreams-flutter-3.47.8/bin/flutter test --no-pub` uses the already-configured SDK and passes; no dependency downgrade is needed.
@@ -452,3 +475,7 @@ Previous key/placeholder checks accepted rest breaks as interrupts, remaining ti
 ## 2026-11-26 — Final-review phone and fixture findings
 
 The checklist import sheet used a non-scrollable Column and a fixed action Row, leaving keyboard/large-text layouts vulnerable to clipped actions. It now scrolls and wraps, with a compact keyboard regression. Earlier drag slots now use opaque hit testing. Ten initial phone failures included stale hidden-label/image selectors and synthetic drags that did not cross touch slop before jumping to the destination; fixtures now target current controls and use realistic gestures while retaining data assertions. The default PATH Flutter SDK has Dart 3.11.5 and cannot resolve this project; use pinned `/Volumes/data/codex-tmp/pipedreams-flutter-3.47.8`.
+
+## 2026-11-26 — Invalid assignment scope recovery
+
+A malformed saved shared-context ID raised an error in the web assignment panel but had no reliable clearing action. The panel now offers Clear selection, which removes only the current account’s saved scope. Personal notebook data and shared assignment records remain unchanged. Browser checks cover clear/retry with no available shared memberships.

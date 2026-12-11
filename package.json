@@ -12,9 +12,9 @@
     "task-api": "cargo run --quiet --manifest-path src-tauri/Cargo.toml --bin sticky-todo-api --",
     "release": "npm version patch && git push --follow-tags",
     "preview": "vite preview",
-    "check:translations": "node scripts/audit-interface.cjs && python3 scripts/sync-interface.py --check && python3 scripts/check-translation-contexts.py && python3 tests/translation-contexts.py && node tests/translation-literals.cjs && python3 scripts/check-dart-translation-ast.py && python3 tests/dart-translation-ast.py",
-    "prebuild:frontend": "npm run check:translations",
-    "pretest": "npm run check:translations"
+    "check:translations": "node scripts/audit-interface.cjs && python3 scripts/sync-interface.py --check && python3 scripts/check-translation-contexts.py && python3 tests/translation-contexts.py && node tests/translation-literals.cjs",
+    "pretest": "npm run check:translations",
+    "check:translations:release": "npm run check:translations && python3 scripts/check-translation-contexts.py --strict && python3 scripts/check-dart-translation-ast.py && python3 tests/dart-translation-ast.py"
   },
   "dependencies": {
     "@tauri-apps/api": "~2.10.1",
@@ -25,6 +25,7 @@
     "@tauri-apps/plugin-updater": "~2.12.0",
     "date-fns": "^4.1.0",
     "firebase": "^12.19.0",
+    "mermaid": "~12.3.0",
     "react": "^18.3.1",
     "react-day-picker": "^9.6.0",
     "react-dom": "^18.3.1",

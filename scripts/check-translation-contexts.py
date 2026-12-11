@@ -1,4 +1,9 @@
-"""Verify explicit source-context reviews without certifying pending translations."""
+"""Verify explicit source-context reviews without certifying pending translations.
+
+Each review is tied to the lines around every use of its message, so unrelated edits in
+the same file leave it valid. --strict also requires an unchanged production source
+inventory and a review for every message; run it on the exact release revision.
+"""
 import hashlib
 import json
 from pathlib import Path
@@ -11,15 +16,30 @@ TAGS = ['zh-Hans', 'zh-Hant', 'yue', 'ja', 'ko', 'fr', 'de', 'es', 'pt']
 def digest(value):
     return hashlib.sha256(value.encode()).hexdigest()
 
-def validate(document, occurrences, catalogs, hashes):
+CONTEXT_LINES = 2
+
+def fingerprint(text, lines):
+    """Digest the code around each use, ignoring indentation and where in the file it sits."""
+    rows = text.split('\n')
+    blocks = {'\n'.join(' '.join(row.split()) for row in rows[max(0, line-1-CONTEXT_LINES):line+CONTEXT_LINES]) for line in lines}
+    return digest('\n--\n'.join(sorted(blocks)))
+
+def site_fingerprints(sites, root):
+    texts = {}
+    def read(name):
+        if name not in texts: texts[name] = (root/name).read_text()
+        return texts[name]
+    return {key: {name: fingerprint(read(name), lines) for name, lines in files.items()} for key, files in sites.items()}
+
+def validate(document, occurrences, catalogs):
     errors = []
     for key, note in document['contexts'].items():
         if not isinstance(note, dict) or not note.get('meaning'):
             errors.append(f'{key}: missing explicit meaning/review evidence')
             continue
-        current = {name: hashes[name] for name in occurrences.get(key, [])}
+        current = occurrences.get(key, {})
         if key not in occurrences or not current or note.get('consumers') != current:
-            errors.append(f'{key}: source consumers changed; review context again')
+            errors.append(f'{key}: code around this message changed; review context again')
         actual = {tag: digest(catalogs[tag].get(key, '')) for tag in TAGS}
         if note.get('translations') != actual:
             errors.append(f'{key}: translation changed; review wording again')
@@ -55,9 +75,9 @@ def read_json(path):
 def main():
     path = ROOT / 'docs/reviews/translation-contexts.json'
     document = read_json(path)
-    occurrences = json.loads(subprocess.check_output(['node', str(ROOT/'scripts/audit-interface.cjs'), '--occurrences']))
+    sites = json.loads(subprocess.check_output(['node', str(ROOT/'scripts/audit-interface.cjs'), '--sites']))
+    occurrences = site_fingerprints(sites, ROOT)
     catalogs = {tag: read_json(ROOT/f'phone/assets/interface/{tag}.json') for tag in TAGS}
-    hashes = {name: digest((ROOT/name).read_text()) for names in occurrences.values() for name in names}
     # Recording is explicit and key-scoped. Never bless every untouched row on refresh.
     if len(sys.argv) == 3 and sys.argv[1] == '--record-reviewed':
         key = sys.argv[2]
@@ -65,16 +85,24 @@ def main():
         if isinstance(note, str): note = {'meaning': note}
         if not note.get('meaning') or not occurrences.get(key):
             raise ValueError('A meaning and source consumer are required before recording review')
-        note['consumers'] = {name: hashes[name] for name in occurrences[key]}
+        note['consumers'] = occurrences[key]
         note['translations'] = {tag: digest(catalogs[tag][key]) for tag in TAGS}
         document['contexts'][key] = note
         path.write_text(json.dumps(document, ensure_ascii=False, indent=2)+'\n')
         return
-    errors = validate(document, occurrences, catalogs, hashes) + validate_sources(document.get('sourceInventory'), source_inventory())
+    if sys.argv[1:] == ['--record-sources']:
+        document['sourceInventory'] = source_inventory()
+        path.write_text(json.dumps(document, ensure_ascii=False, indent=2)+'\n')
+        return
+    strict = '--strict' in sys.argv
+    pending = sorted(set(occurrences)-set(document['contexts']))
+    errors = validate(document, occurrences, catalogs)
+    if strict:
+        errors += validate_sources(document.get('sourceInventory'), source_inventory())
+        errors += [f'{key}: never reviewed in context' for key in pending]
     print(json.dumps({'sourceKeys':len(occurrences), 'explicitContextReviews':len(document['contexts']),
-                      'pendingContextReviews':len(set(occurrences)-set(document['contexts'])),
+                      'pendingContextReviews':len(pending),
                       'staleReviews':errors, 'evidence':document['reviewKind']}, ensure_ascii=False, indent=2))
     if errors: sys.exit(1)
-    if '--require-complete' in sys.argv and set(occurrences)-set(document['contexts']): sys.exit(1)
 
 if __name__ == '__main__': main()

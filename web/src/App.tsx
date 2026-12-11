@@ -22,6 +22,7 @@ import { archiveRows, type ArchiveRow } from './taskArchive'
 import './styles/workflow.css'
 import { DateHeader } from './components/DateHeader'
 import { TaskList } from './components/TaskList'
+import { stepPath } from './taskNesting'
 import { DianeProvider } from './components/DianeAction'
 import { AddTask } from './components/AddTask'
 import { AlbumRecommendations } from './components/AlbumRecommendations'
@@ -84,7 +85,7 @@ export default function App() {
   const tasks = useTasks(calendar.dateStr, calendar.isCurrentDay)
   const goals = useGoals()
   const starFocus = useStarFocus(tasks.tasks)
-  const [archivePage, setArchivePage] = useState<'search' | 'progress' | null>(null)
+  const [archivePage, setArchivePage] = useState<'search' | 'progress' | 'finished' | null>(null)
   const [activeProject,setActiveProject]=useState<string|null>(null)
   const [returnProject,setReturnProject]=useState<string|null>(null)
   const projectLeaveGuard=useRef<()=>boolean>(()=>true)
@@ -274,6 +275,8 @@ export default function App() {
   }, [account.user])
   useEffect(()=>{
     if(!taskLink||linkBusy.current||tasks.loading||!account.identityReady)return
+    // A remembered account that is still reconnecting is never sent to sign-in.
+    if(!account.user&&account.knownAccount)return
     if(!account.user||account.server!==DIANE_SHARED_ORIGIN||(!datedNotebookTask(taskLink)&&!account.enabled)){
       if(!linkAccountShown.current){linkAccountShown.current=true;setSettingsAccount(true);setShowSettings(true);presentNotice({kind:'success',title:ui("Shared task waiting"),message:datedNotebookTask(taskLink) ? ui("Sign in with the account that assigned this task.") : ui("Sign in and enable sync to open this task.")})}
       return
@@ -302,12 +305,13 @@ export default function App() {
       }catch(error){if(current())presentNotice({kind:'error',title:ui("Task link waiting"),message:error instanceof Error?error.message:String(error)})}
       finally{linkBusy.current=false;if(linkMounted.current&&taskLinkRef.current!==requested)setLinkTick(value=>value+1)}
     })()
-  },[taskLink,account.identityReady,account.user?.uid,account.server,account.enabled,tasks.loading,showSettings,showPlanner,showTrackingStation,projectWriting,linkTick])
+  },[taskLink,account.identityReady,account.knownAccount,account.user?.uid,account.server,account.enabled,tasks.loading,showSettings,showPlanner,showTrackingStation,projectWriting,linkTick])
 
   const syncState = account.error || account.conflicts.length ? 'attention'
     : !account.enabled || !account.user ? 'local'
+      : account.connection !== 'online' && !account.busy ? 'offline'
       : account.busy && !account.background ? 'syncing' : account.upToDate && !tasks.saving ? 'synced' : 'waiting'
-  const syncLabel = { attention: ui("Sync needs attention"), local: ui("Local only"), syncing: ui("Syncing"), synced: ui("Synced with cloud"), waiting: ui("Waiting to sync") }[syncState]
+  const syncLabel = { attention: ui("Sync needs attention"), local: ui("Local only"), offline: account.message, syncing: ui("Syncing"), synced: ui("Synced with cloud"), waiting: ui("Waiting to sync") }[syncState]
 
   useEffect(()=>{
     document.querySelector('.action-bar')?.toggleAttribute('inert',projectWriting)
@@ -324,9 +328,11 @@ export default function App() {
     if(goalId && !/^[A-Za-z0-9_-]{1,128}$/.test(goalId)){presentNotice({kind:'error',title:ui("Create a new project before linking this older goal.")});return}
     const root=tasks.tasks.find(task=>task.id===taskId)
     if(!root)return
-    const target=subtaskId?root.todaySubtasks.find(step=>step.id===subtaskId):root
-    if(!target)return
-    tasks.assignProject(taskId,goalId||undefined,effectiveProject(target,goals.targets,effectiveProject(root,goals.targets)),subtaskId)
+    // A step at any depth inherits the project of its nearest linked ancestor.
+    const path=subtaskId?stepPath(root.todaySubtasks,subtaskId):[]
+    if(!path)return
+    const previous=path.reduce<string|undefined>((inherited,step)=>effectiveProject(step,goals.targets,inherited),effectiveProject(root,goals.targets))
+    tasks.assignProject(taskId,goalId||undefined,previous,subtaskId)
   }
 
   const openSettingsForProvider = useCallback((provider?: Provider) => {
@@ -742,7 +748,7 @@ export default function App() {
         />
 
         {calendar.isCurrentDay && account.user && account.server === DIANE_SHARED_ORIGIN &&
-          <MeetingMonitor key={account.user.uid} request={meetingRequest} onAdded={() => { if (account.enabled) void account.sync() }}/>}
+          <MeetingMonitor key={account.user.uid} owner={account.user.uid} request={meetingRequest} onAdded={() => { if (account.enabled) void account.sync() }}/>}
         {firstRun && !showSettings && (
           <div className="first-use-note">
             <p>{ui("AI assistance is optional.")}</p>
@@ -797,6 +803,7 @@ export default function App() {
             onAddTask={tasks.addTask}
             onMoveToToday={tasks.moveToToday}
             onReorderTask={tasks.reorderTasks}
+            onPlaceTask={tasks.placeTask}
             onReorderSubtask={tasks.reorderSubtasks}
             onAIBreakdown={handleAIBreakdown}
             onFocusTask={handleFocusTask}
@@ -890,10 +897,13 @@ export default function App() {
           <button className="workflow-entry" aria-current={archivePage === 'progress' ? 'page' : undefined} aria-label={ui("Progress")} title={ui("Progress")} onClick={event => { if(!projectLeaveGuard.current())return; navigationRequest.current++; archiveOpener.current = event.currentTarget; goals.setSidebarCollapsed(true); calendar.setCalendarOpen(false); setShowAlbumRecommendations(false); setActiveProject(null); setArchivePage('progress') }}>
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3v14h14M7 14V9m4 5V5m4 9v-7"/></svg>
           </button>
+          <button className="workflow-entry" aria-current={archivePage === 'finished' ? 'page' : undefined} aria-label={ui("Finished")} title={ui("Finished")} onClick={event => { if(!projectLeaveGuard.current())return; navigationRequest.current++; archiveOpener.current = event.currentTarget; goals.setSidebarCollapsed(true); calendar.setCalendarOpen(false); setShowAlbumRecommendations(false); setActiveProject(null); setArchivePage('finished') }}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg>
+          </button>
           <div className="spacer" />
           <button className="sync-indicator" onClick={() => { setSettingsAccount(true); setSettingsProvider(undefined); setShowSettings(true) }}
             title={ui("{0}. Open Account", [syncLabel])} aria-label={ui("{0}. Open Account", [syncLabel])}>
-            <span className={`sync-mark ${syncState}`} aria-hidden="true">{{ attention: '!', local: '−', syncing: '↻', synced: '✓', waiting: '·' }[syncState]}</span>
+            <span className={`sync-mark ${syncState}`} aria-hidden="true">{{ attention: '!', local: '−', offline: '−', syncing: '↻', synced: '✓', waiting: '·' }[syncState]}</span>
           </button>
           {!isCompactWindow && <div
             className={`provider-quick-control ${

@@ -1,5 +1,94 @@
 # Changelog
 
+## 2026-12-12 — Translation review merged with the current clients
+
+- [change] All 1,440 interface messages are reviewed in context in nine languages. Project, step, goal and nesting level now use one word each per language, and wrong or stiff labels are corrected (for example German meeting follow-ups, Korean Refresh history, Spanish and Portuguese Reconnect).
+- [infra] `npm test` checks the catalogs against the code around each message. `npm run check:translations:release` adds the whole-source checks for a release. [Plan 24](plans/24-interface-languages.md#merge-with-current-clients--2026-12-12)
+
+## 2026-12-02 — Web notebook deployed with saved meeting follow-ups
+
+- [infra] Published `https://dockit.pipedreams.work/app/` from `4fd5e76` after the owner approved; same build settings and live landing page as the previous release. Hosting version `a0bac4dd2f8f97e2` (release `1796185272851000`), was `a38dea3c569e88b9`; roll back by releasing that version. Live `/app/` and `/` match the staged files and the app starts in Chrome with no page errors. Not signed in. Branch pushed to `origin/main`.
+
+## 2026-12-02 — Android 3.0.8 (2055) and web/Mac: meeting follow-ups from a saved copy
+
+- [change] Phone and web/Mac keep the last meeting follow-ups on the device per account, so the line and review screen open at once and offline. Adding, skipping, finishing a meeting and Skip all happen locally first and are sent in order in the background; a suggestion still on its way shows “Waiting to add”. Suggestions are fetched again only when missing or older than 10 minutes. Signing out deletes the saved copy. [Plan 28](plans/28-notebook-polish-and-local-sign-in.md)
+- [fix] Phone: a review sheet left open when its account changes now closes instead of keeping stale data.
+- [infra] ARM64 release APK, original certificate, 16 KB aligned, SHA-256 `5e7d29d90358e1b12aad2aa6aaba2dbe8f6228796117eebce4a8e7e888c70f10`; copied to the pipedreams folder as `Dockit.apk`. 221 phone tests (11 for follow-ups, including offline start, queued add sent once, refused add undone, offline clear sent later, fresh/stale refetch), 35 Node suites and the 19-section meeting browser check pass; the APK launched on the emulator with no errors. The web build is not deployed.
+
+## 2026-12-02 — Web notebook deployed
+
+- [infra] Published the web notebook at `https://dockit.pipedreams.work/app/` from `02d6508` (`STICKY_WEB_BASE=/app/ STICKY_SHARED_CUTOVER=1 VITE_SYNC_SERVER_URL=https://dear-diane-202610-api.web.app`, landing page copied from live). Hosting version `a38dea3c569e88b9` (release `1796168406037000`), was `ab7544c110b79fe0` from 26 November; roll back by releasing that version. It carries everything since then: one-step pipedreams sign-in, saved account first, nesting at every level with the tree drag, the Finished list, checklist copy, diagrams and the meeting follow-ups line and panel. Live `/app/` matches the build, its scripts and styles load, the landing and `/tasks/` routes answer 200, and the app starts in Chrome with no page errors. Not signed in.
+
+## 2026-12-02 — Android 3.0.7 (2054) and web/Mac: meeting follow-ups as one line
+
+- [change] Phone and web/Mac: meeting follow-ups are one line above Today’s tasks, shown only while suggestions wait (“4 follow-ups from 2 meetings”). It opens a sheet (phone) or side panel (web/Mac) with each meeting open: Add, Skip with Undo, Add all, a Transcript link per suggestion, and Skip all. A meeting leaves once every suggestion is added or skipped; the trash icons and “Clear all suggestions” are gone. [Plan 28](plans/28-notebook-polish-and-local-sign-in.md)
+- [fix] Phone: pressing and holding a grip before moving now drags; the grip’s tooltip no longer takes the long press.
+- [fix] Translations of “Older reviews” / “Loading older reviews…” read as product reviews and two Chinese entries were corrupted; they now say earlier meetings. Five unused phone strings removed.
+- [infra] ARM64 release APK, original certificate, 16 KB aligned, SHA-256 `7d5d56b3b0dd7aabeb3e3f6b3d70be42835e43f358b0ef912c4ec3a669716b47`; copied to the pipedreams folder as `Dockit.apk`. 216 phone tests, 35 Node suites, the new meeting browser check and the nested-steps and alignment checks pass. Hold-then-drag checked on the emulator at 360 dp; the meeting screens were checked in widget tests, rendered captures and a browser harness with a fake server, not with a signed-in account. Web/Mac not deployed.
+
+## 2026-12-02 — Android 3.0.6 (2053): sideways drags clear the back swipe
+
+- [fix] Phone: top-level task rows start 12 dp further in, so sliding a task sideways from its grip no longer triggers Android's back gesture and leaves the app. The day's progress ring and sync button move with the grips. [Plan 28](plans/28-notebook-polish-and-local-sign-in.md)
+- [infra] ARM64 release APK, original certificate, 16 KB aligned, SHA-256 `270e7d6bcd2ba9e6d09a3abe9867e482511c34dd31c412cd70450612ea3009f4`; copied to the pipedreams folder as `Dockit.apk`. 210 phone tests pass; on the emulator at 360 dp a pure sideways drag from a top-level grip made the task a step of the row above, with its label and Undo, and the app stayed open.
+
+## 2026-12-01 — Android 3.0.5 (2052): drag to a new place and level
+
+- [change] Phone and web/Mac: drag any task or step by its grip; up and down picks the place across the whole day, sideways picks the level, so a step can join another task, move out to the top, or nest under the row above. A label names the destination and an indented line marks it; one Undo restores it. Never into its own steps, never past 12 levels. [Plan 28](plans/28-notebook-polish-and-local-sign-in.md)
+- [change] Web/Mac show tier 2 and deeper steps (made on the phone) with the same indentation; they can be ticked, edited, copied, deleted with Undo and moved. Keyboard: Alt+Arrow Right/Left changes the level at any depth.
+- [change] Phone: an only step has a grip; the drawer opens from its button only.
+- [infra] ARM64 release APK, original certificate, 16 KB aligned, SHA-256 `38ac839c715f8473ba6829a217b743694e5ec977dbdee5579bdee82bf8442690`; copied to the pipedreams folder as `Dockit.apk`. 210 phone tests, 35 Node suites and the nested-steps browser check pass; checked on an emulator at 360 dp.
+
+## 2026-12-01 — Android 3.0.4 (2051) and indented step grips
+
+- [change] Step grips indent with their steps again: at every level the six-dot grip and checkbox move right together and keep the task row's gap (phone 20 px per level; web and Mac under the parent checkbox). Replaces the shared grip column from 3.0.2. [Plan 28](plans/28-notebook-polish-and-local-sign-in.md)
+- [test] Phone alignment test covers two and three levels; the web checkbox check runs in English and measures indent and gap. 201 phone tests pass.
+- [infra] ARM64 release APK, original certificate, 16 KB aligned, SHA-256 `f0c83b8503e311795231dec1006d8a42217851497bfbbb90ab7a185e10347adb`; copied to the pipedreams folder as `Dockit.apk`. Checked on an emulator at 360 dp.
+
+## 2026-12-01 — Android 3.0.3 (2050)
+
+- [fix] Phone: the expanded task's ⋯ More task actions button no longer drops onto its own line on phones narrower than about 392 dp or with large text; the six buttons share one line. [Plan 28](plans/28-notebook-polish-and-local-sign-in.md)
+- [infra] ARM64 release APK, original certificate, 16 KB aligned, SHA-256 `5d0a0c3d690dde50fbf5a97145805e90c3c4488fff299af2e1d7989ba3d0c988`; copied to the pipedreams folder as `Dockit.apk`. 200 phone tests pass; checked on an emulator at 360 dp.
+
+## 2026-12-01 — Nesting, Finished list, checklists, diagrams and calmer sync
+
+- [feature] Move tasks and steps between levels: drop onto a task or use Alt+Arrow keys on web and Mac; drag a row sideways or use the task menu on the phone.
+- [feature] Finished lists completed work beside Settings. Copy as checklist copies a task and its steps as Markdown.
+- [feature] Long notes show five lines with Show more. Web and Mac draw Mermaid diagrams; the phone shows their source.
+- [change] Fewer separating lines. Offline or slow sync shows one calm status and retries with backoff.
+- [infra] Android 3.0.2 (2049). [Plan 28](plans/28-notebook-polish-and-local-sign-in.md)
+
+## 2026-12-01 — Smoother notebook, aligned step grips, local-first sign-in
+
+- [fix] Phone saves no longer decode and validate the whole notebook on the UI thread, and a finished save no longer rebuilds the notebook. Sync detection runs once per change. Earlier-step lookups are computed only for open tasks. Paper grain, page turns and the Undo receipt repaint separately.
+- [fix] Web and Mac drag reordering measures once per frame; checkbox and sidebar transitions no longer animate layout.
+- [change] Step grips line up with task grips on phone and web; step checkboxes keep their indent.
+- [change] The phone and web open the saved account locally. While it is being read or the service is unreachable, the remembered account is shown instead of sign-in. Only Google rejecting the saved credential ends a phone session. [Plan 28](plans/28-notebook-polish-and-local-sign-in.md)
+
+## 2026-11-30 — Android 3.0.1 (2048) with one-step sign-in
+
+- [infra] ARM64 release APK of `main` after the pipedreams sign-in merge, built with `SYNC_SERVER_URL=https://dear-diane-202610-api.web.app` and `DIANE_SHARED_CUTOVER=true`. Original release certificate (`1940ced6…`), 16 KB aligned, SHA-256 `de945e3e284635698b99b02a86ae2fa304907bd621785e032275467c006424eb`, copied to the pipedreams folder as `Dockit.apk`. Web: 34 Node suites pass; phone: 184 Flutter tests pass. Not installed on a phone or emulator.
+
+## 2026-11-28 — One-step pipedreams sign-in
+
+- [change] Web, desktop and phone sign-in buttons say "Continue with Google". The pipedreams page now opens Google's chooser at once and returns without a second confirmation.
+- [change] Web sign-in uses a small window. Closing it cancels the wait, after one last check for an approval.
+
+## 2026-11-28 — Flutter Android CI passes analysis again
+
+Resolved the two informational lints (`sort_child_properties_last` in `interface_locale.dart`, an unbraced `if` in `footer_surface_test.dart`) that made `flutter analyze` exit non-zero on every recent `main` run. Analysis is clean and 184 phone tests pass.
+
+## 2026-11-28 — Phone release review, data safety and tactile notebook
+
+Fixed four phone data risks: a failed load could be overwritten, over-long or deeply nested content and multi-line Focus labels could stop sync, and restore could delete newer cloud days. Editing now asks before discarding, completion and reopening have Undo, and steps reorder with a grip. The notebook gains a date-stamp header, ink strike, fresh-ink highlight, Undo receipt, sync status, paper grain and readable dates. 184 phone tests and 34 Node suites pass. [Review, roadmap and evidence](plans/27-phone-release-polish.md)
+
+## 2026-11-27 — Branch consolidation and selected-day planning
+
+Integrated the Dockit transfer review, restored the embedded editor’s canonical document adapter and tests, and ported selected-day planning to the current web and Mac notebook. Apply requires time for every unfinished selected-day task before adding earlier work to the same resource. [Planning and verification](plans/4-50-today-first-planning.md)
+
+## 2026-11-26 — Personal notebook first
+
+Account now puts personal Sync and recovery before optional Shiprite assignments. Empty shared-context selectors are hidden, a sole local task is implicit, and shared destinations remain explicitly chosen. Preserved task-specific entry and invalid-context recovery. [Review and checks](plans/26-1-personal-notebook.md)
+
 ## 2026-11-26 — Complete contextual catalog and source-bound upgrade checks
 
 Reviewed all 1,388 active messages across nine locales, consolidated complete templates and localized closed status/progress/conflict vocabularies at display boundaries. Added an independent Dart AST inventory with freshness and candidate-review guards. All 35 Node suites, 77 plugin tests, 175 phone tests (one optional skip), 290 browser state visits and 20 responsive layout cases pass. Packed the reviewed producer with exact source/archive fingerprints; native installation remains separate. See [plan 24](plans/24-interface-languages.md#contextual-follow-up--2026-11-26).

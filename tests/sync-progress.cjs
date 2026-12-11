@@ -54,6 +54,7 @@ const load = require('./helpers/load-typescript.cjs')
       '../cloudAccount': { connectAccount: async () => auth, requestJson }, '../cloudSync': sync,
       '../syncConflicts': load('src/syncConflicts.ts'),
       '../syncProgress': { ...load('src/syncProgress.ts'), yieldSyncUi: async () => {} },
+      '../meetingFollowups': { forgetMeetingFollowups() {} },
     }
     const result = {}
     const code = ts.transpileModule(fs.readFileSync('src/hooks/useCloudSync.ts','utf8').replace('import.meta.env.VITE_SYNC_SERVER_URL', "''"), {compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText
