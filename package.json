@@ -9,6 +9,7 @@
     "build": "node scripts/tauri-build.js",
     "build:frontend": "vite build",
     "test": "node scripts/run-tests.cjs",
+    "test:browser": "node scripts/run-browser-checks.cjs",
     "task-api": "cargo run --quiet --manifest-path src-tauri/Cargo.toml --bin sticky-todo-api --",
     "release": "npm version patch && git push --follow-tags",
     "preview": "vite preview",
@@ -37,6 +38,7 @@
     "@types/react-dom": "^18.3.1",
     "@types/three": "^0.184.1",
     "@vitejs/plugin-react": "^4.3.4",
+    "playwright": "1.58.2",
     "typescript": "^5.7.3",
     "vite": "^6.1.0"
   }

@@ -238,15 +238,17 @@ In development builds, a `Dev` button appears in the bottom action bar so you ca
 
 Run `npm test` for the Node regressions and `npx tsc --noEmit` for TypeScript checking. Browser checks use synthetic task/settings data and mocked native services, without accessing an installed app, user archives, credentials, or live AI.
 
-With Playwright available, run `npm run build:frontend`, then start a production preview with `npm run preview -- --host 127.0.0.1 --port 4173`. In another terminal:
+The browser checks in `tests/check-*.cjs` need the Vite dev server, because several load harness pages from `tests/`. Install Chromium once with `npx playwright install chromium`, start `npx vite --host 127.0.0.1 --port 5173 --strictPort`, then in another terminal:
 
 ```bash
-TODO_TEST_URL=http://127.0.0.1:4173 node tests/check-refined-shell.cjs
-TODO_TEST_URL=http://127.0.0.1:4173 node tests/check-task-interactions.cjs
-TODO_TEST_URL=http://127.0.0.1:4173 node tests/check-focus-refinements.cjs
+npm run test:browser
 ```
 
-The shared `tests/helpers/browser-fixture.cjs` also accepts `PLAYWRIGHT_MODULE` (module name or path), `CHROME_EXECUTABLE`, `CHROMIUM_ARGS` (a JSON array of strings), and optional `CHROME_LIBRARY_PATH` / `CHROME_FONTCONFIG_PATH` for an existing Chromium runtime. `TODO_TEST_URL` can point to Vite instead; it defaults to `http://127.0.0.1:5173`. Set `TODO_TEST_OUTPUT` to a directory to save optional screenshots and reports. The Focus suite needs WebGL2 support and deliberately exercises graphics failures.
+```bash
+node scripts/run-browser-checks.cjs check-task-interactions check-rollover-ui
+```
+
+The **Browser checks** GitHub workflow runs the same suite on every pull request. The shared `tests/helpers/browser-fixture.cjs` also accepts `PLAYWRIGHT_MODULE` (module name or path), `CHROME_EXECUTABLE`, `CHROMIUM_ARGS` (a JSON array of strings; on a non-English system pass `'["--lang=en-US"]'`), and optional `CHROME_LIBRARY_PATH` / `CHROME_FONTCONFIG_PATH` for an existing Chromium runtime. `TODO_TEST_URL` defaults to `http://127.0.0.1:5173`. Set `TODO_TEST_OUTPUT` to a directory to save optional screenshots and reports. The Focus check turns on software WebGL and deliberately exercises graphics failures; it takes a few minutes.
 
 ## Agent Task API
 

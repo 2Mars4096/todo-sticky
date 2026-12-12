@@ -16,7 +16,7 @@ async function drag(page, source, target, cancel = false) {
   const browser = await launch()
   try {
     for (const size of [{width:340,height:440},{width:460,height:640},{width:1000,height:760}]) {
-      const context = await browser.newContext({ viewport:size, reducedMotion:'reduce' })
+      const context = await browser.newContext({ locale:'en-US', viewport:size, reducedMotion:'reduce' })
       await context.addInitScript(seedBridge)
       const page = await context.newPage()
       const errors = []; page.on('pageerror', e => errors.push(String(e)))
@@ -90,7 +90,7 @@ async function drag(page, source, target, cancel = false) {
       assert.deepEqual(errors,[])
       await context.close()
     }
-    const context=await browser.newContext({viewport:{width:460,height:640}})
+    const context=await browser.newContext({locale:'en-US',viewport:{width:460,height:640}})
     await context.addInitScript(seedBridge)
     const page=await context.newPage(); await page.goto(testUrl)
     await page.getByRole('button',{name:/Earlier tasks/}).click()

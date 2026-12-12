@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { launch, testUrl, screenshot } = require('./helpers/browser-fixture.cjs');
+const { launch, openHarness, screenshot } = require('./helpers/browser-fixture.cjs');
 
 (async () => {
   for (const width of [350, 460]) {
@@ -10,7 +10,7 @@ const { launch, testUrl, screenshot } = require('./helpers/browser-fixture.cjs')
       page.setDefaultTimeout(10000);
       const errors = [];
       page.on('pageerror', error => errors.push(String(error)));
-      await page.goto(`${testUrl}/tests/finish-ui.html`);
+      await openHarness(page, 'finish-ui');
       await page.getByRole('button', { name: 'Today task', exact: true }).waitFor();
       const handle = name => page.getByRole('button', { name: `Reorder ${name}`, exact: true });
       const snapshot = () => page.evaluate(() => JSON.parse(JSON.stringify(fixture.sections)));
@@ -51,7 +51,8 @@ const { launch, testUrl, screenshot } = require('./helpers/browser-fixture.cjs')
 
       const input = page.getByRole('textbox', { name: 'New top-level task', exact: true });
       await input.fill('Second task');
-      await input.press('Enter');
+      // Task and step entries are paragraphs: Enter adds a line, Ctrl/Cmd+Enter adds the task.
+      await input.press('Control+Enter');
       await page.waitForFunction(() => fixture.sections[fixture.today].length === 2);
       await dragBefore(handle('Second task'), handle('Today task'));
       await page.waitForFunction(() => fixture.sections[fixture.today][0].text === 'Second task');
@@ -71,7 +72,7 @@ const { launch, testUrl, screenshot } = require('./helpers/browser-fixture.cjs')
       await showSteps('Today task');
       const step = page.getByRole('textbox', { name: 'New step for Today task', exact: true });
       await step.fill('Another today step');
-      await step.press('Enter');
+      await step.press('Control+Enter');
       await page.waitForFunction(() => fixture.sections[fixture.today][0].subtasks.length === 2);
       await dragBefore(handle('Another today step within Today task'), handle('Today step within Today task'));
       await page.waitForFunction(() => fixture.sections[fixture.today][0].subtasks[0].text === 'Another today step');

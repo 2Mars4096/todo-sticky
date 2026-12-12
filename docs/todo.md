@@ -1,5 +1,8 @@
 # Todo
 
+- [x] Repair the 24 browser checks and run them in CI, and stop stray errors after start from replacing the notebook. [Plan 30](plans/30-browser-checks.md)
+- [ ] Stop the boot error screen from replacing a running notebook on a benign ResizeObserver notice, then confirm `npm run test:browser` passes 24/24. [Bug](bugs.md#2026-12-12--browser-checks)
+
 - [x] Release review: fix the four P0 cross-device bugs, add completion Undo on web and Mac, light the Focus scene, and bring the phone's ink-and-paper notebook to web and Mac. [Plan 29](plans/29-release-review-december.md)
 - [ ] Public-release gates: real-account and two-device sync, Mac Developer ID and notarization, iPhone signing and app links, Android app bundle and app links, in-app deletion and a Dockit privacy policy. [P0](plans/29-release-review-december.md#p0-before-public-release)
 - [ ] Reminders, synced routine schedules and assignment links, large-history performance. [P1](plans/29-release-review-december.md#p1-early-access)

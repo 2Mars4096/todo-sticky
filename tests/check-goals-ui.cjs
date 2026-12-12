@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { launch, testUrl, screenshot } = require('./helpers/browser-fixture.cjs');
+const { launch, openHarness, screenshot } = require('./helpers/browser-fixture.cjs');
 
 (async () => {
   const browser = await launch();
@@ -10,7 +10,7 @@ const { launch, testUrl, screenshot } = require('./helpers/browser-fixture.cjs')
     page.setDefaultTimeout(10000);
     const errors = [];
     page.on('pageerror', error => errors.push(String(error)));
-    await page.goto(`${testUrl}/tests/goals-ui.html`);
+    await openHarness(page, 'goals-ui');
     const goal = page.getByRole('textbox', { name: 'Add a goal', exact: true });
     await goal.waitFor();
     await screenshot(page, 'goals-empty');

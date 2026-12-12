@@ -1,10 +1,12 @@
 const assert = require('node:assert/strict')
 const { seedBridge, launch, testUrl } = require('./helpers/browser-fixture.cjs')
+// The app entry module: hashed in a production build, /src/main.tsx on the Vite dev server.
+const entry = url => /\/assets\/index-[^/]*\.js$/.test(url.pathname) || url.pathname === '/src/main.tsx'
 
 ;(async () => {
   const browser = await launch()
   try {
-    const page = await browser.newPage({ viewport: { width: 460, height: 640 } })
+    const page = await browser.newPage({ locale: 'en-US', viewport: { width: 460, height: 640 } })
     await page.addInitScript(seedBridge)
     await page.addInitScript(() => {
       window.__launchSignals = []
@@ -20,7 +22,7 @@ const { seedBridge, launch, testUrl } = require('./helpers/browser-fixture.cjs')
         return invoke(command, args)
       }
     })
-    await page.route('**/assets/index-*.js', async route => {
+    await page.route(entry, async route => {
       await new Promise(resolve => setTimeout(resolve, 350))
       await route.continue()
     })
@@ -38,11 +40,26 @@ const { seedBridge, launch, testUrl } = require('./helpers/browser-fixture.cjs')
 
     const broken = await browser.newPage()
     await broken.addInitScript(seedBridge)
-    await broken.route('**/assets/index-*.js', route => route.abort())
+    await broken.route(entry, route => route.abort())
     await broken.goto(testUrl)
     assert.equal(await broken.locator('#boot-surface').count(), 1)
     assert.equal(await broken.evaluate(() => window.__review.calls.some(call => call.cmd === 'frontend_ready')), false)
     await broken.close()
-    console.log('PASS: delayed startup reveals committed compact shell once; stalled optional services do not block readiness; missing module leaves native fallback in control')
+    // After the notebook has drawn, a stray error or rejection is recorded but never replaces it.
+    const running = await browser.newPage({ locale: 'en-US', viewport: { width: 460, height: 640 } })
+    await running.addInitScript(seedBridge)
+    await running.goto(testUrl)
+    await running.waitForSelector('.app-shell')
+    await running.waitForFunction(() => JSON.parse(localStorage.getItem('todo-sticky-boot-diagnostic-v1') || '{}').stage === 'render-complete')
+    await running.evaluate(() => {
+      setTimeout(() => { throw new Error('ResizeObserver loop completed with undelivered notifications.') })
+      setTimeout(() => { throw new Error('Late failure after start') })
+      Promise.reject(new Error('Late rejection after start'))
+    })
+    await running.waitForTimeout(300)
+    assert.equal(await running.locator('.app-shell').count(), 1, 'a stray error after start leaves the notebook in place')
+    assert.match(await running.evaluate(() => localStorage.getItem('todo-sticky-boot-diagnostic-v1')), /runtime-(error|rejection)/)
+    await running.close()
+    console.log('PASS: delayed startup reveals committed compact shell once; stalled optional services do not block readiness; missing module leaves native fallback in control; errors after start never replace the notebook')
   } finally { await browser.close() }
 })().catch(error => { console.error(error); process.exit(1) })
