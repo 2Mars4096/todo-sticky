@@ -15,12 +15,14 @@
 /* Desk-calendar leaf, the same stamp as the phone header. */
 .date-leaf {
   flex: none; display: inline-flex; flex-direction: column; justify-content: center; box-sizing: border-box;
-  width: 32px; height: 32px; border: 1px solid #c4a44a; border-radius: 7px; background: #f4dd8b; color: #3d3520;
+  min-width: 32px; min-height: 32px; padding: 1px 3px; border: 1px solid #c4a44a; border-radius: 7px; background: #f4dd8b; color: #3d3520;
   box-shadow: 0 1px 0 rgba(122, 92, 24, .22); font-variant-numeric: tabular-nums; text-align: center;
 }
 .date-leaf-month { color: #6f5412; font-size: 8.5px; font-weight: 700; line-height: 10px; white-space: nowrap; }
 .date-leaf-day { font-size: 14.5px; font-weight: 750; line-height: 16px; }
-.date-title-content { display: flex; align-items: center; justify-content: center; gap: 9px; min-width: 0; }
+/* With large text the weekday moves below the stamp instead of overflowing beside it. */
+.date-title-content { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 9px; min-width: 0; }
+.date-title-content .date-title-label { overflow-wrap: anywhere; }
 
 /* Ink strike. The background of an inline title is sliced across its lines, so one stroke crosses them in order. */
 .task-entry .task-text.done:not(.clamped) {

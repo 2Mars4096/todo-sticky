@@ -1,7 +1,7 @@
 # Bugs And Failed Approaches
 
 ## 2026-12-12 — Browser checks
-- Open: the boot script in `web/index.html` calls `showFailure` on every window `error`, even after `render-complete`. Chrome reports "ResizeObserver loop completed with undelivered notifications." as such an error, and `ParagraphInput` resizes inside a ResizeObserver, so resizing the window with text in the capture field, opening Goals at 1000px, or enlarging text replaces the running notebook with "Dockit could not start" (task files are unchanged; Reload recovers). `check-refined-shell` and `check-materials-and-promotion` fail on it; the assertions were kept.
+- Fixed: the boot script in `web/index.html` called `showFailure` on every window `error` and unhandled rejection, even after `render-complete`, so a benign "ResizeObserver loop" notice replaced the running notebook. It now ignores that notice and only records errors after start; the failure screen is for a start that did not finish. `check-startup` covers it.
 - Playwright's `waitForFunction` does not await a promise-returning predicate: the promise itself is truthy, so the wait passed at once. Poll async page reads with `page.evaluate` instead.
 - Vite serves only `web/`; `tests/*.html` pages need `openHarness` (route plus `/@fs`), not `page.goto`.
 - An `openrouter` fixture provider sends AI calls to the signed-in shared agent, never to the bridge; fixtures use `openai`.
@@ -9,6 +9,8 @@
 - Routine runs of `check-meeting-followups` used to overwrite the tracked images in `docs/reviews/28-notebook-polish`; screenshots now need `MEETING_SCREENSHOTS` or `TODO_TEST_OUTPUT`.
 
 ## 2026-12-12 — Release review findings
+- Playwright 1.58 does not support Chromium on `ubuntu-latest` (Ubuntu 26.04). Pin browser jobs to `ubuntu-24.04`.
+- `--lang=en-US` does not reach headless Chrome on macOS. `tests/helpers/browser-fixture.cjs` now defaults every page to `locale: 'en-US'`.
 - The Focus sun was a `PointLight(…, 2.6, 420, 2)`. Since three.js uses physical falloff, intensity 2.6 at a distance of 40 to 200 units is close to zero, so planets were lit by ambient light alone. Use decay 0 for this stylised scene.
 - The first translation guard fingerprinted whole files, so any edit marked every review in that file stale (727 after one merge) and failed `npm test` and builds. Reviews now follow the code around each message; whole-file checks are `npm run check:translations:release`.
 - A routine tombstone cannot be a new field: the production sync service rejects unknown keys. A stopped routine task in the day record is understood by every installed client.

@@ -28,7 +28,11 @@
           var message = String(value || '')
           return message.replace(/([A-Za-z]:)?[\\/][^\s:]+/g, '[path]').slice(0, 500)
         }
+        // Once the notebook has drawn, a stray error must never replace it: the
+        // failure screen is only for a start that did not finish.
+        var started = false
         var record = function (stage, value) {
+          if (stage === 'render-complete') started = true
           try {
             window.localStorage.setItem(storageKey, JSON.stringify({
               stage: stage,
@@ -45,14 +49,17 @@
 
         window.__stickyTodoBoot = { record: record, showFailure: showFailure }
         record('document-ready', '')
+        // Browsers report a ResizeObserver that skipped a frame as an error; it is harmless.
+        var benign = function (message) { return /ResizeObserver loop/.test(String(message || '')) }
         window.addEventListener('error', function (event) {
-          record('window-error', event.message)
-          showFailure(event.message)
+          if (benign(event.message)) return
+          record(started ? 'runtime-error' : 'window-error', event.message)
+          if (!started) showFailure(event.message)
         })
         window.addEventListener('unhandledrejection', function (event) {
           var reason = event.reason && event.reason.message ? event.reason.message : event.reason
-          record('unhandled-rejection', reason)
-          showFailure(reason)
+          record(started ? 'runtime-rejection' : 'unhandled-rejection', reason)
+          if (!started) showFailure(reason)
         })
       })()
     </script>

@@ -44,7 +44,7 @@ const block = (action, time = '09:00', endTime = '09:30', taskId = 'figures') =>
 
 ;(async () => {
   const browser = await launch()
-  const page = await browser.newPage({ viewport: { width: 340, height: 440 }, timezoneId: 'Asia/Hong_Kong' })
+  const page = await browser.newPage({ locale: 'en-US', viewport: { width: 340, height: 440 }, timezoneId: 'Asia/Hong_Kong' })
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   await page.addInitScript(seedBridge, { firstRun: true })

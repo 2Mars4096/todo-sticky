@@ -1,6 +1,6 @@
 # Todo
 
-- [ ] Repair the 24 browser checks and run them in CI; 22 pass, two wait on the ResizeObserver fix. [Plan 30](plans/30-browser-checks.md)
+- [x] Repair the 24 browser checks and run them in CI, and stop stray errors after start from replacing the notebook. [Plan 30](plans/30-browser-checks.md)
 - [ ] Stop the boot error screen from replacing a running notebook on a benign ResizeObserver notice, then confirm `npm run test:browser` passes 24/24. [Bug](bugs.md#2026-12-12--browser-checks)
 
 - [x] Release review: fix the four P0 cross-device bugs, add completion Undo on web and Mac, light the Focus scene, and bring the phone's ink-and-paper notebook to web and Mac. [Plan 29](plans/29-release-review-december.md)

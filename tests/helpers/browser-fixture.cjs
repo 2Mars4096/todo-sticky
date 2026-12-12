@@ -13,7 +13,14 @@ async function launch({ webgl = false } = {}) {
   const env = { ...process.env };
   if (process.env.CHROME_LIBRARY_PATH) env.LD_LIBRARY_PATH = [process.env.CHROME_LIBRARY_PATH, process.env.LD_LIBRARY_PATH].filter(Boolean).join(':');
   if (process.env.CHROME_FONTCONFIG_PATH) env.FONTCONFIG_PATH = process.env.CHROME_FONTCONFIG_PATH;
-  return chromium.launch({ headless: true, args, env, ...(process.env.CHROME_EXECUTABLE ? { executablePath: process.env.CHROME_EXECUTABLE } : {}) });
+  const browser = await chromium.launch({ headless: true, args, env, ...(process.env.CHROME_EXECUTABLE ? { executablePath: process.env.CHROME_EXECUTABLE } : {}) });
+  // Checks read English labels. Default every page to English, because --lang does not
+  // reach headless Chrome on macOS and the machine's own language would otherwise apply.
+  for (const name of ['newContext', 'newPage']) {
+    const original = browser[name].bind(browser);
+    browser[name] = (options = {}) => original({ locale: 'en-US', ...options });
+  }
+  return browser;
 }
 async function screenshot(page, name) {
   if (!process.env.TODO_TEST_OUTPUT) return;

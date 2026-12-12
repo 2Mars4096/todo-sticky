@@ -45,6 +45,21 @@ const entry = url => /\/assets\/index-[^/]*\.js$/.test(url.pathname) || url.path
     assert.equal(await broken.locator('#boot-surface').count(), 1)
     assert.equal(await broken.evaluate(() => window.__review.calls.some(call => call.cmd === 'frontend_ready')), false)
     await broken.close()
-    console.log('PASS: delayed startup reveals committed compact shell once; stalled optional services do not block readiness; missing module leaves native fallback in control')
+    // After the notebook has drawn, a stray error or rejection is recorded but never replaces it.
+    const running = await browser.newPage({ locale: 'en-US', viewport: { width: 460, height: 640 } })
+    await running.addInitScript(seedBridge)
+    await running.goto(testUrl)
+    await running.waitForSelector('.app-shell')
+    await running.waitForFunction(() => JSON.parse(localStorage.getItem('todo-sticky-boot-diagnostic-v1') || '{}').stage === 'render-complete')
+    await running.evaluate(() => {
+      setTimeout(() => { throw new Error('ResizeObserver loop completed with undelivered notifications.') })
+      setTimeout(() => { throw new Error('Late failure after start') })
+      Promise.reject(new Error('Late rejection after start'))
+    })
+    await running.waitForTimeout(300)
+    assert.equal(await running.locator('.app-shell').count(), 1, 'a stray error after start leaves the notebook in place')
+    assert.match(await running.evaluate(() => localStorage.getItem('todo-sticky-boot-diagnostic-v1')), /runtime-(error|rejection)/)
+    await running.close()
+    console.log('PASS: delayed startup reveals committed compact shell once; stalled optional services do not block readiness; missing module leaves native fallback in control; errors after start never replace the notebook')
   } finally { await browser.close() }
 })().catch(error => { console.error(error); process.exit(1) })

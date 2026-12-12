@@ -11,7 +11,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   browser-checks:
-    runs-on: ubuntu-latest
+    # Playwright does not support Chromium on ubuntu-latest (26.04) yet.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
       TODO_TEST_URL: http://127.0.0.1:5173
