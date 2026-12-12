@@ -329,7 +329,7 @@ See [folder guide](folder-guide.md) for hidden directories, script purposes and 
 ## Quality Checks
 
 - [ ] Frontend verification: `npx tsc --noEmit`, `npm test`, `npm run build:frontend`.
-- [ ] Browser interaction checks: `check-refined-shell.cjs`, `check-task-interactions.cjs`, `check-focus-refinements.cjs`, `check-goals-ui.cjs` and `check-task-reorder.cjs` under `tests/`. The shared fixture supports `TODO_TEST_URL`, `PLAYWRIGHT_MODULE`, `CHROME_EXECUTABLE`, optional browser arguments/library/font paths, and optional `TODO_TEST_OUTPUT`; all task data is synthetic.
+- [ ] Browser interaction checks: every `tests/check-*.cjs`, run by `npm run test:browser` against the Vite dev server and by the `Browser checks` workflow. The shared fixture (`tests/helpers/browser-fixture.cjs`) mocks the Tauri bridge with synthetic data, serves `tests/*.html` harness pages through `openHarness`, and supports `TODO_TEST_URL`, `PLAYWRIGHT_MODULE`, `CHROME_EXECUTABLE`, optional browser arguments/library/font paths, optional `TODO_TEST_OUTPUT`, and `launch({ webgl: true })` for the 3D Focus map.
 - [ ] Default local app run command: `npm run dev`
 - [ ] Native verification when touching Rust: `cargo check --manifest-path src-tauri/Cargo.toml` and `cargo test --manifest-path src-tauri/Cargo.toml` where platform libraries/toolchain are installed.
 - [ ] Release workflow runs TypeScript and the same `npm test` suite before packaging. Browser fixtures do not establish native drag, physical IME, GPU or installed-app acceptance.

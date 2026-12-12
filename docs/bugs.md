@@ -1,5 +1,13 @@
 # Bugs And Failed Approaches
 
+## 2026-12-12 — Browser checks
+- Open: the boot script in `web/index.html` calls `showFailure` on every window `error`, even after `render-complete`. Chrome reports "ResizeObserver loop completed with undelivered notifications." as such an error, and `ParagraphInput` resizes inside a ResizeObserver, so resizing the window with text in the capture field, opening Goals at 1000px, or enlarging text replaces the running notebook with "Dockit could not start" (task files are unchanged; Reload recovers). `check-refined-shell` and `check-materials-and-promotion` fail on it; the assertions were kept.
+- Playwright's `waitForFunction` does not await a promise-returning predicate: the promise itself is truthy, so the wait passed at once. Poll async page reads with `page.evaluate` instead.
+- Vite serves only `web/`; `tests/*.html` pages need `openHarness` (route plus `/@fs`), not `page.goto`.
+- An `openrouter` fixture provider sends AI calls to the signed-in shared agent, never to the bridge; fixtures use `openai`.
+- Headless Chromium has no WebGL unless launched with `--enable-unsafe-swiftshader`. With it, Focus frames slow the page enough that Playwright's stability checks time out in other checks, so only `check-focus-refinements` asks for it.
+- Routine runs of `check-meeting-followups` used to overwrite the tracked images in `docs/reviews/28-notebook-polish`; screenshots now need `MEETING_SCREENSHOTS` or `TODO_TEST_OUTPUT`.
+
 ## 2026-12-12 — Release review findings
 - The Focus sun was a `PointLight(…, 2.6, 420, 2)`. Since three.js uses physical falloff, intensity 2.6 at a distance of 40 to 200 units is close to zero, so planets were lit by ambient light alone. Use decay 0 for this stylised scene.
 - The first translation guard fingerprinted whole files, so any edit marked every review in that file stale (727 after one merge) and failed `npm test` and builds. Reviews now follow the code around each message; whole-file checks are `npm run check:translations:release`.
@@ -11,7 +19,7 @@
 - The drawer's edge swipe (20 dp) took sideways drags from top-level task grips, so neither the grip drag nor the row swipe started. The edge swipe is off; the menu button opens the drawer.
 - Android's system back gesture (25–30 dp on the emulator) took a pure sideways start from a top-level grip and left the app. Fixed in 3.0.6: top-level grips start 12 dp in (`backSwipeClearance`), so the grip dots sit at about 25–35 dp; the progress ring moved with them.
 - Flutter `DragTarget.onMove` must read the finger from `details.offset` (rows use `pointerDragAnchorStrategy`); a drag object kept on the grip's closure went stale when the tile rebuilt mid-drag and dropped one row too high.
-- Browser checks: `check-task-reorder.cjs` loads `/tests/finish-ui.html`, but Vite's root is `web/`, so it gets the app; `check-task-interactions`, `check-workflow-improvements` and `check-materials-and-promotion` fail at the same points on a clean HEAD; `check-step-capture.cjs` failed once in six runs after an IndexedDB reload. None are in `npm test`. Run browser checks with `locale: 'en-US'`; under the Chinese system locale they time out on English labels.
+- Browser checks: `check-task-reorder.cjs` loads `/tests/finish-ui.html`, but Vite's root is `web/`, so it gets the app; `check-task-interactions`, `check-workflow-improvements` and `check-materials-and-promotion` fail at the same points on a clean HEAD; `check-step-capture.cjs` failed once in six runs after an IndexedDB reload. None are in `npm test`. (Resolved 2026-12-12 in [plan 30](plans/30-browser-checks.md), except the ResizeObserver regression.) Run browser checks with `locale: 'en-US'`; under the Chinese system locale they time out on English labels.
 - Pressing and holding a grip showed its tooltip and the long press won the gesture arena, so the drag never started. Fixed in 3.0.7 with `TooltipTriggerMode.manual` on both grips (mouse hover still shows it).
 
 ## 2026-12-01 — Phone lag came from whole-notebook work per tap

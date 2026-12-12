@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-12 — Browser checks repaired and in CI
+
+- [infra] The 24 Playwright checks in `tests/check-*.cjs` match the current interface: translated status names, collapsed Earlier tasks, paragraph fields, row actions after selection, the six-section Settings grid and the Progress summary. Harness pages load through `openHarness`, and the fixture uses a native AI provider and plans every open task by default. [Plan 30](plans/30-browser-checks.md)
+- [infra] `npm run test:browser` runs them all; the new **Browser checks** workflow type-checks, builds and runs them on Ubuntu with Node 22 for every pull request and push to main.
+- [fix] `check-step-capture` now waits for the browser notebook's save before reloading; it previously reloaded early and failed now and then.
+- [known] 22 of 24 pass locally. `check-refined-shell` and `check-materials-and-promotion` fail on a real regression: a benign ResizeObserver notice reaches the boot error handler, which replaces the running app with "Dockit could not start". See `docs/bugs.md`.
+
 ## 2026-12-12 — Release review: cross-device fixes and ink on paper
 
 - [fix] A daily routine finished on one device no longer raises a conflict on another, and deleting today's routine task skips it on every device. Routine ids always fit the sync limit.

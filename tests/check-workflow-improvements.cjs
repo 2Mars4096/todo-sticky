@@ -3,7 +3,7 @@ const { seedBridge, launch, testUrl, screenshot } = require('./helpers/browser-f
 ;(async () => {
  const browser = await launch()
  try {
-  const context = await browser.newContext({ viewport: { width: 460, height: 640 }, timezoneId: 'Asia/Hong_Kong' })
+  const context = await browser.newContext({ locale: 'en-US', viewport: { width: 460, height: 640 }, timezoneId: 'Asia/Hong_Kong' })
   await context.addInitScript(seedBridge)
   const page = await context.newPage(); page.setDefaultTimeout(10000)
   const errors = []; page.on('pageerror', error => errors.push(String(error)))
@@ -21,8 +21,9 @@ const { seedBridge, launch, testUrl, screenshot } = require('./helpers/browser-f
   await page.getByRole('button', { name: /Choose the comparison/ }).click()
   await page.waitForFunction(() => document.activeElement?.textContent === 'Choose the comparison')
   await page.getByRole('button', { name: 'Progress', exact: true }).click()
-  await page.getByText('1 completed', { exact: true }).waitFor()
-  assert.equal(await page.getByText('2/6 steps completed', { exact: true }).count(), 1)
+  const progress = page.getByRole('region', { name: 'Progress summary', exact: true })
+  await progress.getByText('Completed: 1 · Unfinished: 4 · Stopped: 0', { exact: true }).waitFor()
+  assert.equal(await progress.getByText('2/6 steps completed', { exact: true }).count(), 1)
   await screenshot(page, 'workflow-progress')
   await page.getByRole('button', { name: '‹ Tasks', exact: true }).click()
   await page.getByRole('button', { name: 'Plan', exact: true }).click()
@@ -78,7 +79,7 @@ const { seedBridge, launch, testUrl, screenshot } = require('./helpers/browser-f
   await screenshot(page, 'workflow-progress-enlarged')
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
   await page.getByRole('button', { name: '‹ Tasks', exact: true }).click()
-  const failed = await browser.newContext({ viewport: { width: 340, height: 440 } })
+  const failed = await browser.newContext({ locale: 'en-US', viewport: { width: 340, height: 440 } })
   await failed.addInitScript(seedBridge)
   await failed.addInitScript(() => {
     const invoke = window.__TAURI_INTERNALS__.invoke
@@ -93,7 +94,8 @@ const { seedBridge, launch, testUrl, screenshot } = require('./helpers/browser-f
   await failurePage.getByRole('alert').filter({ hasText: 'Fixture unavailable archive' }).waitFor()
   await failurePage.getByRole('button', { name: '‹ Tasks', exact: true }).click()
   await failurePage.getByLabel('New task', { exact: true }).fill('Capture still works')
-  await failurePage.getByLabel('New task', { exact: true }).press('Enter')
+  // Capture is a paragraph field: Ctrl/Cmd+Enter adds the task.
+  await failurePage.getByLabel('New task', { exact: true }).press('Control+Enter')
   await failurePage.getByRole('button', { name: 'Capture still works', exact: true }).waitFor()
   await failurePage.evaluate(() => { __review.failSave = true })
   await failurePage.getByRole('button', { name: 'Goals', exact: true }).click()

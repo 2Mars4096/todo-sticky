@@ -38,7 +38,7 @@ async function openPlan(page) {
   await page.getByRole('dialog', { name: 'Plan day' }).waitFor()
 }
 async function fixturePlan(page, blocks) {
-  await page.evaluate(schedule => { window.__review.scheduleResult = { plan: 'A bounded proposed plan.', schedule } }, blocks)
+  await page.evaluate(schedule => { window.__review.scheduleResult = { plan: 'A bounded proposed plan.', schedule, coverRest: true } }, blocks)
 }
 const block = (action, time = '09:00', endTime = '09:30', taskId = 'figures') => ({ taskId, parentTask: 'Draft figures for the methods section', action, time, endTime, assignedTo: 'human' })
 
@@ -137,8 +137,11 @@ const block = (action, time = '09:00', endTime = '09:30', taskId = 'figures') =>
     await fixturePlan(page, [block('Second block', '10:00', '10:30'), block('First block', '09:00', '09:30')])
     await page.getByRole('button', { name: 'Generate proposal', exact: true }).click()
     await page.getByRole('button', { name: 'Apply plan', exact: true }).waitFor()
-    await page.waitForFunction(() => document.querySelectorAll('.day-plan-timeline li').length === 2)
-    assert.deepEqual(await page.locator('.day-plan-time').allTextContents(), ['09:00–09:30', '10:00–10:30'])
+    await page.waitForFunction(() => document.querySelectorAll('.day-plan-timeline li').length >= 2)
+    // Scripted blocks arrive out of order and are shown chronologically, ahead of the fixture's cover blocks.
+    const times = await page.locator('.day-plan-time').allTextContents()
+    assert.deepEqual(times.slice(0, 2), ['09:00–09:30', '10:00–10:30'])
+    assert.deepEqual(times, [...times].sort())
     assert.equal(await page.evaluate(() => JSON.stringify(window.__review.sections)), beforePlan)
     await page.getByRole('button', { name: 'Discard', exact: true }).click()
     assert.equal(await page.evaluate(() => JSON.stringify(window.__review.sections)), beforePlan)

@@ -1,0 +1,48 @@
+name: Browser checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: browser-checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TODO_TEST_URL: http://127.0.0.1:5173
+      CHROMIUM_ARGS: '["--lang=en-US"]'
+      TODO_TEST_OUTPUT: output/browser-checks
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - name: Type-check and build the web app
+        run: |
+          npx tsc --noEmit
+          npm run build:frontend
+      - name: Start the Vite dev server
+        shell: bash
+        run: |
+          nohup npx vite --host 127.0.0.1 --port 5173 --strictPort > vite.log 2>&1 &
+          for _ in $(seq 1 60); do curl -sf "$TODO_TEST_URL" > /dev/null && exit 0; sleep 1; done
+          cat vite.log; exit 1
+      # Each check is a self-contained Playwright script with synthetic data (tests/check-*.cjs).
+      - run: npm run test:browser
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-checks
+          retention-days: 3
+          if-no-files-found: ignore
+          path: |
+            output/browser-checks
+            vite.log

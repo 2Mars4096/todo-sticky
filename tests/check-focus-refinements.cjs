@@ -37,7 +37,7 @@ function instrumentGraphics({ failure } = {}) {
 }
 
 async function withFocusCase(name, options, check) {
-  const browser = await launch()
+  const browser = await launch({ webgl: true })
   try {
     const { failure, ...contextOptions } = options
     const context = await browser.newContext({

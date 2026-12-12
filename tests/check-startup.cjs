@@ -1,10 +1,12 @@
 const assert = require('node:assert/strict')
 const { seedBridge, launch, testUrl } = require('./helpers/browser-fixture.cjs')
+// The app entry module: hashed in a production build, /src/main.tsx on the Vite dev server.
+const entry = url => /\/assets\/index-[^/]*\.js$/.test(url.pathname) || url.pathname === '/src/main.tsx'
 
 ;(async () => {
   const browser = await launch()
   try {
-    const page = await browser.newPage({ viewport: { width: 460, height: 640 } })
+    const page = await browser.newPage({ locale: 'en-US', viewport: { width: 460, height: 640 } })
     await page.addInitScript(seedBridge)
     await page.addInitScript(() => {
       window.__launchSignals = []
@@ -20,7 +22,7 @@ const { seedBridge, launch, testUrl } = require('./helpers/browser-fixture.cjs')
         return invoke(command, args)
       }
     })
-    await page.route('**/assets/index-*.js', async route => {
+    await page.route(entry, async route => {
       await new Promise(resolve => setTimeout(resolve, 350))
       await route.continue()
     })
@@ -38,7 +40,7 @@ const { seedBridge, launch, testUrl } = require('./helpers/browser-fixture.cjs')
 
     const broken = await browser.newPage()
     await broken.addInitScript(seedBridge)
-    await broken.route('**/assets/index-*.js', route => route.abort())
+    await broken.route(entry, route => route.abort())
     await broken.goto(testUrl)
     assert.equal(await broken.locator('#boot-surface').count(), 1)
     assert.equal(await broken.evaluate(() => window.__review.calls.some(call => call.cmd === 'frontend_ready')), false)

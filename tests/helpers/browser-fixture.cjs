@@ -2,10 +2,14 @@
 // Browser configuration: TODO_TEST_URL, PLAYWRIGHT_MODULE, CHROME_EXECUTABLE,
 // CHROMIUM_ARGS (JSON string array), CHROME_LIBRARY_PATH, CHROME_FONTCONFIG_PATH.
 const testUrl = (process.env.TODO_TEST_URL || 'http://127.0.0.1:5173').replace(/\/$/, '');
-async function launch() {
+// launch({ webgl: true }) turns on software WebGL for checks of the 3D Focus map. Other checks leave it
+// off: without it Focus shows its supported simplified map, and SwiftShader frames slow the page.
+async function launch({ webgl = false } = {}) {
   const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
-  const args = process.env.CHROMIUM_ARGS ? JSON.parse(process.env.CHROMIUM_ARGS) : [];
-  if (!Array.isArray(args) || args.some(arg => typeof arg !== 'string')) throw new Error('CHROMIUM_ARGS must be a JSON array of strings');
+  const extra = process.env.CHROMIUM_ARGS ? JSON.parse(process.env.CHROMIUM_ARGS) : [];
+  if (!Array.isArray(extra) || extra.some(arg => typeof arg !== 'string')) throw new Error('CHROMIUM_ARGS must be a JSON array of strings');
+  // Headless Chromium no longer falls back to software WebGL unless this flag allows it.
+  const args = [...(webgl ? ['--enable-unsafe-swiftshader'] : []), ...extra];
   const env = { ...process.env };
   if (process.env.CHROME_LIBRARY_PATH) env.LD_LIBRARY_PATH = [process.env.CHROME_LIBRARY_PATH, process.env.LD_LIBRARY_PATH].filter(Boolean).join(':');
   if (process.env.CHROME_FONTCONFIG_PATH) env.FONTCONFIG_PATH = process.env.CHROME_FONTCONFIG_PATH;
@@ -16,6 +20,24 @@ async function screenshot(page, name) {
   const path = require('node:path');
   require('node:fs').mkdirSync(process.env.TODO_TEST_OUTPUT, { recursive: true });
   await page.screenshot({ path: path.join(process.env.TODO_TEST_OUTPUT, `${name}.png`) });
+}
+
+// Vite's root is web/, so tests/<name>.html is not served. Supply the page through a route and load
+// its tests/<name>.tsx via /@fs with the React refresh preamble that @vitejs/plugin-react expects.
+async function openHarness(page, name, query = '') {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const dir = path.resolve(__dirname, '..');
+  const pathname = `/tests/${name}.html`;
+  const preamble = '<script type="module">import RefreshRuntime from "/@react-refresh";RefreshRuntime.injectIntoGlobalHook(window);'
+    + 'window.$RefreshReg$=()=>{};window.$RefreshSig$=()=>t=>t;window.__vite_plugin_react_preamble_installed__=true</script>'
+    + '<script type="module" src="/@vite/client"></script>';
+  const source = fs.readFileSync(path.join(dir, `${name}.html`), 'utf8');
+  const script = `src="/tests/${name}.tsx"`;
+  if (!source.includes(script)) throw new Error(`${name}.html must load ${script}`);
+  const html = source.replace(script, `src="/@fs${path.join(dir, `${name}.tsx`)}"`).replace(/<head>/i, `<head>${preamble}`);
+  await page.route(url => url.pathname === pathname, route => route.fulfill({ contentType: 'text/html', body: html }));
+  await page.goto(`${testUrl}${pathname}${query}`);
 }
 
 function seedBridge({ firstRun = false } = {}) {
@@ -40,7 +62,8 @@ function seedBridge({ firstRun = false } = {}) {
     [yesterday]: [task('prototype','Decide which prototype to continue','partial')],
     [older]: [task('landing','Clarify the project landing page promise')],
   };
-  const settings=restored?.settings || {provider:'openrouter',apiBase:'https://openrouter.ai/api/v1',apiKey:'fixture-only',model:'fixture-model',providerProfiles:{},connectDiane:false,preferDianeCredentials:false,kbPath:'/fixture/tasks',machines:[]};
+  // OpenRouter now runs through the signed-in shared agent; a native provider keeps AI calls on this bridge.
+  const settings=restored?.settings || {provider:'openai',apiBase:'https://api.openai.com/v1',apiKey:'fixture-only',model:'fixture-model',providerProfiles:{},connectDiane:false,preferDianeCredentials:false,kbPath:'/fixture/tasks',machines:[]};
   const state={today,yesterday,older,sections,settings,star:restored?.star || null,calls:[],writes:[],firstRun:firstRun && !restored,failSave:false,suggestionDelayMs:120,scheduleDelayMs:0,scheduleResult:null};
   const persist = () => localStorage.setItem('todo-sticky-test-fixture-v1',JSON.stringify({sections,settings,star:state.star}));
   window.__review=state;
@@ -72,7 +95,21 @@ function seedBridge({ firstRun = false } = {}) {
         await new Promise(r=>setTimeout(r,state.suggestionDelayMs));
         return {finishSuggestion:'The appointment is confirmed and added to my calendar.',subtasks:[{text:'Confirm the smallest useful result',estimatedMinutes:15},{text:'Show the result to one person',estimatedMinutes:15}]};
       }
-      if(cmd==='llm_schedule'){const response=structuredClone(state.scheduleResult || {plan:'One work block proposed for today.',schedule:[{parentTask:'Draft figures for the methods section',action:'Plot the main result',time:'09:00',endTime:'09:30',assignedTo:'human'}]});await new Promise(r=>setTimeout(r,state.scheduleDelayMs));return response;}
+      if(cmd==='llm_schedule'){
+        const response=structuredClone(state.scheduleResult || {plan:'One work block proposed for today.',coverRest:true,schedule:[{taskId:'figures',parentTask:'Draft figures for the methods section',action:'Plot the main result',time:'09:00',endTime:'09:30',assignedTo:'human'}]});
+        // Apply needs every open selected-day task planned. coverRest adds a 15-minute block for each
+        // one the scripted blocks leave out; omit it to test proposals with omissions.
+        if(response.coverRest){
+          const minutes=t=>{const [h,m]=t.split(':').map(Number);return h*60+m}, clock=n=>`${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`;
+          let start=Math.max(minutes(args.availableStart||'09:00'),...response.schedule.map(b=>minutes(b.endTime)));
+          for(const t of args.tasks||[]){
+            if(t.sourceDate||['done','stopped'].includes(t.status)||response.schedule.some(b=>b.taskId===t.id||(!b.taskId&&b.parentTask===t.text)))continue;
+            response.schedule.push({taskId:t.id,parentTask:t.text,action:'Take the next step',time:clock(start),endTime:clock(start+15),assignedTo:'human'});start+=15;
+          }
+          delete response.coverRest;
+        }
+        await new Promise(r=>setTimeout(r,state.scheduleDelayMs));return response;
+      }
       if(cmd==='diane_credential_status')return false;
       if(cmd==='test_connection')return {ok:true,message:'Fixture connection'};
       if(cmd==='plugin:app|version')return '2.1.11';
@@ -81,10 +118,13 @@ function seedBridge({ firstRun = false } = {}) {
       if(cmd==='plugin:event|unlisten'||cmd.startsWith('plugin:window|'))return;
       if(cmd==='list_weekly_files')return [];
       if(cmd==='plugin:clipboard-manager|write_text')return;
+      if(cmd==='set_interface_menu')return;
+      if(cmd==='take_sent_screenshots')return [];
+      if(cmd==='take_task_link')return null;
       throw Error(`Unhandled fixture command: ${cmd}`);
     },
   };
   window.__TAURI_EVENT_PLUGIN_INTERNALS__={unregisterListener(){}};
 }
 
-module.exports = { seedBridge, launch, testUrl, screenshot };
+module.exports = { seedBridge, launch, testUrl, screenshot, openHarness };

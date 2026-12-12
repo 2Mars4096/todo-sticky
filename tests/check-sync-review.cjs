@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
-const { launch, testUrl } = require('./helpers/browser-fixture.cjs')
+const { launch, openHarness } = require('./helpers/browser-fixture.cjs')
 ;(async()=>{
  const browser=await launch()
  try {
@@ -8,7 +8,7 @@ const { launch, testUrl } = require('./helpers/browser-fixture.cjs')
   for(const width of [340,460,1000]) {
    const page=await browser.newPage({viewport:{width,height:640}}),errors=[]
    page.on('pageerror',error=>errors.push(error.message))
-   await page.goto(testUrl+'/tests/conflict-review.html')
+   await openHarness(page,'conflict-review')
    const first=page.getByRole('group',{name:'Research question · Text',exact:true})
    const second=page.getByRole('group',{name:'Experiment plan · Text',exact:true})
    await first.getByRole('radio',{name:'This Mac Local research question',exact:true}).check()

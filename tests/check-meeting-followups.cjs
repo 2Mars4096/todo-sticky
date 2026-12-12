@@ -8,7 +8,8 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { launch, testUrl } = require('./helpers/browser-fixture.cjs')
 
-const shots = process.env.MEETING_SCREENSHOTS || path.resolve(__dirname, '../docs/reviews/28-notebook-polish')
+// Screenshots are opt-in so routine runs do not rewrite the tracked review images in docs/reviews/28-notebook-polish.
+const shots = process.env.MEETING_SCREENSHOTS || process.env.TODO_TEST_OUTPUT
 const harness = path.resolve(__dirname, 'meeting-followups.tsx')
 const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Meeting follow-ups</title>
@@ -45,6 +46,7 @@ async function previewsLoaded(page, count) {
 }
 const settled = page => page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished)))
 async function shot(page, name) {
+  if (!shots) return
   fs.mkdirSync(shots, { recursive: true })
   await page.mouse.move(0, 0)
   await settled(page)

@@ -35,7 +35,8 @@ async function check(browser, width, nativeBridge, reducedMotion) {
     if (nativeBridge) {
       await page.waitForFunction(title => window.__review.sections[window.__review.today].find(t => t.text === title)?.subtasks.length === 2, name)
     } else {
-      await page.waitForFunction(async title => {
+      // waitForFunction does not await a promise-returning predicate, so poll the IndexedDB read here.
+      const stored = () => page.evaluate(async title => {
         const db = await new Promise((resolve, reject) => {
           const request = indexedDB.open('dockit-notebook-v1')
           request.onsuccess = () => resolve(request.result)
@@ -50,6 +51,11 @@ async function check(browser, width, nativeBridge, reducedMotion) {
           return days.flat().find(task => task.text === title)?.subtasks.length === 2
         } finally { db.close() }
       }, name)
+      const deadline = Date.now() + 10000
+      while (!(await stored())) {
+        assert(Date.now() < deadline, 'Both steps reach the browser notebook before reload')
+        await page.waitForTimeout(100)
+      }
     }
     await page.reload()
     await page.getByRole('button', {name: new RegExp(`Show steps for ${name}`)}).click()

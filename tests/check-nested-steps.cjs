@@ -112,12 +112,12 @@ function seedNotebook() {
     pass('tiers 1–3 render with one grip-to-checkbox gap and a 20 px (16 px at 340 px) indent per level, step rules left of each grip')
 
     // 2. Toggle, edit, copy and delete with Undo at depth 3.
-    await page.getByRole('button', { name: 'List three options. Status todo. Change status', exact: true }).click()
+    await page.getByRole('button', { name: 'List three options. Status To do. Change status', exact: true }).click()
     await page.waitForFunction(() => {
       const l1a = window.__review.sections[window.__review.today][0].subtasks[0].subtasks[0]
       return l1a.subtasks[0].status === 'done' && l1a.status === 'done'
     })
-    await page.getByRole('button', { name: 'List three options. Status done. Change status', exact: true }).click()
+    await page.getByRole('button', { name: 'List three options. Status Task completed. Change status', exact: true }).click()
     await page.waitForFunction(() => window.__review.sections[window.__review.today][0].subtasks[0].subtasks[0].status === 'partial')
     await page.getByRole('button', { name: 'List three options', exact: true }).dblclick()
     const edit = page.getByRole('textbox', { name: 'Edit title: List three options', exact: true })

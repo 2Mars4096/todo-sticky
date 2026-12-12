@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict')
-const { seedBridge, launch, testUrl } = require('./helpers/browser-fixture.cjs')
+const { seedBridge, launch, testUrl, screenshot } = require('./helpers/browser-fixture.cjs')
 ;(async () => {
   const browser = await launch()
   try {
@@ -27,11 +27,11 @@ const { seedBridge, launch, testUrl } = require('./helpers/browser-fixture.cjs')
       for (const step of steps) assert.ok(step.gripX-task.gripX>=16, `step grip indent at ${width}px: ${step.gripX-task.gripX}`)
       for (const item of metrics) {assert.equal(item.size,item.font);assert.equal(item.hit,24);assert.equal(item.background,'rgba(0, 0, 0, 0)');assert.ok(item.delta<1);if(item.gapBefore!==null){assert.ok(Math.abs(item.gapBefore-item.gapAfter)<0.5);assert.ok(item.gapAfter<=9)}}
     }
-    const check=page.getByRole('button',{name:'Book a dentist appointment. Status todo. Change status',exact:true})
+    const check=page.getByRole('button',{name:'Book a dentist appointment. Status To do. Change status',exact:true})
     // Outer click target remains interactive beyond the smaller painted square.
     await check.click({position:{x:2,y:12}})
-    await page.getByRole('button',{name:'Book a dentist appointment. Status done. Change status',exact:true}).waitFor()
-    await page.screenshot({path:'/private/tmp/todo-checkbox-alignment.png'})
+    await page.getByRole('button',{name:'Book a dentist appointment. Status Task completed. Change status',exact:true}).waitFor()
+    await screenshot(page,'checkbox-alignment')
     console.log('PASS indented step grips with one grip-to-checkbox gap, equal visible dots/checkbox/title gaps, matching sizes and first-line centering for roots/steps at 340/460px, with working 24px click targets')
   } finally { await browser.close() }
 })().catch(error=>{console.error(error);process.exit(1)})
