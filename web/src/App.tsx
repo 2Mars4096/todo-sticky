@@ -103,6 +103,9 @@ export default function App() {
   const [showDevTools, setShowDevTools] = useState(false)
   const [firstRun, setFirstRun] = useState(false)
   const [aiLoading, setAiLoading] = useState<string | null>(null)
+  // Step suggestions run per task, each shown on its own row; several can run at once.
+  const [breakdowns, setBreakdowns] = useState<ReadonlySet<string>>(() => new Set())
+  const breakdownsRef = useRef(breakdowns); breakdownsRef.current = breakdowns
   const [aiSettings, setAiSettings] = useState<AppSettings | null>(null)
   const [providerSwitching, setProviderSwitching] = useState(false)
   const [showAlbumRecommendations, setShowAlbumRecommendations] = useState(false)
@@ -142,13 +145,18 @@ export default function App() {
   const [linkTick,setLinkTick]=useState(0)
 
 
+  // Serialized only when the notebook changes, not on every render (the Focus clock re-renders each second).
+  const changeKey = useMemo(() => JSON.stringify([tasks.tasks, goals.targets, goals.recurring, starFocus.missionHistory]),
+    [tasks.tasks, goals.targets, goals.recurring, starFocus.missionHistory])
+  // A pulled change unlocks the screen once its day is reloaded; earlier days are scanned behind it.
+  const reloadAfterSync = useCallback(() => tasks.load({ quiet: true, history: 'background' }), [tasks.load])
   const account = useCloudSync({
     kbPath: aiSettings?.kbPath || '',
     ready: Boolean(aiSettings) && !tasks.loading && !tasks.loadError && starFocus.hydrated,
-    blocked: Boolean(aiLoading || providerSwitching || tasks.saveError || goals.storageError || showPlanner || projectWriting),
+    blocked: Boolean(aiLoading || breakdowns.size || providerSwitching || tasks.saveError || goals.storageError || showPlanner || projectWriting),
     focusActive: Boolean(starFocus.activeSession),
-    changeKey: JSON.stringify([tasks.tasks, goals.targets, goals.recurring, starFocus.missionHistory]),
-    flush: tasks.flushPendingSave, reload: tasks.load,
+    changeKey,
+    flush: tasks.flushPendingSave, reload: reloadAfterSync,
     goals: { targets: goals.targets, recurring: goals.recurring }, missions: starFocus.missionHistory,
     applyGoals: goals.applyCloudGoals, applyMission: starFocus.applyCloudMission,
   })
@@ -187,7 +195,7 @@ export default function App() {
   }, [])
   const updateBlockedReason = starFocus.activeSession
     ? ui("Finish the focus session before updating.")
-    : aiLoading || providerSwitching || tasks.loading
+    : aiLoading || breakdowns.size || providerSwitching || tasks.loading
       ? ui("Wait for the current operation to finish.")
       : undefined
   const appUpdates = useAppUpdates(async () => {
@@ -525,15 +533,22 @@ export default function App() {
     restoredOverlaySessionRef.current = null
   }, [starFocus.activeSession])
 
+  const tasksRef = useRef(tasks); tasksRef.current = tasks
+  // Rows being moved to another day leave the list at once.
+  const listedTasks = useMemo(() => tasks.moving.size ? tasks.tasks.filter(task => !tasks.moving.has(task.id))
+    .map(task => task.todaySubtasks.some(step => tasks.moving.has(`${task.id}/${step.id}`))
+      ? { ...task, todaySubtasks: task.todaySubtasks.filter(step => !tasks.moving.has(`${task.id}/${step.id}`)) } : task)
+    : tasks.tasks, [tasks.tasks, tasks.moving])
   const handleAIBreakdown = useCallback(async (taskId: string) => {
-    if (aiOperationRef.current) return
+    if (breakdownsRef.current.has(taskId)) return
+    const tasks = tasksRef.current
     const task = tasks.tasks.find(t => t.id === taskId)
     if (!task || task.status === 'done' || task.status === 'stopped' || tasks.loading
-      || tasks.dataDate !== calendar.dateStr) return
-    const requestDate = calendar.dateStr
+      || tasks.dataDate !== currentDateRef.current) return
+    const requestDate = currentDateRef.current
     const requestTaskKey = planningTaskKey([task])
-    aiOperationRef.current = true
-    setAiLoading(taskId)
+    breakdownsRef.current = new Set([...breakdownsRef.current, taskId])
+    setBreakdowns(breakdownsRef.current)
     try {
       const existing = task.todaySubtasks.map(s => s.text)
       const result = await api.llmBreakdown({
@@ -541,7 +556,7 @@ export default function App() {
         existingSubtasks: existing,
       })
       if (currentDateRef.current === requestDate && result.subtasks?.length) {
-        tasks.addAISubtasks(taskId, result.subtasks, requestDate, requestTaskKey)
+        tasksRef.current.addAISubtasks(taskId, result.subtasks, requestDate, requestTaskKey)
       }
     } catch (e) {
       console.error('AI breakdown failed:', e)
@@ -551,10 +566,11 @@ export default function App() {
         message: ui("Check the AI provider in Settings, then try again."),
       })
     } finally {
-      aiOperationRef.current = false
-      setAiLoading(null)
+      const rest = new Set(breakdownsRef.current); rest.delete(taskId)
+      breakdownsRef.current = rest
+      setBreakdowns(rest)
     }
-  }, [tasks, calendar.dateStr, presentNotice])
+  }, [presentNotice])
 
   const handleApplyPlan = useCallback((schedule: PlannedBlock[], date: string, taskKey: string) => {
     if (tasks.loading || date !== calendar.dateStr || taskKey !== planningTaskKey(tasks.tasks)) return
@@ -711,6 +727,7 @@ export default function App() {
         onAddGoal={goals.addGoal}
         onUpdateGoal={goals.updateGoal}
         onDeleteGoal={goals.deleteGoal}
+        onRestoreGoal={goals.restoreGoal}
         onToggleGoal={goals.toggleGoal}
       />
 
@@ -794,7 +811,7 @@ export default function App() {
             projects={goals.targets} onOpenProject={openProject} onAssignProject={assignProject}
             rolloverLoading={tasks.rolloverLoading}
             rolloverError={tasks.rolloverError}
-            tasks={tasks.tasks}
+            tasks={listedTasks}
             dateKey={calendar.dateStr}
             loading={tasks.loading}
             loadError={tasks.loadError}

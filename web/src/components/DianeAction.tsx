@@ -74,7 +74,12 @@ function ConnectedDianeProvider({ children, date, kbPath }: { children: ReactNod
         if (disposed || locks.current.has(key)) continue
         try {
           const result = await dianeRequest<DianeResult>('status', receipt.request.request_id)
-          if (!disposed && !locks.current.has(key)) update(key, { ...saved.current[key], result, error: undefined, checkedAt: new Date().toISOString() })
+          if (disposed || locks.current.has(key)) continue
+          const previous = saved.current[key]
+          // An unchanged status is written (and redrawn) at most once a minute, for the last-check time.
+          const unchanged = JSON.stringify(previous.result) === JSON.stringify(result) && !previous.error
+          if (unchanged && previous.checkedAt && Date.now() - Date.parse(previous.checkedAt) < 60_000) continue
+          update(key, { ...previous, result, error: undefined, checkedAt: new Date().toISOString() })
         } catch (error) {
           if (!disposed && !locks.current.has(key)) {
             try { update(key, { ...saved.current[key], error: String(error) }) } catch { /* Keep the existing link in memory. */ }

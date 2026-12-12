@@ -3,7 +3,6 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -69,8 +68,6 @@ void main() {
     expect(find.text('Mermaid diagram · drawn on web and Mac'), findsOneWidget);
     await capture('notes-long-and-diagram');
     await tester.tap(find.text('Show more'));
-    // The row's double-tap-to-edit holds the gesture arena briefly.
-    await tester.pump(kDoubleTapTimeout);
     await tester.pumpAndSettle();
     expect(find.text('Show less'), findsOneWidget);
 

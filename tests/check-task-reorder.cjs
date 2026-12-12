@@ -49,7 +49,7 @@ const { launch, openHarness, screenshot } = require('./helpers/browser-fixture.c
         assert.equal(await page.evaluate(() => fixture.writes.length), writes);
       };
 
-      const input = page.getByRole('textbox', { name: 'New top-level task', exact: true });
+      const input = page.getByRole('textbox', { name: 'New task', exact: true });
       await input.fill('Second task');
       // Task and step entries are paragraphs: Enter adds a line, Ctrl/Cmd+Enter adds the task.
       await input.press('Control+Enter');

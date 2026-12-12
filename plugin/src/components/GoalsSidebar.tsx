@@ -20,6 +20,8 @@ interface SidebarProps {
   onAddGoal: (category: GoalCategory, text: string) => void | boolean
   onUpdateGoal: (category: GoalCategory, goalId: string, text: string) => void | boolean
   onDeleteGoal: (category: GoalCategory, goalId: string) => void
+  /** With it, a delete is saved at once and Undo restores the item; without it, the delete waits for the receipt. */
+  onRestoreGoal?: (category: GoalCategory, item: GoalItem, index: number) => void
   onOpenProject?: (id: string) => void
   onToggleGoal: (category: GoalCategory, goalId: string) => void
 }
@@ -132,7 +134,7 @@ function GoalRow({
       {category === 'targets' && onOpenProject && <span className="goal-plan-entry" aria-hidden="true">{item.plan?.length ? ui("{0} steps", [item.plan.length]) : '›'}</span>}
       <button
         className="goal-delete"
-        onClick={() => { if (category !== 'targets' || !onOpenProject || window.confirm(ui("Delete this project? Its daily tasks will remain."))) onDeleteGoal(category, item.id) }}
+        onClick={() => onDeleteGoal(category, item.id)}
         title={ui("Delete item")}
         aria-label={ui("Delete {0}", [item.text])}
       >
@@ -233,7 +235,54 @@ export function GoalsSidebar({
   onDeleteGoal,
   onToggleGoal,
   onOpenProject,
+  onRestoreGoal,
 }: SidebarProps) {
+  // Deleting acts at once with Undo. With onRestoreGoal the delete is saved now and Undo puts the item
+  // back; otherwise it is saved when the receipt closes, the panel closes or the page is hidden.
+  type Removal = { category: GoalCategory; item: GoalItem; index: number; saved: boolean; label: string }
+  const [removed, setRemoved] = useState<Removal | null>(null)
+  const removedRef = useRef(removed); removedRef.current = removed
+  const callbacks = useRef({ onDeleteGoal, onRestoreGoal }); callbacks.current = { onDeleteGoal, onRestoreGoal }
+  const commitRemoval = () => {
+    const pending = removedRef.current
+    if (!pending) return
+    removedRef.current = null
+    setRemoved(null)
+    if (!pending.saved) callbacks.current.onDeleteGoal(pending.category, pending.item.id)
+  }
+  const undoRemoval = () => {
+    const pending = removedRef.current
+    if (!pending) return
+    removedRef.current = null
+    setRemoved(null)
+    if (pending.saved) callbacks.current.onRestoreGoal?.(pending.category, pending.item, pending.index)
+  }
+  useEffect(() => {
+    if (!removed) return
+    const timer = setTimeout(commitRemoval, 6000)
+    return () => clearTimeout(timer)
+  }, [removed])
+  useEffect(() => {
+    const flush = () => commitRemoval()
+    window.addEventListener('pagehide', flush)
+    return () => { window.removeEventListener('pagehide', flush); flush() }
+  }, [])
+  const removeWithUndo = (category: GoalCategory, id: string) => {
+    commitRemoval()
+    const list = category === 'targets' ? targets : recurring
+    const index = list.findIndex(item => item.id === id)
+    if (index < 0) return
+    const saved = Boolean(onRestoreGoal)
+    if (saved) callbacks.current.onDeleteGoal(category, id)
+    const next = { category, item: list[index], index, saved, label: category === 'targets' && onOpenProject ? ui("Project removed") : ui("Deleted") }
+    removedRef.current = next
+    setRemoved(next)
+  }
+  const shown = (category: GoalCategory, items: GoalItem[]) =>
+    removed?.category === category && !removed.saved ? items.filter(item => item.id !== removed.item.id) : items
+  targets = shown('targets', targets)
+  recurring = shown('recurring', recurring)
+  onDeleteGoal = removeWithUndo
   const openTargets = targets.filter(item => !item.done).length
   const openRoutines = recurring.filter(item => routines?.schedules[item.id] && routines.schedules[item.id].cadence !== 'manual' ? !routines.schedules[item.id].paused : !item.done).length
   return (
@@ -265,6 +314,11 @@ export function GoalsSidebar({
         </div>
       ) : (
         <div className="sidebar-body">
+          {removed && <div className="task-undo-notice goal-undo-notice" role="status">
+            <span>{removed.label}</span>
+            <button type="button" onClick={undoRemoval}>{ui("Undo")}</button>
+            <button type="button" onClick={commitRemoval} aria-label={ui("Dismiss undo")}>×</button>
+          </div>}
           {recoveryNotice && <p className="goal-section-description" role="status">{recoveryNotice}</p>}
           {storageError && <div className="settings-error" role="alert">
             <p>{storageError}</p>

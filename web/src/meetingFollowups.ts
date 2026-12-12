@@ -2,7 +2,7 @@
 // The copy holds the server's review list, cached previews, local skips and changes not yet sent.
 import type { MynitExcerpt } from './mynitSource'
 
-export type Review = { sequence?: number; cleared?: boolean; meeting_id: string; analysis_id: string; title: string; indices: number[]; count: number; reviewed_at: string }
+export type Review = { sequence?: number; cleared?: boolean; skipped?: number[]; meeting_id: string; analysis_id: string; title: string; indices: number[]; count: number; reviewed_at: string }
 export type Action = { text: string; todo_text?: string; owner?: string; due_date?: string; evidence: MynitExcerpt[]; pushed: boolean }
 export type Preview = { todo_indices?: number[]; analysis_id: string; analysis_fingerprint: string; transcript_revision: number; actions: Action[] }
 export type SavedPreview = Preview & { fetchedAt: number }
@@ -16,6 +16,7 @@ export type Op =
   | { kind: 'add'; key: string; meeting_id: string; body: AddBody }
   | { kind: 'clear'; key: string; meeting_id: string; through: number }
   | { kind: 'clearAll'; through: number }
+  | { kind: 'skip'; key: string; meeting_id: string; analysis_id: string; skip: number[]; restore: number[] }
 export type Copy = {
   v: 1; head: number | null; before: number | null; depth: number
   reviews: Review[]; previews: Record<string, SavedPreview>; skipped: Skips; pending: Op[]; savedAt: number
@@ -44,6 +45,8 @@ function readOp(op: unknown): Op | undefined {
       && op.body.actions.every((a: unknown) => isObject(a) && isInt(a.index))) return op as Op
   if (op.kind === 'clear' && text(op.key) && text(op.meeting_id) && isInt(op.through)) return op as Op
   if (op.kind === 'clearAll' && isInt(op.through)) return op as Op
+  if (op.kind === 'skip' && text(op.key) && text(op.meeting_id) && text(op.analysis_id) && Array.isArray(op.skip) && op.skip.every(isInt)
+      && Array.isArray(op.restore) && op.restore.every(isInt)) return op as Op
 }
 
 /** Reads the saved copy; `found` is false when this device has none yet. Folds in skips saved by the earlier format. */
@@ -81,6 +84,17 @@ export function readCopy(owner: string): { copy: Copy; found: boolean } {
     }
   } catch { /* The earlier skips stay where they are until storage works. */ }
   return { copy, found }
+}
+
+/** Suggestions hidden for a review: skipped here, or on another device unless brought back here since. */
+export function skipsOf(copy: Copy, review: Review): number[] {
+  const key = review.meeting_id + '/' + review.analysis_id
+  const restored = new Set<number>()
+  for (const op of copy.pending) if (op.kind === 'skip' && op.key === key) {
+    for (const i of op.restore) restored.add(i)
+    for (const i of op.skip) restored.delete(i)
+  }
+  return [...new Set([...(copy.skipped[key] ?? []), ...(review.skipped ?? []).filter(i => !restored.has(i))])]
 }
 
 /** Saves the copy; returns false when storage is unavailable, and the caller keeps working in memory. */

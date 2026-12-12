@@ -136,6 +136,9 @@ export function useCloudSync(hooks: Hooks) {
   const [lastSynced, setLastSynced] = useState<string | null>(null)
   const acknowledgedRef = useRef(acknowledged); acknowledgedRef.current = acknowledged
   const remoteSnapshot = useRef<{key:string;schema:number;generation:string;records:CloudRecord[]}|null>(null)
+  // When nothing changed here or in the cloud, a check skips reading all local history; a full pass
+  // still runs after 20 quick checks (about five minutes) so edits made outside the app are uploaded.
+  const quickChecks = useRef(0)
   const running = useRef(false)
   const waitingForEdit = useRef(false)
   const followUp = useRef(false)
@@ -282,6 +285,21 @@ export function useCloudSync(hooks: Hooks) {
       const serviceConfig = await requestJson(server, '/v1/config')
       const payloadSchemaVersion = goalPlanningSupported(serviceConfig) ? 2 : 1
       assertCurrent()
+      const known = remoteSnapshot.current?.key === key && remoteSnapshot.current.schema === payloadSchemaVersion ? remoteSnapshot.current : null
+      if (known && !manual && !resolution && quickChecks.current < 20
+        && acknowledgedRef.current?.key === key && acknowledgedRef.current.change === changeAtStart) {
+        const query = new URLSearchParams({ ifGeneration: known.generation, ...(payloadSchemaVersion === 2 ? { schemaVersion: '2' } : {}) })
+        const quick = await requestJson(server, '/v1/sync?' + query.toString(), {}, token)
+        assertCurrent()
+        if (quick.notModified === true && quick.generation === known.generation && !quick.nextCursor && hooksRef.current.changeKey === changeAtStart) {
+          quickChecks.current++
+          localRaceRetries.current = 0
+          failures.current = 0; retryAt.current = 0; setConnection('online')
+          setLastSynced(new Date().toISOString())
+          setMessage(ui("Up to date"))
+          return
+        }
+      }
       const nativeKbPath = await invoke<string>('cloud_task_folder')
       report('Saving local edits')
       const local = await snapshot(() => report('Reading local history'))
@@ -469,6 +487,7 @@ export function useCloudSync(hooks: Hooks) {
       }
       assertCurrent()
       setConflicts(previous => canonical(previous) === canonical(unresolved) ? previous : unresolved)
+      quickChecks.current = 0
       localRaceRetries.current = 0
       failures.current = 0; retryAt.current = 0; clearTimeout(retryTimer.current); setConnection('online')
       setLastSynced(new Date().toISOString())

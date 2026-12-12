@@ -161,6 +161,14 @@ export function useGoals() {
     }))
   }, [])
 
+  /** Undo of a delete: puts the item back where it was, unless it already returned. */
+  const restoreGoal = useCallback((category: GoalCategory, item: GoalItem, index: number) => {
+    setState(prev => prev[category].some(goal => goal.id === item.id) ? prev : ({
+      ...prev,
+      [category]: [...prev[category].slice(0, index), item, ...prev[category].slice(index)],
+    }))
+  }, [])
+
   const toggleGoal = useCallback((category: GoalCategory, goalId: string) => {
     setState(prev => ({
       ...prev,
@@ -223,6 +231,7 @@ export function useGoals() {
     addGoal,
     updateGoal,
     deleteGoal,
+    restoreGoal,
     toggleGoal,
     toggleSidebar,
     setSidebarCollapsed,

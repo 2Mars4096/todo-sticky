@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-12 — Shorter meeting follow-ups and instant reactions
+
+- [ux] Web/Mac and plugin: deleting a goal, routine or project acts at once with Undo instead of asking; the second add-task field at the end of the list is gone; step suggestions run per task with Undo and no longer block Plan or Albums; Move to tomorrow hides the row at once. [Plan 31](plans/31-meeting-followups-and-smoothness.md)
+- [ux] Phone: deleting a goal or routine, removing a goal step, discarding a Focus session and leaving an edited task act at once with Undo; ticking a task with an outcome completes it at once; tabs keep their state; suggested steps survive scrolling and tab switches and arrive with Undo; ticked rows fold away; drag auto-scroll is frame-timed; signed-out or paused sync no longer serializes the notebook on each change.
+- [i18n] New phone receipts "Goal deleted", "Routine deleted", "Session discarded" and "Task edited" in all ten languages; 18 retired confirmation strings removed; the Dart translation inventory and source inventory re-recorded.
+- [perf] Web/Mac: quiet sync checks skip reading local history; Search, Progress and Finished open on the last history read; search typing stays responsive; Mermaid diagrams, the Focus progress bar and Shiprite status polling no longer cause jumps or needless redraws. Plugin goal edits queue instead of waiting for each save.
+- [feature] Meeting follow-ups show the analyzer's short title as the to-do (about 8 words); the fuller wording sits with the transcript. Needs Mynit plan 100 on the shared host. [Plan 31](plans/31-meeting-followups-and-smoothness.md)
+- [feature] Skipping a meeting suggestion (and its Undo) reaches the account, so web, Mac, phone and the Shiprite plugin all hide it. Reviews nobody acted on for 14 days stop appearing.
+- [fix] Phone: tapping a task opens it at once instead of after the double-tap wait; double tap still edits. Undo appears again for a repeated action. The compact header follows the keyboard. Rows no longer scan the whole notebook for their project on each change, and the sideways level drag no longer rebuilds the row per finger move.
+- [fix] Web/Mac: a sync pull or file change reloads the shown day in place, keeping rows open and scrolled, and unlocks the screen once today is loaded rather than after the full history scan. The sync fingerprint is computed only when the notebook changes. Saves no longer re-serialize past days without carried rows.
+- [fix] Plugin: changing date, page or project no longer waits silently behind step suggestions, albums or a move.
+- [infra] `node_modules` reinstalled from the lockfile (`npm ci`); Playwright and Mermaid were missing locally.
+
+## 2026-12-12 — Web notebook deployed with the release review
+
+- [infra] Published `https://dockit.pipedreams.work/app/` from `89aa0de` (main after PRs #4–#6) at the owner's request, built from a clean worktree with `npm ci` and the same settings as before (`STICKY_WEB_BASE=/app/ STICKY_SHARED_CUTOVER=1 VITE_SYNC_SERVER_URL=https://dear-diane-202610-api.web.app`), live landing page kept. Hosting version `c656abc731965675` (release `1797088270089000`), was `a0bac4dd2f8f97e2`; roll back by releasing that version. 37 Node suites and `tsc` pass; the staged build saved and reloaded a task locally; all 79 live `/app/` files match the build, `/`, `/app`, `/app/` and `/tasks/…` answer 200, and the live app starts in Chrome with no page errors. Not signed in. It carries the translation review, routine skips, Shiprite assignment status, completion Undo, the Focus lighting fix, ink and paper, and the startup error guard.
+
 ## 2026-12-12 — Browser checks repaired and in CI
 
 - [infra] The 24 Playwright checks in `tests/check-*.cjs` match the current interface: translated status names, collapsed Earlier tasks, paragraph fields, row actions after selection, the six-section Settings grid and the Progress summary. Harness pages load through `openHarness`, and the fixture uses a native AI provider and plans every open task by default. [Plan 30](plans/30-browser-checks.md)

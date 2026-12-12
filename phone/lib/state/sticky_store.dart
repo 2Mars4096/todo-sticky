@@ -37,7 +37,16 @@ class StickyStore extends ChangeNotifier {
   int revision = 0;
   Future<void> _writing = Future.value();
   VoidCallback? _undo;
-  String? undoLabel;
+  String? _undoLabel;
+
+  /// Counts each new Undo, so a second "Task completed" shows its receipt again.
+  int undoSerial = 0;
+  String? get undoLabel => _undoLabel;
+  set undoLabel(String? value) {
+    _undoLabel = value;
+    if (value != null) undoSerial++;
+  }
+
   bool _disposed = false;
   StickyStore({required this.persistence, required this.credentials});
 
@@ -418,6 +427,20 @@ class StickyStore extends ChangeNotifier {
     return (steps: steps, byId: byId);
   }
 
+  int _viewIndexRevision = -1;
+  ({Map<String, String> steps, Map<String, String> byId})? _viewIndex;
+
+  /// [goalIdForTask] for drawing: one notebook pass per revision instead of
+  /// one per row on every rebuild. Changes keep using the exact lookup.
+  String? goalIdForView(Task task) {
+    if (_viewIndexRevision != revision || _viewIndex == null) {
+      _viewIndex = _goalIndex();
+      _viewIndexRevision = revision;
+    }
+    final index = _viewIndex!;
+    return _ownGoalId(task, index.steps) ?? index.byId[task.id];
+  }
+
   String? goalIdForTask(Task task) {
     final own = _ownGoalId(task);
     if (own != null) return own;
@@ -550,12 +573,45 @@ class StickyStore extends ChangeNotifier {
 
   void removeGoalStep(String goalId, String stepId) {
     final goal = _editableGoal(goalId);
-    if (!goal.plan.any((step) => step.id == stepId)) return;
-    for (final dated in goalStepTasks(goalId, stepId)) {
-      dated.task.goalId = goalId;
-      dated.task.goalStepId = null;
+    final index = goal.plan.indexWhere((step) => step.id == stepId);
+    if (index < 0) return;
+    final linked = [
+      for (final dated in goalStepTasks(goalId, stepId))
+        (
+          task: dated.task,
+          goalId: dated.task.goalId,
+          stepId: dated.task.goalStepId,
+        ),
+    ];
+    for (final entry in linked) {
+      entry.task.goalId = goalId;
+      entry.task.goalStepId = null;
     }
-    goal.plan.removeWhere((step) => step.id == stepId);
+    final removed = goal.plan.removeAt(index);
+    _undo = () {
+      if (goal.plan.any((step) => step.id == stepId)) return;
+      goal.plan.insert(min(index, goal.plan.length), removed);
+      for (final entry in linked) {
+        entry.task.goalId = entry.goalId;
+        entry.task.goalStepId = entry.stepId;
+      }
+    };
+    undoLabel = ui("Step deleted");
+    changed();
+  }
+
+  /// Removes a goal or routine at once; Undo puts it back where it was.
+  void deleteGoal(String id, {bool routine = false}) {
+    final list = routine ? goals.recurring : goals.targets;
+    final index = list.indexWhere((goal) => goal.id == id);
+    if (index < 0) return;
+    final removed = list.removeAt(index);
+    _undo = () {
+      final current = routine ? goals.recurring : goals.targets;
+      if (current.any((goal) => goal.id == id)) return;
+      current.insert(min(index, current.length), removed);
+    };
+    undoLabel = routine ? ui("Routine deleted") : ui("Goal deleted");
     changed();
   }
 
@@ -797,6 +853,35 @@ class StickyStore extends ChangeNotifier {
     }
 
     visit(tasks, 0);
+  }
+
+  /// Saves the task editor's fields with an Undo that restores the title,
+  /// outcome and deadline as they were.
+  void editTaskDetails(
+    String date,
+    String id, {
+    required String text,
+    required String outcome,
+    required String? due,
+  }) {
+    final before = findTask(date, id)?.clone();
+    updateTask(
+      date,
+      id,
+      text: text,
+      outcome: outcome,
+      due: due,
+      updateFinish: true,
+    );
+    if (before == null) return;
+    _undo = () {
+      final current = findTask(date, id);
+      if (current == null) return;
+      current.text = before.text;
+      current.finish = before.finish;
+    };
+    undoLabel = ui("Task edited");
+    changed();
   }
 
   void updateTask(
@@ -1238,6 +1323,68 @@ class StickyStore extends ChangeNotifier {
             parseDate(from).day + 1,
           ),
         );
+  final _breakdowns = <String>{};
+
+  /// Why the last step suggestion for a task failed, shown on its row until
+  /// the next try.
+  final breakdownErrors = <String, Object>{};
+
+  void dismissBreakdownError(String date, String id) {
+    if (breakdownErrors.remove('$date/$id') != null) _notify();
+  }
+
+  bool breakingDown(String date, String id) =>
+      _breakdowns.contains('$date/$id');
+
+  /// Suggests steps for a task outside any row, so scrolling the row away or
+  /// switching tabs keeps the result. The steps are added at once with Undo,
+  /// and only to the task exactly as it was when asked.
+  Future<void> suggestSteps(
+    String date,
+    String id,
+    Future<List<String>> Function(Task original) request,
+  ) async {
+    final key = '$date/$id';
+    final task = findTask(date, id);
+    if (task == null || task.closed || !_breakdowns.add(key)) return;
+    breakdownErrors.remove(key);
+    final original = task.clone();
+    final fingerprint = jsonEncode(original.toJson());
+    _notify();
+    try {
+      final steps = await request(original);
+      if (_disposed) return;
+      final current = findTask(date, id);
+      // A task deleted meanwhile simply gets no steps.
+      if (current == null) return;
+      final known = {...current.subtasks.map((step) => step.id)};
+      final before = current.clone();
+      addBreakdown(date, id, fingerprint, steps);
+      final after = findTask(date, id);
+      if (after == null) return;
+      final added = {
+        for (final step in after.subtasks)
+          if (!known.contains(step.id)) step.id,
+      };
+      if (added.isEmpty) return;
+      _undo = () {
+        final latest = findTask(date, id);
+        if (latest == null) return;
+        latest.subtasks.removeWhere((step) => added.contains(step.id));
+        latest.status = before.status;
+        latest.finish = before.finish;
+      };
+      undoLabel = ui("Suggested steps added");
+      changed();
+    } catch (error) {
+      if (_disposed) return;
+      breakdownErrors[key] = error;
+    } finally {
+      _breakdowns.remove(key);
+      _notify();
+    }
+  }
+
   void addBreakdown(
     String date,
     String id,
@@ -1395,7 +1542,12 @@ class StickyStore extends ChangeNotifier {
   }
 
   void cancelFocus() {
+    final session = focus.activeSession;
     focus.activeSession = null;
+    if (session != null) {
+      _undo = () => focus.activeSession ??= session;
+      undoLabel = ui("Session discarded");
+    }
     changed();
   }
 

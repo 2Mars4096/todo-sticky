@@ -274,12 +274,16 @@ class UndoReceipt extends StatefulWidget {
   const UndoReceipt({
     super.key,
     required this.label,
+    this.serial = 0,
     required this.actionLabel,
     required this.onAction,
     this.visibleFor = const Duration(seconds: 6),
   });
 
   final String? label;
+
+  /// Changes with every new receipt, even one with the same label.
+  final int serial;
   final String actionLabel;
   final VoidCallback onAction;
   final Duration visibleFor;
@@ -302,7 +306,9 @@ class _UndoReceiptState extends State<UndoReceipt> {
   @override
   void didUpdateWidget(UndoReceipt oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.label != widget.label) _show(widget.label);
+    if (oldWidget.label != widget.label || oldWidget.serial != widget.serial) {
+      _show(widget.label);
+    }
   }
 
   void _show(String? label) {
@@ -385,4 +391,53 @@ class _UndoReceiptState extends State<UndoReceipt> {
             ),
     );
   }
+}
+
+/// A row that has just been closed while closed rows are hidden: it stays
+/// long enough to show its ink strike, then folds away instead of vanishing.
+class LeavingRow extends StatefulWidget {
+  const LeavingRow({super.key, required this.onGone, required this.child});
+
+  final VoidCallback onGone;
+  final Widget child;
+
+  @override
+  State<LeavingRow> createState() => _LeavingRowState();
+}
+
+class _LeavingRowState extends State<LeavingRow>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController fold = AnimationController(
+    vsync: this,
+    value: 1,
+  );
+  Timer? wait;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (wait != null) return;
+    final still = reduceMotion(context);
+    fold.duration = motion(context, motionState);
+    wait = Timer(still ? Duration.zero : const Duration(milliseconds: 450), () {
+      if (!mounted) return;
+      fold.reverse().whenComplete(() {
+        if (mounted) widget.onGone();
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    wait?.cancel();
+    fold.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SizeTransition(
+    sizeFactor: CurvedAnimation(parent: fold, curve: easeOutQuart),
+    alignment: AlignmentDirectional.topStart,
+    child: FadeTransition(opacity: fold, child: widget.child),
+  );
 }

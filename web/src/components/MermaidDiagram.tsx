@@ -1,5 +1,5 @@
 import { ui } from '../interfaceLocale'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 
 type Mermaid = typeof import('mermaid')['default']
 let loader: Promise<Mermaid> | null = null
@@ -11,18 +11,22 @@ function loadMermaid() {
   }).catch(cause => { loader = null; throw cause })
   return loader
 }
+// Drawn diagrams by source, so a row that remounts shows its diagram at once instead of the source.
+const drawn = new Map<string, string>()
 
 /** Draws a Mermaid diagram; on failure the source stays readable with a short note. */
 export function MermaidDiagram({ source }: { source: string }) {
   const id = 'dockit-mermaid-' + useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const host = useRef<HTMLDivElement>(null)
-  const [state, setState] = useState<{ kind: 'drawing' | 'drawn' } | { kind: 'failed'; message: string }>({ kind: 'drawing' })
-  useEffect(() => {
+  const [state, setState] = useState<{ kind: 'drawing' | 'drawn' } | { kind: 'failed'; message: string }>(() => ({ kind: drawn.has(source) ? 'drawn' : 'drawing' }))
+  useLayoutEffect(() => {
     let current = true
+    const cached = drawn.get(source)
+    if (cached !== undefined && host.current) { host.current.innerHTML = cached; setState({ kind: 'drawn' }); return }
     setState({ kind: 'drawing' })
     loadMermaid()
       .then(async mermaid => { await mermaid.parse(source); return mermaid.render(id, source) })
-      .then(({ svg }) => { if (current && host.current) { host.current.innerHTML = svg; setState({ kind: 'drawn' }) } })
+      .then(({ svg }) => { if (drawn.size > 50) drawn.clear(); drawn.set(source, svg); if (current && host.current) { host.current.innerHTML = svg; setState({ kind: 'drawn' }) } })
       .catch(cause => { document.getElementById(id)?.remove(); document.getElementById('d' + id)?.remove(); if (current) setState({ kind: 'failed', message: cause instanceof Error ? cause.message.split('\n')[0] : String(cause) }) })
     return () => { current = false; document.getElementById(id)?.remove(); document.getElementById('d' + id)?.remove() }
   }, [id, source])

@@ -4,6 +4,7 @@ import { format, subDays } from 'date-fns'
 import { api } from '../src/api'
 import { useTasks } from '../src/hooks/useTasks'
 import { TaskList } from '../src/components/TaskList'
+import { AddTask } from '../src/components/AddTask'
 import '../src/styles/sticky.css'
 const mode = new URLSearchParams(location.search).get('mode')
 const today = format(new Date(), 'yyyy-MM-dd')
@@ -43,7 +44,8 @@ api.llmBreakdown = async () => {
 api.onFileChanged = () => () => {}
 function Fixture() {
  const tasks = useTasks(today, true)
- return <div style={{width:'100%',height:'100vh',background:'#FFF8DC'}}><TaskList
+ // The notebook's one capture field sits above the list, as in the app.
+ return <div style={{width:'100%',height:'100vh',background:'#FFF8DC'}}><AddTask onAdd={tasks.addTask} disabled={tasks.loading || Boolean(tasks.loadError)} /><TaskList
  tasks={tasks.tasks} loading={tasks.loading} loadError={tasks.loadError} rolloverError={tasks.rolloverError} rolloverLoading={tasks.rolloverLoading}
  viewMode="today" isCurrentDay moveTargetLabel="tomorrow" onToggle={tasks.toggleStatus} onDelete={tasks.deleteTask}
  onUpdateFinish={tasks.updateFinish} onReview={tasks.reviewTask} onPush={tasks.carryForward} onCopyTask={()=>{}} onTextChange={tasks.updateTaskText} onAddSubtask={tasks.addSubtask}

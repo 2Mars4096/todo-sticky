@@ -8,7 +8,7 @@ import '../web/src/styles/sticky.css'
 import '../web/src/styles/shell-refinements.css'
 import '../web/src/styles/task-interactions.css'
 
-type Action = { text: string; owner?: string; due_date?: string; evidence: { quote: string; segment_id: string; start_ms: number }[]; pushed: boolean }
+type Action = { text: string; todo_text?: string; owner?: string; due_date?: string; evidence: { quote: string; segment_id: string; start_ms: number }[]; pushed: boolean }
 type Meeting = { review: Record<string, unknown> & { meeting_id: string; sequence: number }; actions: Action[] }
 const scenario = new URLSearchParams(location.search).get('scenario') || 'two'
 const stamp = '2026-12-01T15:00:00Z'
@@ -21,7 +21,8 @@ const scenarios: Record<string, () => Meeting[]> = {
     meeting('m1', 5, 'Launch planning', [
       action('Send the revised budget to Priya', { owner: 'You', due_date: '2026-12-04' }),
       action('Book the venue walkthrough'),
-      action('Draft the press note', { owner: 'Sam' }),
+      // The analyzer's short title is the row; its fuller wording opens with the transcript.
+      action('Draft the press note', { owner: 'Sam', todo_text: 'Draft the press note', text: 'Sam drafts the press note so legal can check it before launch' }),
     ]),
     meeting('m2', 4, 'Design review', [action('Share the updated mockups')]),
   ],
@@ -64,6 +65,16 @@ const request: ReviewRequest = async <T,>(path: string, body?: any): Promise<T> 
     if (state.failClear > 0) { state.failClear--; save(); throw rejected('Fixture could not clear the review', state.clearStatus) }
     for (const m of state.meetings) if (m.review.sequence <= body.through && (!body.meeting_id || body.meeting_id === m.review.meeting_id)) m.review.cleared = true
     return finish({})
+  }
+  if (path.endsWith('/todo-reviews/skip')) {
+    // Skips follow the account: the fixture keeps them on the review, as the server does.
+    const review = state.meetings.find(m => m.review.meeting_id === body.meeting_id)?.review as any
+    if (!review || review.analysis_id !== body.analysis_id) throw rejected('This meeting review has changed', 409)
+    const set = new Set<number>([...(review.skipped ?? []), ...body.skip])
+    for (const i of body.restore) set.delete(i)
+    review.skipped = [...set].sort()
+    if (!review.skipped.length) delete review.skipped
+    return finish({ skipped: true })
   }
   const match = /\/meetings\/([^/]+)\/todo-push$/.exec(path)
   const target = match && state.meetings.find(m => m.review.meeting_id === decodeURIComponent(match[1]))

@@ -96,6 +96,7 @@ async function shot(page, name) {
       assert.equal(await dialog(page).getByRole('button', { name: 'Add all' }).count(), 1, 'Add all only for meetings with two or more suggestions')
       await row(page, 'Draft the press note').getByRole('button', { name: 'Transcript' }).click()
       await row(page, 'Draft the press note').getByText('We agreed: draft the press note.').waitFor()
+      await row(page, 'Draft the press note').getByText('Sam drafts the press note so legal can check it before launch').waitFor()
       await row(page, 'Draft the press note').getByRole('button', { name: 'Transcript' }).click()
       await shot(page, 'web-meeting-panel-1280')
       await page.keyboard.press('Escape')
@@ -135,6 +136,22 @@ async function shot(page, name) {
       await row(page, 'Draft the press note').waitFor()
       assert.equal(await row(page, 'Book the venue walkthrough').count(), 0)
       pass('Skip hides the row, Undo restores it, and the skip survives a reload')
+
+      await page.waitForFunction(() => window.__meetings.calls.filter(c => c.path.endsWith('/todo-reviews/skip') && c.done).length >= 3)
+      const skips = (await calls(page)).filter(c => c.path.endsWith('/todo-reviews/skip')).map(c => [c.body.skip, c.body.restore])
+      // A change still in flight at a reload is sent again; repeating a skip or restore changes nothing.
+      const steps = skips.map(call => JSON.stringify(call)).filter((call, i, all) => call !== all[i - 1])
+      assert.deepEqual(steps, ['[[1],[]]', '[[],[1]]', '[[1],[]]'], 'skip, Undo and skip again reach the account in order')
+      assert.deepEqual(await page.evaluate(() => window.__meetings.meetings[0].review.skipped), [1])
+      // Another device has no copy of its own: the skip comes from the account.
+      await page.evaluate(() => localStorage.removeItem('dockit.meeting-followups.v1.fixture-user'))
+      await page.reload()
+      await line(page).waitFor()
+      assert.equal((await line(page).innerText()).trim(), '2 follow-ups from 2 meetings')
+      await line(page).click()
+      await row(page, 'Draft the press note').waitFor()
+      assert.equal(await row(page, 'Book the venue walkthrough').count(), 0)
+      pass('a skip reaches the account, so a device without it hides the suggestion too')
 
       await dialog(page).getByRole('button', { name: 'Add “Draft the press note” to today' }).click()
       await dialog(page).getByRole('heading', { name: 'Launch planning' }).waitFor({ state: 'detached' })
@@ -253,6 +270,8 @@ async function shot(page, name) {
       assert.equal(await previewGets(page, 'm1'), fetched.m1, 'only the stale preview is fetched')
       pass('a preview older than ten minutes is revalidated in the background')
 
+      // A refresh already on its way would land after going offline and be counted.
+      await page.waitForFunction(() => window.__meetings.calls.filter(c => c.path.endsWith('/todo-reviews/refresh')).every(c => c.done))
       await page.evaluate(() => window.__offline(true))
       lists = await refreshed(page)
       await page.reload()
@@ -295,8 +314,10 @@ async function shot(page, name) {
       await dialog(page).getByRole('button', { name: 'Skip “Share the updated mockups”' }).click()
       await dialog(page).getByRole('heading', { name: 'Design review' }).waitFor({ state: 'detached' })
       // The meeting is cleared once the Undo window has passed.
-      await page.waitForFunction(() => JSON.parse(localStorage.getItem('dockit.meeting-followups.v1.fixture-user')).pending.length, null, { timeout: 15000 })
-      assert.deepEqual((await saved(page)).pending, [{ kind: 'clear', key: 'm2/m2-a1', meeting_id: 'm2', through: 4 }])
+      await page.waitForFunction(() => JSON.parse(localStorage.getItem('dockit.meeting-followups.v1.fixture-user')).pending.some(op => op.kind === 'clear'), null, { timeout: 15000 })
+      assert.deepEqual((await saved(page)).pending, [
+        { kind: 'skip', key: 'm2/m2-a1', meeting_id: 'm2', analysis_id: 'm2-a1', skip: [0], restore: [] },
+        { kind: 'clear', key: 'm2/m2-a1', meeting_id: 'm2', through: 4 }])
       assert.equal((await clears(page)).length, 0)
       await page.reload()
       await line(page).waitFor()

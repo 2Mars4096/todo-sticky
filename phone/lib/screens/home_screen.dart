@@ -2,9 +2,9 @@ import '../interface_locale.dart';
 import '../widgets/notebook_date_picker.dart';
 import '../widgets/notebook_refresh.dart';
 
-import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -43,12 +43,13 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen>
+    with WidgetsBindingObserver, TickerProviderStateMixin {
   final capture = TextEditingController();
   final captureFocus = FocusNode();
   final _scroll = ScrollController();
   final _viewport = GlobalKey();
-  Timer? _dragScroll;
+  Ticker? _dragScroll;
   Offset? _dragPosition;
   _EarlierTaskDrag? _activeDrag;
   final _treeDrag = ValueNotifier<TreeDrag?>(null);
@@ -63,8 +64,31 @@ class _HomeScreenState extends State<HomeScreen> {
     store.selectDate(key);
   }
 
+  /// Open rows shown at the last build, and rows folding away after closing.
+  Set<String> _shownOpen = {};
+  final _leaving = <String>{};
+
+  // The Scaffold hides the keyboard inset from MediaQuery here, and View.of
+  // does not rebuild when it changes, so the header listens for it.
+  bool _builtKeyboardOpen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeMetrics() {
+    if (!mounted) return;
+    if ((View.of(context).viewInsets.bottom > 0) != _builtKeyboardOpen) {
+      setState(() {});
+    }
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _endEarlierDrag(rebuild: false);
     _treeDrag.dispose();
     _scroll.dispose();
@@ -121,34 +145,39 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _endTreeDrag() {
     _treeDrag.value = null;
-    _dragScroll?.cancel();
+    _dragScroll?.dispose();
     _dragScroll = null;
     _dragPosition = null;
   }
 
   // Scrolls the notebook while a dragged row is near its top or bottom edge.
+  // Driven by frames and scaled by the time between them, so the speed stays
+  // even when a frame is late.
   void _startDragScroll() {
-    _dragScroll?.cancel();
-    _dragScroll = Timer.periodic(const Duration(milliseconds: 16), (_) {
+    _dragScroll?.dispose();
+    var last = Duration.zero;
+    _dragScroll = createTicker((elapsed) {
+      final seconds = (elapsed - last).inMicroseconds / 1e6;
+      last = elapsed;
       final box = _viewport.currentContext?.findRenderObject();
       final pointer = _dragPosition;
       if (box is! RenderBox || pointer == null || !_scroll.hasClients) return;
       final top = box.localToGlobal(Offset.zero).dy;
       final bottom = top + box.size.height;
-      const edge = 64.0;
-      final speed = pointer.dy < top + edge
-          ? -((top + edge - pointer.dy) / edge).clamp(0.0, 1.0) * 12
+      const edge = 64.0, fullSpeed = 750.0; // px per second at the very edge
+      final pull = pointer.dy < top + edge
+          ? -((top + edge - pointer.dy) / edge).clamp(0.0, 1.0)
           : pointer.dy > bottom - edge
-          ? ((pointer.dy - bottom + edge) / edge).clamp(0.0, 1.0) * 12
+          ? ((pointer.dy - bottom + edge) / edge).clamp(0.0, 1.0)
           : 0.0;
-      if (speed == 0) return;
+      if (pull == 0) return;
       final position = _scroll.position;
-      final next = (position.pixels + speed).clamp(
+      final next = (position.pixels + pull * fullSpeed * seconds).clamp(
         position.minScrollExtent,
         position.maxScrollExtent,
       );
       if (next != position.pixels) _scroll.jumpTo(next);
-    });
+    })..start();
   }
 
   bool _onDragKey(KeyEvent event) {
@@ -162,7 +191,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _endEarlierDrag({bool rebuild = true}) {
-    _dragScroll?.cancel();
+    _dragScroll?.dispose();
     _dragScroll = null;
     _dragPosition = null;
     if (_activeDrag != null && rebuild && mounted) {
@@ -242,12 +271,33 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final store = widget.store;
     final date = parseDate(store.selectedDate);
-    final keyboardOpen = View.of(context).viewInsets.bottom > 0;
+    final keyboardOpen = _builtKeyboardOpen =
+        View.of(context).viewInsets.bottom > 0;
     final tasks = store.selectedTasks
         .where((row) => !skippedRoutine(row.task))
         .toList();
+    String keyOf(DatedTask row) => '${row.date}/${row.task.id}';
+    final hideClosed = !store.preferences.showCompleted;
+    // Rows closed since the last build fold away instead of vanishing.
+    if (hideClosed) {
+      for (final row in tasks) {
+        if (row.task.closed && _shownOpen.contains(keyOf(row))) {
+          _leaving.add(keyOf(row));
+        }
+      }
+    }
+    _leaving.removeWhere(
+      (key) => !tasks.any((row) => keyOf(row) == key && row.task.closed),
+    );
+    _shownOpen = {
+      for (final row in tasks)
+        if (!row.task.closed) keyOf(row),
+    };
     final visibleTasks = tasks
-        .where((row) => store.preferences.showCompleted || !row.task.closed)
+        .where(
+          (row) =>
+              !hideClosed || !row.task.closed || _leaving.contains(keyOf(row)),
+        )
         .toList();
     final earlier = store.earlierTasks;
     final completed = tasks
@@ -559,15 +609,38 @@ class _HomeScreenState extends State<HomeScreen> {
                                           ? _afterTask(row.task.id)
                                           : row.task.id,
                                     ),
-                                    child: TaskTile(
-                                      fresh: row.task.id == _freshId,
-                                      reorderIndex: index,
-                                      store: store,
-                                      ai: widget.ai,
-                                      date: row.date,
-                                      task: row.task,
-                                      openFocus: widget.openFocus,
-                                    ),
+                                    child: _leaving.contains(keyOf(row))
+                                        ? LeavingRow(
+                                            onGone: () => setState(
+                                              () => _leaving.remove(keyOf(row)),
+                                            ),
+                                            child: TaskTile(
+                                              store: store,
+                                              ai: widget.ai,
+                                              date: row.date,
+                                              task: row.task,
+                                              openFocus: widget.openFocus,
+                                            ),
+                                          )
+                                        : TaskTile(
+                                            fresh: row.task.id == _freshId,
+                                            // Folding rows do not count.
+                                            reorderIndex:
+                                                index -
+                                                visibleTasks
+                                                    .take(index)
+                                                    .where(
+                                                      (r) => _leaving.contains(
+                                                        keyOf(r),
+                                                      ),
+                                                    )
+                                                    .length,
+                                            store: store,
+                                            ai: widget.ai,
+                                            date: row.date,
+                                            task: row.task,
+                                            openFocus: widget.openFocus,
+                                          ),
                                   ),
                                 );
                               },
@@ -659,6 +732,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: RepaintBoundary(
                     child: UndoReceipt(
                       label: store.undoLabel,
+                      serial: store.undoSerial,
                       actionLabel: tr(context, "Undo"),
                       onAction: store.undo,
                     ),

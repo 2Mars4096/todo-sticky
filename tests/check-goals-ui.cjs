@@ -36,6 +36,11 @@ const { launch, openHarness, screenshot } = require('./helpers/browser-fixture.c
     await routineEdit.press('Escape');
     await page.getByRole('button', { name: 'Review next week', exact: true }).waitFor();
     await screenshot(page, 'goals-filled');
+    // Delete acts at once with Undo instead of asking first.
+    await page.getByRole('button', { name: 'Delete Share a research note', exact: true }).click();
+    assert.equal(await page.getByRole('button', { name: 'Share a research note', exact: true }).count(), 0);
+    await page.getByRole('status').filter({ hasText: /removed|Deleted/ }).getByRole('button', { name: 'Undo', exact: true }).click();
+    await page.getByRole('button', { name: 'Reactivate Share a research note', exact: true }).waitFor();
     await page.getByRole('button', { name: 'Delete Share a research note', exact: true }).click();
     await page.reload();
     await page.getByRole('textbox', { name: 'Add a goal', exact: true }).waitFor();
@@ -43,7 +48,7 @@ const { launch, openHarness, screenshot } = require('./helpers/browser-fixture.c
     assert.equal(await page.getByRole('button', { name: 'Review next week', exact: true }).count(), 1);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.deepEqual(errors, []);
-    console.log('PASS compact goal/routine entry, keyboard edit, cancel, complete, delete and reload persistence');
+    console.log('PASS compact goal/routine entry, keyboard edit, cancel, complete, delete with Undo and reload persistence');
   } finally {
     await browser.close();
   }

@@ -108,10 +108,10 @@ function RouteReadout({
       </div>
       <div className="solar-route-track" aria-label={ui("{0} to {1}", [journeyStopLabel(leg.origin), journeyStopLabel(leg.destination)])}>
         <span className="solar-route-line" />
-        <span
-          className={`solar-route-craft ${arrived ? 'arrived' : ''}`}
-          style={{ left: `${Math.max(4, Math.min(96, progress * 100))}%` }}
-        />
+        {/* The carrier spans the track and moves by transform, so the marker glides without layout work. */}
+        <span className="solar-route-carrier" style={{ transform: `translateX(${Math.max(4, Math.min(96, progress * 100))}%)` }}>
+          <span className={`solar-route-craft ${arrived ? 'arrived' : ''}`} />
+        </span>
       </div>
       <div className="solar-route-stop destination">
         <span>{ui("To")}</span>
@@ -309,7 +309,7 @@ export function TrackingStationOverlay({
                     aria-valuenow={Math.round(activeSnapshot.progress * 100)}
                     aria-label={ui("Focus session progress")}
                   >
-                    <div className="focus-progress-fill" style={{ width: `${Math.round(activeSnapshot.progress * 100)}%` }} />
+                    <div className="focus-progress-fill" style={{ transform: `translateX(${Math.round(activeSnapshot.progress * 100) - 100}%)` }} />
                   </div>
                   <PhaseRoute activeSnapshot={activeSnapshot} />
                   <div className="focus-primary-actions">

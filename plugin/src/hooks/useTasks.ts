@@ -134,6 +134,7 @@ export function useTasks(dateStr: string, isCurrentDay = false) {
   // A failed save may block navigation. Keep subsequent edits bound to the data
   // actually on screen, rather than to a newer requested calendar date.
   const loadedDateRef = useRef(dateStr)
+  const [moving, setMoving] = useState<ReadonlySet<string>>(() => new Set())
   const carryForwardTarget = resolveTaskCarryForwardTarget(dateStr)
 
   useEffect(() => { dateRef.current = dateStr }, [dateStr])
@@ -296,9 +297,12 @@ export function useTasks(dateStr: string, isCurrentDay = false) {
       if (generation !== loadGeneration.current) return
       const dates = extracted.dates.filter(section => section.date < dateStr)
       const carried = carriedTasks(dates, dateStr)
-      archive.current = dates
+      // Only days with carried rows can change from Today, so saves never re-serialize the rest of history.
+      const carrying = new Set(carried.map(task => task.sourceDate))
+      const editable = dates.filter(section => carrying.has(section.date))
+      archive.current = editable
       carriedIds.current = new Set(carried.map(task => task.id))
-      savedArchive.current = new Map(dates.map(section => [section.date,
+      savedArchive.current = new Map(editable.map(section => [section.date,
         JSON.stringify(mergeCarriedSection(section, carriedIds.current, carried))]))
       // Preserve edits made while history was loading.
       setTasks(current => [...current.filter(task => !task.sourceDate), ...carried])
@@ -463,6 +467,10 @@ export function useTasks(dateStr: string, isCurrentDay = false) {
 
   const carryForward = useCallback(async (taskId: string, subtaskId?: string) => {
     if (activeMove.current || loadingRef.current || loadedDateRef.current !== dateStr) return
+    // The row leaves at once; storage still writes the destination before removing the source,
+    // and a failed move brings the row back with its notice.
+    const movingKey = subtaskId ? `${taskId}/${subtaskId}` : taskId
+    setMoving(current => new Set([...current, movingKey]))
     const sourceDate = loadedDateRef.current
     const target = resolveTaskCarryForwardTarget(sourceDate)
     const operation = (async () => {
@@ -509,7 +517,10 @@ export function useTasks(dateStr: string, isCurrentDay = false) {
     })()
     activeMove.current = operation
     try { return await operation }
-    finally { if (activeMove.current === operation) activeMove.current = null }
+    finally {
+      if (activeMove.current === operation) activeMove.current = null
+      setMoving(current => { const next = new Set(current); next.delete(movingKey); return next })
+    }
   }, [dateStr, persist, flushPendingWrites, setTasks])
 
   const addSubtask = useCallback((taskId: string, text: string) => {
@@ -634,7 +645,7 @@ export function useTasks(dateStr: string, isCurrentDay = false) {
 
   return {
     flushPendingSave,
-    saveError, saving, retrySave, undo, undoLastAction, dismissUndo: () => setUndo(null),
+    saveError, saving, retrySave, undo, undoLastAction, dismissUndo: () => setUndo(null), moving,
     tasks, loading, loadError, rolloverLoading, rolloverError, load, dataDate: loadedDateRef.current,
     assignProject, ensureRoutineTask, updateFinish, reviewTask, addTask, addTaskBundle, toggleStatus, deleteTask, carryForward, carryForwardTarget,
     addSubtask, moveToToday, reorderTasks, reorderSubtasks, updateTaskText, addAISubtasks, applySchedule,

@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 
 import '../app.dart';
 import '../state/sticky_store.dart';
+import '../widgets/store_undo.dart';
 
 class FocusScreen extends StatefulWidget {
   final StickyStore store;
@@ -66,331 +67,313 @@ class _FocusScreenState extends State<FocusScreen> {
       tr(context, "Saturn"),
       tr(context, "Earth"),
     ][focus.lastOrbitIndex % 5];
-    return ListView(
-      controller: scroll,
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-      children: [
-        if (reviewId != null && session == null && widget.onReview != null)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: () => widget.onReview!(reviewId!, reviewText!),
-              icon: const Icon(Icons.checklist),
-              label: Text(tr(context, "Review task")),
-            ),
-          ),
-        Container(
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xff3e321b), Color(0xff1c241f)],
-            ),
-            borderRadius: BorderRadius.circular(24),
-          ),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  const Icon(
-                    Icons.route_outlined,
-                    color: Color(0xffd9c98b),
-                    size: 18,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      tr(context, "SOLAR ROUTE · {0}", [next]),
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: Color(0xffd9c98b),
-                        letterSpacing: 1.5,
-                      ),
-                    ),
-                  ),
-                ],
+    return StoreUndoOverlay(
+      store: store,
+      child: ListView(
+        controller: scroll,
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+        children: [
+          if (reviewId != null && session == null && widget.onReview != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => widget.onReview!(reviewId!, reviewText!),
+                icon: const Icon(Icons.checklist),
+                label: Text(tr(context, "Review task")),
               ),
-              if (session != null) ...[
-                const SizedBox(height: 24),
-                Text(
-                  session.taskText,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    color: paper,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-              const SizedBox(height: 16),
-              Semantics(
-                label: tr(context, "{0} minutes {1} seconds remaining", [
-                  remaining ~/ 60,
-                  remaining % 60,
-                ]),
-                child: Text(
-                  '${(remaining ~/ 60).toString().padLeft(2, '0')}:${(remaining % 60).toString().padLeft(2, '0')}',
-                  style: const TextStyle(
-                    fontSize: 56,
-                    fontWeight: FontWeight.w300,
-                    color: paper,
-                    fontFeatures: [FontFeature.tabularFigures()],
-                  ),
-                ),
+            ),
+          Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xff3e321b), Color(0xff1c241f)],
               ),
-              if (session != null)
-                Text(
-                  session.pausedAt != null
-                      ? tr(context, "Paused")
-                      : remaining == 0
-                      ? tr(context, "Ready to finish")
-                      : ratio < .15
-                      ? tr(context, "Ignition")
-                      : ratio < .35
-                      ? tr(context, "Ascent")
-                      : ratio < .55
-                      ? tr(context, "Heating")
-                      : ratio < .8
-                      ? tr(context, "Staging")
-                      : tr(context, "Orbit"),
-                  style: const TextStyle(color: Color(0xffd9c98b)),
-                ),
-              if (session != null) ...[
-                const SizedBox(height: 16),
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Column(
+              children: [
                 Row(
                   children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: session.pausedAt == null
-                            ? store.pauseFocus
-                            : store.resumeFocus,
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: paper,
-                          side: const BorderSide(color: Color(0xff9e9474)),
-                          minimumSize: const Size(48, 48),
-                        ),
-                        child: Text(
-                          session.pausedAt == null
-                              ? tr(context, "Pause")
-                              : tr(context, "Resume"),
-                        ),
-                      ),
+                    const Icon(
+                      Icons.route_outlined,
+                      color: Color(0xffd9c98b),
+                      size: 18,
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 8),
                     Expanded(
-                      child: FilledButton(
-                        onPressed: () {
-                          setState(() {
-                            reviewId = session.taskId;
-                            reviewText = session.taskText;
-                          });
-                          store.finishFocus();
-                          WidgetsBinding.instance.addPostFrameCallback((_) {
-                            if (mounted && scroll.hasClients) scroll.jumpTo(0);
-                          });
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                tr(context, "Session saved. Task unchanged."),
-                              ),
-                            ),
-                          );
-                        },
-                        style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xffd9c98b),
-                          foregroundColor: ink,
+                      child: Text(
+                        tr(context, "SOLAR ROUTE · {0}", [next]),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: Color(0xffd9c98b),
+                          letterSpacing: 1.5,
                         ),
-                        child: Text(tr(context, "Finish session")),
                       ),
                     ),
                   ],
                 ),
-                TextButton(
-                  onPressed: () async {
-                    final discard = await showDialog<bool>(
-                      context: context,
-                      builder: (context) => AlertDialog(
-                        title: Text(tr(context, "Discard this session?")),
-                        content: Text(
-                          tr(
-                            context,
-                            "The session will not enter your travel log. Your task stays unchanged.",
+                if (session != null) ...[
+                  const SizedBox(height: 24),
+                  Text(
+                    session.taskText,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      color: paper,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                Semantics(
+                  label: tr(context, "{0} minutes {1} seconds remaining", [
+                    remaining ~/ 60,
+                    remaining % 60,
+                  ]),
+                  child: Text(
+                    '${(remaining ~/ 60).toString().padLeft(2, '0')}:${(remaining % 60).toString().padLeft(2, '0')}',
+                    style: const TextStyle(
+                      fontSize: 56,
+                      fontWeight: FontWeight.w300,
+                      color: paper,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+                if (session != null)
+                  Text(
+                    session.pausedAt != null
+                        ? tr(context, "Paused")
+                        : remaining == 0
+                        ? tr(context, "Ready to finish")
+                        : ratio < .15
+                        ? tr(context, "Ignition")
+                        : ratio < .35
+                        ? tr(context, "Ascent")
+                        : ratio < .55
+                        ? tr(context, "Heating")
+                        : ratio < .8
+                        ? tr(context, "Staging")
+                        : tr(context, "Orbit"),
+                    style: const TextStyle(color: Color(0xffd9c98b)),
+                  ),
+                if (session != null) ...[
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: session.pausedAt == null
+                              ? store.pauseFocus
+                              : store.resumeFocus,
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: paper,
+                            side: const BorderSide(color: Color(0xff9e9474)),
+                            minimumSize: const Size(48, 48),
+                          ),
+                          child: Text(
+                            session.pausedAt == null
+                                ? tr(context, "Pause")
+                                : tr(context, "Resume"),
                           ),
                         ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(context, false),
-                            child: Text(tr(context, "Keep focusing")),
-                          ),
-                          TextButton(
-                            onPressed: () => Navigator.pop(context, true),
-                            child: Text(tr(context, "Discard")),
-                          ),
-                        ],
                       ),
-                    );
-                    if (discard == true) store.cancelFocus();
-                  },
-                  style: TextButton.styleFrom(
-                    foregroundColor: const Color(0xffd9c98b),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: () {
+                            setState(() {
+                              reviewId = session.taskId;
+                              reviewText = session.taskText;
+                            });
+                            store.finishFocus();
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              if (mounted && scroll.hasClients) {
+                                scroll.jumpTo(0);
+                              }
+                            });
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  tr(context, "Session saved. Task unchanged."),
+                                ),
+                              ),
+                            );
+                          },
+                          style: FilledButton.styleFrom(
+                            backgroundColor: const Color(0xffd9c98b),
+                            foregroundColor: ink,
+                          ),
+                          child: Text(tr(context, "Finish session")),
+                        ),
+                      ),
+                    ],
                   ),
-                  child: Text(tr(context, "Discard session")),
-                ),
-              ],
-              const SizedBox(height: 20),
-              Semantics(
-                label: tr(context, "Solar route to {0}, {1} percent complete", [
-                  next,
-                  (ratio * 100).round(),
-                ]),
-                child: SizedBox(
-                  height: 190,
-                  child: InteractiveViewer(
-                    minScale: 1,
-                    maxScale: 3,
-                    child: CustomPaint(
-                      size: const Size(double.infinity, 190),
-                      painter: SolarRoutePainter(
-                        progress: ratio,
-                        mission: focus.lastOrbitIndex,
+                  TextButton(
+                    onPressed: store.cancelFocus,
+                    style: TextButton.styleFrom(
+                      foregroundColor: const Color(0xffd9c98b),
+                    ),
+                    child: Text(tr(context, "Discard session")),
+                  ),
+                ],
+                const SizedBox(height: 20),
+                Semantics(
+                  label: tr(
+                    context,
+                    "Solar route to {0}, {1} percent complete",
+                    [next, (ratio * 100).round()],
+                  ),
+                  child: SizedBox(
+                    height: 190,
+                    child: InteractiveViewer(
+                      minScale: 1,
+                      maxScale: 3,
+                      child: CustomPaint(
+                        size: const Size(double.infinity, 190),
+                        painter: SolarRoutePainter(
+                          progress: ratio,
+                          mission: focus.lastOrbitIndex,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        if (session == null) ...[
-          const SizedBox(height: 24),
-          DropdownButtonFormField<String>(
-            initialValue: selected,
-            isExpanded: true,
-            decoration: InputDecoration(labelText: tr(context, "Focus on")),
-            items: [
-              for (final t in tasks)
-                DropdownMenuItem(
-                  value: '${t.date}/${t.task.id}',
-                  child: Text(
-                    t.task.text,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+          if (session == null) ...[
+            const SizedBox(height: 24),
+            DropdownButtonFormField<String>(
+              initialValue: selected,
+              isExpanded: true,
+              decoration: InputDecoration(labelText: tr(context, "Focus on")),
+              items: [
+                for (final t in tasks)
+                  DropdownMenuItem(
+                    value: '${t.date}/${t.task.id}',
+                    child: Text(
+                      t.task.text,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+              ],
+              onChanged: (value) => setState(() => selected = value),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Text(tr(context, "Minutes")),
+                Expanded(
+                  child: Slider(
+                    value: focus.sessionDurationMinutes.toDouble(),
+                    min: 1,
+                    max: 240,
+                    divisions: 239,
+                    label: '${focus.sessionDurationMinutes}',
+                    onChanged: (value) => setState(
+                      () => focus.sessionDurationMinutes = value.round(),
+                    ),
+                    onChangeEnd: (_) => store.changed(),
                   ),
                 ),
-            ],
-            onChanged: (value) => setState(() => selected = value),
-          ),
-          const SizedBox(height: 16),
+                SizedBox(
+                  width: 32,
+                  child: Text(
+                    '${focus.sessionDurationMinutes}',
+                    textAlign: TextAlign.right,
+                  ),
+                ),
+              ],
+            ),
+            FilledButton.icon(
+              onPressed: selected == null
+                  ? null
+                  : () {
+                      final t = tasks.firstWhere(
+                        (t) => '${t.date}/${t.task.id}' == selected,
+                      );
+                      store.startFocus(t.task, focus.sessionDurationMinutes);
+                    },
+              icon: const Icon(Icons.play_arrow_rounded),
+              label: Text(tr(context, "Start focus")),
+            ),
+          ],
+          const SizedBox(height: 32),
           Row(
             children: [
-              Text(tr(context, "Minutes")),
               Expanded(
-                child: Slider(
-                  value: focus.sessionDurationMinutes.toDouble(),
-                  min: 1,
-                  max: 240,
-                  divisions: 239,
-                  label: '${focus.sessionDurationMinutes}',
-                  onChanged: (value) => setState(
-                    () => focus.sessionDurationMinutes = value.round(),
-                  ),
-                  onChangeEnd: (_) => store.changed(),
+                child: Text(
+                  tr(context, "Travel log"),
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
-              SizedBox(
-                width: 32,
+              TextButton(
+                onPressed: () => setState(() => allHistory = !allHistory),
                 child: Text(
-                  '${focus.sessionDurationMinutes}',
-                  textAlign: TextAlign.right,
+                  allHistory
+                      ? tr(context, "Recent")
+                      : tr(context, "Full archive"),
                 ),
               ),
             ],
           ),
-          FilledButton.icon(
-            onPressed: selected == null
-                ? null
-                : () {
-                    final t = tasks.firstWhere(
-                      (t) => '${t.date}/${t.task.id}' == selected,
-                    );
-                    store.startFocus(t.task, focus.sessionDurationMinutes);
-                  },
-            icon: const Icon(Icons.play_arrow_rounded),
-            label: Text(tr(context, "Start focus")),
+          if (focus.missionHistory.isEmpty)
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: 16),
+              child: Text(
+                tr(context, "No sessions yet"),
+                style: TextStyle(color: mutedInk),
+              ),
+            ),
+          for (final mission in focus.missionHistory.take(
+            allHistory ? focus.missionHistory.length : 3,
+          ))
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.public, color: amber),
+              title: Text(mission.taskText),
+              subtitle: Text(
+                tr(context, "{0} · {1} min planned\n{2}", [
+                  focusDestinationLabel(mission.orbitLabel),
+                  mission.durationMinutes,
+                  DateFormat.MMMd().add_Hm().format(
+                    DateTime.fromMillisecondsSinceEpoch(mission.completedAt),
+                  ),
+                ]),
+              ),
+              isThreeLine: true,
+              trailing: Text(
+                mission.vehicleCode,
+                style: const TextStyle(fontSize: 11, color: mutedInk),
+              ),
+            ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  tr(context, "Keep completed sessions"),
+                  style: TextStyle(fontSize: 12, color: mutedInk),
+                ),
+              ),
+              DropdownButton<int>(
+                value: focus.archiveRetentionLimit,
+                items: [
+                  for (final n in [6, 12, 24])
+                    DropdownMenuItem(value: n, child: Text('$n')),
+                ],
+                onChanged: (n) {
+                  if (n != null) store.setRetention(n);
+                },
+              ),
+            ],
           ),
         ],
-        const SizedBox(height: 32),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                tr(context, "Travel log"),
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
-            TextButton(
-              onPressed: () => setState(() => allHistory = !allHistory),
-              child: Text(
-                allHistory
-                    ? tr(context, "Recent")
-                    : tr(context, "Full archive"),
-              ),
-            ),
-          ],
-        ),
-        if (focus.missionHistory.isEmpty)
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: 16),
-            child: Text(
-              tr(context, "No sessions yet"),
-              style: TextStyle(color: mutedInk),
-            ),
-          ),
-        for (final mission in focus.missionHistory.take(
-          allHistory ? focus.missionHistory.length : 3,
-        ))
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.public, color: amber),
-            title: Text(mission.taskText),
-            subtitle: Text(
-              tr(context, "{0} · {1} min planned\n{2}", [
-                focusDestinationLabel(mission.orbitLabel),
-                mission.durationMinutes,
-                DateFormat.MMMd().add_Hm().format(
-                  DateTime.fromMillisecondsSinceEpoch(mission.completedAt),
-                ),
-              ]),
-            ),
-            isThreeLine: true,
-            trailing: Text(
-              mission.vehicleCode,
-              style: const TextStyle(fontSize: 11, color: mutedInk),
-            ),
-          ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                tr(context, "Keep completed sessions"),
-                style: TextStyle(fontSize: 12, color: mutedInk),
-              ),
-            ),
-            DropdownButton<int>(
-              value: focus.archiveRetentionLimit,
-              items: [
-                for (final n in [6, 12, 24])
-                  DropdownMenuItem(value: n, child: Text('$n')),
-              ],
-              onChanged: (n) {
-                if (n != null) store.setRetention(n);
-              },
-            ),
-          ],
-        ),
-      ],
+      ),
     );
   }
 }

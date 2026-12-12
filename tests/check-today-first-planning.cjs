@@ -64,7 +64,8 @@ const { seedBridge, launch, testUrl, screenshot } = require('./helpers/browser-f
       assert.deepEqual(await page.evaluate(()=>JSON.parse(JSON.stringify(window.__review.sections))),JSON.parse(before))
       // An empty Today allows useful backlog-only planning.
       await page.evaluate(()=>{const s=window.__review;s.sections[s.today]=[];s.emitFileChanged()})
-      await page.waitForTimeout(200)
+      // File events are debounced into one quiet reload.
+      await page.waitForTimeout(400)
       await page.getByRole('button',{name:'Plan',exact:true}).click()
       await makePlan('older-only')
       await page.getByRole('button',{name:'Generate proposal',exact:true}).click()

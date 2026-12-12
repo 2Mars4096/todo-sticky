@@ -9,7 +9,6 @@ interface Props {
   prominent?: boolean
   autoFocus?: boolean
   disabled?: boolean
-  inline?: boolean
 }
 
 export function AddTask({
@@ -17,7 +16,6 @@ export function AddTask({
   prominent = false,
   autoFocus = false,
   disabled = false,
-  inline = false,
   screenshot,
 }: Props) {
   const [text, setText] = useState('')
@@ -40,32 +38,6 @@ export function AddTask({
       setText('')
       field.current?.focus({preventScroll: true})
     }
-  }
-
-  if (inline) {
-    return (
-      <div className={`task-step-add-row task-add-row${text ? ' has-draft' : ''}`}>
-        <span className="task-step-add-handle-space" aria-hidden="true" />
-        <ParagraphInput {...captureProps}
-          className="task-text-input task-step-add-input"
-          placeholder={ui("Add task...")}
-          aria-label={ui("New top-level task")}
-          value={text}
-          disabled={disabled}
-          onChange={event => setText(event.target.value)}
-          onKeyDown={event => {
-            if (isComposing(event)) return
-            if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) { event.preventDefault(); handleSubmit() }
-            if (event.key === 'Escape') {
-              event.stopPropagation()
-              setText('')
-              event.currentTarget.blur()
-            }
-          }}
-        />
-        {text.trim() && <button type="button" className="task-text-action" onClick={handleSubmit} disabled={!canAdd} aria-label={ui("Add task")}>{ui("Add")}</button>}
-      </div>
-    )
   }
 
   const composer = (captureButton?: ReactNode) => (
