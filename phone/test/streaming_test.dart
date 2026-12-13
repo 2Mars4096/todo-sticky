@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:sticky_todo/app.dart';
 import 'package:sticky_todo/models/models.dart';
+import 'package:sticky_todo/screens/plan_screen.dart';
 import 'package:sticky_todo/services/ai_service.dart';
 import 'package:sticky_todo/services/persistence.dart';
 import 'package:sticky_todo/state/sticky_store.dart';
@@ -222,6 +223,122 @@ void main() {
     expect(task.subtasks, hasLength(2));
     expect(find.text('Suggested steps added'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
+    store.dispose();
+  });
+
+  test('partial plans yield only finished blocks', () {
+    const text =
+        '{"plan":"x","schedule":[{"taskId":"a","time":"09:00","action":"Say {hi}"},{"taskId":"b","ti';
+    final blocks = partialObjects(text, 'schedule');
+    expect(blocks, hasLength(1));
+    expect(blocks.first['action'], 'Say {hi}');
+    expect(partialObjects('{"plan":"no schedule yet', 'schedule'), isEmpty);
+  });
+
+  test('a streamed day plan reports blocks as they are written', () async {
+    final date = '2026-12-13';
+    const planReply =
+        '{"plan":"Two blocks","schedule":[{"taskId":"2026-12-13/a","time":"09:00","endTime":"09:30","action":"Draft","assignedTo":"human"},'
+        '{"taskId":"2026-12-13/a","time":"10:00","endTime":"10:30","action":"Review","assignedTo":"human"}]}';
+    final service = AiService(
+      MemoryCredentials()..values['openai'] = 'key',
+      client: streamingClient(openAiEvents(planReply, size: 11)),
+    );
+    final seen = <int>[];
+    final plan = await service.plan(
+      Preferences(provider: 'openai'),
+      [DatedTask(date, Task(id: 'a', text: 'Write the memo'))],
+      date,
+      '09:00',
+      '12:00',
+      const [],
+      onBlocks: (blocks) => seen.add(blocks.length),
+    );
+    expect(seen, [1, 2]);
+    expect(plan.blocks, hasLength(2));
+  });
+
+  testWidgets('the plan screen lists blocks while the plan is drafted', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final store = StickyStore(
+      persistence: MemoryPersistence(),
+      credentials: MemoryCredentials(),
+    );
+    await store.initialize();
+    final task = store.addTask('Draft the research note');
+    store.preferences.provider = 'openai';
+    (store.credentials as MemoryCredentials).values['openai'] = 'fixture';
+    final reply = jsonEncode({
+      'plan': 'Two blocks.',
+      'schedule': [
+        for (final (start, end, action) in [
+          ('09:00', '09:30', 'Draft one paragraph'),
+          ('10:00', '10:30', 'Check the figures'),
+        ])
+          {
+            'taskId': '${store.today}/${task.id}',
+            'time': start,
+            'endTime': end,
+            'action': action,
+            'assignedTo': 'human',
+          },
+      ],
+    });
+    final split = reply.indexOf('},{') + 2;
+    String event(String piece) =>
+        'data: ${jsonEncode({
+          'choices': [
+            {
+              'delta': {'content': piece},
+            },
+          ],
+        })}\n\n';
+    final body = StreamController<List<int>>();
+    final ai = AiService(
+      store.credentials,
+      client: MockClient.streaming((request, requestBody) async {
+        await requestBody.drain<void>();
+        return http.StreamedResponse(
+          body.stream,
+          200,
+          headers: {'content-type': 'text/event-stream'},
+        );
+      }),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PlanScreen(store: store, ai: ai),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Generate plan'), 160);
+    await tester.tap(find.text('Generate plan'));
+    await tester.pump();
+    // The HTTP stream only moves in real time, not on the test's fake clock.
+    Future<void> deliver(Future<void> Function() step) =>
+        tester.runAsync(() async {
+          await step();
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+        });
+    await deliver(
+      () async => body.add(utf8.encode(event(reply.substring(0, split)))),
+    );
+    await tester.pump();
+    expect(find.text('09:00–09:30  Draft one paragraph'), findsOneWidget);
+    expect(find.text('Apply plan'), findsNothing);
+    await deliver(() async {
+      body.add(utf8.encode(event(reply.substring(split))));
+      await body.close();
+    });
+    await tester.pumpAndSettle();
+    expect(find.text('09:00–09:30  Draft one paragraph'), findsNothing);
+    expect(find.text('Check the figures'), findsOneWidget);
+    expect(tester.takeException(), isNull);
     store.dispose();
   });
 }

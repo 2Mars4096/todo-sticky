@@ -482,6 +482,7 @@ class AiService {
     List<Map<String, dynamic>> machines, {
     Map<String, int> estimates = const {},
     List<Map<String, String>> unavailable = const [],
+    void Function(List<Map<String, dynamic>> blocks)? onBlocks,
   }) async {
     final startMin = minutesOfDay(start);
     final endMin = minutesOfDay(end);
@@ -494,6 +495,7 @@ class AiService {
     validatePlanningConstraints(estimates, unavailable);
     final fingerprint = tasksFingerprint(tasks);
     final copy = tasks.map((t) => DatedTask(t.date, t.task.clone())).toList();
+    var shownBlocks = 0;
     final value = await jsonRequest(
       prefs,
       'Make a realistic daily plan within the supplied date and time window. Use only unfinished tasks and selected machines. Never invent projects, occupations or machines. Allow breaks; leave work unscheduled if it cannot fit. Return {"plan":"brief summary including deferred work", "schedule":[{"taskId":"exact supplied composite ID", "time":"HH:mm", "endTime":"HH:mm", "action":"concrete action", "assignedTo":"human or exact machine name"}]}. No overlapping blocks per assignee. Times use 24-hour format. Respect planning.estimates (total minute budgets by composite task ID) and planning.unavailable (start/end periods excluded for all assignees). List order guides priority. Preserve edited commitments and avoid duplicating prior generated suggestions.',
@@ -508,6 +510,15 @@ class AiService {
             .toList(),
       },
       sharedAction: 'schedule',
+      onText: onBlocks == null
+          ? null
+          : (text) {
+              final blocks = partialObjects(text, 'schedule');
+              if (blocks.length > shownBlocks) {
+                shownBlocks = blocks.length;
+                onBlocks(blocks);
+              }
+            },
     );
     return validatePlan(
       value,
@@ -737,4 +748,48 @@ List<String> partialSteps(String text) {
     if (steps.length == 8) break;
   }
   return steps;
+}
+
+/// Objects already complete inside the array under [key] in a JSON reply that
+/// is still being written, such as the finished blocks of a day plan.
+List<Map<String, dynamic>> partialObjects(String text, String key) {
+  final at = text.indexOf('"$key"');
+  if (at < 0) return const [];
+  final open = text.indexOf('[', at);
+  if (open < 0) return const [];
+  final objects = <Map<String, dynamic>>[];
+  var depth = 0, start = -1, inString = false, escaped = false;
+  for (var i = open + 1; i < text.length; i++) {
+    final char = text[i];
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+      } else if (char == '\\') {
+        escaped = true;
+      } else if (char == '"') {
+        inString = false;
+      }
+      continue;
+    }
+    if (char == '"') {
+      inString = true;
+    } else if (char == '{') {
+      if (depth == 0) start = i;
+      depth++;
+    } else if (char == '}') {
+      depth--;
+      if (depth == 0 && start >= 0) {
+        try {
+          final value = jsonDecode(text.substring(start, i + 1));
+          if (value is Map<String, dynamic>) objects.add(value);
+        } catch (_) {
+          // Not a whole object yet.
+        }
+        start = -1;
+      }
+    } else if (char == ']' && depth == 0) {
+      break;
+    }
+  }
+  return objects;
 }

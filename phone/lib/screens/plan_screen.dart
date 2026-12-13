@@ -41,6 +41,9 @@ class _PlanScreenState extends State<PlanScreen> {
   bool busy = false;
   String? error;
   DayPlan? plan;
+
+  /// Blocks the model has written so far, shown while the plan is drafted.
+  List<Map<String, dynamic>> drafting = const [];
   String time(TimeOfDay t) =>
       '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
   Future<void> generate() async {
@@ -48,6 +51,7 @@ class _PlanScreenState extends State<PlanScreen> {
       busy = true;
       error = null;
       plan = null;
+      drafting = const [];
     });
     try {
       widget.store.preferences.planningStart = time(start);
@@ -67,6 +71,9 @@ class _PlanScreenState extends State<PlanScreen> {
         unavailable: unavailable
             .map((period) => Map<String, String>.of(period))
             .toList(),
+        onBlocks: (blocks) {
+          if (mounted) setState(() => drafting = blocks);
+        },
       );
       if (mounted) {
         setState(() {
@@ -82,7 +89,12 @@ class _PlanScreenState extends State<PlanScreen> {
     } catch (e) {
       if (mounted) setState(() => error = errorText(e));
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) {
+        setState(() {
+          busy = false;
+          drafting = const [];
+        });
+      }
     }
   }
 
@@ -331,6 +343,35 @@ class _PlanScreenState extends State<PlanScreen> {
                     : tr(context, "Generate another plan"),
               ),
             ),
+            // The plan is checked as a whole before it can be applied; until
+            // then its blocks show as they are written.
+            if (busy && drafting.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: Semantics(
+                  liveRegion: true,
+                  label: tr(context, "Generating…"),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final block in drafting)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Text(
+                            [
+                              '${block['time'] ?? ''}–${block['endTime'] ?? ''}',
+                              '${block['action'] ?? ''}',
+                            ].join('  '),
+                            style: const TextStyle(
+                              fontSize: 15,
+                              color: mutedInk,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
             if (error != null)
               Padding(
                 padding: const EdgeInsets.only(top: 16),
