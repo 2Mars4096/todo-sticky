@@ -1336,13 +1336,21 @@ class StickyStore extends ChangeNotifier {
   bool breakingDown(String date, String id) =>
       _breakdowns.contains('$date/$id');
 
+  /// Steps already written while a suggestion streams in, shown on its row
+  /// until the answer is complete.
+  final breakdownDrafts = <String, List<String>>{};
+
   /// Suggests steps for a task outside any row, so scrolling the row away or
   /// switching tabs keeps the result. The steps are added at once with Undo,
   /// and only to the task exactly as it was when asked.
   Future<void> suggestSteps(
     String date,
     String id,
-    Future<List<String>> Function(Task original) request,
+    Future<List<String>> Function(
+      Task original,
+      void Function(List<String> steps) onSteps,
+    )
+    request,
   ) async {
     final key = '$date/$id';
     final task = findTask(date, id);
@@ -1352,7 +1360,11 @@ class StickyStore extends ChangeNotifier {
     final fingerprint = jsonEncode(original.toJson());
     _notify();
     try {
-      final steps = await request(original);
+      final steps = await request(original, (partial) {
+        if (_disposed || !_breakdowns.contains(key)) return;
+        breakdownDrafts[key] = List.unmodifiable(partial);
+        _notify();
+      });
       if (_disposed) return;
       final current = findTask(date, id);
       // A task deleted meanwhile simply gets no steps.
@@ -1381,6 +1393,7 @@ class StickyStore extends ChangeNotifier {
       breakdownErrors[key] = error;
     } finally {
       _breakdowns.remove(key);
+      breakdownDrafts.remove(key);
       _notify();
     }
   }

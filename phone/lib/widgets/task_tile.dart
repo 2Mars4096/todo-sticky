@@ -129,8 +129,11 @@ class _TaskTileState extends State<TaskTile> {
     widget.store.suggestSteps(
       widget.date,
       widget.task.id,
-      (original) async =>
-          (await widget.ai.breakdown(widget.store.preferences, original)).steps,
+      (original, onSteps) async => (await widget.ai.breakdown(
+        widget.store.preferences,
+        original,
+        onSteps: onSteps,
+      )).steps,
     );
   }
 
@@ -1189,6 +1192,48 @@ class _TaskTileState extends State<TaskTile> {
                     ],
                   ],
                 ),
+                // Suggested steps appear as the model writes them; they are
+                // added (with Undo) once the answer is complete.
+                if (widget.store.breakdownDrafts['${widget.date}/${task.id}']
+                    case final drafts?)
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(contentInset, 0, 8, 6),
+                    child: Semantics(
+                      liveRegion: true,
+                      label: tr(context, "Preparing suggested steps…"),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (final step in drafts)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 3),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Padding(
+                                    padding: EdgeInsets.only(top: 2, right: 10),
+                                    child: Icon(
+                                      Icons.check_box_outline_blank_rounded,
+                                      size: 18,
+                                      color: mutedInk,
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Text(
+                                      step,
+                                      style: const TextStyle(
+                                        fontSize: 15,
+                                        color: mutedInk,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
                 if (widget.store.breakdownErrors['${widget.date}/${task.id}']
                     case final error?)
                   Padding(

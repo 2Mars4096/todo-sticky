@@ -42,7 +42,11 @@
   - [x] 5-8. Sync off or signed out no longer serializes the notebook on every change.
   - [x] 5-10. Deleting a goal from its menu no longer reopens the keyboard over the Undo receipt (the add field gives up focus when the menu opens). Found on the Android emulator.
   - [x] 5-9. Not kept: animating the open row's height with `AnimatedSize`; it relaid out during drags and broke the disclosure's own reveal (see bugs).
-- [ ] 6. Not done: streaming step suggestions and plans. Providers return whole answers today; this needs streaming support in the AI bridge and shared agent.
+- [ ] 6. Streaming
+  - [x] 6-1. Phone (Android first; iPhone shares the code): with the user's own OpenAI-compatible or Anthropic key, step suggestions stream; each finished step shows greyed on the row as it is written, and the steps are added with Undo when the answer completes. Gemini and providers that ignore streaming answer in one piece.
+  - [ ] 6-2. Web/Mac: the same for direct providers through the Rust bridge.
+  - [ ] 6-3. The signed-in pipedreams agent: needs a streaming route on the shared host (Dockit plugin backend and Shiprite's model layer).
+  - [ ] 6-4. Plans: stream blocks into the plan preview.
 
 ## Decisions
 - Keep double tap to edit (README workflow): the first tap acts at once and a second tap within the double-tap timeout opens the editor.
@@ -53,6 +57,7 @@
 - Project schedule and AI settings still wait for their save before closing: they keep Retry on screen, and credential writes must finish.
 
 ## Notes
+- 2026-12-13 Mac: no screen control was used. The same interface is covered by the 24 browser checks; 46 native Rust tests pass and the CLI created and read a task with a step in an isolated folder. iPhone simulator (Chinese UI): translated completion receipt, saving by tapping outside the editor, and drag-to-dismiss being off were checked; more iPhone checks are deferred.
 - 2026-12-13 Android emulator (Pixel 9a image, debug build of this branch): instant row tap, double-tap edit, editor save with Undo, keyboard-aware header, instant completion with a receipt that reappears, folding rows, tab draft kept, goal delete with Undo all checked by touch.
 - A skip in flight during a reload is sent again; repeating a skip or restore is harmless on the host.
 - A host without the skip route answers 404; web and phone keep the skip on the device without an error.

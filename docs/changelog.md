@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-13 — Streaming step suggestions on the phone
+
+- [feature] Phone: with your own OpenAI-compatible or Anthropic key, suggested steps appear on the task row as the model writes them, then are added with Undo. [Plan 31](plans/31-meeting-followups-and-smoothness.md)
+- [fix] Phone: deleting a goal from its menu no longer reopens the keyboard over the Undo receipt.
+
 ## 2026-12-12 — Shorter meeting follow-ups and instant reactions
 
 - [ux] Web/Mac and plugin: deleting a goal, routine or project acts at once with Undo instead of asking; the second add-task field at the end of the list is gone; step suggestions run per task with Undo and no longer block Plan or Albums; Move to tomorrow hides the row at once. [Plan 31](plans/31-meeting-followups-and-smoothness.md)
