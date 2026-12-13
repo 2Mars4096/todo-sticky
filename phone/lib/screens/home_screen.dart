@@ -2,7 +2,6 @@ import '../interface_locale.dart';
 import '../widgets/notebook_date_picker.dart';
 import '../widgets/notebook_refresh.dart';
 
-
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/semantics.dart';

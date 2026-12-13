@@ -110,7 +110,11 @@ void main() {
       final task = store.addTask('Plan the trip');
       final date = store.selectedDate;
       final answer = Completer<List<String>>();
-      final running = store.suggestSteps(date, task.id, (_, _) => answer.future);
+      final running = store.suggestSteps(
+        date,
+        task.id,
+        (_, _) => answer.future,
+      );
       expect(store.breakingDown(date, task.id), isTrue);
       answer.complete(['Book trains', 'Pack']);
       await running;
@@ -133,7 +137,11 @@ void main() {
       // A task deleted while its steps load gets none, and no error.
       final gone = store.addTask('Call the venue');
       final pending = Completer<List<String>>();
-      final orphan = store.suggestSteps(date, gone.id, (_, _) => pending.future);
+      final orphan = store.suggestSteps(
+        date,
+        gone.id,
+        (_, _) => pending.future,
+      );
       store.deleteTask(date, gone.id);
       pending.complete(['Ask about parking']);
       await orphan;
