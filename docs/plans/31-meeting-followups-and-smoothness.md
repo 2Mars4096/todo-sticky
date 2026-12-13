@@ -40,6 +40,7 @@
   - [x] 5-6. A row closed while closed rows are hidden shows its ink strike, then folds away (`LeavingRow`) instead of vanishing.
   - [x] 5-7. Drag auto-scroll runs on a frame ticker scaled by elapsed time.
   - [x] 5-8. Sync off or signed out no longer serializes the notebook on every change.
+  - [x] 5-10. Deleting a goal from its menu no longer reopens the keyboard over the Undo receipt (the add field gives up focus when the menu opens). Found on the Android emulator.
   - [x] 5-9. Not kept: animating the open row's height with `AnimatedSize`; it relaid out during drags and broke the disclosure's own reveal (see bugs).
 - [ ] 6. Not done: streaming step suggestions and plans. Providers return whole answers today; this needs streaming support in the AI bridge and shared agent.
 
@@ -52,6 +53,7 @@
 - Project schedule and AI settings still wait for their save before closing: they keep Retry on screen, and credential writes must finish.
 
 ## Notes
+- 2026-12-13 Android emulator (Pixel 9a image, debug build of this branch): instant row tap, double-tap edit, editor save with Undo, keyboard-aware header, instant completion with a receipt that reappears, folding rows, tab draft kept, goal delete with Undo all checked by touch.
 - A skip in flight during a reload is sent again; repeating a skip or restore is harmless on the host.
 - A host without the skip route answers 404; web and phone keep the skip on the device without an error.
 - Checks: `phone/test/task_row_tap_test.dart` (fails on the previous row code), new skip cases in `phone/test/meeting_followups_test.dart` and `tests/check-meeting-followups.cjs`; `check-today-first-planning` waits 400 ms for the debounced file reload.

@@ -8085,7 +8085,7 @@
     "Goal actions": {
       "meaning": "Reviewed editing, export, focus and goal controls at listed source consumers. Preserve nested step versus parent project, expected outcome versus task output, action versus completed-state receipt, and focus-session flight metaphor. Parameter values and authored content stay verbatim.",
       "consumers": {
-        "phone/lib/screens/goals_screen.dart": "70478b079eb7fc9814175ceb1df6f3813c6052fa5e8791ddd595c91138af2b0f"
+        "phone/lib/screens/goals_screen.dart": "3f9e89192eb72949633ab2437386ff62fefdd276f54e96e90ba6966c0b4175e0"
       },
       "translations": {
         "zh-Hans": "0843c60f021017b076de3e01c41510d9e81f7fa500613be5d2beeb82d447e48a",
@@ -25252,7 +25252,7 @@
     "phone/lib/screens/archive_screen.dart": "eaaeb324355920a6f45054e899d01d96e35468a9c7c24e648831c47c1df66da2",
     "phone/lib/screens/focus_screen.dart": "ed7c1ccd61acd07d03e04af1deced26b995f17dde88ad1befe814e0279806469",
     "phone/lib/screens/goal_plan_screen.dart": "5180100bea8b6b378a99ed7c80e5d7f76cdbdf7607c66d8e2d12fba313ea5961",
-    "phone/lib/screens/goals_screen.dart": "070366c8b695299429d2acf04d0511b54559ef2d61919391e1aa05778164bd8e",
+    "phone/lib/screens/goals_screen.dart": "58a68509a42661232b9f6a517e714b05efe09fce877688716a5a82e0590a4f89",
     "phone/lib/screens/home_screen.dart": "0e02a4fa94a197f11f5a5ba09b06c215882cac6ebb309f9e3d127ae10bd5acd7",
     "phone/lib/screens/plan_screen.dart": "feec2ab3e425d92d974674928e563b041ed6259e871e3316ef21f6ade2af7c67",
     "phone/lib/screens/project_schedule_screen.dart": "21b15700139dc54e9c8d95049a49e9bf4e67ad3604388dd22bc646bf972cae7c",

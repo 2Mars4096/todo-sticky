@@ -29,8 +29,10 @@ class GoalsScreen extends StatefulWidget {
 class _GoalsScreenState extends State<GoalsScreen> {
   bool routines = false;
   final capture = TextEditingController();
+  final captureFocus = FocusNode();
   @override
   void dispose() {
+    captureFocus.dispose();
     capture.dispose();
     super.dispose();
   }
@@ -107,6 +109,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: TextField(
             controller: capture,
+            focusNode: captureFocus,
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => add(),
             decoration: InputDecoration(
@@ -345,6 +348,9 @@ class _GoalsScreenState extends State<GoalsScreen> {
                           ? PopupMenuButton<String>(
                               tooltip: tr(context, "Goal actions"),
                               icon: const Icon(Icons.more_horiz),
+                              // A closing menu hands focus back to the add
+                              // field, whose keyboard would cover the receipt.
+                              onOpened: captureFocus.unfocus,
                               onSelected: (value) async {
                                 if (value == 'edit') {
                                   await edit(item);

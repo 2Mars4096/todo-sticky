@@ -8,6 +8,7 @@
 - Do not unlock the web/Mac screen before a sync pull has reloaded today: an edit to the pre-pull list would overwrite the downloaded day. Unlock after today, not after the whole history scan.
 - Wrapping a phone row's action row and steps in `AnimatedSize` threw "RenderAnimatedSize was mutated in its own performLayout" during tree drags and delayed the disclosure's step reveal (8 tests). The disclosure already animates; leave the size alone.
 - The meeting browser check counted a refresh that was already in flight when it went offline; it now waits for in-flight refreshes first.
+- A closing popup menu hands focus back to the last focused field even if its keyboard was dismissed, so the keyboard reopened over the Goals Undo receipt. Release the field's focus in `onOpened`.
 - Meeting skips were device-local, so a skipped suggestion came back on the account's other devices. They are now sent to the host.
 
 ## 2026-12-12 — Browser checks
