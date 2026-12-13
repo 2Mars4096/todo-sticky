@@ -361,7 +361,7 @@ class _PlanScreenState extends State<PlanScreen> {
                             [
                               '${block['time'] ?? ''}–${block['endTime'] ?? ''}',
                               '${block['action'] ?? ''}',
-                            ].join('  '),
+                            ].join(' · '),
                             style: const TextStyle(
                               fontSize: 15,
                               color: mutedInk,

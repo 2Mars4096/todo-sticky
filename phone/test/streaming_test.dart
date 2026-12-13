@@ -329,14 +329,14 @@ void main() {
       () async => body.add(utf8.encode(event(reply.substring(0, split)))),
     );
     await tester.pump();
-    expect(find.text('09:00–09:30  Draft one paragraph'), findsOneWidget);
+    expect(find.text('09:00–09:30 · Draft one paragraph'), findsOneWidget);
     expect(find.text('Apply plan'), findsNothing);
     await deliver(() async {
       body.add(utf8.encode(event(reply.substring(split))));
       await body.close();
     });
     await tester.pumpAndSettle();
-    expect(find.text('09:00–09:30  Draft one paragraph'), findsNothing);
+    expect(find.text('09:00–09:30 · Draft one paragraph'), findsNothing);
     expect(find.text('Check the figures'), findsOneWidget);
     expect(tester.takeException(), isNull);
     store.dispose();

@@ -47,7 +47,7 @@
   - [x] 6-2. Web/Mac: the same for direct providers through the Rust bridge (`llm-stream` events carry the text so far; `partialSteps` in `aiStream.ts`). Checked by `check-streaming-steps`.
   - [ ] 6-3. The signed-in pipedreams agent: needs a streaming route on the shared host (Dockit plugin backend and Shiprite's model layer).
   - [x] 6-4a. Phone plans: finished blocks list on the plan screen while the plan is drafted; Apply appears only after the whole plan is checked.
-  - [ ] 6-4b. Web/Mac plans: the same in the plan preview.
+  - [x] 6-4b. Mac plans: finished blocks list in the plan preview while drafted (`llm_schedule` with `streamId`, `partialObjects`); Apply waits for the whole plan. Checked by `check-streaming-steps`.
 
 ## Decisions
 - Keep double tap to edit (README workflow): the first tap acts at once and a second tap within the double-tap timeout opens the editor.

@@ -61,3 +61,5 @@
 .day-plan-panel { box-shadow: 0 16px 48px rgb(61 53 32 / .2), inset 0 1px 0 rgb(255 255 255 / .8); }
 .day-plan-actions button { max-width: 100%; overflow-wrap: anywhere; }
 @media (pointer: coarse) { .day-plan-panel button { min-height: 44px; } }
+
+.day-plan-drafting { margin: 8px 0 0; padding-left: 20px; font-size: 13px; color: #706345; line-height: 1.6; }

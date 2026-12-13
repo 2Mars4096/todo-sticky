@@ -2377,7 +2377,7 @@
       "meaning": "Inspected planning, key-reuse and recovery callsites. Plan blocks are timed work intervals, identity is a task identifier, refresh reloads current data without closing the app, and invalid proposals leave tasks unchanged. Preserve conditional/no-write guarantees and request-versus-completed-state wording.",
       "consumers": {
         "plugin/src/components/ScheduleView.tsx": "4c99d2182a7245ec27804131262bc9c1f124ec2bbcae61b77dc970595eb82cf8",
-        "web/src/components/ScheduleView.tsx": "4c99d2182a7245ec27804131262bc9c1f124ec2bbcae61b77dc970595eb82cf8"
+        "web/src/components/ScheduleView.tsx": "759d28627f60ba9b76eb4cf238d3fceeac811eebe06161d5ed6e7aa0dbc95b36"
       },
       "translations": {
         "zh-Hans": "fbdba5dfa19bbcca7d7b0e9e4ad91b47816a2f5d5204658709ae05ad2c1bf0c0",
@@ -4754,7 +4754,7 @@
       "meaning": "Reviewed connection, project validation and persistence failure callsites. Connected is a completed state; applying a plan saves task structure rather than running work. An unconfirmed receipt is not a confirmed failure. Retained drafts remain available in the current editor, without claiming they were saved to disk.",
       "consumers": {
         "plugin/src/components/ScheduleView.tsx": "26441636f75c3e97db8a3ae30b9c3380e072645a5b49ce17cc3626ae751b1410",
-        "web/src/components/ScheduleView.tsx": "26441636f75c3e97db8a3ae30b9c3380e072645a5b49ce17cc3626ae751b1410"
+        "web/src/components/ScheduleView.tsx": "602ea516b121b44d44ab7e36d91b398f0a362b701ff657ef2fc193dc30c66154"
       },
       "translations": {
         "zh-Hans": "f9c305e8adaef1c77e67f2ed6768ae66c03ad357face6f68943db5ec2041ddef",
@@ -13951,7 +13951,7 @@
       "meaning": "Reviewed project lifecycle, AI preview and recovery notices. Completed/stopped states are distinct, proposals are not applied automatically, pending preparation does not justify resending, and preserved local files/edits must not be described as lost or overwritten.",
       "consumers": {
         "plugin/src/components/ScheduleView.tsx": "a88b61b39844a57c8b0014b4e1b69df4194fc8aed73bfc1d76d0af1faa9f899b",
-        "web/src/components/ScheduleView.tsx": "a88b61b39844a57c8b0014b4e1b69df4194fc8aed73bfc1d76d0af1faa9f899b"
+        "web/src/components/ScheduleView.tsx": "cc5a39e96c849d6b96c06c10cc35245203fd8b5e13697cace609affeba33da11"
       },
       "translations": {
         "zh-Hans": "dd5808d76a98fa9c56b3b81c3d40b03176b53666ab674f813b9b589ced0037cf",
@@ -25255,7 +25255,7 @@
     "phone/lib/screens/goal_plan_screen.dart": "5180100bea8b6b378a99ed7c80e5d7f76cdbdf7607c66d8e2d12fba313ea5961",
     "phone/lib/screens/goals_screen.dart": "58a68509a42661232b9f6a517e714b05efe09fce877688716a5a82e0590a4f89",
     "phone/lib/screens/home_screen.dart": "0e02a4fa94a197f11f5a5ba09b06c215882cac6ebb309f9e3d127ae10bd5acd7",
-    "phone/lib/screens/plan_screen.dart": "1723ffd00481728e3bcf752898193ac09329add36fda5e3d500031bb29dc164d",
+    "phone/lib/screens/plan_screen.dart": "d8f4fa081ed4396af63ae141413b2ac8650bee475a5eef30162e03fad7f713c6",
     "phone/lib/screens/project_schedule_screen.dart": "21b15700139dc54e9c8d95049a49e9bf4e67ad3604388dd22bc646bf972cae7c",
     "phone/lib/screens/settings_screen.dart": "9795e956c6158fb2d48718b4b82808310e2531d5978b02a25d78dc8c43262191",
     "phone/lib/services/ai_service.dart": "e6c407966b97808ab691fed081c5a90d0c8ac8475e08059d04bdefc3669cb33b",
@@ -25347,13 +25347,13 @@
     "src-tauri/src/bin/sticky-todo-api.rs": "b543185b2ba0a8aca053f99ae37ae9d2e51ca105550b60431ed30af6e8ae9d85",
     "src-tauri/src/cli.rs": "4da348852eec859c6047347ebdde6095d8fcf6ade894b0ff4a40031e01325336",
     "src-tauri/src/cloud_sync.rs": "1c8efce4f2103f160b5b868006314066ab36fb3ffe85b4296b87b2c2637c6222",
-    "src-tauri/src/commands.rs": "ebe6a6f8119e25c4667c29aea1831bbf5a74659ffeed10b77591bdc1b443908a",
+    "src-tauri/src/commands.rs": "9822d3ab849cecec8c17a096fde7d21b8b9f18147ceee7eca046b31a465ea0af",
     "src-tauri/src/config.rs": "9e4cc3401ff13233a592c347c9bc07ee552bd311742b651307ae43843eb9feb7",
     "src-tauri/src/diane.rs": "206b662ff2ef50d56128ff63a15d6855eee5b1d56322444b5d5faa064c7e0940",
     "src-tauri/src/diane_credentials.rs": "13bae3b2f9dae6691ea8cb9b0f6d5897f8e785a3d7501a7447e8f1c5bf6db704",
     "src-tauri/src/file_sync.rs": "e3135103afda4d5eb721184003f2f4a79bb7b32cc060665fd74caa765695166f",
     "src-tauri/src/lib.rs": "2a929d9d08aec3474da9e17f3e334ecbed36bd2da30b302eca5dd3e0241474fa",
-    "src-tauri/src/llm.rs": "90d14649c7eac8f41cf410411e56d2a6088dd0f127c2c6377c5e49091c141333",
+    "src-tauri/src/llm.rs": "58bae0442bf8f2d237b3d25fccb2502d84740f1e10c333f1a24a450b1eca79bf",
     "src-tauri/src/main.rs": "f32712609f41eb2af4db30647e30dafdc85f4aebda070a38cde269f37a377b7c",
     "src-tauri/src/markdown.rs": "9c4efd76dca33ff4d3204c7c867c4c19359e06ed707447602f012b6e4383c41f",
     "src-tauri/src/mcp.rs": "4e8ae6bb8fbbb6eece2178247acb6b4c8e0f2f9e598ad2b95a9388a804679d25",
@@ -25362,9 +25362,9 @@
     "src-tauri/src/task_api.rs": "2883bc89202b2335c8bca7088d2ce4063f47094b710e40a72602b002c189b9f5",
     "web/src/App.tsx": "d442351aa585a06a0dc54344af2fadcf2a97bfb1902fc04d3f74f204f27e2ae7",
     "web/src/aiErrors.ts": "c8c26ffcf14ecf3992280265c31f21f2546b3c96fd2227d4a41853ac41ea9faf",
-    "web/src/aiStream.ts": "e989eda0c4ce5ef6c0e8457dac616b1d5f6d1849ca45c373ec6cc9905e697af3",
+    "web/src/aiStream.ts": "71b6ce60456e26741e92ad4d14d85b871a17387f56bd55e9b138ac0b33d10190",
     "web/src/albumCuration.ts": "b295a078a3bcfc345180d474fa944b5ac678a927cfcd5ad0ce005d36e6ee1fad",
-    "web/src/api.ts": "616b0594af942e789d77899cc7317ed313075da1a95141f360fb12ea3e424587",
+    "web/src/api.ts": "05d023bbdae9092bc6f6bd3734e207c37010df76b69363f2c9f4b180c27aa9c5",
     "web/src/app-menu.css": "e8d044818ab5f09452d0a5fc0316ffc1ec2391aa2a1c0b825bbc11eb074c339d",
     "web/src/appUpdates.ts": "1522b8fa49e0a79b701ee7ac13a23ad9d0ebafc35dbb02554fb02cc2313c8dd5",
     "web/src/assignmentEntry.ts": "a85e5211a9feb92c5d236efe6d22370c57a5347daf681df6d95850f8a06cfb30",
@@ -25392,7 +25392,7 @@
     "web/src/components/MynitCitation.tsx": "f7460355d6fc9d6b4fdc8626ca5e9ecbb0c7a489b051585b0cb4b063f5b71c28",
     "web/src/components/ParagraphInput.tsx": "905a548d2de2dfa3fdf061504f975a3fb5f54aa656ba8221957e9211b39ee12c",
     "web/src/components/ProjectPage.tsx": "7facd4cd7610edfaabbfc6b5abbb957549415dc83603a66f3199508513028a8e",
-    "web/src/components/ScheduleView.tsx": "8c0a9c1ba14b3e6d323d153db55f0ac77ee5dfe5cf4d45be3a19945f078eee8c",
+    "web/src/components/ScheduleView.tsx": "a411e08126a9aa292f910541e9c21c24fe30bc20f9e22fcd2df973036994c0d0",
     "web/src/components/ScreenshotTask.tsx": "66e7d0f891c88c19f4d7a274ecc5829f0522e74d3f99bc688ad93368b7702143",
     "web/src/components/SentScreenshots.tsx": "57775ebf9de585eee46ab682f56ff9e9842368ba2471a2b7709ab21ce845d686",
     "web/src/components/SettingsPanel.tsx": "e2e83a0cdc5547044a241fbb7cb2c8fc1f388bb9b67c77a57acb1c7da5ef7b16",
@@ -25432,7 +25432,7 @@
     "web/src/starFocusJourney.ts": "27218d6943153553a284b81fd0b84b238ac5e6ee50d303665e67599023af9d11",
     "web/src/starFocusLabels.ts": "77030827571b2fce4448a576d6621502bd59c74f0645fa19bb560fd2aad6da33",
     "web/src/styles/cloud-account.css": "18f2ff78c47e1f602c8f4b743510306a4dfb829f9bb357b803a8fc0a09c15801",
-    "web/src/styles/day-planning.css": "62bf97689f55640c07786b4c32b4b3f40d290d332ac35b93ff8f1e2cda264347",
+    "web/src/styles/day-planning.css": "572be728fdff5a0c2d6dc8a5d138ceb70d54168a4f9a27200b46a29db6c18bfb",
     "web/src/styles/focus-refinements.css": "fcf531a4c0fd2c17a2328ff57f1812728a2cd939d06ad562d96231ec8cc9fad8",
     "web/src/styles/ink-and-paper.css": "9e022dc6d9192acb697175b3dd705b28847f12aabc759e67268e73d6b813acb3",
     "web/src/styles/note-materials.css": "73f9b428314763547bbe3c33788235160209492f594091c6cc1bc5f0bc7dc299",

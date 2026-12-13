@@ -110,6 +110,10 @@ function seedBridge({ firstRun = false } = {}) {
         return {finishSuggestion:'The appointment is confirmed and added to my calendar.',subtasks:[{text:'Confirm the smallest useful result',estimatedMinutes:15},{text:'Show the result to one person',estimatedMinutes:15}]};
       }
       if(cmd==='llm_schedule'){
+        if(args.streamId&&state.listeners?.['llm-stream']&&state.streamSchedule){
+          callbacks.get(state.listeners['llm-stream'])?.({event:'llm-stream',id:0,payload:{id:args.streamId,text:'{"plan":"Drafting","schedule":[{"taskId":"figures","action":"Plot the main result","time":"09:00","endTime":"09:30","assignedTo":"human"},{"taskId":"fig'}});
+          await new Promise(r=>setTimeout(r,state.streamDelayMs??400));
+        }
         const response=structuredClone(state.scheduleResult || {plan:'One work block proposed for today.',coverRest:true,schedule:[{taskId:'figures',parentTask:'Draft figures for the methods section',action:'Plot the main result',time:'09:00',endTime:'09:30',assignedTo:'human'}]});
         // Apply needs every open selected-day task planned. coverRest adds a 15-minute block for each
         // one the scripted blocks leave out; omit it to test proposals with omissions.

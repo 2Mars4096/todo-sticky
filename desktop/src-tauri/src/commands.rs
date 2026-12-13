@@ -236,6 +236,7 @@ pub async fn llm_schedule(
     date_str: Option<String>,
     available_start: Option<String>,
     available_end: Option<String>,
+    stream_id: Option<String>,
     app: AppHandle,
 ) -> Result<Value, String> {
     llm::schedule(
@@ -245,6 +246,7 @@ pub async fn llm_schedule(
         date_str.as_deref(),
         available_start.as_deref(),
         available_end.as_deref(),
+        stream_id,
     ).await
 }
 

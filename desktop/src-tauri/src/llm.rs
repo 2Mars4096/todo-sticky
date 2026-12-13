@@ -566,6 +566,7 @@ pub async fn schedule(
     date: Option<&str>,
     available_start: Option<&str>,
     available_end: Option<&str>,
+    stream_id: Option<String>,
 ) -> Result<Value, String> {
     let (date, start, end) = planning_window(date, available_start, available_end)?;
     let task_groups = planning_task_groups(tasks, &date)?;
@@ -599,7 +600,11 @@ Every taskId and parentTask must identify the same input task. Use 24-hour HH:MM
         },
     ];
 
-    let content = chat_completion(&config, &messages).await?;
+    let emit = stream_id.map(|id| {
+        let app = app.clone();
+        move |text: &str| { use tauri::Emitter; app.emit("llm-stream", json!({"id": id, "text": text})).ok(); }
+    });
+    let content = chat_completion_with(&config, &messages, emit.as_ref().map(|f| f as &OnText<'_>)).await?;
     extract_json(&content)
 }
 

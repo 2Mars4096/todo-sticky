@@ -32,8 +32,20 @@ const { seedBridge, launch, testUrl } = require('./helpers/browser-fixture.cjs')
     await page.waitForFunction(() => __review.sections[__review.today].find(t => t.text === 'Book the dentist').subtasks.length === 2);
     await page.getByRole('status').filter({ hasText: 'Suggested steps added' }).getByRole('button', { name: 'Undo', exact: true }).click();
     await page.waitForFunction(() => __review.sections[__review.today].find(t => t.text === 'Book the dentist').subtasks.length === 0);
+
+    // A day plan lists its finished blocks while drafted; Apply waits for the whole plan.
+    await page.evaluate(() => { window.__review.streamSchedule = true })
+    await page.getByRole('button', { name: 'Plan', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Plan day' });
+    await dialog.getByRole('button', { name: 'Generate proposal', exact: true }).click();
+    const block = dialog.locator('.day-plan-drafting li');
+    await block.first().waitFor();
+    assert.deepEqual(await block.allInnerTexts(), ['09:00–09:30 · Plot the main result']);
+    assert.equal(await dialog.getByRole('button', { name: 'Apply plan', exact: true }).isEnabled().catch(() => false), false);
+    await dialog.getByRole('button', { name: 'Apply plan', exact: true }).waitFor();
+    await page.waitForFunction(() => !document.querySelector('.day-plan-drafting'));
     assert.deepEqual(errors, []);
     await context.close();
   } finally { await browser.close(); }
-  console.log('PASS streamed steps show on the row, then arrive as steps with Undo');
+  console.log('PASS streamed steps show on the row, then arrive as steps with Undo; plan blocks list while drafted');
 })().catch(error => { console.error(error); process.exit(1); });

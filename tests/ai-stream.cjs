@@ -10,4 +10,7 @@ assert.deepEqual(partialSteps('{"subtasks":[{"text":"Say \\"hi\\"","estimatedMin
 assert.deepEqual(partialSteps('{"text":"Not a step","subtasks":[]}'), [], 'text before subtasks is not a step')
 assert.deepEqual(partialSteps('no json yet'), [])
 assert.equal(partialSteps('{"subtasks":[' + Array.from({ length: 12 }, (_, i) => `{"text":"S${i}"}`).join(',')).length, 8)
-console.log('Passed streamed step parsing: finished steps only, escapes, at most eight')
+const partialObjects = (text, key) => JSON.parse(JSON.stringify(loaded.partialObjects(text, key)))
+assert.deepEqual(partialObjects('{"plan":"x","schedule":[{"time":"09:00","action":"Say {hi}"},{"time":"10', 'schedule'), [{ time: '09:00', action: 'Say {hi}' }])
+assert.deepEqual(partialObjects('{"plan":"not yet', 'schedule'), [])
+console.log('Passed streamed step and plan-block parsing: finished items only, escapes, at most eight steps')
