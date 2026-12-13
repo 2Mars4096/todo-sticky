@@ -2,13 +2,14 @@ import '../date_labels.dart';
 import '../interface_locale.dart';
 import '../services/sync_display.dart';
 
-import 'dart:convert';
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'assignment_entry.dart';
 import 'mynit_citation.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
 import 'package:flutter/services.dart';
 import 'package:flutter/semantics.dart';
 
@@ -83,6 +84,21 @@ class _TaskTileState extends State<TaskTile> {
     });
   }
 
+  Timer? _doubleTapWindow;
+
+  /// A tap opens or closes the row at once; a second tap soon after edits.
+  /// (An onDoubleTap handler would hold every single tap for the timeout.)
+  void tapTitle(Task task) {
+    if (_doubleTapWindow?.isActive ?? false) {
+      _doubleTapWindow!.cancel();
+      toggleDisclosure(); // The first tap's change is undone under the editor.
+      editTask(context, widget.store, widget.ai, widget.date, task);
+      return;
+    }
+    _doubleTapWindow = Timer(kDoubleTapTimeout, () {});
+    toggleDisclosure();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -91,151 +107,46 @@ class _TaskTileState extends State<TaskTile> {
   }
 
   bool adding = false;
-  bool busy = false;
+  bool get busy => widget.store.breakingDown(widget.date, widget.task.id);
   final step = TextEditingController();
   final stepFocus = FocusNode();
   @override
   void dispose() {
     stepFocus.dispose();
     step.dispose();
+    _levelDrag.dispose();
+    _doubleTapWindow?.cancel();
     super.dispose();
   }
 
-  Future<void> suggest() async {
-    final original = widget.task.clone();
-    final fingerprint = jsonEncode(original.toJson());
-    setState(() => busy = true);
-    try {
-      final result = await widget.ai.breakdown(
+  /// Asks for steps through the store, which adds them with Undo even if
+  /// this row is gone by then.
+  void suggest() {
+    setState(() {
+      animateDisclosure = false;
+      expanded = true;
+    });
+    widget.store.suggestSteps(
+      widget.date,
+      widget.task.id,
+      (original, onSteps) async => (await widget.ai.breakdown(
         widget.store.preferences,
         original,
-      );
-      if (!mounted) return;
-      final accept = await showNoteSheet<bool>(
-        context,
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                tr(context, "Suggested steps"),
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 8),
-              const SizedBox(height: 16),
-              for (final text in result.steps)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Icon(Icons.check_box_outline_blank, size: 20),
-                      const SizedBox(width: 12),
-                      Expanded(child: Text(text)),
-                    ],
-                  ),
-                ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(context, false),
-                    child: Text(tr(context, "Discard")),
-                  ),
-                  const Spacer(),
-                  FilledButton(
-                    onPressed: () => Navigator.pop(context, true),
-                    child: Text(tr(context, "Add steps")),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      );
-      if (accept == true) {
-        widget.store.addBreakdown(
-          widget.date,
-          original.id,
-          fingerprint,
-          result.steps,
-        );
-        if (mounted) {
-          setState(() {
-            animateDisclosure = false;
-            expanded = true;
-          });
-        }
-      }
-    } catch (e) {
-      if (mounted) showError(context, e);
-    } finally {
-      if (mounted) setState(() => busy = false);
-    }
+        onSteps: onSteps,
+      )).steps,
+    );
   }
 
-  Future<void> finish() async {
+  /// Ticking completes at once, outcome or not; the Undo receipt takes it
+  /// back. Revise is Edit, and Stop task is in the row's menu.
+  void finish() {
     final task = widget.task;
     NotebookHaptics.tick();
-    if (task.closed) {
-      widget.store.updateTask(widget.date, task.id, status: TaskStatus.todo);
-      return;
-    }
-    if (task.finish?.doneWhen?.trim().isNotEmpty != true) {
-      widget.store.updateTask(widget.date, task.id, status: TaskStatus.done);
-      return;
-    }
-    final choice = await showNoteSheet<String>(
-      context,
-      Padding(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              tr(context, "What happened?"),
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 16),
-            Text(task.finish!.doneWhen!, style: const TextStyle(fontSize: 18)),
-            const SizedBox(height: 20),
-            ListTile(
-              leading: const Icon(Icons.check_circle_outline),
-              title: Text(tr(context, "Complete")),
-              subtitle: Text(tr(context, "The outcome is reached.")),
-              onTap: () => Navigator.pop(context, 'done'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.edit_outlined),
-              title: Text(tr(context, "Revise")),
-              subtitle: Text(tr(context, "Keep working, adjust the outcome.")),
-              onTap: () => Navigator.pop(context, 'revise'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.stop_circle_outlined),
-              title: Text(tr(context, "Stop")),
-              subtitle: Text(
-                tr(context, "Close deliberately without marking it achieved."),
-              ),
-              onTap: () => Navigator.pop(context, 'stopped'),
-            ),
-          ],
-        ),
-      ),
+    widget.store.updateTask(
+      widget.date,
+      task.id,
+      status: task.closed ? TaskStatus.todo : TaskStatus.done,
     );
-    if (!mounted || choice == null) return;
-    if (choice == 'revise') {
-      await editTask(context, widget.store, widget.ai, widget.date, task);
-    } else {
-      widget.store.updateTask(
-        widget.date,
-        task.id,
-        status: choice == 'done' ? TaskStatus.done : TaskStatus.stopped,
-      );
-    }
   }
 
   void addStep() {
@@ -318,7 +229,7 @@ class _TaskTileState extends State<TaskTile> {
             for (final goal in goals)
               ListTile(
                 title: Text(goal.text),
-                trailing: widget.store.goalIdForTask(widget.task) == goal.id
+                trailing: widget.store.goalIdForView(widget.task) == goal.id
                     ? const Icon(Icons.check)
                     : null,
                 onTap: () => Navigator.pop(context, goal.id),
@@ -371,7 +282,8 @@ class _TaskTileState extends State<TaskTile> {
 
   // A sideways drag on a row changes its level: right nests it under the
   // task above, left moves a step out. The row follows the finger a little.
-  double _levelDrag = 0;
+  // Only the slide listens, so following the finger never rebuilds the row.
+  final _levelDrag = ValueNotifier<double>(0);
   static const _levelThreshold = 56.0;
 
   String agentPrompt() {
@@ -382,7 +294,7 @@ class _TaskTileState extends State<TaskTile> {
   @override
   Widget build(BuildContext context) {
     final task = widget.task;
-    final goalId = widget.store.goalIdForTask(task);
+    final goalId = widget.store.goalIdForView(task);
     final goal = goalId == null ? null : widget.store.findGoal(goalId);
     final siblings = widget.parentId == null
         ? widget.store.tasksFor(widget.date)
@@ -556,28 +468,30 @@ class _TaskTileState extends State<TaskTile> {
                     }
                   },
                   child: GestureDetector(
-                    onHorizontalDragUpdate: (details) => setState(
-                      () => _levelDrag = (_levelDrag + details.delta.dx).clamp(
-                        -_levelThreshold * 1.5,
-                        _levelThreshold * 1.5,
-                      ),
-                    ),
-                    onHorizontalDragCancel: () =>
-                        setState(() => _levelDrag = 0),
+                    onHorizontalDragUpdate: (details) => _levelDrag.value =
+                        (_levelDrag.value + details.delta.dx).clamp(
+                          -_levelThreshold * 1.5,
+                          _levelThreshold * 1.5,
+                        ),
+                    onHorizontalDragCancel: () => _levelDrag.value = 0,
                     onHorizontalDragEnd: (_) {
-                      final drag = _levelDrag;
-                      setState(() => _levelDrag = 0);
+                      final drag = _levelDrag.value;
+                      _levelDrag.value = 0;
                       if (drag >= _levelThreshold) indent();
                       if (drag <= -_levelThreshold) outdent();
                     },
-                    child: AnimatedSlide(
-                      duration: _levelDrag == 0
-                          ? motion(context, const Duration(milliseconds: 160))
-                          : Duration.zero,
-                      curve: easeOutQuart,
-                      offset: Offset(
-                        _levelDrag / 2 / MediaQuery.sizeOf(context).width,
-                        0,
+                    child: ValueListenableBuilder<double>(
+                      valueListenable: _levelDrag,
+                      builder: (context, drag, row) => AnimatedSlide(
+                        duration: drag == 0
+                            ? motion(context, const Duration(milliseconds: 160))
+                            : Duration.zero,
+                        curve: easeOutQuart,
+                        offset: Offset(
+                          drag / 2 / MediaQuery.sizeOf(context).width,
+                          0,
+                        ),
+                        child: row,
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -662,14 +576,7 @@ class _TaskTileState extends State<TaskTile> {
                           ),
                           Expanded(
                             child: InkWell(
-                              onTap: toggleDisclosure,
-                              onDoubleTap: () => editTask(
-                                context,
-                                widget.store,
-                                widget.ai,
-                                widget.date,
-                                task,
-                              ),
+                              onTap: () => tapTitle(task),
                               child: Padding(
                                 padding: const EdgeInsets.fromLTRB(
                                   2,
@@ -1016,247 +923,343 @@ class _TaskTileState extends State<TaskTile> {
                     ),
                   ),
                 ),
-                if (expanded) ...[
-                  if (widget.revealId == task.id &&
-                      widget.linkedCitation != null)
-                    MynitCitation(source: widget.linkedCitation!)
-                  else
-                    NotebookCitation(taskId: task.id),
-                  TaskActionRow(
-                    inset: contentInset,
-                    children: [
-                      IconButton(
-                        tooltip: tr(context, "Focus on task"),
-                        onPressed: widget.store.focus.activeSession != null
-                            ? null
-                            : () {
-                                widget.store.startFocus(
-                                  task,
-                                  widget.store.focus.sessionDurationMinutes,
-                                );
-                                widget.openFocus();
-                              },
-                        icon: const Icon(Icons.nightlight_round, size: 19),
-                      ),
-                      if (!task.closed)
-                        IconButton(
-                          tooltip: tr(context, "Add a step"),
-                          onPressed: () => setState(() => adding = !adding),
-                          icon: const Icon(Icons.add_rounded, size: 21),
-                        ),
-                      if (!task.closed)
-                        IconButton(
-                          tooltip: busy
-                              ? tr(context, "Preparing suggested steps")
-                              : tr(context, "Suggest steps with AI"),
-                          onPressed: busy ? null : suggest,
-                          icon: busy
-                              ? const SizedBox(
-                                  width: 16,
-                                  height: 16,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : const Icon(
-                                  Icons.auto_awesome_rounded,
-                                  size: 19,
-                                ),
-                        ),
-                      IconButton(
-                        tooltip: tr(
-                          context,
-                          "Move task · due date stays unchanged",
-                        ),
-                        onPressed: move,
-                        icon: const Icon(Icons.arrow_forward_rounded, size: 20),
-                      ),
-                      IconButton(
-                        tooltip: tr(context, "Edit task"),
-                        onPressed: () => editTask(
-                          context,
-                          widget.store,
-                          widget.ai,
-                          widget.date,
-                          task,
-                        ),
-                        icon: const Icon(Icons.edit_rounded, size: 19),
-                      ),
-                      PopupMenuButton<String>(
-                        tooltip: tr(context, "More task actions"),
-                        icon: const Icon(Icons.more_horiz_rounded, size: 21),
-                        onSelected: (action) async {
-                          if (action == 'shiprite') {
-                            AssignmentEntry.of(context)
-                                ?.open(widget.date, widget.task.id);
-                            return;
-                          }
-                          if (action == 'project') {
-                            await assignProject();
-                            return;
-                          }
-                          if (action == 'edit') {
-                            await editTask(
+                // The disclosure's own animation reveals the action row and
+                // steps; an AnimatedSize here relaid out mid-drag.
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (expanded) ...[
+                      if (widget.revealId == task.id &&
+                          widget.linkedCitation != null)
+                        MynitCitation(source: widget.linkedCitation!)
+                      else
+                        NotebookCitation(taskId: task.id),
+                      TaskActionRow(
+                        inset: contentInset,
+                        children: [
+                          IconButton(
+                            tooltip: tr(context, "Focus on task"),
+                            onPressed: widget.store.focus.activeSession != null
+                                ? null
+                                : () {
+                                    widget.store.startFocus(
+                                      task,
+                                      widget.store.focus.sessionDurationMinutes,
+                                    );
+                                    widget.openFocus();
+                                  },
+                            icon: const Icon(Icons.nightlight_round, size: 19),
+                          ),
+                          if (!task.closed)
+                            IconButton(
+                              tooltip: tr(context, "Add a step"),
+                              onPressed: () => setState(() => adding = !adding),
+                              icon: const Icon(Icons.add_rounded, size: 21),
+                            ),
+                          if (!task.closed)
+                            IconButton(
+                              tooltip: busy
+                                  ? tr(context, "Preparing suggested steps")
+                                  : tr(context, "Suggest steps with AI"),
+                              onPressed: busy ? null : suggest,
+                              icon: busy
+                                  ? const SizedBox(
+                                      width: 16,
+                                      height: 16,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : const Icon(
+                                      Icons.auto_awesome_rounded,
+                                      size: 19,
+                                    ),
+                            ),
+                          IconButton(
+                            tooltip: tr(
+                              context,
+                              "Move task · due date stays unchanged",
+                            ),
+                            onPressed: move,
+                            icon: const Icon(
+                              Icons.arrow_forward_rounded,
+                              size: 20,
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: tr(context, "Edit task"),
+                            onPressed: () => editTask(
                               context,
                               widget.store,
                               widget.ai,
                               widget.date,
                               task,
-                            );
-                          }
-                          if (action == 'delete') {
-                            widget.store.deleteTask(widget.date, task.id);
-                          }
-                          if (action == 'checklist') {
-                            await copyChecklist();
-                            return;
-                          }
-                          if (action == 'indent') {
-                            indent();
-                            return;
-                          }
-                          if (action == 'outdent') {
-                            outdent();
-                            return;
-                          }
-                          if (action == 'copy') {
-                            await Clipboard.setData(
-                              ClipboardData(text: agentPrompt()),
-                            );
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    tr(context, "Agent prompt copied"),
+                            ),
+                            icon: const Icon(Icons.edit_rounded, size: 19),
+                          ),
+                          PopupMenuButton<String>(
+                            tooltip: tr(context, "More task actions"),
+                            icon: const Icon(
+                              Icons.more_horiz_rounded,
+                              size: 21,
+                            ),
+                            onSelected: (action) async {
+                              if (action == 'shiprite') {
+                                AssignmentEntry.of(context)
+                                    ?.open(widget.date, widget.task.id);
+                                return;
+                              }
+                              if (action == 'project') {
+                                await assignProject();
+                                return;
+                              }
+                              if (action == 'edit') {
+                                await editTask(
+                                  context,
+                                  widget.store,
+                                  widget.ai,
+                                  widget.date,
+                                  task,
+                                );
+                              }
+                              if (action == 'delete') {
+                                widget.store.deleteTask(widget.date, task.id);
+                              }
+                              if (action == 'checklist') {
+                                await copyChecklist();
+                                return;
+                              }
+                              if (action == 'indent') {
+                                indent();
+                                return;
+                              }
+                              if (action == 'outdent') {
+                                outdent();
+                                return;
+                              }
+                              if (action == 'copy') {
+                                await Clipboard.setData(
+                                  ClipboardData(text: agentPrompt()),
+                                );
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        tr(context, "Agent prompt copied"),
+                                      ),
+                                    ),
+                                  );
+                                }
+                              }
+                              if (action == 'question') {
+                                widget.store.updateTask(
+                                  widget.date,
+                                  task.id,
+                                  status: TaskStatus.question,
+                                );
+                              }
+                              if (action == 'partial') {
+                                widget.store.updateTask(
+                                  widget.date,
+                                  task.id,
+                                  status: TaskStatus.partial,
+                                );
+                              }
+                              if (action == 'stop') {
+                                widget.store.updateTask(
+                                  widget.date,
+                                  task.id,
+                                  status: TaskStatus.stopped,
+                                );
+                              }
+                            },
+                            itemBuilder: (_) => [
+                              if (AssignmentEntry.of(context) != null)
+                                PopupMenuItem(
+                                  value: 'shiprite',
+                                  child: Text(
+                                    tr(context, "Assign in Shiprite"),
                                   ),
                                 ),
-                              );
-                            }
-                          }
-                          if (action == 'question') {
-                            widget.store.updateTask(
-                              widget.date,
-                              task.id,
-                              status: TaskStatus.question,
-                            );
-                          }
-                          if (action == 'partial') {
-                            widget.store.updateTask(
-                              widget.date,
-                              task.id,
-                              status: TaskStatus.partial,
-                            );
-                          }
-                          if (action == 'stop') {
-                            widget.store.updateTask(
-                              widget.date,
-                              task.id,
-                              status: TaskStatus.stopped,
-                            );
-                          }
-                        },
-                        itemBuilder: (_) => [
-                          if (AssignmentEntry.of(context) != null)
-                            PopupMenuItem(
-                              value: 'shiprite',
-                              child: Text(tr(context, "Assign in Shiprite")),
-                            ),
-                          PopupMenuItem(
-                            value: 'project',
-                            child: Text(tr(context, "Assign to project")),
-                          ),
-                          PopupMenuItem(
-                            value: 'edit',
-                            child: Text(tr(context, "Edit task")),
-                          ),
-                          PopupMenuItem(
-                            value: 'checklist',
-                            child: Text(tr(context, "Copy as checklist")),
-                          ),
-                          PopupMenuItem(
-                            value: 'copy',
-                            child: Text(tr(context, "Copy as agent prompt")),
-                          ),
-                          if (widget.store.taskAbove(widget.date, task.id) !=
-                                  null &&
-                              widget.store.canNest(
-                                widget.date,
-                                task.id,
-                                widget.store
-                                    .taskAbove(widget.date, task.id)!
-                                    .id,
-                              ))
-                            PopupMenuItem(
-                              value: 'indent',
-                              child: Text(
-                                tr(context, "Make a step of the task above"),
+                              PopupMenuItem(
+                                value: 'project',
+                                child: Text(tr(context, "Assign to project")),
                               ),
-                            ),
-                          if (widget.store.canOutdent(widget.date, task.id))
-                            PopupMenuItem(
-                              value: 'outdent',
-                              child: Text(tr(context, "Move out a level")),
-                            ),
-                          if (!task.closed) ...[
-                            PopupMenuItem(
-                              value: 'question',
-                              child: Text(tr(context, "Mark as question")),
-                            ),
-                            PopupMenuItem(
-                              value: 'partial',
-                              child: Text(tr(context, "Mark partly done")),
-                            ),
-                            PopupMenuItem(
-                              value: 'stop',
-                              child: Text(tr(context, "Stop task")),
-                            ),
-                          ],
-                          PopupMenuItem(
-                            value: 'delete',
-                            child: Text(
-                              widget.date == widget.store.today &&
-                                      isRoutineTask(task.id, widget.date)
-                                  ? tr(context, "Skip today")
-                                  : tr(context, "Delete task"),
-                            ),
+                              PopupMenuItem(
+                                value: 'edit',
+                                child: Text(tr(context, "Edit task")),
+                              ),
+                              PopupMenuItem(
+                                value: 'checklist',
+                                child: Text(tr(context, "Copy as checklist")),
+                              ),
+                              PopupMenuItem(
+                                value: 'copy',
+                                child: Text(
+                                  tr(context, "Copy as agent prompt"),
+                                ),
+                              ),
+                              if (widget.store.taskAbove(
+                                        widget.date,
+                                        task.id,
+                                      ) !=
+                                      null &&
+                                  widget.store.canNest(
+                                    widget.date,
+                                    task.id,
+                                    widget.store
+                                        .taskAbove(widget.date, task.id)!
+                                        .id,
+                                  ))
+                                PopupMenuItem(
+                                  value: 'indent',
+                                  child: Text(
+                                    tr(
+                                      context,
+                                      "Make a step of the task above",
+                                    ),
+                                  ),
+                                ),
+                              if (widget.store.canOutdent(widget.date, task.id))
+                                PopupMenuItem(
+                                  value: 'outdent',
+                                  child: Text(tr(context, "Move out a level")),
+                                ),
+                              if (!task.closed) ...[
+                                PopupMenuItem(
+                                  value: 'question',
+                                  child: Text(tr(context, "Mark as question")),
+                                ),
+                                PopupMenuItem(
+                                  value: 'partial',
+                                  child: Text(tr(context, "Mark partly done")),
+                                ),
+                                PopupMenuItem(
+                                  value: 'stop',
+                                  child: Text(tr(context, "Stop task")),
+                                ),
+                              ],
+                              PopupMenuItem(
+                                value: 'delete',
+                                child: Text(
+                                  widget.date == widget.store.today &&
+                                          isRoutineTask(task.id, widget.date)
+                                      ? tr(context, "Skip today")
+                                      : tr(context, "Delete task"),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
+                      if (adding)
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            checkboxX + 20,
+                            4,
+                            8,
+                            12,
+                          ),
+                          child: NotebookCaptureField(
+                            controller: step,
+                            focusNode: stepFocus,
+                            autofocus: true,
+                            hint: tr(context, "Add a step"),
+                            actionLabel: tr(context, "Add step"),
+                            icon: Icons.add,
+                            onAdd: addStep,
+                          ),
+                        ),
+                      for (var i = 0; i < shownSteps.length; i++)
+                        TaskTile(
+                          key: ValueKey(shownSteps[i].id),
+                          store: widget.store,
+                          ai: widget.ai,
+                          date: widget.date,
+                          task: shownSteps[i],
+                          openFocus: widget.openFocus,
+                          depth: widget.depth + 1,
+                          leadingInset: stepX + _stepIndent,
+                          parentId: task.id,
+                          reorderIndex: i,
+                          // The row after the last step is the one after this task.
+                          nextDepth: i < shownSteps.length - 1
+                              ? widget.depth + 1
+                              : widget.nextDepth,
+                          revealId: widget.revealId,
+                          linkedCitation: widget.linkedCitation,
+                        ),
                     ],
-                  ),
-                  if (adding)
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(checkboxX + 20, 4, 8, 12),
-                      child: NotebookCaptureField(
-                        controller: step,
-                        focusNode: stepFocus,
-                        autofocus: true,
-                        hint: tr(context, "Add a step"),
-                        actionLabel: tr(context, "Add step"),
-                        icon: Icons.add,
-                        onAdd: addStep,
+                  ],
+                ),
+                // Suggested steps appear as the model writes them; they are
+                // added (with Undo) once the answer is complete.
+                if (widget.store.breakdownDrafts['${widget.date}/${task.id}']
+                    case final drafts?)
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(contentInset, 0, 8, 6),
+                    child: Semantics(
+                      liveRegion: true,
+                      label: tr(context, "Preparing suggested steps…"),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (final step in drafts)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 3),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Padding(
+                                    padding: EdgeInsets.only(top: 2, right: 10),
+                                    child: Icon(
+                                      Icons.check_box_outline_blank_rounded,
+                                      size: 18,
+                                      color: mutedInk,
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Text(
+                                      step,
+                                      style: const TextStyle(
+                                        fontSize: 15,
+                                        color: mutedInk,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
                       ),
                     ),
-                  for (var i = 0; i < shownSteps.length; i++)
-                    TaskTile(
-                      key: ValueKey(shownSteps[i].id),
-                      store: widget.store,
-                      ai: widget.ai,
-                      date: widget.date,
-                      task: shownSteps[i],
-                      openFocus: widget.openFocus,
-                      depth: widget.depth + 1,
-                      leadingInset: stepX + _stepIndent,
-                      parentId: task.id,
-                      reorderIndex: i,
-                      // The row after the last step is the one after this task.
-                      nextDepth: i < shownSteps.length - 1
-                          ? widget.depth + 1
-                          : widget.nextDepth,
-                      revealId: widget.revealId,
-                      linkedCitation: widget.linkedCitation,
+                  ),
+                if (widget.store.breakdownErrors['${widget.date}/${task.id}']
+                    case final error?)
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(contentInset, 0, 4, 6),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            errorText(error),
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: mutedInk,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: tr(context, "Dismiss error"),
+                          onPressed: () => widget.store.dismissBreakdownError(
+                            widget.date,
+                            task.id,
+                          ),
+                          icon: const Icon(Icons.close, size: 18),
+                        ),
+                      ],
                     ),
-                ],
+                  ),
                 if (expanded && history.isNotEmpty)
                   Padding(
                     padding: EdgeInsets.only(left: contentInset),
@@ -1321,29 +1324,11 @@ Future<void> editTask(
   await showNoteSheet<void>(
     context,
     TaskEditor(store: store, ai: ai, date: date, task: task),
-    // A drag gesture cannot be intercepted; Back and the scrim ask first.
+    // A drag gesture cannot be intercepted; Back and the scrim save the
+    // edits, with Undo, through the editor's PopScope.
     enableDrag: false,
   );
 }
-
-Future<bool> confirmDiscardEdits(BuildContext context) async =>
-    await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(tr(context, "Discard your changes?")),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(tr(context, "Keep editing")),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(tr(context, "Discard")),
-          ),
-        ],
-      ),
-    ) ==
-    true;
 
 class TaskEditor extends StatefulWidget {
   final StickyStore store;
@@ -1389,16 +1374,16 @@ class _TaskEditorState extends State<TaskEditor> {
       due != widget.task.finish?.by ||
       suggestion?.isNotEmpty == true;
 
+  /// Saves with Undo and closes. Leaving by Back or the scrim saves too; an
+  /// empty title keeps the previous one.
   void save() {
-    if (title.text.trim().isEmpty) return;
     try {
-      widget.store.updateTask(
+      widget.store.editTaskDetails(
         widget.date,
         widget.task.id,
         text: title.text,
         outcome: outcome.text,
         due: due,
-        updateFinish: true,
       );
     } catch (error) {
       // Keep the sheet and its edits open when the task moved or is too long.
@@ -1418,10 +1403,8 @@ class _TaskEditorState extends State<TaskEditor> {
   @override
   Widget build(BuildContext context) => PopScope(
     canPop: !dirty,
-    onPopInvokedWithResult: (didPop, _) async {
-      if (didPop) return;
-      final navigator = Navigator.of(context);
-      if (await confirmDiscardEdits(context)) navigator.pop();
+    onPopInvokedWithResult: (didPop, _) {
+      if (!didPop) save();
     },
     child: _buildEditor(context),
   );
@@ -1560,7 +1543,8 @@ class _TaskEditorState extends State<TaskEditor> {
           Row(
             children: [
               TextButton(
-                onPressed: () => Navigator.maybePop(context),
+                // Cancel is the one way to leave without saving.
+                onPressed: () => Navigator.pop(context),
                 child: Text(tr(context, "Cancel")),
               ),
               const Spacer(),

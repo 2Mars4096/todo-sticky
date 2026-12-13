@@ -117,6 +117,8 @@
 .task-entry .finish-review > span { font-weight: 600; color: #5b4720; }
 .task-entry .review-hint { color: #725000; font-size: 11px; }
 .task-entry .task-inline-status { display: block; margin-top: 4px; font-size: 11px; color: #706345; line-height: 1.5; }
+.task-entry .task-draft-steps { margin: 4px 0 2px; padding-left: 18px; font-size: 13px; color: #706345; line-height: 1.5; list-style: circle; }
+.task-entry .task-draft-steps li { margin: 2px 0; }
 .task-entry button:focus-visible,
 .task-entry input:focus-visible,
 .task-entry textarea:focus-visible,

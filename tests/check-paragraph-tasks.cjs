@@ -8,7 +8,7 @@ const { seedBridge, launch, testUrl, screenshot } = require('./helpers/browser-f
    await context.addInitScript(seedBridge);
    const page = await context.newPage();
    await page.goto(testUrl);
-   const capture = page.getByRole('textbox', {name: 'New top-level task', exact: true});
+   const capture = page.getByRole('textbox', {name: 'New task', exact: true});
    await capture.waitFor();
    await capture.fill('Research revision');
    await capture.press('Enter');

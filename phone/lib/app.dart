@@ -357,106 +357,85 @@ class _StickyAppState extends State<StickyApp> with WidgetsBindingObserver {
                                         ),
                                       ),
                               )
-                            : AnimatedSwitcher(
-                                duration: motion(context, motionState),
-                                reverseDuration: motion(
-                                  context,
-                                  const Duration(milliseconds: 120),
-                                ),
-                                switchInCurve: easeOutQuart,
-                                transitionBuilder: (child, animation) =>
-                                    FadeTransition(
-                                      opacity: animation,
-                                      child: ScaleTransition(
-                                        scale: Tween(
-                                          begin: .985,
-                                          end: 1.0,
-                                        ).animate(animation),
-                                        child: child,
-                                      ),
-                                    ),
-                                child: KeyedSubtree(
-                                  key: ValueKey('tab-$tab'),
-                                  child: switch (tab) {
-                                    1 => GoalsScreen(
-                                      store: store,
-                                      ai: ai,
-                                      openFocus: () {
+                            : _TabStack(
+                                index: tab,
+                                children: {
+                                  1: GoalsScreen(
+                                    store: store,
+                                    ai: ai,
+                                    openFocus: () {
+                                      Navigator.of(context)
+                                          .popUntil((route) => route.isFirst);
+                                      setState(() => tab = 2);
+                                    },
+                                    openDay: (date) {
+                                      store.selectDate(date);
+                                      Navigator.of(context)
+                                          .popUntil((route) => route.isFirst);
+                                      setState(() => tab = 0);
+                                    },
+                                  ),
+                                  2: FocusScreen(
+                                    store: store,
+                                    onReview: (id, text) {
+                                      final matches = archiveRows(store.days)
+                                          .where(
+                                            (row) =>
+                                                row.task.id == id ||
+                                                '${row.date}:${row.task.id}' ==
+                                                    id,
+                                          )
+                                          .toList();
+                                      void focusFromRoute() {
                                         Navigator.of(context)
                                             .popUntil((route) => route.isFirst);
                                         setState(() => tab = 2);
-                                      },
-                                      openDay: (date) {
-                                        store.selectDate(date);
-                                        Navigator.of(context)
-                                            .popUntil((route) => route.isFirst);
-                                        setState(() => tab = 0);
-                                      },
-                                    ),
-                                    2 => FocusScreen(
-                                      store: store,
-                                      onReview: (id, text) {
-                                        final matches = archiveRows(store.days)
-                                            .where(
-                                              (row) =>
-                                                  row.task.id == id ||
-                                                  '${row.date}:${row.task.id}' ==
-                                                      id,
-                                            )
-                                            .toList();
-                                        void focusFromRoute() {
-                                          Navigator.of(
-                                            context,
-                                          ).popUntil((route) => route.isFirst);
-                                          setState(() => tab = 2);
-                                        }
+                                      }
 
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute<void>(
-                                            builder: (_) => matches.length == 1
-                                                ? TaskReviewScreen(
-                                                    store: store,
-                                                    ai: ai,
-                                                    row: matches.single,
-                                                    openFocus: focusFromRoute,
-                                                  )
-                                                : ArchiveScreen(
-                                                    store: store,
-                                                    ai: ai,
-                                                    initialQuery: text,
-                                                    openFocus: focusFromRoute,
-                                                  ),
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                    _ => HomeScreen(
-                                      meetingBuilder: widget.meetingBuilder,
-                                      syncIndicator:
-                                          widget.syncIndicatorBuilder,
-                                      openArchive: (progress) => Navigator.push(
+                                      Navigator.push(
                                         context,
                                         MaterialPageRoute<void>(
-                                          builder: (_) => ArchiveScreen(
-                                            store: store,
-                                            ai: ai,
-                                            progress: progress,
-                                            openFocus: () {
-                                              Navigator.of(context).popUntil(
-                                                (route) => route.isFirst,
-                                              );
-                                              setState(() => tab = 2);
-                                            },
-                                          ),
+                                          builder: (_) => matches.length == 1
+                                              ? TaskReviewScreen(
+                                                  store: store,
+                                                  ai: ai,
+                                                  row: matches.single,
+                                                  openFocus: focusFromRoute,
+                                                )
+                                              : ArchiveScreen(
+                                                  store: store,
+                                                  ai: ai,
+                                                  initialQuery: text,
+                                                  openFocus: focusFromRoute,
+                                                ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                  0: HomeScreen(
+                                    meetingBuilder: widget.meetingBuilder,
+                                    syncIndicator: widget.syncIndicatorBuilder,
+                                    openArchive: (progress) => Navigator.push(
+                                      context,
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => ArchiveScreen(
+                                          store: store,
+                                          ai: ai,
+                                          progress: progress,
+                                          openFocus: () {
+                                            Navigator.of(context).popUntil(
+                                              (route) => route.isFirst,
+                                            );
+                                            setState(() => tab = 2);
+                                          },
                                         ),
                                       ),
-                                      store: store,
-                                      ai: ai,
-                                      openFocus: () => setState(() => tab = 2),
                                     ),
-                                  },
-                                ),
+                                    store: store,
+                                    ai: ai,
+                                    openFocus: () => setState(() => tab = 2),
+                                  ),
+                                },
                               ),
                       ),
                     ],
@@ -561,3 +540,42 @@ Future<T?> showNoteSheet<T>(
     child: child,
   ),
 );
+
+/// Keeps every tab mounted, so a capture draft, open rows and running work
+/// survive a tab switch. Hidden tabs stop their animations; the shown one
+/// fades in.
+class _TabStack extends StatelessWidget {
+  const _TabStack({required this.index, required this.children});
+
+  final int index;
+  final Map<int, Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final keys = children.keys.toList()..sort();
+    return IndexedStack(
+      index: keys.indexOf(index).clamp(0, keys.length - 1),
+      children: [
+        for (final key in keys)
+          TickerMode(
+            enabled: key == index,
+            // A hidden tab must not keep the keyboard focus.
+            child: ExcludeFocus(
+              excluding: key != index,
+              child: AnimatedOpacity(
+                opacity: key == index ? 1 : 0,
+                duration: key == index
+                    ? motion(context, motionState)
+                    : Duration.zero,
+                curve: easeOutQuart,
+                child: KeyedSubtree(
+                  key: ValueKey('tab-$key'),
+                  child: children[key]!,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}

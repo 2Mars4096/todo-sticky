@@ -5,7 +5,6 @@ import { skippedRoutine } from '../routines'
 import type { GoalItem, AggregatedTask, Task, FinishPromise } from '../types'
 import type { ReorderPosition } from '../hooks/useTasks'
 import { TaskItem } from './TaskItem'
-import { AddTask } from './AddTask'
 import {
   childrenOf, dropPlace, heightOf, indentPlace, locate, maxStepDepth, outdentPlace, siblingsOf, subtreeIds, type TreePlace,
 } from '../taskNesting'
@@ -62,6 +61,7 @@ interface Props {
   /** Moves a task or step of this day to another place or level; false when nothing moved. */
   onPlaceTask?: (id: string, place: TreePlace) => boolean
   onAIBreakdown: (taskId: string) => void
+  breakdownDrafts?: Record<string, string[]>
   onFocusTask: (taskId: string, text: string) => void
   onGoToday: () => void
   onRetryLoad: () => void
@@ -72,7 +72,7 @@ export function TaskList({
   tasks, loading, dateKey, loadError, rolloverError, rolloverLoading, selectedTaskId, focusLocked, isCurrentDay, moveTargetLabel,
   onToggle, onDelete, onPush, onCopyTask, onTextChange, onUpdateFinish, onReview,
   onAddSubtask, onAddTask, onMoveToToday, onReorderTask, onReorderSubtask, onPlaceTask,
-  onAIBreakdown, onFocusTask, onGoToday, onRetryLoad,
+  onAIBreakdown, breakdownDrafts, onFocusTask, onGoToday, onRetryLoad,
 }: Props) {
   const [carriedOpen, setCarriedOpen] = useState(() => {
     try { return window.localStorage.getItem('todo-sticky-carried-open-v1') === 'true' }
@@ -525,6 +525,7 @@ export function TaskList({
             selectedFocusId={selectedTaskId}
             onAddSubtask={(t) => onAddSubtask(task.id, t)}
             onAIBreakdown={() => onAIBreakdown(task.id)}
+            draftSteps={breakdownDrafts?.[task.id]}
             onToggleSubtask={(sid) => onToggle(task.id, sid)}
             onDeleteSubtask={(sid) => onDelete(task.id, sid)}
             onPushSubtask={(sid) => onPush(task.id, sid)}
@@ -535,7 +536,6 @@ export function TaskList({
       {carriedOpen && carriedCount > carriedLimit && <button
         className="carried-toggle" type="button" onClick={() => setCarriedLimit(limit => limit + 40)}
       >{ui("Show more earlier tasks ({0} remaining)", [carriedCount - carriedLimit])}</button>}
-      <AddTask inline onAdd={onAddTask} disabled={loading || Boolean(loadError)} />
     </div>
   )
 }

@@ -3,6 +3,7 @@ import { albumCurationBrief, curateAlbumResults, type AlbumIdentity } from './al
 import { runSharedTodoAgent, usesDianeOpenRouter } from './cloudAccount'
 import { invoke } from './notebookCommand'
 import { isTauri } from '@tauri-apps/api/core'
+import { partialObjects, partialSteps } from './aiStream'
 import { listen, type UnlistenFn } from '@tauri-apps/api/event'
 import type {
   AggregatedTask,
@@ -89,11 +90,38 @@ export const api = {
   listWeeklyFiles: () =>
     invoke<string[]>('list_weekly_files'),
 
-  llmBreakdown: (data: { taskText: string; existingSubtasks: string[]; suggestFinish?: boolean }) =>
-    agentCall<{ finishSuggestion?: string; subtasks: { text: string; estimatedMinutes?: number; machineTask?: boolean }[] }>('breakdown',data,'llm_breakdown',data),
+  /** With onSteps and a direct provider in the app, finished steps arrive while the model writes them. */
+  llmBreakdown: async (data: { taskText: string; existingSubtasks: string[]; suggestFinish?: boolean }, onSteps?: (steps: string[]) => void) => {
+    type Breakdown = { finishSuggestion?: string; subtasks: { text: string; estimatedMinutes?: number; machineTask?: boolean }[] }
+    if (!onSteps || !isTauri()) return agentCall<Breakdown>('breakdown',data,'llm_breakdown',data)
+    const settings=await invoke<AppSettings>('get_settings')
+    if (usesDianeOpenRouter(settings.provider, settings.apiBase)) return agentCall<Breakdown>('breakdown',data,'llm_breakdown',data)
+    const streamId=crypto.randomUUID()
+    let shown=0
+    const stop=await listen<{ id: string; text: string }>('llm-stream', event => {
+      if (event.payload.id!==streamId) return
+      const steps=partialSteps(event.payload.text)
+      if (steps.length>shown) { shown=steps.length; onSteps(steps) }
+    })
+    try { return await invoke<Breakdown>('llm_breakdown',{ ...data, streamId }) }
+    finally { stop() }
+  },
 
-  llmSchedule: (data: { tasks: AggregatedTask[]; machines: AppSettings['machines']; dateStr: string; availableStart: string; availableEnd: string }) =>
-    agentCall<unknown>('schedule',data,'llm_schedule',data),
+  /** With onBlocks and a direct provider in the app, finished plan blocks arrive while the model writes them. */
+  llmSchedule: async (data: { tasks: AggregatedTask[]; machines: AppSettings['machines']; dateStr: string; availableStart: string; availableEnd: string }, onBlocks?: (blocks: Record<string, unknown>[]) => void) => {
+    if (!onBlocks || !isTauri()) return agentCall<unknown>('schedule',data,'llm_schedule',data)
+    const settings=await invoke<AppSettings>('get_settings')
+    if (usesDianeOpenRouter(settings.provider, settings.apiBase)) return agentCall<unknown>('schedule',data,'llm_schedule',data)
+    const streamId=crypto.randomUUID()
+    let shown=0
+    const stop=await listen<{ id: string; text: string }>('llm-stream', event => {
+      if (event.payload.id!==streamId) return
+      const blocks=partialObjects(event.payload.text,'schedule')
+      if (blocks.length>shown) { shown=blocks.length; onBlocks(blocks) }
+    })
+    try { return await invoke<unknown>('llm_schedule',{ ...data, streamId }) }
+    finally { stop() }
+  },
 
   llmProjectPlan: (request: unknown) => agentCall<unknown>('project',request,'llm_project_plan',{request}),
 

@@ -11,6 +11,7 @@ import '../models/models.dart';
 import '../models/workflow.dart';
 import '../services/ai_service.dart';
 import '../state/sticky_store.dart';
+import '../widgets/store_undo.dart';
 import 'archive_screen.dart';
 import 'project_schedule_screen.dart';
 
@@ -183,32 +184,7 @@ class _GoalPlanScreenState extends State<GoalPlanScreen> {
     }
   }
 
-  Future<void> removeStep(GoalStepProgress progress) async {
-    final remove = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(tr(context, "Remove this step?")),
-        content: Text(
-          progress.scheduled
-              ? tr(
-                  context,
-                  "The step leaves this plan. Its daily tasks stay linked to the goal.",
-                )
-              : progress.step.text,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(tr(context, "Keep")),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(tr(context, "Remove")),
-          ),
-        ],
-      ),
-    );
-    if (!mounted || remove != true) return;
+  void removeStep(GoalStepProgress progress) {
     try {
       widget.store.removeGoalStep(widget.goalId, progress.step.id);
       setState(() => selected.remove(progress.step.id));
@@ -297,209 +273,212 @@ class _GoalPlanScreenState extends State<GoalPlanScreen> {
               ),
           ],
         ),
-        body: SafeArea(
-          child: goal == null
-              ? Center(child: Text(tr(context, "This goal was removed.")))
-              : Column(
-                  children: [
-                    if (widget.store.saveError != null)
-                      MaterialBanner(
-                        content: Text(widget.store.saveError!),
-                        actions: [
-                          TextButton(
-                            onPressed: widget.store.retrySave,
-                            child: Text(tr(context, "Retry save")),
-                          ),
-                        ],
-                      ),
-                    Expanded(
-                      child: ListView(
-                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                        children: [
-                          Text(
-                            goal.text,
-                            style: Theme.of(context).textTheme.bodyLarge,
-                          ),
-                          if (!goal.done)
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: TextButton.icon(
-                                icon: const Icon(
-                                  Icons.date_range_outlined,
-                                  size: 18,
-                                ),
-                                label: Text(tr(context, "Plan across days")),
-                                onPressed: () => Navigator.push(
-                                  context,
-                                  MaterialPageRoute<void>(
-                                    builder: (_) => ProjectScheduleScreen(
-                                      store: widget.store,
-                                      ai: widget.ai,
-                                      goalId: goal.id,
+        body: StoreUndoOverlay(
+          store: widget.store,
+          child: SafeArea(
+            child: goal == null
+                ? Center(child: Text(tr(context, "This goal was removed.")))
+                : Column(
+                    children: [
+                      if (widget.store.saveError != null)
+                        MaterialBanner(
+                          content: Text(widget.store.saveError!),
+                          actions: [
+                            TextButton(
+                              onPressed: widget.store.retrySave,
+                              child: Text(tr(context, "Retry save")),
+                            ),
+                          ],
+                        ),
+                      Expanded(
+                        child: ListView(
+                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                          children: [
+                            Text(
+                              goal.text,
+                              style: Theme.of(context).textTheme.bodyLarge,
+                            ),
+                            if (!goal.done)
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: TextButton.icon(
+                                  icon: const Icon(
+                                    Icons.date_range_outlined,
+                                    size: 18,
+                                  ),
+                                  label: Text(tr(context, "Plan across days")),
+                                  onPressed: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => ProjectScheduleScreen(
+                                        store: widget.store,
+                                        ai: widget.ai,
+                                        goalId: goal.id,
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
-                          if (widget.store.tasksForGoal(goal.id).isNotEmpty)
-                            TextButton.icon(
-                              icon: const Icon(Icons.checklist, size: 18),
-                              label: Text(
-                                tr(context, "{0} linked tasks", [
-                                  widget.store.tasksForGoal(goal.id).length,
-                                ]),
-                              ),
-                              onPressed: () => Navigator.push(
-                                context,
-                                MaterialPageRoute<void>(
-                                  builder: (_) => ArchiveScreen(
-                                    store: widget.store,
-                                    ai: widget.ai,
-                                    openFocus: widget.openFocus,
-                                    initialGoalId: goal.id,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          if (progress!.total > 0) ...[
-                            const SizedBox(height: 12),
-                            Semantics(
-                              label: tr(
-                                context,
-                                "{0} of {1} plan steps completed",
-                                [progress.completed, progress.total],
-                              ),
-                              child: LinearProgressIndicator(
-                                value: progress.fraction,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                          ],
-                          Wrap(
-                            alignment: WrapAlignment.spaceBetween,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            spacing: 12,
-                            runSpacing: 4,
-                            children: [
-                              if (goal.done || progress.total > 0)
-                                Text(
-                                  goal.done
-                                      ? tr(context, "Goal complete")
-                                      : progress.total == 0
-                                      ? ''
-                                      : tr(context, "{0}/{1} completed", [
-                                          progress.completed,
-                                          progress.total,
-                                        ]),
-                                  style: const TextStyle(color: mutedInk),
-                                ),
-                              if (goal.done)
-                                TextButton(
-                                  onPressed: () {
-                                    goal.done = false;
-                                    widget.store.changed();
-                                  },
-                                  child: Text(tr(context, "Reopen goal")),
-                                )
-                              else
-                                TextButton.icon(
-                                  onPressed: generating
-                                      ? null
-                                      : () => generate(goal),
-                                  icon: generating
-                                      ? const SizedBox(
-                                          width: 18,
-                                          height: 18,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                          ),
-                                        )
-                                      : const Icon(
-                                          Icons.auto_awesome_outlined,
-                                          size: 18,
-                                        ),
-                                  label: Text(
-                                    generating
-                                        ? tr(context, "Generating…")
-                                        : tr(context, "Suggest steps"),
-                                  ),
-                                ),
-                            ],
-                          ),
-                          if (!goal.done)
-                            TextField(
-                              controller: capture,
-                              minLines: 1,
-                              maxLines: 3,
-                              textInputAction: TextInputAction.newline,
-                              keyboardType: TextInputType.multiline,
-                              decoration: InputDecoration(
-                                labelText: tr(context, "Add a step"),
-                                suffixIcon: IconButton(
-                                  tooltip: tr(context, "Add plan step"),
-                                  onPressed: add,
-                                  icon: const Icon(Icons.add),
-                                ),
-                              ),
-                            ),
-                          if (available.length > 1 && !goal.done)
-                            Align(
-                              alignment: Alignment.centerRight,
-                              child: TextButton(
-                                onPressed: () => setState(() {
-                                  if (allSelected) {
-                                    selected.clear();
-                                  } else {
-                                    selected.addAll(available);
-                                  }
-                                }),
-                                child: Text(
-                                  allSelected
-                                      ? tr(context, "Clear selection")
-                                      : tr(context, "Select all"),
-                                ),
-                              ),
-                            )
-                          else
-                            const SizedBox(height: 12),
-                          for (final step in progress.steps)
-                            _stepRow(goal, step),
-                        ],
-                      ),
-                    ),
-                    if (!goal.done && available.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 8, 20, 12),
-                        child: Row(
-                          children: [
-                            IconButton(
-                              tooltip: tr(context, "Choose task date"),
-                              onPressed: chooseDate,
-                              icon: const Icon(Icons.calendar_month_outlined),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: FilledButton.icon(
-                                onPressed: selected.isEmpty ? null : schedule,
-                                icon: const Icon(Icons.add_task, size: 18),
+                            if (widget.store.tasksForGoal(goal.id).isNotEmpty)
+                              TextButton.icon(
+                                icon: const Icon(Icons.checklist, size: 18),
                                 label: Text(
-                                  selected.isEmpty
-                                      ? tr(context, "Add to {0}", [
-                                          dayLabel(date),
-                                        ])
-                                      : tr(context, "Add to {0} ({1})", [
-                                          dayLabel(date),
-                                          selected.length,
-                                        ]),
-                                  textAlign: TextAlign.center,
+                                  tr(context, "{0} linked tasks", [
+                                    widget.store.tasksForGoal(goal.id).length,
+                                  ]),
+                                ),
+                                onPressed: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => ArchiveScreen(
+                                      store: widget.store,
+                                      ai: widget.ai,
+                                      openFocus: widget.openFocus,
+                                      initialGoalId: goal.id,
+                                    ),
+                                  ),
                                 ),
                               ),
+                            if (progress!.total > 0) ...[
+                              const SizedBox(height: 12),
+                              Semantics(
+                                label: tr(
+                                  context,
+                                  "{0} of {1} plan steps completed",
+                                  [progress.completed, progress.total],
+                                ),
+                                child: LinearProgressIndicator(
+                                  value: progress.fraction,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                            ],
+                            Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 12,
+                              runSpacing: 4,
+                              children: [
+                                if (goal.done || progress.total > 0)
+                                  Text(
+                                    goal.done
+                                        ? tr(context, "Goal complete")
+                                        : progress.total == 0
+                                        ? ''
+                                        : tr(context, "{0}/{1} completed", [
+                                            progress.completed,
+                                            progress.total,
+                                          ]),
+                                    style: const TextStyle(color: mutedInk),
+                                  ),
+                                if (goal.done)
+                                  TextButton(
+                                    onPressed: () {
+                                      goal.done = false;
+                                      widget.store.changed();
+                                    },
+                                    child: Text(tr(context, "Reopen goal")),
+                                  )
+                                else
+                                  TextButton.icon(
+                                    onPressed: generating
+                                        ? null
+                                        : () => generate(goal),
+                                    icon: generating
+                                        ? const SizedBox(
+                                            width: 18,
+                                            height: 18,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                            ),
+                                          )
+                                        : const Icon(
+                                            Icons.auto_awesome_outlined,
+                                            size: 18,
+                                          ),
+                                    label: Text(
+                                      generating
+                                          ? tr(context, "Generating…")
+                                          : tr(context, "Suggest steps"),
+                                    ),
+                                  ),
+                              ],
                             ),
+                            if (!goal.done)
+                              TextField(
+                                controller: capture,
+                                minLines: 1,
+                                maxLines: 3,
+                                textInputAction: TextInputAction.newline,
+                                keyboardType: TextInputType.multiline,
+                                decoration: InputDecoration(
+                                  labelText: tr(context, "Add a step"),
+                                  suffixIcon: IconButton(
+                                    tooltip: tr(context, "Add plan step"),
+                                    onPressed: add,
+                                    icon: const Icon(Icons.add),
+                                  ),
+                                ),
+                              ),
+                            if (available.length > 1 && !goal.done)
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton(
+                                  onPressed: () => setState(() {
+                                    if (allSelected) {
+                                      selected.clear();
+                                    } else {
+                                      selected.addAll(available);
+                                    }
+                                  }),
+                                  child: Text(
+                                    allSelected
+                                        ? tr(context, "Clear selection")
+                                        : tr(context, "Select all"),
+                                  ),
+                                ),
+                              )
+                            else
+                              const SizedBox(height: 12),
+                            for (final step in progress.steps)
+                              _stepRow(goal, step),
                           ],
                         ),
                       ),
-                  ],
-                ),
+                      if (!goal.done && available.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 8, 20, 12),
+                          child: Row(
+                            children: [
+                              IconButton(
+                                tooltip: tr(context, "Choose task date"),
+                                onPressed: chooseDate,
+                                icon: const Icon(Icons.calendar_month_outlined),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: FilledButton.icon(
+                                  onPressed: selected.isEmpty ? null : schedule,
+                                  icon: const Icon(Icons.add_task, size: 18),
+                                  label: Text(
+                                    selected.isEmpty
+                                        ? tr(context, "Add to {0}", [
+                                            dayLabel(date),
+                                          ])
+                                        : tr(context, "Add to {0} ({1})", [
+                                            dayLabel(date),
+                                            selected.length,
+                                          ]),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+          ),
         ),
       );
     },

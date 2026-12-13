@@ -35,6 +35,7 @@
 .meeting-actions { display: flex; align-items: start; justify-content: space-between; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
 .meeting-actions details { flex: 1 1 100px; min-width: 0; color: var(--meeting-quiet); font-size: 12px; }
 .meeting-actions blockquote { margin: 6px 0; }
+.meeting-monitor .meeting-actions .meeting-detail { margin: 6px 0 0; padding: 0; }
 .meeting-monitor .meeting-scroll > button, .meeting-monitor p button {
   padding: 4px 8px; border: 1px solid var(--meeting-rule); border-radius: var(--radius,6px); font-size: 12px;
 }

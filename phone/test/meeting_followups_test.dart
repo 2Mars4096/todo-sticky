@@ -11,6 +11,9 @@ class FakeMeetings {
 
   /// Status to refuse the next add with, once.
   int? refuseAdd;
+
+  /// Status to refuse every skip with, as a host without the route does.
+  int? refuseSkip;
   final calls = <(String, Map<String, dynamic>?)>[];
   late final reviews = <Map<String, dynamic>>[
     review('planning', 'Planning', 2, 3),
@@ -65,6 +68,22 @@ class FakeMeetings {
             (meeting == null || r['meeting_id'] == meeting),
       );
       return {'cleared': true};
+    }
+    if (path == 'todo-reviews/skip') {
+      if (refuseSkip != null) throw CloudFailure(refuseSkip!, 'Not found');
+      // Skips follow the account: the fake keeps them on the review, as the server does.
+      final review = reviews.firstWhere(
+        (r) => r['meeting_id'] == body!['meeting_id'],
+      );
+      final set = {...(review['skipped'] as List? ?? const []).cast<int>()}
+        ..addAll((body!['skip'] as List).cast<int>())
+        ..removeAll((body['restore'] as List).cast<int>());
+      if (set.isEmpty) {
+        review.remove('skipped');
+      } else {
+        review['skipped'] = set.toList()..sort();
+      }
+      return {'skipped': true};
     }
     final id = path.split('/')[1];
     if (body != null && refuseAdd != null) {
@@ -335,6 +354,41 @@ void main() {
     );
   });
 
+  testWidgets('a skip reaches the account and hides it on another device', (
+    tester,
+  ) async {
+    final server = FakeMeetings();
+    await pump(tester, server);
+    await openSheet(tester, '4 follow-ups from 2 meetings');
+    await tester.tap(rowButton('Book the room', 'Skip'));
+    await tester.pumpAndSettle();
+    expect(server.calls.where((c) => c.$1 == 'todo-reviews/skip').single.$2, {
+      'meeting_id': 'planning',
+      'analysis_id': 'a-planning',
+      'skip': [1],
+      'restore': <int>[],
+    });
+    await tester.pumpWidget(const SizedBox());
+    // A second device starts with no saved copy of its own.
+    await pump(tester, server);
+    await openSheet(tester, '3 follow-ups from 2 meetings');
+    expect(find.text('Book the room'), findsNothing);
+    expect(find.text('Draft notes'), findsOneWidget);
+  });
+
+  testWidgets('a host without synced skips keeps the skip here quietly', (
+    tester,
+  ) async {
+    final server = FakeMeetings()..refuseSkip = 404;
+    await pump(tester, server);
+    await openSheet(tester, '4 follow-ups from 2 meetings');
+    await tester.tap(rowButton('Book the room', 'Skip'));
+    await tester.pumpAndSettle();
+    expect(find.text('Book the room'), findsNothing);
+    expect(find.textContaining('Not found'), findsNothing);
+    expect(find.text('Draft notes'), findsOneWidget);
+  });
+
   testWidgets('a meeting finished offline is cleared when back online', (
     tester,
   ) async {
@@ -346,7 +400,10 @@ void main() {
     await tester.pump(const Duration(seconds: 7));
     await tester.pumpAndSettle();
     expect(find.text('Retro'), findsNothing);
-    expect((saved.value!['pending'] as List).single['kind'], 'clear');
+    expect(
+      [for (final op in saved.value!['pending'] as List) op['kind']],
+      ['skip', 'clear'],
+    );
     server.offline = false;
     await pump(tester, server, saved: saved);
     expect(server.calls.where((c) => c.$1 == 'todo-reviews/clear').single.$2, {

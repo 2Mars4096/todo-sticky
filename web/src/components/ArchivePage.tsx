@@ -1,7 +1,7 @@
 import { formatLanguage, ui } from '../interfaceLocale'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { addDays, format, isValid, parseISO, startOfWeek } from 'date-fns'
-import { readTaskArchive } from '../taskArchiveReader'
+import { cachedTaskArchive, readTaskArchive } from '../taskArchiveReader'
 import { archiveRows, archiveSummary, searchArchive, type ArchiveRow } from '../taskArchive'
 import { projectProgress } from '../projectPlanning'
 import type { GoalItem, StarFocusMissionRecord } from '../types'
@@ -29,10 +29,12 @@ export function ArchivePage({ goals=noGoals, initialQuery = '', folder, mode: pa
   // Finished is the search list opened on completed work, newest list date first.
   const finished = page === 'finished'
   const mode = finished ? 'search' : page
-  const [rows, setRows] = useState<ArchiveRow[]>([])
-  const [loading, setLoading] = useState(true)
+  // The last history read shows at once; a fresh read replaces it without a loading state.
+  const [data, setData] = useState(() => cachedTaskArchive(folder))
+  const [loading, setLoading] = useState(!data)
   const [error, setError] = useState('')
-  const [unavailable, setUnavailable] = useState(0)
+  const rows = useMemo(() => data ? archiveRows(data.dates, goals) : [], [data, goals])
+  const unavailable = data?.unavailableFiles?.length ?? 0
   const [attempt, setAttempt] = useState(0)
   const [query, setQuery] = useState(initialQuery)
   const [project,setProject]=useState('')
@@ -54,25 +56,29 @@ export function ArchivePage({ goals=noGoals, initialQuery = '', folder, mode: pa
   useEffect(() => { if (mode === 'search') searchInput.current?.focus(); else heading.current?.focus() }, [mode])
   useEffect(() => {
     let disposed = false
-    setLoading(true); setError('')
+    setLoading(!cachedTaskArchive(folder)); setError('')
     const read = async () => {
       await flushRef.current()
       return readTaskArchive(folder)
     }
     read()
-      .then(data => { if (!disposed) { setRows(archiveRows(data.dates,goals)); setUnavailable(data.unavailableFiles?.length ?? 0) } })
+      .then(next => { if (!disposed) setData(next) })
       .catch(cause => { if (!disposed) setError(cause instanceof Error ? cause.message : String(cause)) })
       .finally(() => { if (!disposed) setLoading(false) })
     return () => { disposed = true }
-  }, [attempt, folder, goals])
+  }, [attempt, folder])
   useEffect(() => setLimit(40), [query, status, selected, period, project])
   const validDate = /^\d{4}-\d{2}-\d{2}$/.test(selected) && isValid(parseISO(selected))
   const base = new Date(`${validDate ? selected : date}T12:00:00`)
   const from = format(period === 'week' ? startOfWeek(base, { weekStartsOn: 1 }) : base, 'yyyy-MM-dd')
   const until = period === 'week' ? format(addDays(new Date(`${from}T12:00:00`), 6), 'yyyy-MM-dd') : from
   const summary = useMemo(() => archiveSummary(rows, from, until,project||undefined), [rows, from, until,project])
-  const searched = mode === 'search' ? searchArchive(project?rows.filter(row=>row.goalId===project):rows, query, status) : searchArchive(summary.roots, '', status)
-  const results = finished ? [...searched].sort((a, b) => b.date.localeCompare(a.date)) : searched
+  // Typing stays responsive on long histories: the list follows the query a moment later.
+  const searchQuery = useDeferredValue(query)
+  const results = useMemo(() => {
+    const searched = mode === 'search' ? searchArchive(project ? rows.filter(row => row.goalId === project) : rows, searchQuery, status) : searchArchive(summary.roots, '', status)
+    return finished ? [...searched].sort((a, b) => b.date.localeCompare(a.date)) : searched
+  }, [mode, project, rows, searchQuery, status, summary, finished])
   const sessions = missions.filter(mission => {
     const key = format(new Date(mission.completedAt), 'yyyy-MM-dd')
     return key >= from && key <= until

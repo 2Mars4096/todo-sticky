@@ -1,7 +1,7 @@
 import { formatLanguage, ui } from '../interfaceLocale'
 import { SourcePassage } from './MynitCitation';
 import { useDialogFocus } from '../hooks/useDialogFocus';
-import { readCopy, saveCopy, type Action, type AddBody, type Copy, type Op, type Preview, type Review, type SavedPreview } from '../meetingFollowups';
+import { readCopy, saveCopy, skipsOf, type Action, type AddBody, type Copy, type Op, type Preview, type Review, type SavedPreview } from '../meetingFollowups';
 import './meeting-monitor.css';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
@@ -228,6 +228,11 @@ export function MeetingMonitor({request, onAdded, owner}: {request: ReviewReques
         if (alive.current) onAddedRef.current();
         return 'done';
       }
+      if (op.kind === 'skip') {
+        await requestRef.current(root + '/todo-reviews/skip', {meeting_id: op.meeting_id, analysis_id: op.analysis_id, skip: op.skip, restore: op.restore});
+        drop();
+        return 'done';
+      }
       await requestRef.current(root + '/todo-reviews/clear', op.kind === 'clear' ? {through: op.through, meeting_id: op.meeting_id} : {through: op.through});
       clearedMarks.current.push(op.kind === 'clear' ? {meeting_id: op.meeting_id, through: op.through} : {through: op.through});
       drop();
@@ -236,6 +241,8 @@ export function MeetingMonitor({request, onAdded, owner}: {request: ReviewReques
       if (retryable(e)) return 'retry';
       if (op.kind === 'add') { revertAdd(op, message(e)); return 'done'; }
       drop();
+      // A skip on a meeting analyzed again since stays on this device; the refreshed list shows the new review.
+      if (op.kind === 'skip') return 'refresh';
       // A review that changed meanwhile needs no message: the refreshed list shows it as it is now.
       const changed = (e as {status?: number}).status === 409;
       if (op.kind === 'clear') {
@@ -321,7 +328,7 @@ export function MeetingMonitor({request, onAdded, owner}: {request: ReviewReques
       const key = reviewKey(review);
       if (review.sequence === undefined || key in clearErrors || undo?.key === key || pendingAdds.has(key) ||
           clearBlocked.current.get(key) === review.sequence) continue;
-      const {preview, shown, complete} = describe(review, copy.previews[key], copy.skipped[key]);
+      const {preview, shown, complete} = describe(review, copy.previews[key], skipsOf(copy, review));
       // A just-added row keeps its check for a moment before the meeting leaves.
       if (complete) due.set(key, {review, delay: shown.some(i => preview?.actions[i].pushed) ? SETTLE_MS : 0});
     }
@@ -336,7 +343,7 @@ export function MeetingMonitor({request, onAdded, owner}: {request: ReviewReques
 
   const groups: Group[] = listed.map(review => {
     const key = reviewKey(review);
-    return {review, key, ...describe(review, copy.previews[key], copy.skipped[key])};
+    return {review, key, ...describe(review, copy.previews[key], skipsOf(copy, review))};
   }).filter(group => group.key in clearErrors ||
     // Added rows stay until their meeting is cleared; a meeting that cannot be cleared simply leaves.
     (!!group.shown.length && (!group.complete || group.review.sequence !== undefined)));
@@ -378,8 +385,16 @@ export function MeetingMonitor({request, onAdded, owner}: {request: ReviewReques
     void flush();
   }
 
+  /** Records a skip (or its Undo) here at once and queues it, so the account's other devices hide it too. */
+  function sendSkip(key: string, index: number, skipped: boolean) {
+    const [meeting_id, analysis_id] = [key.slice(0, key.lastIndexOf('/')), key.slice(key.lastIndexOf('/') + 1)];
+    update(current => ({...current, pending: [...current.pending,
+      {kind: 'skip', key, meeting_id, analysis_id, skip: skipped ? [index] : [], restore: skipped ? [] : [index]}]}));
+    void flush();
+  }
   function skip(key: string, index: number) {
     update(current => ({...current, skipped: {...current.skipped, [key]: [...new Set([...(current.skipped[key] ?? []), index])]}}));
+    sendSkip(key, index, true);
     window.clearTimeout(undoTimer.current);
     setUndo({key, index});
     undoTimer.current = window.setTimeout(() => setUndo(undefined), UNDO_MS);
@@ -392,6 +407,7 @@ export function MeetingMonitor({request, onAdded, owner}: {request: ReviewReques
       const rest = (current.skipped[key] ?? []).filter(i => i !== index);
       return {...current, skipped: rest.length ? {...current.skipped, [key]: rest} : omit(current.skipped, key)};
     });
+    sendSkip(key, index, false);
     setUndo(undefined);
   }
   useEffect(() => () => window.clearTimeout(undoTimer.current), []);
@@ -459,6 +475,7 @@ export function MeetingMonitor({request, onAdded, owner}: {request: ReviewReques
                 onClick={() => setEvidence(showing ? undefined : evidenceId)}><Icon d={QUOTE_ICON}/><span>{ui("Transcript")}</span></button>}
             </div>}
             {showing && <div id={evidenceId} className="meeting-evidence">
+              {text !== action.text && <p className="meeting-suggestion-detail">{action.text}</p>}
               {action.evidence.map((e, i) => <SourcePassage key={i} meeting={review.meeting_id} revision={preview.transcript_revision} excerpt={e}/>)}
             </div>}
           </div>

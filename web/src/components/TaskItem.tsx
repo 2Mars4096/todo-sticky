@@ -131,6 +131,8 @@ interface Props {
   onFocusSubtask?: (subtaskId: string, subtaskText: string) => void
   onAddSubtask?: (text: string) => void
   onAIBreakdown?: () => void
+  /** Steps already written while a suggestion streams in; added with Undo when it completes. */
+  draftSteps?: string[]
   todaySubtasks?: Task[]
   otherSubtasks?: DatedTask[]
   onToggleSubtask?: (subtaskId: string) => void
@@ -153,7 +155,7 @@ export function TaskItem({
   projects=[], goalId, onOpenProject, onAssignProject,
   id, text, status, isSubtask, isOtherDate, sourceDate, dianeSourceDate, moveTargetLabel, subtaskMoveTargetLabel,
   isFocusSelected, isFocusLocked, onToggle, onDelete, onPush, onTextChange,
-  onCopyTask, onFocusSelect, onFocusSubtask, onAddSubtask, onAIBreakdown,
+  onCopyTask, onFocusSelect, onFocusSubtask, onAddSubtask, onAIBreakdown, draftSteps,
   todaySubtasks, otherSubtasks, onToggleSubtask, onDeleteSubtask, onPushSubtask, onSubtaskTextChange,
   sortable, getSubtaskSortable, parentText, selectedFocusId, finish, onUpdateFinish, onReview, depth, revealSteps, fresh,
 }: Props) {
@@ -397,6 +399,9 @@ export function TaskItem({
           {!isOtherDate && <DeleteAction label={isRoutineTask(id, format(new Date(), 'yyyy-MM-dd')) && !isSubtask ? ui("Skip {0} today", [text]) : ui("Delete {0}", [text])} onClick={onDelete} />}
         </div>}
         {breakingDown && <span className="task-inline-status" role="status">{ui("Preparing suggested steps…")}</span>}
+        {breakingDown && !!draftSteps?.length && <ul className="task-draft-steps" aria-live="polite">
+          {draftSteps.map((step, index) => <li key={index}>{step}</li>)}
+        </ul>}
         {copyStatus && <span className="task-inline-status" role="status">{copyStatus}</span>}
       </div>
     </div>

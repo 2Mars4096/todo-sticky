@@ -6,7 +6,7 @@ const load = require('./helpers/load-typescript.cjs')
 async function fixture(options = {}) {
   const slots = [], effects = [], timers = new Map(), listeners = new Map(), docListeners = new Map()
   const storage = new Map(), local = {}, remote = new Map()
-  let applyRace, fullReads=0, conditionalReads=0
+  let applyRace, fullReads=0, conditionalReads=0, historyReads=0
   let cursor = 0, timerId = 0, now = 0, reads = 0, offline = false, failPut = false, draft = '', hold, heldStarted
   const uploads = []
   const goals = { targets: [], recurring: [] }
@@ -42,7 +42,7 @@ async function fixture(options = {}) {
         local['day:' + args.date] = { date: args.date, tasks: args.tasks }
       }
     } },
-    '../api': { waitForPendingWrites: async () => {}, api: { extractTaskApi: async request => ({ dates: structuredClone(Object.values(local).filter(day => !request.date || day.date === request.date)) }) } },
+    '../api': { waitForPendingWrites: async () => {}, api: { extractTaskApi: async request => { if (request.all) historyReads++; return { dates: structuredClone(Object.values(local).filter(day => !request.date || day.date === request.date)) } } } },
     '../cloudAccount': { connectAccount: async () => auth, requestJson: async (_, path, requestOptions = {}) => {
       if (path === '/v1/config') return { schemaVersion: 1 }
       if (requestOptions.method === 'PUT') { const body = JSON.parse(requestOptions.body), k = decodeURIComponent(path.split('/').pop())
@@ -82,7 +82,7 @@ async function fixture(options = {}) {
     now = end; await flush()
   }
   render(); await flush()
-  return { render, flush, advance, document, hooks, local, listeners, docListeners, timers, uploads, reads: () => reads, fullReads:()=>fullReads, conditionalReads:()=>conditionalReads,
+  return { render, flush, advance, document, hooks, local, listeners, docListeners, timers, uploads, reads: () => reads, fullReads:()=>fullReads, conditionalReads:()=>conditionalReads, historyReads:()=>historyReads,
     failPut: value => { failPut = value },
     applyRace: fn => { applyRace = fn },
     baseline: (k, payload) => { const meta = JSON.parse(storage.get(key)); meta.baseline[k] = { revision: 1, payload, deleted: payload === null }; storage.set(key, JSON.stringify(meta)) },

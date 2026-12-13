@@ -1016,8 +1016,7 @@ class CloudSyncController extends ChangeNotifier {
       );
     }
     if (_disposed) return;
-    _lastObserved = store.syncFingerprint;
-    _observedRevision = store.revision;
+    _observe();
     store.addListener(_changed);
     _poll = Timer.periodic(syncInterval, (_) {
       if (_active) unawaited(synchronize(background: true));
@@ -1055,12 +1054,24 @@ class CloudSyncController extends ChangeNotifier {
     return result;
   }
 
+  /// The notebook as last seen, only while sync is on.
+  void _observe() {
+    _observedRevision = store.revision;
+    _lastObserved = enabled ? store.syncFingerprint : '';
+  }
+
   void _changed() {
     if (_disposed || !store.ready) return;
     // Save completion, date selection and notices notify without changing
     // notebook data; they must not reserialize the whole notebook.
     if (store.revision == _observedRevision) return;
     _observedRevision = store.revision;
+    // Signed out or paused, nothing is sent: skip serializing the notebook.
+    // Turning sync on takes a fresh baseline.
+    if (!enabled) {
+      _lastObserved = '';
+      return;
+    }
     final next = store.syncFingerprint;
     if (next == _lastObserved) return;
     _lastObserved = next;
@@ -1846,6 +1857,7 @@ class CloudSyncController extends ChangeNotifier {
     final meta = _meta;
     meta['enabled'] = value;
     await _saveMeta(meta);
+    _observe();
     error = null;
     message = value
         ? ui("Sync enabled.")

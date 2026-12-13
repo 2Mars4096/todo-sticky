@@ -52,7 +52,7 @@ with sync_playwright() as p:
         if failure == 'disabled':
             assert check.locator('.diane-action').count() == 0
             assert check.evaluate('calls.length') == 0
-        capture = check.get_by_role('textbox', name='New top-level task')
+        capture = check.get_by_role('textbox', name='New task', exact=True)
         capture.fill('Independent task')
         capture.press('Control+Enter')
         check.get_by_role('button', name='Independent task', exact=True).dblclick()

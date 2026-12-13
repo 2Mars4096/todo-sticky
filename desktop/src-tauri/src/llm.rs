@@ -130,18 +130,21 @@ fn openai_request(client: &reqwest::Client, config: &LLMConfig) -> reqwest::Requ
 async fn openai_completion(
     config: &LLMConfig,
     messages: &[Message],
+    on_text: Option<&OnText<'_>>,
 ) -> Result<String, String> {
     let msgs: Vec<Value> = messages
         .iter()
         .map(|m| json!({"role": m.role, "content": m.content}))
         .collect();
     let client = http_client()?;
+    let mut body = json!({
+        "model": config.model,
+        "messages": msgs,
+        "temperature": openai_compatible_temperature(config),
+    });
+    if on_text.is_some() { body["stream"] = json!(true); }
     let resp = openai_request(&client, config)
-        .json(&json!({
-            "model": config.model,
-            "messages": msgs,
-            "temperature": openai_compatible_temperature(config),
-        }))
+        .json(&body)
         .send()
         .await
         .map_err(request_error)?;
@@ -150,11 +153,59 @@ async fn openai_completion(
         let text = resp.text().await.unwrap_or_default();
         return Err(format!("API error: {}", text));
     }
+    if let Some(on_text) = on_text { if is_event_stream(&resp) { return read_events(resp, "openai", on_text).await; } }
     let data: Value = resp.json().await.map_err(request_error)?;
     response_text(&data, "openai")
 }
 
-async fn anthropic_completion(api_base: &str, api_key: &str, model: &str, messages: &[Message]) -> Result<String, String> {
+/// Called with the reply text so far while a streamed answer arrives.
+pub type OnText<'a> = dyn Fn(&str) + Send + Sync + 'a;
+
+fn is_event_stream(resp: &reqwest::Response) -> bool {
+    resp.headers().get(reqwest::header::CONTENT_TYPE)
+        .and_then(|value| value.to_str().ok())
+        .is_some_and(|value| value.contains("text/event-stream"))
+}
+
+/// Reads a streamed (server-sent events) reply, reporting the text so far after each piece.
+async fn read_events(mut resp: reqwest::Response, provider: &str, on_text: &OnText<'_>) -> Result<String, String> {
+    let mut pending = Vec::new();
+    let mut text = String::new();
+    let mut size = 0usize;
+    while let Some(chunk) = resp.chunk().await.map_err(request_error)? {
+        size += chunk.len();
+        if size > 2 * 1024 * 1024 { return Err("The AI provider returned an unexpectedly large response.".into()); }
+        pending.extend_from_slice(&chunk);
+        while let Some(end) = pending.iter().position(|byte| *byte == b'\n') {
+            let line: Vec<u8> = pending.drain(..=end).collect();
+            if let Some(delta) = event_delta(provider, String::from_utf8_lossy(&line).trim())? {
+                text.push_str(&delta);
+                on_text(&text);
+            }
+        }
+    }
+    if text.is_empty() { return Err("The AI provider returned no usable text. Check the selected model or try again.".into()); }
+    Ok(text)
+}
+
+/// The text one server-sent event adds, if any; an error event ends the reply.
+fn event_delta(provider: &str, line: &str) -> Result<Option<String>, String> {
+    let Some(data) = line.strip_prefix("data:").map(str::trim) else { return Ok(None) };
+    if data.is_empty() || data == "[DONE]" { return Ok(None); }
+    let Ok(event) = serde_json::from_str::<Value>(data) else { return Ok(None) };
+    if event.get("error").is_some() || event["type"] == "error" {
+        let detail = event["error"]["message"].as_str().unwrap_or_default();
+        return Err(format!("API error: the provider stopped while replying. {}", detail).trim().to_string());
+    }
+    let delta = if provider == "anthropic" {
+        (event["type"] == "content_block_delta").then(|| event["delta"]["text"].as_str()).flatten()
+    } else {
+        event["choices"][0]["delta"]["content"].as_str()
+    };
+    Ok(delta.filter(|delta| !delta.is_empty()).map(str::to_owned))
+}
+
+async fn anthropic_completion(api_base: &str, api_key: &str, model: &str, messages: &[Message], on_text: Option<&OnText<'_>>) -> Result<String, String> {
     let system_msg = messages.iter().find(|m| m.role == "system").map(|m| m.content.clone());
     let user_msgs: Vec<Value> = messages.iter()
         .filter(|m| m.role != "system")
@@ -165,6 +216,7 @@ async fn anthropic_completion(api_base: &str, api_key: &str, model: &str, messag
     if let Some(sys) = system_msg {
         body["system"] = json!(sys);
     }
+    if on_text.is_some() { body["stream"] = json!(true); }
 
     let client = http_client()?;
     let resp = client
@@ -179,6 +231,7 @@ async fn anthropic_completion(api_base: &str, api_key: &str, model: &str, messag
         let text = resp.text().await.unwrap_or_default();
         return Err(format!("API error: {}", text));
     }
+    if let Some(on_text) = on_text { if is_event_stream(&resp) { return read_events(resp, "anthropic", on_text).await; } }
     let data: Value = resp.json().await.map_err(request_error)?;
     response_text(&data, "anthropic")
 }
@@ -377,6 +430,11 @@ async fn codex_login_status(config: &LLMConfig) -> Result<String, String> {
 }
 
 async fn chat_completion(config: &LLMConfig, messages: &[Message]) -> Result<String, String> {
+    chat_completion_with(config, messages, None).await
+}
+
+/// Like chat_completion; with on_text, OpenAI-compatible and Anthropic replies stream.
+async fn chat_completion_with(config: &LLMConfig, messages: &[Message], on_text: Option<&OnText<'_>>) -> Result<String, String> {
     if is_openrouter(config) || config.provider.eq_ignore_ascii_case("diane") { return Err("pipedreams requests must use the signed-in app bridge; no direct provider fallback is allowed.".into()); }
     if config.provider.eq_ignore_ascii_case("codex") {
         return codex_completion(config, messages).await;
@@ -392,9 +450,9 @@ async fn chat_completion(config: &LLMConfig, messages: &[Message]) -> Result<Str
         return Err("API key not configured. Open Settings to add your key.".into());
     }
     match config.provider.as_str() {
-        "anthropic" => anthropic_completion(&config.api_base, &config.api_key, &config.model, messages).await,
+        "anthropic" => anthropic_completion(&config.api_base, &config.api_key, &config.model, messages, on_text).await,
         "gemini" => gemini_completion(&config.api_base, &config.api_key, &config.model, messages).await,
-        _ => openai_completion(config, messages).await,
+        _ => openai_completion(config, messages, on_text).await,
     }
 }
 
@@ -431,7 +489,7 @@ pub async fn suggest_finish(app: &AppHandle, task_text: &str) -> Result<Value, S
     Ok(json!({"finishSuggestion": suggestion, "subtasks": []}))
 }
 
-pub async fn breakdown(app: &AppHandle, task_text: &str, existing: &[String]) -> Result<Value, String> {
+pub async fn breakdown(app: &AppHandle, task_text: &str, existing: &[String], stream_id: Option<String>) -> Result<Value, String> {
     let config = get_config(app);
     let existing_ctx = if existing.is_empty() {
         String::new()
@@ -450,7 +508,12 @@ pub async fn breakdown(app: &AppHandle, task_text: &str, existing: &[String]) ->
         },
     ];
 
-    let content = chat_completion(&config, &messages).await?;
+    // With a stream id, the text so far goes to the window as "llm-stream" events.
+    let emit = stream_id.map(|id| {
+        let app = app.clone();
+        move |text: &str| { use tauri::Emitter; app.emit("llm-stream", json!({"id": id, "text": text})).ok(); }
+    });
+    let content = chat_completion_with(&config, &messages, emit.as_ref().map(|f| f as &OnText<'_>)).await?;
     extract_json(&content)
 }
 
@@ -503,6 +566,7 @@ pub async fn schedule(
     date: Option<&str>,
     available_start: Option<&str>,
     available_end: Option<&str>,
+    stream_id: Option<String>,
 ) -> Result<Value, String> {
     let (date, start, end) = planning_window(date, available_start, available_end)?;
     let task_groups = planning_task_groups(tasks, &date)?;
@@ -536,7 +600,11 @@ Every taskId and parentTask must identify the same input task. Use 24-hour HH:MM
         },
     ];
 
-    let content = chat_completion(&config, &messages).await?;
+    let emit = stream_id.map(|id| {
+        let app = app.clone();
+        move |text: &str| { use tauri::Emitter; app.emit("llm-stream", json!({"id": id, "text": text})).ok(); }
+    });
+    let content = chat_completion_with(&config, &messages, emit.as_ref().map(|f| f as &OnText<'_>)).await?;
     extract_json(&content)
 }
 
@@ -584,6 +652,27 @@ fn extract_json(content: &str) -> Result<Value, String> {
     serde_json::from_str(&content[start..=end]).map_err(|_| {
         "The AI provider returned invalid or incomplete JSON. Try again with fewer tasks or another model.".into()
     })
+}
+
+#[cfg(test)]
+mod stream_tests {
+    use super::event_delta;
+
+    #[test]
+    fn openai_and_anthropic_events_yield_text_deltas() {
+        assert_eq!(event_delta("openai", r#"data: {"choices":[{"delta":{"content":"{\"subtasks\""}}]}"#).unwrap().as_deref(), Some("{\"subtasks\""));
+        assert_eq!(event_delta("openai", "data: [DONE]").unwrap(), None);
+        assert_eq!(event_delta("openai", ": keep-alive").unwrap(), None);
+        assert_eq!(event_delta("anthropic", r#"data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"Step"}}"#).unwrap().as_deref(), Some("Step"));
+        assert_eq!(event_delta("anthropic", r#"data: {"type":"message_start"}"#).unwrap(), None);
+    }
+
+    #[test]
+    fn an_error_event_ends_the_reply() {
+        let error = event_delta("openai", r#"data: {"error":{"message":"overloaded"}}"#).unwrap_err();
+        assert!(error.contains("stopped while replying") && error.contains("overloaded"));
+        assert!(event_delta("anthropic", r#"data: {"type":"error","error":{"message":"busy"}}"#).is_err());
+    }
 }
 
 #[cfg(test)]

@@ -17,11 +17,18 @@ export function archiveRows(dates: ExtractedTaskDate[], goals: GoalItem[] = []):
   }
   return rows
 }
+// Each row's lowercased text is built once, not on every keystroke.
+const haystacks = new WeakMap<ArchiveRow, string>()
+const haystack = (row: ArchiveRow) => {
+  let text = haystacks.get(row)
+  if (text === undefined) haystacks.set(row, text = [row.task.text, row.task.finish?.doneWhen, ...row.parents].join(' ').toLocaleLowerCase())
+  return text
+}
 export function searchArchive(rows: ArchiveRow[], query: string, status = 'all') {
   const words = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean)
   return rows.filter(row => (status === 'all' || (status === 'open'
     ? !['done', 'stopped'].includes(row.task.status) : row.task.status === status))
-    && words.every(word => [row.task.text, row.task.finish?.doneWhen, ...row.parents].join(' ').toLocaleLowerCase().includes(word)))
+    && words.every(word => haystack(row).includes(word)))
 }
 export function archiveSummary(rows: ArchiveRow[], from: string, until: string, goalId?: string) {
   const range = rows.filter(row => row.date >= from && row.date <= until && (!goalId || row.goalId === goalId))

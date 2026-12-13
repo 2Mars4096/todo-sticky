@@ -197,9 +197,25 @@ class _Followups extends ChangeNotifier {
         waitingToAdd(r).contains(i);
   }
 
+  /// Hidden suggestions: skipped here, or on another of the account's
+  /// devices unless brought back here since.
+  Set<int> skipsOf(Map r) {
+    final key = keyOf(r);
+    final restored = <int>{};
+    for (final op in pending) {
+      if (op['kind'] != 'skip' || op['key'] != key) continue;
+      restored.addAll((op['restore'] as List).cast<int>());
+      restored.removeAll((op['skip'] as List).cast<int>());
+    }
+    final remote = r['skipped'] is List
+        ? (r['skipped'] as List).whereType<int>()
+        : const <int>[];
+    return {...?skipped[key], ...remote.where((i) => !restored.contains(i))};
+  }
+
   List<int> waiting(Map r) =>
       indicesOf(r)
-          .where((i) => !(skipped[keyOf(r)]?.contains(i) ?? false))
+          .where((i) => !skipsOf(r).contains(i))
           .where((i) => !pushed(r, i))
           .toList();
 
@@ -306,6 +322,13 @@ class _Followups extends ChangeNotifier {
         });
       case 'clearAll':
         await request('todo-reviews/clear', {'through': op['through']});
+      case 'skip':
+        await request('todo-reviews/skip', {
+          'meeting_id': op['meeting_id'],
+          'analysis_id': op['analysis_id'],
+          'skip': op['skip'],
+          'restore': op['restore'],
+        });
     }
   }
 
@@ -317,6 +340,9 @@ class _Followups extends ChangeNotifier {
       pending.removeWhere((o) => o['kind'] == 'clear' && o['key'] == key);
       reviewErrors[key] = errorText(e);
       previews[key]?.remove('fetchedAt');
+    } else if (op['kind'] == 'skip') {
+      // A refused skip (an older host, or a meeting analyzed again) stays on
+      // this device without an error.
     } else if (key != null && !(e is CloudFailure && e.status == 409)) {
       reviewErrors[key] = errorText(e);
     }
@@ -484,9 +510,23 @@ class _Followups extends ChangeNotifier {
     _settle(r, after: const Duration(milliseconds: 1200));
   }
 
+  /// Queues a skip or its Undo, so the account's other devices follow it.
+  void _sendSkip(Map r, int index, {required bool skip}) {
+    pending.add({
+      'kind': 'skip',
+      'key': keyOf(r),
+      'meeting_id': r['meeting_id'],
+      'analysis_id': r['analysis_id'],
+      'skip': [if (skip) index],
+      'restore': [if (!skip) index],
+    });
+    unawaited(sync());
+  }
+
   void skip(Map<String, dynamic> r, int index) {
     final key = keyOf(r);
     (skipped[key] ??= {}).add(index);
+    _sendSkip(r, index, skip: true);
     lastSkip = (key: key, index: index);
     _undoTimer?.cancel();
     _undoTimer = Timer(const Duration(seconds: 6), () {
@@ -504,6 +544,8 @@ class _Followups extends ChangeNotifier {
     if (last == null) return;
     skipped[last.key]?.remove(last.index);
     if (skipped[last.key]?.isEmpty ?? false) skipped.remove(last.key);
+    final review = reviews.where((r) => keyOf(r) == last.key).firstOrNull;
+    if (review != null) _sendSkip(review, last.index, skip: false);
     _clearTimers.remove(last.key)?.cancel();
     lastSkip = null;
     _undoTimer?.cancel();
@@ -774,13 +816,7 @@ class _ReviewSheetState extends State<_ReviewSheet> {
       final shown = model.reviews
           .where(
             (r) =>
-                model
-                    .indicesOf(r)
-                    .any(
-                      (i) =>
-                          !(model.skipped[_Followups.keyOf(r)]?.contains(i) ??
-                              false),
-                    ) ||
+                model.indicesOf(r).any((i) => !model.skipsOf(r).contains(i)) ||
                 model.reviewErrors.containsKey(_Followups.keyOf(r)),
           )
           .toList();
@@ -937,7 +973,18 @@ class _MeetingGroup extends StatelessWidget {
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // The short to-do is the title; the analyzer's fuller wording sits here.
+              if (action['todo_text'] != null &&
+                  action['todo_text'] != action['text'])
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Text(
+                    '${action['text']}',
+                    style: const TextStyle(fontSize: 15, color: ink),
+                  ),
+                ),
               for (final e in action['evidence'] as List? ?? const [])
                 MynitPassage(
                   meeting: review['meeting_id'],
@@ -963,7 +1010,7 @@ class _MeetingGroup extends StatelessWidget {
     final waiting = model.waiting(review);
     final stamp = DateTime.tryParse(review['reviewed_at']?.toString() ?? '');
     final actions = model.actionsOf(review);
-    final skipped = model.skipped[key] ?? const <int>{};
+    final skipped = model.skipsOf(review);
     return Padding(
       padding: const EdgeInsets.only(top: 14, bottom: 6),
       child: Column(

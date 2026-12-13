@@ -7,7 +7,6 @@ interface Props {
   prominent?: boolean
   autoFocus?: boolean
   disabled?: boolean
-  inline?: boolean
 }
 
 export function AddTask({
@@ -15,7 +14,6 @@ export function AddTask({
   prominent = false,
   autoFocus = false,
   disabled = false,
-  inline = false,
 }: Props) {
   const [text, setText] = useState('')
 
@@ -25,32 +23,6 @@ export function AddTask({
       onAdd(trimmed)
       setText('')
     }
-  }
-
-  if (inline) {
-    return (
-      <div className={`task-step-add-row task-add-row${text ? ' has-draft' : ''}`}>
-        <span className="task-step-add-handle-space" aria-hidden="true" />
-        <ParagraphInput
-          className="task-text-input task-step-add-input"
-          placeholder={ui("Add task...")}
-          aria-label={ui("New top-level task")}
-          value={text}
-          disabled={disabled}
-          onChange={event => setText(event.target.value)}
-          onKeyDown={event => {
-            if (event.nativeEvent.isComposing) return
-            if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) { event.preventDefault(); handleSubmit() }
-            if (event.key === 'Escape') {
-              event.stopPropagation()
-              setText('')
-              event.currentTarget.blur()
-            }
-          }}
-        />
-        {text.trim() && <button type="button" className="task-text-action" onClick={handleSubmit} disabled={disabled} aria-label={ui("Add task")}>{ui("Add")}</button>}
-      </div>
-    )
   }
 
   return (

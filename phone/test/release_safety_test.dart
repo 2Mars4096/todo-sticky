@@ -200,41 +200,57 @@ void main() {
     },
   );
 
-  testWidgets('dismissing an edited task asks before discarding', (
+  testWidgets('leaving an edited task saves it with Undo; Cancel discards', (
     tester,
   ) async {
     final store = await notebook();
     final task = store.addTask('Draft the note');
     await tester.pumpWidget(StickyApp(store: store));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Show task actions and steps').first);
+    Future<void> openEditor(String text) async {
+      if (find.byTooltip('Edit task').evaluate().isEmpty) {
+        await tester.tap(find.byTooltip('Show task actions and steps').first);
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.byTooltip('Edit task').first);
+      await tester.pumpAndSettle();
+      expect(find.byType(TaskEditor), findsOneWidget);
+      await tester.enterText(
+        find
+            .descendant(
+              of: find.byType(TaskEditor),
+              matching: find.byType(TextField),
+            )
+            .first,
+        text,
+      );
+      await tester.pump();
+    }
+
+    await openEditor('Draft the whole note');
+    // Back (or the scrim) keeps the edit instead of asking.
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Edit task').first);
+    expect(find.byType(TaskEditor), findsNothing);
+    expect(find.text('Discard your changes?'), findsNothing);
+    final id = task.id, date = store.selectedDate;
+    expect(store.findTask(date, id)!.text, 'Draft the whole note');
+    expect(find.text('Task edited'), findsOneWidget);
+    await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
-    expect(find.byType(TaskEditor), findsOneWidget);
-    await tester.enterText(
-      find
-          .descendant(
-            of: find.byType(TaskEditor),
-            matching: find.byType(TextField),
-          )
-          .first,
-      'Draft the whole note',
-    );
-    await tester.pump();
+    expect(store.findTask(date, id)!.text, 'Draft the note');
+
+    await openEditor('Something else');
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
-    expect(find.text('Discard your changes?'), findsOneWidget);
-    await tester.tap(find.text('Keep editing'));
-    await tester.pumpAndSettle();
-    expect(find.byType(TaskEditor), findsOneWidget);
+    expect(find.byType(TaskEditor), findsNothing);
+    expect(store.findTask(date, id)!.text, 'Draft the note');
+
+    await openEditor('Draft the final note');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.byType(TaskEditor), findsNothing);
-    expect(
-      store.findTask(store.selectedDate, task.id)!.text,
-      'Draft the whole note',
-    );
+    expect(store.findTask(date, id)!.text, 'Draft the final note');
     await tester.pumpWidget(const SizedBox());
     store.dispose();
   });

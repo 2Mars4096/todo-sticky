@@ -222,10 +222,11 @@ pub async fn llm_breakdown(
     task_text: String,
     existing_subtasks: Vec<String>,
     suggest_finish: Option<bool>,
+    stream_id: Option<String>,
     app: AppHandle,
 ) -> Result<Value, String> {
     if suggest_finish.unwrap_or(false) { return llm::suggest_finish(&app, &task_text).await; }
-    llm::breakdown(&app, &task_text, &existing_subtasks).await
+    llm::breakdown(&app, &task_text, &existing_subtasks, stream_id).await
 }
 
 #[tauri::command]
@@ -235,6 +236,7 @@ pub async fn llm_schedule(
     date_str: Option<String>,
     available_start: Option<String>,
     available_end: Option<String>,
+    stream_id: Option<String>,
     app: AppHandle,
 ) -> Result<Value, String> {
     llm::schedule(
@@ -244,6 +246,7 @@ pub async fn llm_schedule(
         date_str.as_deref(),
         available_start.as_deref(),
         available_end.as_deref(),
+        stream_id,
     ).await
 }
 

@@ -4,7 +4,7 @@ import './meeting-monitor.css';
 import { useEffect, useRef, useState } from 'react';
 
 export type ReviewRequest = <T>(path: string, body?: unknown) => Promise<T>;
-type Review = { sequence?: number; cleared?: boolean; meeting_id: string; analysis_id: string; title: string; indices: number[]; count: number; reviewed_at: string };
+type Review = { sequence?: number; cleared?: boolean; skipped?: number[]; meeting_id: string; analysis_id: string; title: string; indices: number[]; count: number; reviewed_at: string };
 type Page = { head?: number; reviews: Review[]; before: number | null };
 type Action = { text: string; todo_text?: string; owner?: string; due_date?: string; evidence: {quote: string}[]; pushed: boolean };
 type Preview = { todo_indices?: number[]; analysis_id: string; analysis_fingerprint: string; transcript_revision: number; actions: Action[] };
@@ -45,7 +45,8 @@ function MeetingDrafts({review, request, onAdded}: {review: Review; request: Rev
     } catch(e) { setError(e instanceof Error ? e.message : String(e)); }
     finally { locked.current = false; setBusy(false); }
   }
-  const indices = preview?.todo_indices ?? review.indices;
+  // Suggestions skipped on another of the account's devices stay hidden here.
+  const indices = (preview?.todo_indices ?? review.indices).filter(i => !review.skipped?.includes(i));
   const available = indices.filter(i => preview?.actions[i] && !preview.actions[i].pushed);
   const single = available.length === 1;
   const selected = single ? available : available.filter(i => chosen.includes(i));
@@ -62,7 +63,7 @@ function MeetingDrafts({review, request, onAdded}: {review: Review; request: Rev
           <span>{title}</span>
         </label>}
         {(action.owner || action.due_date) && <span className="meeting-meta">{[action.owner, action.due_date].filter(Boolean).join(' · ')}</span>}
-        <div className="meeting-actions"><details><summary>{ui("Transcript")}</summary>{action.evidence.map((e,i) => <blockquote key={i}>{e.quote}</blockquote>)}</details>
+        <div className="meeting-actions"><details><summary>{ui("Transcript")}</summary>{title !== action.text && <p className="meeting-detail">{action.text}</p>}{action.evidence.map((e,i) => <blockquote key={i}>{e.quote}</blockquote>)}</details>
           {action.pushed && <span className="meeting-meta">{ui("Added to Dockit")}</span>}
         </div>
       </li>;

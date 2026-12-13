@@ -1,5 +1,16 @@
 # Bugs And Failed Approaches
 
+## 2026-12-12 — Speed and smoothness review
+- Flutter holds every single tap for `kDoubleTapTimeout` when a widget sets both `onTap` and `onDoubleTap`; phone task rows felt 300 ms late. Time the second tap by hand instead.
+- Do not time that second tap with `SchedulerBinding.currentSystemFrameTimeStamp`: after an idle stretch it is the last frame's time, so a real double tap can look seconds apart. A `Timer(kDoubleTapTimeout)` window is accurate on devices and follows fake time in widget tests.
+- `UndoReceipt` re-showed only when its label text changed, so a second "Task completed" had no receipt. It also takes the store's `undoSerial`.
+- `View.of(context).viewInsets` does not rebuild a widget when the keyboard opens, and the Scaffold strips the inset from `MediaQuery` in its body. The home screen listens with `didChangeMetrics`.
+- Do not unlock the web/Mac screen before a sync pull has reloaded today: an edit to the pre-pull list would overwrite the downloaded day. Unlock after today, not after the whole history scan.
+- Wrapping a phone row's action row and steps in `AnimatedSize` threw "RenderAnimatedSize was mutated in its own performLayout" during tree drags and delayed the disclosure's step reveal (8 tests). The disclosure already animates; leave the size alone.
+- The meeting browser check counted a refresh that was already in flight when it went offline; it now waits for in-flight refreshes first.
+- A closing popup menu hands focus back to the last focused field even if its keyboard was dismissed, so the keyboard reopened over the Goals Undo receipt. Release the field's focus in `onOpened`.
+- Meeting skips were device-local, so a skipped suggestion came back on the account's other devices. They are now sent to the host.
+
 ## 2026-12-12 — Browser checks
 - Fixed: the boot script in `web/index.html` called `showFailure` on every window `error` and unhandled rejection, even after `render-complete`, so a benign "ResizeObserver loop" notice replaced the running notebook. It now ignores that notice and only records errors after start; the failure screen is for a start that did not finish. `check-startup` covers it.
 - Playwright's `waitForFunction` does not await a promise-returning predicate: the promise itself is truthy, so the wait passed at once. Poll async page reads with `page.evaluate` instead.

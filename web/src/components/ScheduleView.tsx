@@ -34,6 +34,7 @@ export function ScheduleView({ date, tasks, tasksLoading, machines, onApply, onC
   const proposalHeading = useRef<HTMLHeadingElement>(null)
   const [preferenceError, setPreferenceError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [drafting, setDrafting] = useState<Record<string, unknown>[]>([])
   const [error, setError] = useState<string | null>(null)
   const [proposal, setProposal] = useState<{ result: DayPlan; context: PlanningContext; taskKey: string } | null>(null)
   const generationRef = useRef(0)
@@ -71,10 +72,11 @@ export function ScheduleView({ date, tasks, tasksLoading, machines, onApply, onC
     setLoading(true)
     setError(null)
     setProposal(null)
+    setDrafting([])
     try {
       const result = await api.llmSchedule({
         tasks: eligible.map((task, order) => ({ ...task, planning: { preferenceOrder: order + 1, maximumMinutes: estimates[task.id] ?? null, unavailable } })), machines: selected, dateStr: date, availableStart: start, availableEnd: end,
-      })
+      }, blocks => { if (generation === generationRef.current) setDrafting(blocks) })
       if (generation !== generationRef.current) return
       const validated = validateDayPlan(result, context)
       setAdjustmentsOpen(false)
@@ -83,7 +85,7 @@ export function ScheduleView({ date, tasks, tasksLoading, machines, onApply, onC
       if (generation !== generationRef.current) return
       setError(aiErrorMessage(cause, ui("Could not generate a plan. Try again; your tasks have not changed.")))
     } finally {
-      if (generation === generationRef.current) setLoading(false)
+      if (generation === generationRef.current) { setLoading(false); setDrafting([]) }
     }
   }
 
@@ -145,6 +147,10 @@ export function ScheduleView({ date, tasks, tasksLoading, machines, onApply, onC
           </form>
 
           {loading && <p role="status">{ui("Building a proposed plan. Your tasks stay editable after you close this view.")}</p>}
+          {/* Blocks show as the model writes them; the plan is checked as a whole before it can be applied. */}
+          {loading && drafting.length > 0 && <ol className="day-plan-drafting" aria-live="polite">
+            {drafting.map((block, index) => <li key={index}>{`${String(block.time ?? '')}–${String(block.endTime ?? '')} · ${String(block.action ?? '')}`}</li>)}
+          </ol>}
           {tasksLoading && <p role="status">{ui("Refreshing tasks. Wait before applying this proposal.")}</p>}
           {error && <p className="day-plan-error" role="alert">{error}</p>}
           {proposal && (

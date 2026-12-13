@@ -64,7 +64,7 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
       final rows = goalId == null
           ? allRows
           : allRows
-                .where((row) => widget.store.goalIdForTask(row.task) == goalId)
+                .where((row) => widget.store.goalIdForView(row.task) == goalId)
                 .toList();
       final goal = goalId == null ? null : widget.store.findGoal(goalId!);
       final goalProgress = goal == null
