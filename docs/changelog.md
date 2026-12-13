@@ -2,6 +2,7 @@
 
 ## 2026-12-13 — Streaming step suggestions on the phone
 
+- [feature] Mac: the same streaming for direct providers; steps show on the row while written, then arrive with Undo.
 - [feature] Phone: with your own OpenAI-compatible or Anthropic key, suggested steps appear on the task row as the model writes them, then are added with Undo. [Plan 31](plans/31-meeting-followups-and-smoothness.md)
 - [fix] Phone: deleting a goal from its menu no longer reopens the keyboard over the Undo receipt.
 

@@ -44,7 +44,7 @@
   - [x] 5-9. Not kept: animating the open row's height with `AnimatedSize`; it relaid out during drags and broke the disclosure's own reveal (see bugs).
 - [ ] 6. Streaming
   - [x] 6-1. Phone (Android first; iPhone shares the code): with the user's own OpenAI-compatible or Anthropic key, step suggestions stream; each finished step shows greyed on the row as it is written, and the steps are added with Undo when the answer completes. Gemini and providers that ignore streaming answer in one piece.
-  - [ ] 6-2. Web/Mac: the same for direct providers through the Rust bridge.
+  - [x] 6-2. Web/Mac: the same for direct providers through the Rust bridge (`llm-stream` events carry the text so far; `partialSteps` in `aiStream.ts`). Checked by `check-streaming-steps`.
   - [ ] 6-3. The signed-in pipedreams agent: needs a streaming route on the shared host (Dockit plugin backend and Shiprite's model layer).
   - [ ] 6-4. Plans: stream blocks into the plan preview.
 

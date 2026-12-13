@@ -99,6 +99,13 @@ function seedBridge({ firstRun = false } = {}) {
       if(cmd==='get_star_focus_state')return state.star;
       if(cmd==='save_star_focus_state'){state.star=structuredClone(args.state);persist();return {ok:true}}
       if(cmd==='llm_breakdown'){
+        // A streamed request first sends the reply written so far, as the native bridge does.
+        if(args.streamId&&state.listeners?.['llm-stream']){
+          const send=text=>callbacks.get(state.listeners['llm-stream'])?.({event:'llm-stream',id:0,payload:{id:args.streamId,text}});
+          send('{"finishSuggestion":"The appointment is confirmed","subtasks":[{"text":"Confirm the smallest useful result"},{"text":"Show the');
+          state.streamedOnce=true;
+          await new Promise(r=>setTimeout(r,state.streamDelayMs??400));
+        }
         await new Promise(r=>setTimeout(r,state.suggestionDelayMs));
         return {finishSuggestion:'The appointment is confirmed and added to my calendar.',subtasks:[{text:'Confirm the smallest useful result',estimatedMinutes:15},{text:'Show the result to one person',estimatedMinutes:15}]};
       }
@@ -121,7 +128,7 @@ function seedBridge({ firstRun = false } = {}) {
       if(cmd==='test_connection')return {ok:true,message:'Fixture connection'};
       if(cmd==='plugin:app|version')return '2.1.11';
       if(cmd==='plugin:updater|check')return null;
-      if(cmd==='plugin:event|listen'){const id=++callbackId;if(args.event==='file-changed')state.emitFileChanged=()=>callbacks.get(args.handler)?.({event:'file-changed',id,payload:null});return id;}
+      if(cmd==='plugin:event|listen'){const id=++callbackId;(state.listeners??={})[args.event]=args.handler;if(args.event==='file-changed')state.emitFileChanged=()=>callbacks.get(args.handler)?.({event:'file-changed',id,payload:null});return id;}
       if(cmd==='plugin:event|unlisten'||cmd.startsWith('plugin:window|'))return;
       if(cmd==='list_weekly_files')return [];
       if(cmd==='plugin:clipboard-manager|write_text')return;

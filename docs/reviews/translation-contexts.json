@@ -12814,7 +12814,7 @@
       "consumers": {
         "phone/lib/widgets/task_tile.dart": "12411f804562640e7275163947df471c807f3649bf1c1b6533d25bf356bcc2d5",
         "plugin/src/components/TaskItem.tsx": "704eb4388ebf72d07e5c6f3d8f0bdcd05c0c9f462800f4086441a22ce1191371",
-        "web/src/components/TaskItem.tsx": "977bd4a3ee39eb7a1ef16b77013843da20125f7ebef3993b4f31ed9f1f13ce8f"
+        "web/src/components/TaskItem.tsx": "0254d2bee19cc92d6a10d37b5c948e2e66bf2fefa64e2358cea8b3b5eddd14ba"
       },
       "translations": {
         "zh-Hans": "7cce30fc4960697ee1ab925e3880ff3fcc9ae8762e608a3ae463385302ef65dc",

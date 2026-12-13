@@ -106,6 +106,7 @@ export default function App() {
   // Step suggestions run per task, each shown on its own row; several can run at once.
   const [breakdowns, setBreakdowns] = useState<ReadonlySet<string>>(() => new Set())
   const breakdownsRef = useRef(breakdowns); breakdownsRef.current = breakdowns
+  const [breakdownDrafts, setBreakdownDrafts] = useState<Record<string, string[]>>({})
   const [aiSettings, setAiSettings] = useState<AppSettings | null>(null)
   const [providerSwitching, setProviderSwitching] = useState(false)
   const [showAlbumRecommendations, setShowAlbumRecommendations] = useState(false)
@@ -554,7 +555,7 @@ export default function App() {
       const result = await api.llmBreakdown({
         taskText: [task.text, task.finish?.doneWhen && `Done when: ${task.finish.doneWhen}`, task.finish?.by && `Committed deadline: ${task.finish.by}`].filter(Boolean).join('\n'),
         existingSubtasks: existing,
-      })
+      }, steps => setBreakdownDrafts(drafts => ({ ...drafts, [taskId]: steps })))
       if (currentDateRef.current === requestDate && result.subtasks?.length) {
         tasksRef.current.addAISubtasks(taskId, result.subtasks, requestDate, requestTaskKey)
       }
@@ -566,6 +567,7 @@ export default function App() {
         message: ui("Check the AI provider in Settings, then try again."),
       })
     } finally {
+      setBreakdownDrafts(drafts => { const { [taskId]: _done, ...rest } = drafts; return rest })
       const rest = new Set(breakdownsRef.current); rest.delete(taskId)
       breakdownsRef.current = rest
       setBreakdowns(rest)
@@ -834,6 +836,7 @@ export default function App() {
             onPlaceTask={tasks.placeTask}
             onReorderSubtask={tasks.reorderSubtasks}
             onAIBreakdown={handleAIBreakdown}
+            breakdownDrafts={breakdownDrafts}
             onFocusTask={handleFocusTask}
             onGoToday={() => { void navigateAfterSave(calendar.goToday) }}
             onRetryLoad={tasks.load}
