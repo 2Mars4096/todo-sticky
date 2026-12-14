@@ -3,7 +3,8 @@
 - [x] On the shared pipedreams service, sign-in says "Continue with pipedreams" with the one-account line on web, Mac and phone; separate Google services keep their own button.
 
 - [x] Shorter meeting follow-ups, skips synced across devices, 14-day expiry, and the first instant-reaction fixes on phone, web, Mac and plugin. [Plan 31](plans/31-meeting-followups-and-smoothness.md)
-- [ ] Deploy Mynit plan 100 to the shared host before releasing these clients. [Plan 31](plans/31-meeting-followups-and-smoothness.md#tasks)
+- [x] Deploy Mynit plan 100 to the shared host (live since 2026-12-13), then release web and Android 3.0.9 (2056). [Plan 31](plans/31-meeting-followups-and-smoothness.md#tasks)
+- [ ] Rebuild and install the Mac app with plan 31 and the account line (needs the local signing keychain unlocked by the owner).
 - [x] Fix the remaining smoothness findings on phone, web, Mac and plugin. [Plan 31](plans/31-meeting-followups-and-smoothness.md#tasks)
 - [ ] Stream step suggestions and plans as they are written (needs streaming in the AI bridge and shared agent).
 - [ ] Exercise plan 31 by touch on a phone and in the Mac app (Undo receipts, tab state, folding rows, keyboard header).

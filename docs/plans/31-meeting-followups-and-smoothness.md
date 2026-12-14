@@ -1,6 +1,6 @@
 # 31: Shorter meeting follow-ups and instant, smooth reactions
 
-**Status:** in-progress (code and local checks done; Mynit host deployment and device checks pending)
+**Status:** in-progress (host deployed; web and Android released 2026-12-14; Mac rebuild and device checks pending)
 **Goal:** Meeting follow-ups read as short to-dos and stop lingering, and every tap shows its result at once without jumps or freezes.
 
 ## Tasks
@@ -8,7 +8,7 @@
   - [x] 1-1. The analyzer adds a short `title` per action; Dockit shows it and puts the fuller wording beside the transcript (web, Mac, phone, Shiprite plugin).
   - [x] 1-2. Skips (and Undo) are queued to `POST /todo-reviews/skip`, so the account's other devices hide them; rows honor the server's `skipped`.
   - [x] 1-3. The host stops listing reviews older than 14 days.
-  - [ ] 1-4. Deploy the host first, then the clients; an older host answers 404 to skips and they stay on the device.
+  - [x] 1-4. Deploy the host first, then the clients; an older host answers 404 to skips and they stay on the device. Host live 2026-12-13 (Mynit plan 100); web and Android 3.0.9 (2056) released 2026-12-14. Mac not rebuilt yet.
 - [x] 2. Speed and smoothness review: two read-only passes (web/Mac/plugin and phone), 12 findings each.
 - [x] 3. Fixed now
   - [x] 3-1. Phone: a row tap opens at once; double tap still edits (no `onDoubleTap` hold).
