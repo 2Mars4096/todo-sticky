@@ -71,7 +71,7 @@ button.onclick = async () => {
     status.textContent = ''
     error.textContent = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(cause.code)
       ? ui("Sign-in cancelled.") : cause.message
-    button.textContent = signedIn ? ui("Retry connection") : ui("Continue with Google")
+    button.textContent = signedIn ? ui("Retry connection") : ui("Continue with pipedreams")
     button.disabled = false
   } finally {
     connecting = false

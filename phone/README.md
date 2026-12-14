@@ -1,6 +1,6 @@
 # Dockit for Android and iPhone
 
-In **Account & sync**, use **Continue with pipedreams** to sign in to the shared service. **Manage sign-in methods** opens your [pipedreams account](https://pipedreams.work/account) in the browser. An independently configured Google-only service keeps its own sign-in button.
+In **Account & sync**, use **Continue with pipedreams** to sign in to the shared service. **Manage sign-in methods** opens your [pipedreams account](https://pipedreams.work/account) in the browser. The line under it names the apps that share that account. An independently configured service uses the same button and still signs in with Google on its own page.
 
 Both phone apps share the local notebook. Open **Settings → Account & sync → Workspace assignments** to send one task and its steps to an editor workspace.
 

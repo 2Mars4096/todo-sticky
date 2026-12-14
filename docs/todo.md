@@ -1,5 +1,7 @@
 # Todo
 
+- [x] Sign-in buttons say "Continue with pipedreams" with the one-account line on web, Mac, phone and the sign-in page.
+
 - [x] Shorter meeting follow-ups, skips synced across devices, 14-day expiry, and the first instant-reaction fixes on phone, web, Mac and plugin. [Plan 31](plans/31-meeting-followups-and-smoothness.md)
 - [ ] Deploy Mynit plan 100 to the shared host before releasing these clients. [Plan 31](plans/31-meeting-followups-and-smoothness.md#tasks)
 - [x] Fix the remaining smoothness findings on phone, web, Mac and plugin. [Plan 31](plans/31-meeting-followups-and-smoothness.md#tasks)

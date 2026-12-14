@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-14 — Sign-in names the pipedreams account
+
+- [ux] Web, Mac, phone and the standalone sign-in page: the sign-in button now reads "Continue with pipedreams" (was "Continue with Google"), with one quiet line under it: "One account for Mynit, Dockit, Shiprite and Zilo." Sign-in itself is unchanged; Retry connection, Reconnect and the waiting states keep their wording.
+- [i18n] Both strings in all nine translated catalogs; "Continue with Google" retired. Generated phone and sign-in lookups re-synced and the context reviews for the new and neighbouring sign-in strings re-recorded. The Dart translation inventory and source inventory were regenerated; they were already stale on main from the 12-13 `home_screen.dart` change, which added no new raw or dynamic candidates. `npm run check:translations:release` passes.
+
 ## 2026-12-13 — Streaming step suggestions on the phone
 
 - [feature] Phone and Mac: day plans list their blocks while the model writes them; Apply waits for the whole plan.

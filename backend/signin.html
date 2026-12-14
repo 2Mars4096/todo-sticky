@@ -17,8 +17,8 @@ button,.return { display:flex; justify-content:center; align-items:center; width
 .return { background:transparent; color:var(--secondary-ink); border-color:var(--control-border) }
 [hidden] { display:none!important } #status:empty,#error:empty { margin:0 } button:disabled { opacity:.6 }
 :is(button,a):focus-visible { outline:2px solid var(--focus); outline-offset:3px }
-.muted { color:var(--muted) } main > p:last-child { margin-top:20px; font-size:14px }
+.muted { color:var(--muted) } main > p:last-child { margin-top:20px; font-size:14px } #signin + .muted { margin-top:8px; font-size:14px }
 #status { white-space:pre-wrap } #error { color:var(--error) }
 </style>
-<main><p class="brand"><img src="/dockit-32.png" width="24" height="24" alt="" style="vertical-align:middle;border-radius:5px"> Dockit · pipedreams</p><h1 data-interface>Connect your account</h1><p data-interface>Task sync stays off until you enable it in the app.</p><button id="signin" data-interface>Continue with Google</button><a id="return" class="return" href="todo-sticky://account-return" hidden data-interface>Return to Dockit</a><p id="status" role="status"></p><p id="error" role="alert"></p><p class="muted" data-interface>Only connect a sign-in request you started yourself. You can close this page after the app confirms your account.</p></main>
+<main><p class="brand"><img src="/dockit-32.png" width="24" height="24" alt="" style="vertical-align:middle;border-radius:5px"> Dockit · pipedreams</p><h1 data-interface>Connect your account</h1><p data-interface>Task sync stays off until you enable it in the app.</p><button id="signin" data-interface>Continue with pipedreams</button><p class="muted" data-interface>One account for Mynit, Dockit, Shiprite and Zilo.</p><a id="return" class="return" href="todo-sticky://account-return" hidden data-interface>Return to Dockit</a><p id="status" role="status"></p><p id="error" role="alert"></p><p class="muted" data-interface>Only connect a sign-in request you started yourself. You can close this page after the app confirms your account.</p></main>
 <script type="module" src="/signin.js"></script></html>

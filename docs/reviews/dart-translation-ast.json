@@ -9,13 +9,13 @@
     "phone/lib/models/models.dart": "1b3260ebc0db28419c72937c7b882c16cb763429dee9b4069bb1a899d237b6e8",
     "phone/lib/models/project_plan.dart": "ca7d6de07883b9e3e245fcd11faf91d2d62f68941c49e57e10c2567d20de3850",
     "phone/lib/models/workflow.dart": "fff61fbd9895c3e75e3325f0a0b65116ac9acedf3c9ed69566eb98975437d85b",
-    "phone/lib/screens/account_screen.dart": "dfa55a4735f399c4930d42e351ddfbeeff9e33fbf5014713bf788182e085b2a8",
+    "phone/lib/screens/account_screen.dart": "c34bb57f4c491cbeec9d75212f76e772420826d8e59b7db0dff63d9ba934510b",
     "phone/lib/screens/albums_screen.dart": "202014d8069128db3b5cef92be05ddb3c800c0b650c7b3d27173b5cf1497be30",
     "phone/lib/screens/archive_screen.dart": "eaaeb324355920a6f45054e899d01d96e35468a9c7c24e648831c47c1df66da2",
     "phone/lib/screens/focus_screen.dart": "ed7c1ccd61acd07d03e04af1deced26b995f17dde88ad1befe814e0279806469",
     "phone/lib/screens/goal_plan_screen.dart": "5180100bea8b6b378a99ed7c80e5d7f76cdbdf7607c66d8e2d12fba313ea5961",
     "phone/lib/screens/goals_screen.dart": "58a68509a42661232b9f6a517e714b05efe09fce877688716a5a82e0590a4f89",
-    "phone/lib/screens/home_screen.dart": "0e02a4fa94a197f11f5a5ba09b06c215882cac6ebb309f9e3d127ae10bd5acd7",
+    "phone/lib/screens/home_screen.dart": "f81bcaa5e8bcb9b60fa9c585b952d12a9c5c50f9ae26dd136d8ec01e37a27451",
     "phone/lib/screens/plan_screen.dart": "d8f4fa081ed4396af63ae141413b2ac8650bee475a5eef30162e03fad7f713c6",
     "phone/lib/screens/project_schedule_screen.dart": "21b15700139dc54e9c8d95049a49e9bf4e67ad3604388dd22bc646bf972cae7c",
     "phone/lib/screens/settings_screen.dart": "9795e956c6158fb2d48718b4b82808310e2531d5978b02a25d78dc8c43262191",
@@ -520,13 +520,21 @@
         "file": "screens/account_screen.dart",
         "line": 509,
         "column": 45,
-        "key": "Continue with Google",
+        "key": "Continue with pipedreams",
         "kind": "call",
-        "literal": "Continue with Google"
+        "literal": "Continue with pipedreams"
       },
       {
         "file": "screens/account_screen.dart",
-        "line": 514,
+        "line": 515,
+        "column": 23,
+        "key": "One account for Mynit, Dockit, Shiprite and Zilo.",
+        "kind": "call",
+        "literal": "One account for Mynit, Dockit, Shiprite and Zilo."
+      },
+      {
+        "file": "screens/account_screen.dart",
+        "line": 522,
         "column": 47,
         "key": "Cancel sign-in",
         "kind": "call",
@@ -534,7 +542,7 @@
       },
       {
         "file": "screens/account_screen.dart",
-        "line": 519,
+        "line": 527,
         "column": 45,
         "key": "Sync this notebook",
         "kind": "call",
@@ -542,7 +550,7 @@
       },
       {
         "file": "screens/account_screen.dart",
-        "line": 522,
+        "line": 530,
         "column": 41,
         "key": "Syncs while the app is open.",
         "kind": "call",
@@ -550,7 +558,7 @@
       },
       {
         "file": "screens/account_screen.dart",
-        "line": 525,
+        "line": 533,
         "column": 31,
         "key": "Upload tasks, goals and completed sessions.",
         "kind": "call",
@@ -558,7 +566,7 @@
       },
       {
         "file": "screens/account_screen.dart",
-        "line": 553,
+        "line": 561,
         "column": 45,
         "key": "Syncing…",
         "kind": "call",
@@ -566,7 +574,7 @@
       },
       {
         "file": "screens/account_screen.dart",
-        "line": 554,
+        "line": 562,
         "column": 45,
         "key": "Sync now",
         "kind": "call",
@@ -574,7 +582,7 @@
       },
       {
         "file": "screens/account_screen.dart",
-        "line": 569,
+        "line": 577,
         "column": 49,
         "key": "Sign out",
         "kind": "call",
@@ -582,7 +590,7 @@
       },
       {
         "file": "screens/account_screen.dart",
-        "line": 578,
+        "line": 586,
         "column": 47,
         "key": "Reconnect",
         "kind": "call",
@@ -590,7 +598,7 @@
       },
       {
         "file": "screens/account_screen.dart",
-        "line": 579,
+        "line": 587,
         "column": 47,
         "key": "Reconnect Google",
         "kind": "call",
@@ -598,7 +606,7 @@
       },
       {
         "file": "screens/account_screen.dart",
-        "line": 609,
+        "line": 617,
         "column": 47,
         "key": "Manage sign-in methods",
         "kind": "call",
@@ -606,7 +614,7 @@
       },
       {
         "file": "screens/account_screen.dart",
-        "line": 617,
+        "line": 625,
         "column": 49,
         "key": "Manage sign-in methods",
         "kind": "call",
@@ -614,7 +622,7 @@
       },
       {
         "file": "screens/account_screen.dart",
-        "line": 648,
+        "line": 656,
         "column": 35,
         "key": "Last sync: {0}",
         "kind": "call",
@@ -622,7 +630,7 @@
       },
       {
         "file": "screens/account_screen.dart",
-        "line": 659,
+        "line": 667,
         "column": 33,
         "key": "Conflicts",
         "kind": "call",
@@ -630,7 +638,7 @@
       },
       {
         "file": "screens/account_screen.dart",
-        "line": 664,
+        "line": 672,
         "column": 33,
         "key": "Both copies saved",
         "kind": "call",
@@ -638,7 +646,7 @@
       },
       {
         "file": "screens/account_screen.dart",
-        "line": 686,
+        "line": 694,
         "column": 45,
         "key": "Export conflict recovery copies",
         "kind": "call",
@@ -1750,7 +1758,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 243,
+        "line": 242,
         "column": 28,
         "key": "Move {0} to Today",
         "kind": "call",
@@ -1758,7 +1766,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 245,
+        "line": 244,
         "column": 43,
         "key": "Move to Today",
         "kind": "call",
@@ -1766,7 +1774,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 250,
+        "line": 249,
         "column": 32,
         "key": "Drag to Today",
         "kind": "call",
@@ -1774,7 +1782,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 322,
+        "line": 321,
         "column": 30,
         "key": "Choose a date",
         "kind": "call",
@@ -1782,7 +1790,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 342,
+        "line": 341,
         "column": 41,
         "key": "Today",
         "kind": "call",
@@ -1790,7 +1798,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 383,
+        "line": 382,
         "column": 40,
         "key": "Search tasks",
         "kind": "call",
@@ -1798,7 +1806,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 388,
+        "line": 387,
         "column": 38,
         "key": "Previous day",
         "kind": "call",
@@ -1806,7 +1814,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 406,
+        "line": 405,
         "column": 38,
         "key": "Next day",
         "kind": "call",
@@ -1814,7 +1822,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 414,
+        "line": 413,
         "column": 40,
         "key": "Progress",
         "kind": "call",
@@ -1822,7 +1830,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 426,
+        "line": 425,
         "column": 31,
         "key": "What needs doing?",
         "kind": "call",
@@ -1830,7 +1838,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 427,
+        "line": 426,
         "column": 38,
         "key": "Add task",
         "kind": "call",
@@ -1838,7 +1846,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 449,
+        "line": 448,
         "column": 43,
         "key": "Today",
         "kind": "call",
@@ -1846,7 +1854,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 453,
+        "line": 452,
         "column": 35,
         "key": "Hide completed tasks",
         "kind": "call",
@@ -1854,7 +1862,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 454,
+        "line": 453,
         "column": 35,
         "key": "Show completed tasks",
         "kind": "call",
@@ -1862,7 +1870,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 475,
+        "line": 474,
         "column": 41,
         "key": "Plan",
         "kind": "call",
@@ -1870,7 +1878,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 478,
+        "line": 477,
         "column": 38,
         "key": "Music for this work",
         "kind": "call",
@@ -1878,7 +1886,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 546,
+        "line": 545,
         "column": 55,
         "key": "No tasks yet",
         "kind": "call",
@@ -1886,7 +1894,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 570,
+        "line": 569,
         "column": 43,
         "key": "No open tasks on this day",
         "kind": "call",
@@ -1894,7 +1902,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 580,
+        "line": 579,
         "column": 55,
         "key": "Show finished tasks",
         "kind": "call",
@@ -1902,7 +1910,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 668,
+        "line": 667,
         "column": 53,
         "key": "Earlier tasks ({0})",
         "kind": "call",
@@ -1910,7 +1918,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 736,
+        "line": 735,
         "column": 48,
         "key": "Undo",
         "kind": "call",
@@ -1918,7 +1926,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 764,
+        "line": 763,
         "column": 33,
         "key": "Open focus",
         "kind": "call",
@@ -1926,7 +1934,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 958,
+        "line": 957,
         "column": 25,
         "key": "{0} of {1} complete",
         "kind": "call",
