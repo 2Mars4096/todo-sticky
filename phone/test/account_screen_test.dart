@@ -253,12 +253,10 @@ void main() {
     });
     await openAccount(tester, account, GlobalKey());
 
-    await revealButton(tester, 'Continue with pipedreams');
+    await revealButton(tester, 'Continue with Google');
     expect(
       tester
-          .widget<ButtonStyleButton>(
-            buttonWithLabel('Continue with pipedreams'),
-          )
+          .widget<ButtonStyleButton>(buttonWithLabel('Continue with Google'))
           .onPressed,
       isNull,
     );
@@ -285,18 +283,20 @@ void main() {
     expect(requests.map((uri) => uri.toString()), ['$serviceOrigin/v1/config']);
     expect(find.textContaining('Enter the HTTPS service origin'), findsNothing);
 
-    await revealButton(tester, 'Continue with pipedreams');
+    await revealButton(tester, 'Continue with Google');
     expect(
       tester
-          .widget<ButtonStyleButton>(
-            buttonWithLabel('Continue with pipedreams'),
-          )
+          .widget<ButtonStyleButton>(buttonWithLabel('Continue with Google'))
           .onPressed,
       isNotNull,
     );
-    await tester.tap(buttonWithLabel('Continue with pipedreams'));
+    await tester.tap(buttonWithLabel('Continue with Google'));
     await tester.pumpAndSettle();
     expect(account.signInRequests, 1);
+    expect(
+      find.text('One account for Mynit, Dockit, Shiprite and Zilo.'),
+      findsNothing,
+    );
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

@@ -2408,7 +2408,7 @@
         "plugin/src/components/ScheduleView.tsx": "0c18ccaac63189d8669a1ed81ae720e58602d92b2b02ba3d8a2c8cc641773f95",
         "plugin/src/components/TaskFinish.tsx": "368849de2e1d9a50fae044619199e738137cb4949b6039835f8783edf47e180f",
         "plugin/src/components/TaskItem.tsx": "97fca2cacd834758a941de79ce2be6b3e53aa15ca7b51f66b38321113068775e",
-        "web/src/components/AccountPanel.tsx": "a6f7e82e20fc9824bd646df29cbc1dbd011e4ccb23fbeba4cec62716d4df5536",
+        "web/src/components/AccountPanel.tsx": "04e141160afa9741096004ff8300a88dcf1a0039cdbd665683a1b93d3e2be2dd",
         "web/src/components/MeetingMonitor.tsx": "0922a3c630d174a9e4cf55f748baa0c42d1d77928a500a94bc73aff469369400",
         "web/src/components/ProjectPage.tsx": "32a3a7dfce074f4dee8ec4124c87288ad3e82de95f6eb299c917264975e791c1",
         "web/src/components/ScheduleView.tsx": "7b25ba5c9b9ea368de50cbe79393103a302e09e68962b74515f933a468d56c85",
@@ -4338,7 +4338,7 @@
     "Connect your account": {
       "meaning": "Inspected connection, recovery, deadline and task-control wording against linked source consumers. Failed-operation messages report failure rather than instructing the operation. API keys are credentials; connection pending/completed states remain distinct; task/goal hierarchy and authored arguments are preserved.",
       "consumers": {
-        "backend/signin.html": "5812b9de974f94cb3c86996058c7296dba02a8b3c8a70465c6378fb2f061cf69"
+        "backend/signin.html": "cf5eef66711671db8c1b10f9d93947361cd0fa925f3c34ff33dda220549d1fbd"
       },
       "translations": {
         "zh-Hans": "361a185e49a53099246fbad205099f7081b6793eae729fd01404b824e71d58ed",
@@ -4523,13 +4523,31 @@
         "pt": "dbb654a486a5fc1f1e487bc415a08ec13d89b857a28979e8ea2446fcbffaf52b"
       }
     },
-    "Continue with pipedreams": {
-      "meaning": "Primary sign-in button on the web/Mac Account panel, the phone account screen and the standalone sign-in page. It starts the existing sign-in; it does not create an account. pipedreams is the suite account name and stays lowercase Latin text; the verb mirrors the previous \"Continue with Google\" wording per locale.",
+    "Continue with Google": {
+      "meaning": "Inspected connection, recovery, deadline and task-control wording against linked source consumers. Failed-operation messages report failure rather than instructing the operation. API keys are credentials; connection pending/completed states remain distinct; task/goal hierarchy and authored arguments are preserved. Shown only for an independently configured Google sign-in service and on its standalone sign-in page.",
       "consumers": {
-        "backend/signin.html": "5812b9de974f94cb3c86996058c7296dba02a8b3c8a70465c6378fb2f061cf69",
-        "backend/signin.js": "061fe0288bfdbaa4c631cadafc6bd1a87322823bd9008769a3dbe94e38a57884",
-        "phone/lib/screens/account_screen.dart": "bad279543d916eb70409bdffec875d21117023522d13422e1290f5875cf5e3b6",
-        "web/src/components/AccountPanel.tsx": "a6f7e82e20fc9824bd646df29cbc1dbd011e4ccb23fbeba4cec62716d4df5536"
+        "backend/signin.html": "cf5eef66711671db8c1b10f9d93947361cd0fa925f3c34ff33dda220549d1fbd",
+        "backend/signin.js": "9758666f35e383bda9e3f2faa5a5290ed56891e5c2854871b2861edf17c6bc66",
+        "phone/lib/screens/account_screen.dart": "1c73b8b0b6fa675269b64446a0ba95dca02c966b14114078de1344afb38bc6f2",
+        "web/src/components/AccountPanel.tsx": "04e141160afa9741096004ff8300a88dcf1a0039cdbd665683a1b93d3e2be2dd"
+      },
+      "translations": {
+        "zh-Hans": "26c1f50472282a49f2630eedf36725dbcb1d10fb0c4acbcb1cb6ab036f9f17db",
+        "zh-Hant": "5d7865e4961d2c037abb19157034c562fa122c46922b4abf6d0d7ecd089a51b7",
+        "yue": "5d7865e4961d2c037abb19157034c562fa122c46922b4abf6d0d7ecd089a51b7",
+        "ja": "5e6ac95b9e75b3b6f9351b1c419a014084e2ae9933cdc917ef26d3cbca0d197a",
+        "ko": "b24b049d43a24374c86996468821bf9f4751428f6bde75c2920d8d469b68829c",
+        "fr": "06fc46c03aad10b058fa93506f51f4fc302cc93351d42b04eccd1109464bff41",
+        "de": "3b1e5c82550dcb3d28c6d15f6027ab95ca1ceec75302550f4f1ae5aa7d7d2c9a",
+        "es": "ab51f6ea598536b66dab5ec271ca5227be10bce1a3253d03c4db73cea820b41d",
+        "pt": "153938565d23d8df56946bf78569d76b51c6351d422e6e39c632858a3fb9f4b9"
+      }
+    },
+    "Continue with pipedreams": {
+      "meaning": "Primary sign-in button on the web/Mac Account panel and the phone account screen, shown only for the shared pipedreams service. It starts the existing sign-in; it does not create an account. pipedreams is the suite account name and stays lowercase Latin text; the verb mirrors the previous \"Continue with Google\" wording per locale.",
+      "consumers": {
+        "phone/lib/screens/account_screen.dart": "2d5082eb3c7c085e140fa8eaaae0f40750d677cd00c0a0bf0e66407a915e0e21",
+        "web/src/components/AccountPanel.tsx": "04e141160afa9741096004ff8300a88dcf1a0039cdbd665683a1b93d3e2be2dd"
       },
       "translations": {
         "zh-Hans": "a5ece63fa623288b34de810e8258819973d43403ba888debb818247e06122b7e",
@@ -9906,7 +9924,7 @@
       "meaning": "Reviewed native/provider, loading, validation, retention and task-movement copy against source consumers. Invalid reports malformed data, not unverified data; Keep preserves selected records; API/model names describe software credentials/models. Local means this device, and moving dates does not alter task deadlines.",
       "consumers": {
         "phone/lib/screens/account_screen.dart": "c13c4c9b6358b9fcc10dd136e0a83805d40990572ae9b7eb541426e8792629d2",
-        "web/src/components/AccountPanel.tsx": "9e5d64a2be48ee7c2f9a53ef2ec7c7eefbbf5ac2ff44a496b5567fb8cd57a1c8"
+        "web/src/components/AccountPanel.tsx": "ae7269327fbe0d4b1addf365ab5400087f7d6c7f1a9a5a8c160f86dd6232a1c6"
       },
       "translations": {
         "zh-Hans": "f9f4a1adcce26f1daa82ab04a87aae7e56b8a6f24002a59f3e5668f497d30a44",
@@ -11620,11 +11638,10 @@
       }
     },
     "One account for Mynit, Dockit, Shiprite and Zilo.": {
-      "meaning": "Quiet secondary line directly under the primary sign-in button. States that the same pipedreams account signs in to these four apps. Product names stay untranslated in Latin script and in this order; Zethea is deliberately absent. Keep it one short sentence.",
+      "meaning": "Quiet secondary line directly under the primary sign-in button, shown only for the shared pipedreams service. States that the same pipedreams account signs in to these four apps. Product names stay untranslated in Latin script and in this order; Zethea is deliberately absent. Keep it one short sentence.",
       "consumers": {
-        "backend/signin.html": "5812b9de974f94cb3c86996058c7296dba02a8b3c8a70465c6378fb2f061cf69",
         "phone/lib/screens/account_screen.dart": "ff2a741f6702fd26287bd6aaddea57951082a370067030178e3feb041b7628fd",
-        "web/src/components/AccountPanel.tsx": "a6f7e82e20fc9824bd646df29cbc1dbd011e4ccb23fbeba4cec62716d4df5536"
+        "web/src/components/AccountPanel.tsx": "04e141160afa9741096004ff8300a88dcf1a0039cdbd665683a1b93d3e2be2dd"
       },
       "translations": {
         "zh-Hans": "ccb7a909e1e3581e30516f1dbfdff845bbe3f6df55ce1708ce40de34c0315537",
@@ -11641,7 +11658,7 @@
     "Only connect a sign-in request you started yourself. You can close this page after the app confirms your account.": {
       "meaning": "Reviewed integration setup, sync guards and goal persistence. Optional Shiprite handoff does not gate task-list use. Focus history is timer-session data, not meeting feedback. Preserve numeric upper/lower bounds, recovery notices and sign-in-origin safeguards; code paths and URLs are literals.",
       "consumers": {
-        "backend/signin.html": "5812b9de974f94cb3c86996058c7296dba02a8b3c8a70465c6378fb2f061cf69"
+        "backend/signin.html": "cf5eef66711671db8c1b10f9d93947361cd0fa925f3c34ff33dda220549d1fbd"
       },
       "translations": {
         "zh-Hans": "fb9a2589f9ea6988c341c7eb2bd6e03ed58e9e07b549b0530f369be154bebffa",
@@ -14830,7 +14847,7 @@
     "Retry connection": {
       "meaning": "Reviewed proposal, recovery, review and execution controls at their source boundaries. Review commands do not claim review completion; refresh/reload fetches current content rather than cleaning or restoring backups. Routine is recurring work, and execution run is a software job.",
       "consumers": {
-        "backend/signin.js": "061fe0288bfdbaa4c631cadafc6bd1a87322823bd9008769a3dbe94e38a57884"
+        "backend/signin.js": "9758666f35e383bda9e3f2faa5a5290ed56891e5c2854871b2861edf17c6bc66"
       },
       "translations": {
         "zh-Hans": "68891ab35cab9663e59db9570e78c7f546c02dc0611b29314abe0e0436c911d2",
@@ -14994,7 +15011,7 @@
     "Return to Dockit": {
       "meaning": "Reviewed proposal, recovery, review and execution controls at their source boundaries. Review commands do not claim review completion; refresh/reload fetches current content rather than cleaning or restoring backups. Routine is recurring work, and execution run is a software job.",
       "consumers": {
-        "backend/signin.html": "5812b9de974f94cb3c86996058c7296dba02a8b3c8a70465c6378fb2f061cf69"
+        "backend/signin.html": "cf5eef66711671db8c1b10f9d93947361cd0fa925f3c34ff33dda220549d1fbd"
       },
       "translations": {
         "zh-Hans": "afc683c95c8fddfbf4585683938829becf01d15a1f6bfbbf330cee18f529bd37",
@@ -17314,7 +17331,7 @@
     "Sign-in cancelled.": {
       "meaning": "Account/authentication and ownership-boundary message. Account means signed-in user identity (never clothing, banking or a task assignee). Sign in is authentication, not new registration; pending, cancelled and completed states remain distinct. Date sync applies the dated task list, not the whole notebook or an individual file. Proper names pipedreams, Google, OpenRouter and Shiprite stay literal. Source consumers identify the exact guard/action.",
       "consumers": {
-        "backend/signin.js": "54b1dd64fc1c53fcc5385d267b868d4395eeff51512666ff0bacf498e126608c",
+        "backend/signin.js": "4778cfc74430426ccbc75fda89046f16c74181a3a3bf2d51665ca04b4f1cf216",
         "phone/lib/services/cloud_sync.dart": "93a4816da8c5844924245d95aa9f4ad21c7010a00277f61c617f600d22ed9519"
       },
       "translations": {
@@ -19633,7 +19650,7 @@
     "Task sync stays off until you enable it in the app.": {
       "meaning": "Reviewed sync recovery, statistics methodology, stale-write guards and settings notices. Preserve off/paused/stopped versus completed states, minimum and maximum bounds, stored revision information and the fact that applying a proposal is not submitting an application.",
       "consumers": {
-        "backend/signin.html": "5812b9de974f94cb3c86996058c7296dba02a8b3c8a70465c6378fb2f061cf69"
+        "backend/signin.html": "cf5eef66711671db8c1b10f9d93947361cd0fa925f3c34ff33dda220549d1fbd"
       },
       "translations": {
         "zh-Hans": "342234af60863baf07418e53704dcbd92fc26513ff78b12f31d3ddbead10756a",
@@ -22993,7 +23010,7 @@
     "Waiting for Google…": {
       "meaning": "Reviewed range endpoints, provider configuration, device scope, numeric counters and units in source consumers. Preserve command names/API-key examples as machine literals, authored arguments and completed-versus-pending meaning.",
       "consumers": {
-        "web/src/components/AccountPanel.tsx": "7ed75da03f5c5f4e9787b410c3258bc68e142c9f360bd99026e4be804e43319b"
+        "web/src/components/AccountPanel.tsx": "2557874d7d94a043698f5909ae273138ea916102b5023b5951289accbb3bbbe9"
       },
       "translations": {
         "zh-Hans": "e463781e5e528dce40268e636e684f936817d5ddb01a46bfca6ab2035567f55a",
@@ -23062,7 +23079,7 @@
     "Waiting for sign-in…": {
       "meaning": "Reviewed navigation, empty states, provenance and planning labels in the linked consumers. Open is an action; status receipts indicate completed actions. Session refers to focus history, source refers to meeting evidence, and numbered parameters retain the original task/title/date/count meaning.",
       "consumers": {
-        "web/src/components/AccountPanel.tsx": "7ed75da03f5c5f4e9787b410c3258bc68e142c9f360bd99026e4be804e43319b",
+        "web/src/components/AccountPanel.tsx": "2557874d7d94a043698f5909ae273138ea916102b5023b5951289accbb3bbbe9",
         "web/src/hooks/useCloudSync.ts": "aefd97c872c66765cd6869469351e2c4b642e32ea4764f95a1db6319ff263ab8"
       },
       "translations": {
@@ -25243,8 +25260,8 @@
   },
   "sourceInventoryKind": "Production file inventory for raw-text drift; not semantic approval.",
   "sourceInventory": {
-    "backend/signin.html": "5198068ed9c94d28fd51d49c603dcf4071948bd0ce4f85b0ca45dae7fc0e2ea6",
-    "backend/signin.js": "c091de78b199cf75cb30f06ae848d4df3729749ab3518271f6c9a179908a5e9c",
+    "backend/signin.html": "58d1646056dd1262f6fdcc76d7a99b3ebdeea08965f00f659f0f6468170cbe6a",
+    "backend/signin.js": "45f7c37a968959980e57fb08f26d774437f66f14d4f16fcb5bae303a562877d1",
     "phone/android/app/src/main/AndroidManifest.xml": "744461f36a24f0e354fb22975d930e51170962bdf498fd45ff1df001b87cf85c",
     "phone/android/app/src/main/kotlin/io/github/twomars4096/sticky_todo/MainActivity.kt": "ec405acfa43c977d2d663a12d311c3961ea4be650c0a0d550129977486c54887",
     "phone/android/app/src/main/res/drawable/launch_background.xml": "94433756fe10005ddd6fc55cc5c0b1e9f3c10b66a08ceac795ece6713d34e28a",
@@ -25267,7 +25284,7 @@
     "phone/lib/models/models.dart": "1b3260ebc0db28419c72937c7b882c16cb763429dee9b4069bb1a899d237b6e8",
     "phone/lib/models/project_plan.dart": "ca7d6de07883b9e3e245fcd11faf91d2d62f68941c49e57e10c2567d20de3850",
     "phone/lib/models/workflow.dart": "fff61fbd9895c3e75e3325f0a0b65116ac9acedf3c9ed69566eb98975437d85b",
-    "phone/lib/screens/account_screen.dart": "c34bb57f4c491cbeec9d75212f76e772420826d8e59b7db0dff63d9ba934510b",
+    "phone/lib/screens/account_screen.dart": "cad35aa6a1ac4310284e62ba089c990315e15344ce1e18bb3c3efb928cc900a1",
     "phone/lib/screens/albums_screen.dart": "202014d8069128db3b5cef92be05ddb3c800c0b650c7b3d27173b5cf1497be30",
     "phone/lib/screens/archive_screen.dart": "eaaeb324355920a6f45054e899d01d96e35468a9c7c24e648831c47c1df66da2",
     "phone/lib/screens/focus_screen.dart": "ed7c1ccd61acd07d03e04af1deced26b995f17dde88ad1befe814e0279806469",
@@ -25391,7 +25408,7 @@
     "web/src/clipboard.ts": "c380b3d46cad58a20873c457eb0c4a23bcfd2b9afd9b9195840f6c58de4d54e4",
     "web/src/cloudAccount.ts": "9cef7ef9d13c511be56316c3a45f6f6676f17a293235de1d46157acad704538f",
     "web/src/cloudSync.ts": "bb2fa6a562dca04dbeb3687c423e53caeba93e2cf209466b7b057449c7664983",
-    "web/src/components/AccountPanel.tsx": "f51623c5bfa0067e598d85b8d583c4b4f43a6d05080795a9f26808d52e35b6f6",
+    "web/src/components/AccountPanel.tsx": "508d87c9231b3085a1e46b36ba13e95f8f8465738668759940b5e25e137e8a6d",
     "web/src/components/AddTask.tsx": "9b6b1807cefbaf77151023f819c1e8a4a4a458d1ebbe19d22cc02ad17c73ddeb",
     "web/src/components/AlbumRecommendations.tsx": "8f7fd308477c76fc0e9ab957db68f375f21a7c32277febb52b9334efa1c2764a",
     "web/src/components/AppErrorBoundary.tsx": "d76ae54dfa707d5abeca24985fd1e1137deb2c4918672a285394b372ccfe2619",

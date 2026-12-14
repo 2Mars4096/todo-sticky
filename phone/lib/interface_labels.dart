@@ -258,6 +258,7 @@ const interfaceRows = <String, List<String>>{
   "Connection": ["连接", "連接", "連接", "接続", "연결", "Connexion", "Verbindung", "Conexión", "Conexão"],
   "Connection details": ["连接详情", "連接詳細資訊", "連接詳細資訊", "接続詳細", "연결 정보", "Détails de la connexion", "Verbindungsdetails", "Detalles de conexión", "Detalhes de conexão"],
   "Context": ["背景", "背景", "背景", "コンテキスト", "컨텍스트", "Contexte", "Kontext", "Contexto", "Contexto"],
+  "Continue with Google": ["使用 Google 登录", "使用 Google 登入", "使用 Google 登入", "Google で続行", "Google로 계속", "Continuer avec Google", "Mit Google fortfahren", "Continuar con Google", "Continuar com o Google"],
   "Continue with pipedreams": ["使用 pipedreams 登录", "使用 pipedreams 登入", "使用 pipedreams 登入", "pipedreams で続行", "pipedreams로 계속", "Continuer avec pipedreams", "Mit pipedreams fortfahren", "Continuar con pipedreams", "Continuar com pipedreams"],
   "Copied": ["已复制", "已複製", "已複製", "コピーしました", "복사됨", "Copié", "Kopiert", "Copiado", "Copiado"],
   "Copy": ["复制", "複製", "複製", "コピー", "복사", "Copier", "Kopieren", "Copiar", "Copiar"],

@@ -9,7 +9,7 @@
     "phone/lib/models/models.dart": "1b3260ebc0db28419c72937c7b882c16cb763429dee9b4069bb1a899d237b6e8",
     "phone/lib/models/project_plan.dart": "ca7d6de07883b9e3e245fcd11faf91d2d62f68941c49e57e10c2567d20de3850",
     "phone/lib/models/workflow.dart": "fff61fbd9895c3e75e3325f0a0b65116ac9acedf3c9ed69566eb98975437d85b",
-    "phone/lib/screens/account_screen.dart": "c34bb57f4c491cbeec9d75212f76e772420826d8e59b7db0dff63d9ba934510b",
+    "phone/lib/screens/account_screen.dart": "cad35aa6a1ac4310284e62ba089c990315e15344ce1e18bb3c3efb928cc900a1",
     "phone/lib/screens/albums_screen.dart": "202014d8069128db3b5cef92be05ddb3c800c0b650c7b3d27173b5cf1497be30",
     "phone/lib/screens/archive_screen.dart": "eaaeb324355920a6f45054e899d01d96e35468a9c7c24e648831c47c1df66da2",
     "phone/lib/screens/focus_screen.dart": "ed7c1ccd61acd07d03e04af1deced26b995f17dde88ad1befe814e0279806469",
@@ -518,23 +518,31 @@
       },
       {
         "file": "screens/account_screen.dart",
-        "line": 509,
-        "column": 45,
+        "line": 511,
+        "column": 41,
         "key": "Continue with pipedreams",
         "kind": "call",
         "literal": "Continue with pipedreams"
       },
       {
         "file": "screens/account_screen.dart",
-        "line": 515,
-        "column": 23,
+        "line": 512,
+        "column": 41,
+        "key": "Continue with Google",
+        "kind": "call",
+        "literal": "Continue with Google"
+      },
+      {
+        "file": "screens/account_screen.dart",
+        "line": 520,
+        "column": 25,
         "key": "One account for Mynit, Dockit, Shiprite and Zilo.",
         "kind": "call",
         "literal": "One account for Mynit, Dockit, Shiprite and Zilo."
       },
       {
         "file": "screens/account_screen.dart",
-        "line": 522,
+        "line": 528,
         "column": 47,
         "key": "Cancel sign-in",
         "kind": "call",
@@ -542,7 +550,7 @@
       },
       {
         "file": "screens/account_screen.dart",
-        "line": 527,
+        "line": 533,
         "column": 45,
         "key": "Sync this notebook",
         "kind": "call",
@@ -550,7 +558,7 @@
       },
       {
         "file": "screens/account_screen.dart",
-        "line": 530,
+        "line": 536,
         "column": 41,
         "key": "Syncs while the app is open.",
         "kind": "call",
@@ -558,7 +566,7 @@
       },
       {
         "file": "screens/account_screen.dart",
-        "line": 533,
+        "line": 539,
         "column": 31,
         "key": "Upload tasks, goals and completed sessions.",
         "kind": "call",
@@ -566,7 +574,7 @@
       },
       {
         "file": "screens/account_screen.dart",
-        "line": 561,
+        "line": 567,
         "column": 45,
         "key": "Syncing…",
         "kind": "call",
@@ -574,7 +582,7 @@
       },
       {
         "file": "screens/account_screen.dart",
-        "line": 562,
+        "line": 568,
         "column": 45,
         "key": "Sync now",
         "kind": "call",
@@ -582,7 +590,7 @@
       },
       {
         "file": "screens/account_screen.dart",
-        "line": 577,
+        "line": 583,
         "column": 49,
         "key": "Sign out",
         "kind": "call",
@@ -590,7 +598,7 @@
       },
       {
         "file": "screens/account_screen.dart",
-        "line": 586,
+        "line": 592,
         "column": 47,
         "key": "Reconnect",
         "kind": "call",
@@ -598,7 +606,7 @@
       },
       {
         "file": "screens/account_screen.dart",
-        "line": 587,
+        "line": 593,
         "column": 47,
         "key": "Reconnect Google",
         "kind": "call",
@@ -606,7 +614,7 @@
       },
       {
         "file": "screens/account_screen.dart",
-        "line": 617,
+        "line": 623,
         "column": 47,
         "key": "Manage sign-in methods",
         "kind": "call",
@@ -614,7 +622,7 @@
       },
       {
         "file": "screens/account_screen.dart",
-        "line": 625,
+        "line": 631,
         "column": 49,
         "key": "Manage sign-in methods",
         "kind": "call",
@@ -622,7 +630,7 @@
       },
       {
         "file": "screens/account_screen.dart",
-        "line": 656,
+        "line": 662,
         "column": 35,
         "key": "Last sync: {0}",
         "kind": "call",
@@ -630,7 +638,7 @@
       },
       {
         "file": "screens/account_screen.dart",
-        "line": 667,
+        "line": 673,
         "column": 33,
         "key": "Conflicts",
         "kind": "call",
@@ -638,7 +646,7 @@
       },
       {
         "file": "screens/account_screen.dart",
-        "line": 672,
+        "line": 678,
         "column": 33,
         "key": "Both copies saved",
         "kind": "call",
@@ -646,7 +654,7 @@
       },
       {
         "file": "screens/account_screen.dart",
-        "line": 694,
+        "line": 700,
         "column": 45,
         "key": "Export conflict recovery copies",
         "kind": "call",

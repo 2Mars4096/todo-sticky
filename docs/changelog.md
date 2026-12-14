@@ -2,8 +2,9 @@
 
 ## 2026-12-14 — Sign-in names the pipedreams account
 
-- [ux] Web, Mac, phone and the standalone sign-in page: the sign-in button now reads "Continue with pipedreams" (was "Continue with Google"), with one quiet line under it: "One account for Mynit, Dockit, Shiprite and Zilo." Sign-in itself is unchanged; Retry connection, Reconnect and the waiting states keep their wording.
-- [i18n] Both strings in all nine translated catalogs; "Continue with Google" retired. Generated phone and sign-in lookups re-synced and the context reviews for the new and neighbouring sign-in strings re-recorded. The Dart translation inventory and source inventory were regenerated; they were already stale on main from the 12-13 `home_screen.dart` change, which added no new raw or dynamic candidates. `npm run check:translations:release` passes.
+- [ux] Web, Mac and phone, shared pipedreams service: the sign-in button reads "Continue with pipedreams" (was "Continue with Google"), with one quiet line under it: "One account for Mynit, Dockit, Shiprite and Zilo." A separately configured Google service, and its standalone sign-in page, keep "Continue with Google" and show no line. Sign-in itself is unchanged; Retry connection, Reconnect and the waiting states keep their wording.
+- [i18n] Both new strings in all nine translated catalogs. Generated phone lookups re-synced and the context reviews for the new and neighbouring sign-in strings re-recorded. The Dart translation inventory and source inventory were regenerated; they were already stale on main from the 12-13 `home_screen.dart` change, which added no new raw or dynamic candidates. `npm run check:translations:release` passes.
+- [test] Web and phone tests cover both modes: shared shows the pipedreams label and line, a separate service shows the Google label without it.
 
 ## 2026-12-13 — Streaming step suggestions on the phone
 

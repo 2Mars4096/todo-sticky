@@ -73,7 +73,7 @@ async function setup({ target = 'app', failed = false, failureStatus = 500, clea
     assert.equal(failed.nodes.return.hidden, true)
     assert.equal(failed.nodes.signin.disabled, false)
     assert.equal(failed.nodes.error.textContent, 'Confirmation failed')
-    assert.equal(failed.nodes.signin.textContent, failureStatus === 403 ? 'Continue with pipedreams' : 'Retry connection')
+    assert.equal(failed.nodes.signin.textContent, failureStatus === 403 ? 'Continue with Google' : 'Retry connection')
     failed.state.failed = false; await failed.click()
     assert.equal(failed.requests.length, 2)
     assert.equal(failed.state.popups, failureStatus === 403 ? 2 : 1)
