@@ -43,7 +43,7 @@ export function AccountPanel({ account, flush = waitForPendingWrites }: { accoun
       {!checking && <button type="button" className="cloud-quiet" onClick={account.reconnect}>{ui("Reconnect")}</button>}
     </div> : <div className="cloud-login-actions"><button type="button" className="cloud-primary" onClick={() => { void account.login() }} disabled={!account.connected || account.signingIn}>{account.signingIn
       ? shared ? ui("Waiting for sign-in…") : ui("Waiting for Google…")
-      : ui("Continue with Google")}</button>{account.signingIn && <button type="button" className="cloud-quiet" onClick={account.cancelSignIn}>{ui("Cancel")}</button>}
+      : shared ? ui("Continue with pipedreams") : ui("Continue with Google")}</button>{shared && <p className="hint">{ui("One account for Mynit, Dockit, Shiprite and Zilo.")}</p>}{account.signingIn && <button type="button" className="cloud-quiet" onClick={account.cancelSignIn}>{ui("Cancel")}</button>}
       {!account.connected && account.connection !== 'online' && <p role="status" className="cloud-sync-status">{account.message}</p>}</div>}
     {shared && <p className="cloud-account-manage"><SuiteLink href="https://pipedreams.work/account">{ui("Manage sign-in methods")}</SuiteLink></p>}
     {account.error && <p role="alert" className="settings-error">{account.error}</p>}

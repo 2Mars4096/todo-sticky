@@ -108,6 +108,7 @@
 .settings-panel.settings-refined .cloud-signin .cloud-primary { background: #68511f; border-color: #68511f; color: #fffaf0; font-weight: 600; }
 .settings-panel.settings-refined .cloud-signin .cloud-primary:not(:disabled):hover { background: #574318; }
 .cloud-signin .cloud-account-manage { margin: 0; }
+.cloud-signin .cloud-login-actions .hint { margin: 0; }
 .cloud-signin .cloud-account-manage a { color: #493d24; border: 1px solid #c9bc91; text-decoration: none; }
 .cloud-signin .cloud-account-manage a:hover { background: #faf3d7; }
 .cloud-signin .cloud-connection { margin: 0; }

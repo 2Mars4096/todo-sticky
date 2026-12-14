@@ -202,9 +202,17 @@ void main() {
       });
       account.server = dianeSharedOrigin;
       await openAccount(tester, account, GlobalKey());
-      expect(find.text('Continue with Google'), findsOneWidget);
-      final signIn = tester.getRect(buttonWithLabel('Continue with Google'));
+      expect(find.text('Continue with pipedreams'), findsOneWidget);
+      final signIn = tester.getRect(
+        buttonWithLabel('Continue with pipedreams'),
+      );
       final manage = tester.getRect(buttonWithLabel('Manage sign-in methods'));
+      final line = tester.getRect(
+        find.text('One account for Mynit, Dockit, Shiprite and Zilo.'),
+      );
+      expect(line.left, closeTo(signIn.left, 0.01));
+      expect(line.top, greaterThan(signIn.bottom));
+      expect(manage.top, greaterThan(line.bottom));
       expect(manage.left, closeTo(signIn.left, 0.01));
       expect(manage.right, closeTo(signIn.right, 0.01));
       expect(manage.top - signIn.bottom, greaterThanOrEqualTo(12));
@@ -227,12 +235,12 @@ void main() {
     account.ready = false;
     await tester.pumpWidget(MaterialApp(home: AccountScreen(account: account)));
     await tester.pump();
-    expect(find.text('Continue with Google'), findsNothing);
+    expect(find.text('Continue with pipedreams'), findsNothing);
     expect(find.text('Opening your account…'), findsOneWidget);
     account.ready = true;
     account.refresh();
     await tester.pump();
-    expect(find.text('Continue with Google'), findsOneWidget);
+    expect(find.text('Continue with pipedreams'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -285,6 +293,10 @@ void main() {
     await tester.tap(buttonWithLabel('Continue with Google'));
     await tester.pumpAndSettle();
     expect(account.signInRequests, 1);
+    expect(
+      find.text('One account for Mynit, Dockit, Shiprite and Zilo.'),
+      findsNothing,
+    );
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

@@ -506,8 +506,22 @@ class _AccountScreenState extends State<AccountScreen> {
                         ? null
                         : () => run(account.signIn),
                     icon: const Icon(Icons.account_circle_outlined),
-                    label: Text(tr(context, "Continue with Google")),
+                    label: Text(
+                      account.server == dianeSharedOrigin
+                          ? tr(context, "Continue with pipedreams")
+                          : tr(context, "Continue with Google"),
+                    ),
                   ),
+                  if (account.server == dianeSharedOrigin) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      tr(
+                        context,
+                        "One account for Mynit, Dockit, Shiprite and Zilo.",
+                      ),
+                      style: const TextStyle(color: mutedInk, height: 1.4),
+                    ),
+                  ],
                   if (account.signingIn)
                     TextButton(
                       onPressed: account.cancelSignIn,

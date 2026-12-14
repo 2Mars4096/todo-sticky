@@ -22,7 +22,7 @@ The signed-out React Account panel has one bounded stack for sign-in and account
 
 ## Shared account settings
 
-For the production broker, use the suite account name in sign-in prompts and the verified email requirement after exchange. The short-lived app sign-in proof remains tied to the opening client. The separate Manage sign-in methods action opens the exact standalone HTTPS account page in a new browser tab or system browser, passing no account data. The Tauri permitted-URL check admits the single canonical manager URL. Self-hosted Google-only services continue to use their existing prompts and authorization.
+For the production broker, use the suite account name in sign-in prompts and the verified email requirement after exchange. The short-lived app sign-in proof remains tied to the opening client. The separate Manage sign-in methods action opens the exact standalone HTTPS account page in a new browser tab or system browser, passing no account data. The Tauri permitted-URL check admits the single canonical manager URL. On the shared service the client sign-in button reads "Continue with pipedreams" with the one-account line under it. Self-hosted Google-only services, including their standalone sign-in page, keep "Continue with Google", no line, and their existing authorization.
 
 ## Footer navigation
 
