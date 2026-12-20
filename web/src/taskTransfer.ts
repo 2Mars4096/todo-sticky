@@ -1,4 +1,5 @@
 import type { FinishPromise } from './types'
+import { readBrief } from './taskBrief'
 
 export interface TransferTask {
   finish?: FinishPromise
@@ -10,14 +11,18 @@ export function formatAgentPrompt(task: TransferTask) {
   const steps = task.subtasks
     .map(step => step.trim())
     .filter(Boolean)
+  const brief = readBrief(task.finish)
 
   return [
     'Execute the following task completely.',
     '',
     'Objective',
     task.text.trim(),
+    ...(brief.outcome ? [`Outcome: ${brief.outcome}`] : []),
+    ...(brief.deliverable ? [`Deliverable: ${brief.deliverable}`] : []),
     ...(task.finish?.doneWhen ? [`Done when: ${task.finish.doneWhen}`] : []),
     ...(task.finish?.by ? [`Committed deadline: ${task.finish.by}`] : []),
+    ...(brief.inputs.length ? ['', 'Inputs', ...brief.inputs.map(item => `- [${item.done ? 'x' : ' '}] ${item.text}`)] : []),
     '',
     'Checklist',
     ...(steps.length

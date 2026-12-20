@@ -98,6 +98,12 @@ function seedBridge({ firstRun = false } = {}) {
       if(cmd==='check_first_run')return state.firstRun;
       if(cmd==='get_star_focus_state')return state.star;
       if(cmd==='save_star_focus_state'){state.star=structuredClone(args.state);persist();return {ok:true}}
+      if(cmd==='llm_breakdown'&&args.draftBrief){
+        state.briefRequests=(state.briefRequests||0)+1;
+        await new Promise(r=>setTimeout(r,state.briefDelayMs??150));
+        if(state.briefError)throw Error(state.briefError);
+        return {brief:{outcome:'Drafted outcome',deliverable:'Drafted deliverable',doneWhen:'Drafted done when',inputs:['Drafted input one','Drafted input two']},subtasks:[]};
+      }
       if(cmd==='llm_breakdown'){
         // A streamed request first sends the reply written so far, as the native bridge does.
         if(args.streamId&&state.listeners?.['llm-stream']){

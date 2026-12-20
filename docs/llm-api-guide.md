@@ -4,7 +4,7 @@ The Mac UI sends capture and settings requests to the resident Flameshot editor.
 
 ## Dockit workspace assignment
 
-Standalone clients list editor memberships through `GET /api/connected-apps/workspaces` and its paginated cursor. A selected dated task and its descendants are submitted to `PUT /shiprite/workspaces/{workspace}/assignments/{id}` with `title`, `instructions` and nullable `assigneeUid`. The ID derives from the same account, workspace, task date, task ID and recipient on web and phone. The client verifies the receipt’s `id` and `workspaceId`. See [verification and live-service scope](plans/23-dockit-transfer.md).
+Standalone clients list editor memberships through `GET /api/connected-apps/workspaces` and its paginated cursor. A selected dated task and its descendants are submitted to `PUT /shiprite/workspaces/{workspace}/assignments/{id}` with `title`, `instructions` and nullable `assigneeUid`. The ID derives from the same account, workspace, task date, task ID and recipient on web and phone. The client verifies the receipt’s `id` and `workspaceId`. A task with a brief adds `brief` (same shape as the Shiprite dispatch) to the body; it never changes the ID. See [verification and live-service scope](plans/23-dockit-transfer.md).
 
 The Mac UI sends capture and settings requests to the resident Flameshot editor. The app-owned screenshot handoff opens editable review and requires an explicit Add task. Agent clients should use the task API below for programmatic creation.
 
@@ -274,7 +274,7 @@ Settings uses the official Tauri updater `check`, `download`, and `install` oper
 
 ## Shiprite dispatch contract
 
-Native command: `diane_request({action, requestId?, body?})`. Actions are `projects`, `choose-project`, `dispatch`, `status`, `stop`, `open`; all target local Shiprite's `/api/sticky-todo` on port 45173. Dispatch body: `{request_id: UUID, task_key, text, parent, steps: string[], project_id}`. Persist the UUID and exact body before sending; retries must reuse both. Responses carry `session_id`, `workflow_id`, `run_id`, `project_name`, `status`, `summary`, `artifacts`, `updated_at`, and `stopping`.
+Native command: `diane_request({action, requestId?, body?})`. Actions are `projects`, `choose-project`, `dispatch`, `status`, `stop`, `open`; all target local Shiprite's `/api/sticky-todo` on port 45173. Dispatch body: `{request_id: UUID, task_key, text, parent, steps: string[], project_id, brief?}`; `brief` (added for plan 32, omitted when empty) is `{outcome?, deliverable?, doneWhen?, inputs?: [{text, done}], dependsOn?: [taskId]}`. Persist the UUID and exact body before sending; retries must reuse both. Responses carry `session_id`, `workflow_id`, `run_id`, `project_name`, `status`, `summary`, `artifacts`, `updated_at`, and `stopping`.
 
 Never treat network failure as run failure, Stop submission as stop completion, or a completed agent run as a completed todo. Open uses the linked desktop session. Approvals, clarification, and further work belong in Shiprite.
 
@@ -285,6 +285,10 @@ Task extraction may include optional `finish`: `{ "doneWhen": "A colleague can c
 `finish` may also carry a task brief (plan 32): `"brief": { "outcome": "…", "deliverable": "…", "inputs": [{ "id": "i1", "text": "Final prices", "done": false }], "dependsOn": ["task-id"] }`. All fields are optional, empty ones are omitted, and keys a client does not know must be kept. Through Shiprite the brief is stored only when the host says so: `GET /v1/health`, `GET /v1/sync` and every `PUT /v1/sync/{key}` response (200 and 409) carry top-level `briefs: true|false`, as does the plugin's `get_tasks`. A missing `briefs` means false. On such a host a day containing `finish.brief` is refused with 422 `"Update Shiprite to save task briefs"` and nothing changes; other unknown top-level `finish` keys are refused on every host.
 
 Desktop `push_task` accepts optional `taskSnapshot` and `parentSnapshot` Task objects in addition to its existing text arguments; snapshots preserve metadata and nested state. Moving a task does not modify `finish.by`. Promise review is a desktop interaction; agents must not infer outcome completion from finished steps alone.
+
+Optional `finish.brief`: `{outcome?, deliverable?, inputs?: [{id, text, done}], dependsOn?: [taskId]}` (texts ≤ 5000, ≤ 200 inputs and dependencies, ids ≤ 128; keys a client does not know are kept). Every path that rebuilds `finish` keeps it. Sync hosts that can store it say `briefs: true` on their sync responses; others refuse a day carrying it with 422 "Update Shiprite to save task briefs".
+
+Desktop `llm_breakdown` accepts optional `draftBrief: true` to return `{ "brief": { "outcome", "deliverable", "doneWhen", "inputs": ["…"] }, "subtasks": [] }`; the client fills only empty fields.
 
 Desktop `llm_breakdown` accepts optional `suggestFinish: true` to return `{ "finishSuggestion": "One short observable outcome", "subtasks": [] }` instead of steps. The UI treats it as unaccepted placeholder text until Tab acceptance; default breakdown behavior is unchanged.
 

@@ -240,6 +240,37 @@ class SyncApiTests(unittest.TestCase):
                 bad = deepcopy(self.task); bad['finish'] = {field: value}
                 self.assertEqual(self.write(payload={'date': '2026-10-24', 'tasks': [bad]}).status_code, 422)
 
+    def test_task_brief_round_trips_and_is_shape_checked(self):
+        task = deepcopy(self.task)
+        task['finish']['brief'] = {'outcome': 'A signed release', 'deliverable': 'Build and notes',
+                                   'inputs': [{'id': 'i' * 128, 'text': 'K' * 5000, 'done': True}], 'dependsOn': ['task_b'],
+                                   'future': {'kept': True}}
+        result = self.write(payload={'date': '2026-10-24', 'tasks': [task]})
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.json()['payload']['tasks'][0]['finish'], task['finish'])
+        page = self.client.get('/v1/sync', headers={'Authorization': 'Bearer alice'}).json()
+        self.assertIs(page['briefs'], True)
+        self.assertEqual(page['records'][0]['payload']['tasks'][0]['finish']['brief'], task['finish']['brief'])
+        self.assertIs(self.client.get('/v1/config').json()['briefs'], True)
+        self.assertIs(self.client.get('/v1/health').json()['briefs'], True)
+        self.assertIs(result.json()['briefs'], True)
+        conflict = self.write(payload={'date': '2026-10-24', 'tasks': [task]}, mutation='mutation-000000000009')
+        self.assertEqual(conflict.status_code, 409)
+        self.assertIs(conflict.json()['briefs'], True)
+        bad_briefs = [
+            [], 'text', {'outcome': 1}, {'deliverable': 'x' * 5001},
+            {'inputs': {}}, {'inputs': [{'id': 'i', 'text': 'T'}]}, {'inputs': [{'id': '', 'text': 'T', 'done': False}]},
+            {'inputs': [{'id': 'i' * 129, 'text': 'T', 'done': False}]}, {'inputs': [{'id': 'i', 'text': 'T', 'done': 'no'}]},
+            {'inputs': [{'id': 'i', 'text': 'x' * 5001, 'done': False}]},
+            {'inputs': [{'id': str(n), 'text': 'T', 'done': False} for n in range(201)]},
+            {'dependsOn': 'task_b'}, {'dependsOn': ['']}, {'dependsOn': ['x' * 129]}, {'dependsOn': [str(n) for n in range(201)]},
+        ]
+        for value in bad_briefs:
+            bad = deepcopy(self.task); bad['finish']['brief'] = value
+            self.assertEqual(self.write(payload={'date': '2026-10-24', 'tasks': [bad]}).status_code, 422, value)
+        other = deepcopy(self.task); other['finish']['notBrief'] = {}
+        self.assertEqual(self.write(payload={'date': '2026-10-24', 'tasks': [other]}).status_code, 422)
+
     def test_multiline_task_and_step_roundtrip(self):
         task = deepcopy(self.task)
         task['text'] = 'Research\n\n## 2026-11-01\n- [ ] prose'

@@ -1,5 +1,6 @@
 import { ui } from './interfaceLocale'
 import type { Task } from './types'
+import { briefSnapshot } from './taskBrief'
 
 export const workspacePath = '/api/connected-apps/workspaces'
 const idPattern = /^[A-Za-z0-9][A-Za-z0-9_-]{0,95}$/
@@ -31,7 +32,10 @@ export function chooseWorkspace(uid: string, id: string) {
   if (id && !idPattern.test(id)) throw Error(ui("Invalid workspace."))
   if (id) localStorage.setItem(selectionKey(uid), id)
   else localStorage.removeItem(selectionKey(uid))
+  window.dispatchEvent(new Event(workspaceChanged))
 }
+/** Fired when the chosen workspace changes, so task briefs can show whether a destination is set. */
+export const workspaceChanged = 'dockit-workspace-changed'
 
 export async function taskAssignment(uid: string, workspace: string, date: string, task: Task, assigneeUid: string) {
   if (!idPattern.test(workspace)) throw Error(ui("Choose a workspace."))
@@ -48,8 +52,10 @@ export async function taskAssignment(uid: string, workspace: string, date: strin
   bytes[8] = (bytes[8] & 63) | 128
   const hex = Array.from(bytes.slice(0,16), n => n.toString(16).padStart(2,'0')).join('')
   const id = [hex.slice(0,8), hex.slice(8,12), hex.slice(12,16), hex.slice(16,20), hex.slice(20)].join('-')
+  // The brief is an added field; the id and existing fields stay as they were.
+  const brief = briefSnapshot(task.finish)
   return {id, path: workspacePath + '/' + workspace + '/shiprite/assignments',
-    body: {id, source: {app:'dockit', workspaceId:workspace, date, taskId:task.id}, title: [...lines[0]].slice(0, 200).join(''), instructions, assigneeUid: assigneeUid || null}}
+    body: {id, source: {app:'dockit', workspaceId:workspace, date, taskId:task.id}, title: [...lines[0]].slice(0, 200).join(''), instructions, assigneeUid: assigneeUid || null, ...(brief ? {brief} : {})}}
 }
 
 export const assignmentStates = {

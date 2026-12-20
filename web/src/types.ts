@@ -1,9 +1,21 @@
+export interface BriefInput { id: string; text: string; done: boolean }
+
+/** What a task should produce and still needs; "done when" stays in FinishPromise.doneWhen. */
+export interface TaskBrief {
+  outcome?: string
+  deliverable?: string
+  inputs?: BriefInput[]
+  /** Stored task ids; a dependency is finished when its task is done. */
+  dependsOn?: string[]
+}
+
 export interface FinishPromise {
   doneWhen?: string
   by?: string
   originalBy?: string
   deadlineChanges?: { from: string | null; to: string | null; at: string }[]
   reviewReady?: boolean
+  brief?: TaskBrief
 }
 
 export interface Task {

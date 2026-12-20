@@ -1,8 +1,11 @@
 import { ui, formatLanguage } from '../interfaceLocale'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { differenceInCalendarDays, isValid, parseISO } from 'date-fns'
 import { api } from '../api'
 import type { FinishPromise, Task } from '../types'
+
+// The placeholder key without its ellipsis labels the field, as in the Shiprite plugin.
+const doneWhenText = () => ui("Done when…").replace(/\s*(…|\.\.\.)$/, '')
 
 function formatDeadlineDate(date: Date) {
   return new Intl.DateTimeFormat(formatLanguage(), { weekday: 'short', month: 'short', day: 'numeric' }).format(date)
@@ -34,11 +37,13 @@ export function DeadlineBadge({ by, closed, onClick }: { by: string; closed: boo
     : <button type="button" className={`deadline-badge ${label.tone}`} title={ui("Edit deadline: {0}", [by])} onClick={onClick}>{text}</button>
 }
 
-export function TaskFinish({ taskText, finish, selected, dateOpen, setDateOpen, status, onUpdate, onReview, settleLayout = update => update() }: {
+export function TaskFinish({ taskText, finish, selected, dateOpen, setDateOpen, status, onUpdate, onReview, settleLayout = update => update(), children }: {
   taskText: string; finish?: FinishPromise; selected: boolean; dateOpen: boolean; setDateOpen: (open: boolean) => void; status: Task['status']
   onUpdate: (patch: Partial<FinishPromise>) => void
   onReview: (decision: 'complete' | 'revise' | 'stop') => void
   settleLayout?: (update: () => void) => void
+  /** The brief, in the same label and value columns. */
+  children?: ReactNode
 }) {
   const closed = status === 'done' || status === 'stopped'
   const [editing, setEditing] = useState(false)
@@ -53,6 +58,7 @@ export function TaskFinish({ taskText, finish, selected, dateOpen, setDateOpen, 
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const outcomeTriggerRef = useRef<HTMLButtonElement>(null)
   const dateTriggerRef = useRef<HTMLDivElement>(null)
+  const doneWhenLabel = useId(), doneWhenValue = useId()
 
   // Suggestions belong to this title and never start merely because a row receives focus.
   useEffect(() => {
@@ -126,12 +132,12 @@ export function TaskFinish({ taskText, finish, selected, dateOpen, setDateOpen, 
 
   return <div className="task-finish">
     {(finish?.doneWhen || (selected && !closed) || editing) && <div className="finish-field">
-      <span className="finish-field-label">{ui("Outcome")}</span>
+      <span className="finish-field-label" id={doneWhenLabel}>{doneWhenText()}</span>
       <div className="finish-field-value">
         {editing ? <div className="outcome-editor" onBlur={event => {
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) saveOutcome()
         }}>
-          <textarea ref={textareaRef} autoFocus aria-label={ui("Outcome")} value={draft} maxLength={500} rows={2}
+          <textarea ref={textareaRef} autoFocus aria-labelledby={doneWhenLabel} data-draft-field="doneWhen" value={draft} maxLength={500} rows={2}
             placeholder={ui("What would be enough?")}
             onChange={event => setDraft(event.target.value)}
             onKeyDown={event => {
@@ -156,9 +162,9 @@ export function TaskFinish({ taskText, finish, selected, dateOpen, setDateOpen, 
           {suggestionFailed && <span className="task-inline-status" role="status">{ui("Suggestion unavailable. You can write your own outcome.")}</span>}
         </div> : closed
           ? <span className="outcome-value">{finish?.doneWhen}</span>
-          : <button ref={outcomeTriggerRef} type="button" className={`outcome-value${finish?.doneWhen ? '' : ' optional'}`}
-              aria-label={finish?.doneWhen ? ui("Edit outcome") : ui("Add outcome")} onClick={() => startEdit()}>
-              {finish?.doneWhen || ui("Add outcome (optional)")}
+          : <button ref={outcomeTriggerRef} id={doneWhenValue} type="button" className={`outcome-value${finish?.doneWhen ? '' : ' optional'}`}
+              aria-labelledby={`${doneWhenLabel} ${doneWhenValue}`} onClick={() => startEdit()}>
+              {finish?.doneWhen || ui("Add when it's done")}
             </button>}
       </div>
     </div>}
@@ -183,6 +189,7 @@ export function TaskFinish({ taskText, finish, selected, dateOpen, setDateOpen, 
           : <button type="button" className="due-empty" onClick={openDate}>{ui("Add due date")}</button>}
       </div>
     </div>}
+    {children}
     {finish?.reviewReady && !closed && !editing && (selected ? <div className="finish-review" role="group" aria-label={ui("Review finish promise")}>
       <span>{ui("Outcome achieved?")}</span>
       <button type="button" className="primary" onClick={() => onReview('complete')}>{ui("Complete")}</button>
