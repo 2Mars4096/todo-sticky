@@ -382,14 +382,14 @@ void validateSyncPayload(String key, Map<String, dynamic> payload) {
           invalid();
         }
         if (item['finish'] != null) {
+          // Finish keys this client does not know (a newer client's fields)
+          // are kept as they are, so they do not make the note invalid.
           final finish = object(item['finish']);
-          fields(finish, {}, {
-            'doneWhen',
-            'by',
-            'originalBy',
-            'deadlineChanges',
-            'reviewReady',
-          });
+          // The shared brief shape; keys inside it that this client does
+          // not know are kept.
+          if (finish.containsKey('brief') && !validBrief(finish['brief'])) {
+            invalid();
+          }
           if (finish.containsKey('doneWhen') &&
               (finish['doneWhen'] is! String ||
                   (finish['doneWhen'] as String).length > 5000)) {
@@ -876,6 +876,22 @@ class CloudSyncController extends ChangeNotifier {
 
   /// The last background sync could not reach the service.
   bool offline = false;
+
+  /// Whether the sync host said it stores task briefs (`briefs: true` on its
+  /// sync response). Missing means no: an older host refuses a day that
+  /// carries `finish.brief`.
+  bool hostBriefs = false;
+
+  /// Briefs can be written when this notebook is not synced, or when its
+  /// host stores them.
+  bool get briefsAllowed => !enabled || hostBriefs;
+
+  void _observeBriefs(bool value) {
+    if (hostBriefs == value) return;
+    hostBriefs = value;
+    notifyListeners();
+  }
+
   static bool _transient(Object cause) =>
       cause is CloudFailure &&
       (cause.status == 0 ||
@@ -1982,6 +1998,7 @@ class CloudSyncController extends ChangeNotifier {
         if (page['schemaVersion'] != 1 || page['records'] is! List) {
           throw FormatException(ui("Incompatible sync response."));
         }
+        if (pageNumber == 1) _observeBriefs(page['briefs'] == true);
         if (supportsGoals && page['payloadSchemaVersion'] != 2) {
           throw FormatException(
             ui(
@@ -2283,6 +2300,7 @@ class CloudSyncController extends ChangeNotifier {
             },
           );
           ensureCurrent();
+          _observeBriefs(result['briefs'] == true);
           final record = SyncRecord.fromJson(result);
           if (record.key != action.key ||
               canonicalJson(record.payload) != fingerprint ||
@@ -2356,6 +2374,9 @@ class CloudSyncController extends ChangeNotifier {
       _remoteCacheKey = null;
       _remoteGeneration = null;
       _remoteRecords = null;
+      // A host without brief support refuses a day that carries one: hide
+      // the brief and show the refusal as the sync error, without retrying.
+      if (cause is CloudFailure && cause.status == 422) _observeBriefs(false);
       if (!_disposed && background && _transient(cause)) {
         // Offline or a briefly unavailable service: one calm status, no
         // error, and automatic retries that back off up to five minutes.

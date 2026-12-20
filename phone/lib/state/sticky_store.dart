@@ -856,23 +856,44 @@ class StickyStore extends ChangeNotifier {
   }
 
   /// Saves the task editor's fields with an Undo that restores the title,
-  /// outcome and deadline as they were.
+  /// outcome, deadline and brief as they were. A null [outcome] or brief
+  /// field keeps what is stored, such as a draft that arrived meanwhile.
   void editTaskDetails(
     String date,
     String id, {
     required String text,
-    required String outcome,
+    required String? outcome,
     required String? due,
+    BriefEdit? brief,
   }) {
     final before = findTask(date, id)?.clone();
+    // Check every brief text before anything changes, so a long input never
+    // leaves half an edit behind.
+    for (final value in [
+      brief?.outcome,
+      brief?.deliverable,
+      ...?brief?.inputs?.map((input) => input.text),
+    ]) {
+      if (value != null && value.trim().isNotEmpty) {
+        _checkTaskText(value.trim());
+      }
+    }
+    // The shared contract's list limits; the editor stops adding at them.
+    if ((brief?.inputs?.length ?? 0) > briefListLimit ||
+        (brief?.dependsOn?.toSet().length ?? 0) > briefListLimit) {
+      throw ArgumentError(ui("Invalid text"));
+    }
     updateTask(
       date,
       id,
       text: text,
-      outcome: outcome,
+      outcome: outcome ?? before?.finish?.doneWhen ?? '',
       due: due,
       updateFinish: true,
     );
+    if (brief != null && !brief.isEmpty) {
+      _applyBrief(findTask(date, id)!, brief);
+    }
     if (before == null) return;
     _undo = () {
       final current = findTask(date, id);
@@ -882,6 +903,173 @@ class StickyStore extends ChangeNotifier {
     };
     undoLabel = ui("Task edited");
     changed();
+  }
+
+  void _applyBrief(Task task, BriefEdit edit) {
+    final finish = task.finish ??= FinishPromise();
+    final brief = finish.brief?.copy() ?? TaskBrief();
+    String? clean(String value) {
+      final text = value.trim();
+      if (text.isEmpty) return null;
+      _checkTaskText(text);
+      return text;
+    }
+
+    if (edit.outcome != null) brief.outcome = clean(edit.outcome!);
+    if (edit.deliverable != null) {
+      brief.deliverable = clean(edit.deliverable!);
+    }
+    if (edit.inputs != null) {
+      brief.inputs = [
+        for (final input in edit.inputs!)
+          if (clean(input.text) case final text?)
+            BriefInput(
+              id: input.id,
+              text: text,
+              done: input.done,
+              extra: input.extra,
+            ),
+      ];
+    }
+    if (edit.dependsOn != null) {
+      brief.dependsOn = [
+        for (final other in edit.dependsOn!.toSet())
+          if (other != task.id) other,
+      ];
+    }
+    // A brief this client could not read is replaced by the edited one.
+    finish.extra.remove('brief');
+    finish.brief = brief.isEmpty ? null : brief;
+  }
+
+  /// The newest stored copy of a task on any day, for dependencies.
+  Task? taskById(String id) {
+    final dates = days.keys.toList()..sort((a, b) => b.compareTo(a));
+    for (final date in dates) {
+      final found = findTask(date, id);
+      if (found != null) return found;
+    }
+    return null;
+  }
+
+  /// Open tasks [id] can depend on: never itself, its own steps or the tasks
+  /// it belongs to. Newest day first, one entry per task.
+  List<DatedTask> dependencyChoices(String date, String id) {
+    final own = findTask(date, id);
+    final seen = <String>{};
+    final rows = <DatedTask>[];
+    for (final row in archiveRows(days)) {
+      final task = row.task;
+      if (task.closed ||
+          task.id == id ||
+          own?.find(task.id) != null ||
+          task.find(id) != null ||
+          !seen.add(task.id)) {
+        continue;
+      }
+      rows.add(DatedTask(row.date, task));
+    }
+    return rows;
+  }
+
+  final _briefDrafts = <String>{};
+
+  /// Why the last brief draft for a task failed, shown on its brief until
+  /// the next try.
+  final briefErrors = <String, Object>{};
+
+  bool draftingBrief(String date, String id) =>
+      _briefDrafts.contains('$date/$id');
+
+  /// Drafts a brief outside the editor, so closing it keeps the result. Only
+  /// fields still empty when the answer arrives are filled, with Undo; a task
+  /// deleted meanwhile gets nothing and no error.
+  Future<void> draftBrief(
+    String date,
+    String id,
+    Future<BriefDraft> Function(Task original) request,
+  ) async {
+    final key = '$date/$id';
+    final task = findTask(date, id);
+    if (task == null || !_briefDrafts.add(key)) return;
+    briefErrors.remove(key);
+    _notify();
+    try {
+      final draft = await request(task.clone());
+      if (_disposed) return;
+      final current = findTask(date, id);
+      if (current == null) return;
+      bool empty(String? value) => value?.trim().isEmpty ?? true;
+      String? fill(String? value) {
+        final text = value?.trim() ?? '';
+        if (text.isEmpty) return null;
+        return text.length > maxTaskTextLength
+            ? text.substring(0, maxTaskTextLength)
+            : text;
+      }
+
+      final finish = current.finish ?? FinishPromise();
+      final brief = finish.brief?.copy() ?? TaskBrief();
+      // A brief this client cannot read is left alone.
+      final readable = finish.extra['brief'] == null;
+      final doneWhen = empty(finish.doneWhen) ? fill(draft.doneWhen) : null;
+      final outcome = readable && empty(brief.outcome)
+          ? fill(draft.outcome)
+          : null;
+      final deliverable = readable && empty(brief.deliverable)
+          ? fill(draft.deliverable)
+          : null;
+      final inputs = readable && brief.inputs.isEmpty
+          ? [
+              for (final text in draft.inputs)
+                if (fill(text) case final value?) BriefInput(text: value),
+            ]
+          : <BriefInput>[];
+      if (doneWhen == null &&
+          outcome == null &&
+          deliverable == null &&
+          inputs.isEmpty) {
+        return;
+      }
+      if (doneWhen != null) finish.doneWhen = doneWhen;
+      if (outcome != null) brief.outcome = outcome;
+      if (deliverable != null) brief.deliverable = deliverable;
+      if (inputs.isNotEmpty) brief.inputs = inputs;
+      if (readable) finish.brief = brief.isEmpty ? null : brief;
+      current.finish = finish;
+      final added = {for (final input in inputs) input.id};
+      // Undo takes back only what the draft wrote and nobody changed since.
+      _undo = () {
+        final latest = findTask(date, id)?.finish;
+        if (latest == null) return;
+        if (doneWhen != null && latest.doneWhen == doneWhen) {
+          latest.doneWhen = null;
+        }
+        final b = latest.brief;
+        if (b != null) {
+          if (outcome != null && b.outcome == outcome) b.outcome = null;
+          if (deliverable != null && b.deliverable == deliverable) {
+            b.deliverable = null;
+          }
+          b.inputs.removeWhere(
+            (input) => added.contains(input.id) && !input.done,
+          );
+          if (b.isEmpty) latest.brief = null;
+        }
+      };
+      undoLabel = ui("Brief drafted");
+      changed();
+    } catch (error) {
+      if (_disposed) return;
+      briefErrors[key] = error;
+    } finally {
+      _briefDrafts.remove(key);
+      _notify();
+    }
+  }
+
+  void dismissBriefError(String date, String id) {
+    if (briefErrors.remove('$date/$id') != null) _notify();
   }
 
   void updateTask(

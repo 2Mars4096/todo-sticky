@@ -1527,4 +1527,69 @@ void main() {
       },
     );
   });
+
+  test('briefs are offered only when the sync host stores them', () async {
+    var briefs = false;
+    final rig = await fixture((request) {
+      expect(request.method, 'GET');
+      final body = jsonDecode(
+        page([record(dayKey, day('Cloud work')), record('goals', goals())])
+            .body,
+      ) as Map<String, dynamic>;
+      return jsonResponse({...body, if (briefs) 'briefs': true});
+    });
+    addTearDown(rig.dispose);
+    expect(rig.sync.enabled, isTrue);
+    // Missing means no.
+    await rig.sync.synchronize();
+    expect(rig.sync.error, isNull);
+    expect(rig.sync.hostBriefs, isFalse);
+    expect(rig.sync.briefsAllowed, isFalse);
+    briefs = true;
+    await rig.sync.synchronize();
+    expect(rig.sync.hostBriefs, isTrue);
+    expect(rig.sync.briefsAllowed, isTrue);
+    briefs = false;
+    await rig.sync.synchronize();
+    expect(rig.sync.briefsAllowed, isFalse);
+  });
+
+  test(
+    'an older host refusing a brief shows one sync error, no retries',
+    () async {
+      var puts = 0;
+      final withBrief = day('Local work');
+      ((withBrief['tasks'] as List).first as Map)['finish'] = {
+        'brief': {'deliverable': 'Deck'},
+      };
+      final rig = await fixture((request) {
+        if (request.method == 'PUT') {
+          puts++;
+          return jsonResponse({
+            'detail': 'Update Shiprite to save task briefs',
+          }, status: 422);
+        }
+        return jsonResponse({
+          ...jsonDecode(page([record('goals', goals())]).body)
+              as Map<String, dynamic>,
+          'briefs': true,
+        });
+      }, local: {dayKey: withBrief});
+      addTearDown(rig.dispose);
+      await rig.sync.synchronize(background: true);
+      expect(rig.sync.error, contains('Update Shiprite to save task briefs'));
+      expect(rig.sync.hostBriefs, isFalse);
+      expect(rig.sync.briefsAllowed, isFalse);
+      final attempts = puts;
+      expect(attempts, greaterThan(0));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(puts, attempts);
+      // The brief stays on the device.
+      expect(
+        ((rig.store.syncRecord(dayKey)!['tasks'] as List).first
+            as Map)['finish']['brief'],
+        {'deliverable': 'Deck'},
+      );
+    },
+  );
 }

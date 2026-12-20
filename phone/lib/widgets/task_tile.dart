@@ -15,6 +15,7 @@ import 'package:flutter/semantics.dart';
 
 import '../app.dart';
 import 'notebook_motion.dart';
+import 'task_brief.dart';
 import 'task_grip.dart';
 import 'tree_drag.dart';
 import 'notebook_capture_field.dart';
@@ -1353,6 +1354,11 @@ class _TaskEditorState extends State<TaskEditor> {
   late final TextEditingController outcome = TextEditingController(
     text: widget.task.finish?.doneWhen ?? '',
   );
+
+  /// "Done when" as stored when last read; an untouched field follows a
+  /// brief draft that lands while the editor is open.
+  late String storedOutcome = (widget.task.finish?.doneWhen ?? '').trim();
+  late final BriefFields brief = BriefFields(widget.task);
   late String? due = widget.task.finish?.by;
   String? suggestion;
   bool busy = false;
@@ -1362,28 +1368,46 @@ class _TaskEditorState extends State<TaskEditor> {
     super.initState();
     title.addListener(_refresh);
     outcome.addListener(_refresh);
+    widget.store.addListener(_follow);
   }
 
   void _refresh() {
     if (mounted) setState(() {});
   }
 
+  void _follow() {
+    final stored = widget.store.findTask(widget.date, widget.task.id);
+    if (stored == null || !mounted) return;
+    final doneWhen = (stored.finish?.doneWhen ?? '').trim();
+    if (doneWhen != storedOutcome) {
+      if (!outcomeTouched) outcome.text = doneWhen;
+      storedOutcome = doneWhen;
+    }
+    brief.follow(stored);
+    setState(() {});
+    WidgetsBinding.instance.addPostFrameCallback((_) => brief.releaseRetired());
+  }
+
+  bool get outcomeTouched => outcome.text.trim() != storedOutcome;
+
   bool get dirty =>
       title.text.trim() != widget.task.text.trim() ||
-      outcome.text.trim() != (widget.task.finish?.doneWhen ?? '').trim() ||
+      outcomeTouched ||
       due != widget.task.finish?.by ||
-      suggestion?.isNotEmpty == true;
+      suggestion?.isNotEmpty == true ||
+      brief.dirty;
 
   /// Saves with Undo and closes. Leaving by Back or the scrim saves too; an
-  /// empty title keeps the previous one.
+  /// empty title keeps the previous one. A hidden brief is never written.
   void save() {
     try {
       widget.store.editTaskDetails(
         widget.date,
         widget.task.id,
         text: title.text,
-        outcome: outcome.text,
+        outcome: outcomeTouched ? outcome.text : null,
         due: due,
+        brief: briefsAvailable(context) ? brief.edit() : null,
       );
     } catch (error) {
       // Keep the sheet and its edits open when the task moved or is too long.
@@ -1395,8 +1419,10 @@ class _TaskEditorState extends State<TaskEditor> {
 
   @override
   void dispose() {
+    widget.store.removeListener(_follow);
     title.dispose();
     outcome.dispose();
+    brief.dispose();
     super.dispose();
   }
 
@@ -1442,10 +1468,12 @@ class _TaskEditorState extends State<TaskEditor> {
             maxLines: null,
             textCapitalization: TextCapitalization.sentences,
             scrollPadding: const EdgeInsets.only(bottom: 120),
-            decoration: InputDecoration(labelText: tr(context, "Done when…")),
+            decoration: InputDecoration(
+              labelText: doneWhenLabel(tr(context, "Done when…")),
+            ),
           ),
           const SizedBox(height: 4),
-          TextButton.icon(
+          EditorAction(
             onPressed: busy
                 ? null
                 : () async {
@@ -1467,13 +1495,12 @@ class _TaskEditorState extends State<TaskEditor> {
                     }
                   },
             icon: busy
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
+                ? const SizedBox.square(
+                    dimension: 16,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Icon(Icons.auto_awesome_outlined, size: 18),
-            label: Text(tr(context, "Suggest outcome")),
+                : const Icon(Icons.auto_awesome_outlined),
+            label: tr(context, "Suggest outcome"),
           ),
           if (suggestion?.isNotEmpty == true)
             Container(
@@ -1503,6 +1530,8 @@ class _TaskEditorState extends State<TaskEditor> {
             ),
           ListTile(
             contentPadding: EdgeInsets.zero,
+            minLeadingWidth: editorControlColumn,
+            horizontalTitleGap: editorContentInset - editorControlColumn,
             leading: const Icon(Icons.event_outlined),
             title: Text(
               due == null ? tr(context, "No due date") : weekdayDayLabel(due),
@@ -1539,6 +1568,17 @@ class _TaskEditorState extends State<TaskEditor> {
                   ),
               ],
             ),
+          _BriefGate(
+            builder: (context) => BriefSection(
+              store: widget.store,
+              ai: widget.ai,
+              date: widget.date,
+              taskId: widget.task.id,
+              fields: brief,
+              doneWhen: outcome,
+              onChanged: _refresh,
+            ),
+          ),
           const SizedBox(height: 16),
           Row(
             children: [
@@ -1558,6 +1598,25 @@ class _TaskEditorState extends State<TaskEditor> {
       ),
     ),
   );
+}
+
+/// Shows the brief only where it can be saved; follows the account, so the
+/// section appears once the sync host reports that it stores briefs.
+class _BriefGate extends StatelessWidget {
+  const _BriefGate({required this.builder});
+
+  final WidgetBuilder builder;
+
+  @override
+  Widget build(BuildContext context) {
+    final account = AssignmentEntry.of(context)?.account;
+    if (account == null) return builder(context);
+    return ListenableBuilder(
+      listenable: account,
+      builder: (context, _) =>
+          account.briefsAllowed ? builder(context) : const SizedBox.shrink(),
+    );
+  }
 }
 
 /// The expanded task's buttons on a single line at every phone width.

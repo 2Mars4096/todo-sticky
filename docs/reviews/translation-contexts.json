@@ -4,8 +4,9 @@
   "reviewKind": "AI-assisted source-context review; no native-speaker or rendered certification",
   "contexts": {
     "(Blank task)": {
-      "meaning": "Inspected short control/status vocabulary in the linked consumers. Preserve action versus completed/pending state, goal/project/task distinction and numbered arguments. Focus uses journey metaphors; music albums are audio albums, machine means a worker computer, API key is a credential, and authored task text stays verbatim.",
+      "meaning": "Inspected short control/status vocabulary in the linked consumers. Preserve action versus completed/pending state, goal/project/task distinction and numbered arguments. Focus uses journey metaphors; music albums are audio albums, machine means a worker computer, API key is a credential, and authored task text stays verbatim. Also stands in for a blank dependency's first line in brief chips and the waiting line.",
       "consumers": {
+        "phone/lib/models/models.dart": "de90b5145ba92f78f3a1944ad94b890fd24bf65af816d02ab7006b16a228514b",
         "web/src/components/ConflictReview.tsx": "4879da4d75b864fc01462fd7eb9b963d51b69339103c38a67d6a9201c133b815"
       },
       "translations": {
@@ -4168,7 +4169,7 @@
     "Completion": {
       "meaning": "Display-only sync/merge label. Progress reporters are a closed owned registry. Conflict comparison prefixes and field labels are translated; authored task titles, IDs, stored values and merge-choice fingerprints are unchanged. Order is sibling order; Yes/No describe boolean values; Changed/Moved compare versions rather than issue commands.",
       "consumers": {
-        "phone/lib/services/sync_display.dart": "6178b0f50f6cad188405b0bbc441a049e206eca77b543131a1e5412040683388",
+        "phone/lib/services/sync_display.dart": "a37f2399e1106af7b09a265df4ba6e12d4564cd55233fb5469dfdc405f38d913",
         "web/src/syncDisplay.ts": "051e43b789596e0bd430391c8b5a4b6df7f86c8a35af1f5fa00b025b4e3557b6"
       },
       "translations": {
@@ -6074,9 +6075,10 @@
       }
     },
     "Done when…": {
-      "meaning": "Task acceptance criterion: placeholder on phone, and without the ellipsis the field label in the embedded task brief. Does not ask for the time/date the task was completed.",
+      "meaning": "Task acceptance criterion: placeholder on web; without the ellipsis the field label in the embedded and phone task brief, and on phone also that field's name in sync conflict details. Does not ask for the time/date the task was completed.",
       "consumers": {
-        "phone/lib/widgets/task_tile.dart": "795f022428909776a9076e1037bb2ad5430ea5b12c530a2353ca857880044a2a",
+        "phone/lib/services/sync_display.dart": "e23a49e62cb98e3019f80e058860301952929c51b87cdbff6be366c6f08466ed",
+        "phone/lib/widgets/task_tile.dart": "a1cf97bb130e1a86fa5b3b33be9788b61f056b03c7d5c420457006f56f6c0f04",
         "plugin/src/components/TaskFinish.tsx": "fc4ccacf3b223835fd456748dbd699f6df42fb9951ab0808896a3fe19b7dbee3"
       },
       "translations": {
@@ -6320,7 +6322,7 @@
     "Due date": {
       "meaning": "Inspected connection, recovery, deadline and task-control wording against linked source consumers. Failed-operation messages report failure rather than instructing the operation. API keys are credentials; connection pending/completed states remain distinct; task/goal hierarchy and authored arguments are preserved.",
       "consumers": {
-        "phone/lib/services/sync_display.dart": "6bbcb1d94fcd4c4bde241cdd9b42848e358be9969da89fbf2eb5290247453150",
+        "phone/lib/services/sync_display.dart": "d8d20f86cda32e1b5221e431b5291169110f838cb73d1d8815fa2c73bf4af3f0",
         "plugin/src/components/TaskFinish.tsx": "a60f7d06db84bc14783f6ef42a8e43fd19e81c7b55504f1746d0990d62c94fbf",
         "web/src/components/TaskFinish.tsx": "a60f7d06db84bc14783f6ef42a8e43fd19e81c7b55504f1746d0990d62c94fbf",
         "web/src/syncDisplay.ts": "051e43b789596e0bd430391c8b5a4b6df7f86c8a35af1f5fa00b025b4e3557b6"
@@ -8744,7 +8746,7 @@
     "Incompatible sync response.": {
       "meaning": "Reviewed native/provider, loading, validation, retention and task-movement copy against source consumers. Invalid reports malformed data, not unverified data; Keep preserves selected records; API/model names describe software credentials/models. Local means this device, and moving dates does not alter task deadlines.",
       "consumers": {
-        "phone/lib/services/cloud_sync.dart": "68df5f3b974d1f13a69110d6b2ff5c21d2c25f373cdb1625a2a286c816e06b6f"
+        "phone/lib/services/cloud_sync.dart": "58bdd662c8982fa3721fd0b29d17a900a65f49d68a4b6b55e5689172030b22d7"
       },
       "translations": {
         "zh-Hans": "3a07c1f8e96fc865b70e88eb229b4cc1fd5a8b1f220c21d4a9e0d20677dd0891",
@@ -9053,7 +9055,8 @@
     "Invalid text": {
       "meaning": "Reviewed native/provider, loading, validation, retention and task-movement copy against source consumers. Invalid reports malformed data, not unverified data; Keep preserves selected records; API/model names describe software credentials/models. Local means this device, and moving dates does not alter task deadlines.",
       "consumers": {
-        "phone/lib/models/models.dart": "74bb0bfa0590c3e604e3e14ebb387c056a5c5eec811cf9c5feecb30597b96e66"
+        "phone/lib/models/models.dart": "7b59e03c682ec14b46196a861d437b5dd2bf2504841adc3090451af0783359fd",
+        "phone/lib/state/sticky_store.dart": "7a4f0c0269815cbfe4e06f2d74764fcca6da543b88e4f8d616164b51680843d3"
       },
       "translations": {
         "zh-Hans": "9a7ae26ea502b55812a0dbccc4bd212baf08748624f11db6a9b55338ee32d6af",
@@ -12191,7 +12194,7 @@
     "Original due date": {
       "meaning": "Display-only sync/merge label. Progress reporters are a closed owned registry. Conflict comparison prefixes and field labels are translated; authored task titles, IDs, stored values and merge-choice fingerprints are unchanged. Order is sibling order; Yes/No describe boolean values; Changed/Moved compare versions rather than issue commands.",
       "consumers": {
-        "phone/lib/services/sync_display.dart": "9661522ff2c8405c9b94df891937517934661aca936505100e8b2585ef5bb930",
+        "phone/lib/services/sync_display.dart": "ac7883ce06238a811b5b4ddcc313e220d39ac1953ae3fb1d7028595e67a95219",
         "web/src/syncDisplay.ts": "051e43b789596e0bd430391c8b5a4b6df7f86c8a35af1f5fa00b025b4e3557b6"
       },
       "translations": {
@@ -12276,9 +12279,9 @@
       }
     },
     "Outcome": {
-      "meaning": "Task field label for the intended result. On web and phone it labels the done-when outcome; in the embedded task brief it labels the brief's outcome next to Deliverable and Done when. Not a score or statistical outcome.",
+      "meaning": "Task field label for the intended result. On web it labels the done-when outcome; in the embedded and phone task brief it labels the brief's outcome next to Deliverable and Done when. Not a score or statistical outcome.",
       "consumers": {
-        "phone/lib/services/sync_display.dart": "5f6c82caad1c0fb475a2d6b0f003a98e6cb19514b9aa7bb6856280d5f4f4bc9b",
+        "phone/lib/widgets/task_brief.dart": "3a8ac8871770cb1cf71a44fe0c523fa264d6a4a083e911fd4bde5e8137262930",
         "plugin/src/TaskBrief.tsx": "6de9e7c1d5bb9e57feb309c7d814d542a08f6074108277d0d16ed1c69485e89e",
         "web/src/components/TaskFinish.tsx": "8b4b5de62baeb8ec5e88d69d7394fc4942d417b84cb95ec8498f27111b43bba3",
         "web/src/syncDisplay.ts": "051e43b789596e0bd430391c8b5a4b6df7f86c8a35af1f5fa00b025b4e3557b6"
@@ -14114,8 +14117,9 @@
       }
     },
     "Remove": {
-      "meaning": "Reviewed deletion/recovery/proposal control and its consumers. Distinguish saved data from unsaved operations; preserve explicit retained-data guarantees and whether the text is a command, confirmation question or completed-state receipt. Removal refers to the named item; backup restore and import/export retain their specific directions.",
+      "meaning": "Reviewed deletion/recovery/proposal control and its consumers. Distinguish saved data from unsaved operations; preserve explicit retained-data guarantees and whether the text is a command, confirmation question or completed-state receipt. Removal refers to the named item; backup restore and import/export retain their specific directions. Also the tooltip that removes one brief input row or one dependency chip from the edited brief.",
       "consumers": {
+        "phone/lib/widgets/task_brief.dart": "a7ea25765cbcbcee3be250360d29220564751097da3985ada3c63af08794d2e2",
         "plugin/src/PlanningSettings.tsx": "73d588b219b87f549c1072d1dc5309b7ae4bbdd9474dc4b194c013fde13def26",
         "plugin/src/components/ProjectPage.tsx": "def750b44f75ef45437ecb4a6610806a671745373c7105312cdd4a3d1ec11e28",
         "web/src/components/ProjectPage.tsx": "def750b44f75ef45437ecb4a6610806a671745373c7105312cdd4a3d1ec11e28",
@@ -17933,7 +17937,7 @@
     "Status": {
       "meaning": "Display-only sync/merge label. Progress reporters are a closed owned registry. Conflict comparison prefixes and field labels are translated; authored task titles, IDs, stored values and merge-choice fingerprints are unchanged. Order is sibling order; Yes/No describe boolean values; Changed/Moved compare versions rather than issue commands.",
       "consumers": {
-        "phone/lib/services/sync_display.dart": "71219bf0a571f3456e3cf17782d571a0a0cc5bbb283a846d67f831c28bc1156a",
+        "phone/lib/services/sync_display.dart": "28a3074d69233c0230d87db5d36341c6ee082019abd4c27b0936008ff715142d",
         "web/src/syncDisplay.ts": "051e43b789596e0bd430391c8b5a4b6df7f86c8a35af1f5fa00b025b4e3557b6"
       },
       "translations": {
@@ -18429,7 +18433,7 @@
     "Suggest outcome": {
       "meaning": "Reviewed saving, scheduling, display, focus and suggestion controls. Preserve pending-versus-completed states, local scheduling scope, software-run semantics and numbered arguments. Star Focus is a feature name; solar/rocket phases refer to its flight visualization.",
       "consumers": {
-        "phone/lib/widgets/task_tile.dart": "a1f944e36ccb98838d296396c619abb9152c5770f9901147ff1fa3a48594655c",
+        "phone/lib/widgets/task_tile.dart": "f2665e96d16e91af6f48c29ab4cfe2ed644a30d77b7a91682b617e16d10eda39",
         "plugin/src/components/TaskFinish.tsx": "3295f9d383593b46f31d11a7fe438d94889399b46cdea81c2fe0c8e4a9d41c3b",
         "web/src/components/TaskFinish.tsx": "3295f9d383593b46f31d11a7fe438d94889399b46cdea81c2fe0c8e4a9d41c3b"
       },
@@ -22138,11 +22142,12 @@
       }
     },
     "Undo": {
-      "meaning": "Reviewed sync, task metadata, validators and timer controls in their consumers. Distinguish enabled, ready, requested, busy and completed states. Nested tasks are a hierarchy, time budgets are minutes, and authored names/IDs remain unchanged.",
+      "meaning": "Reviewed sync, task metadata, validators and timer controls in their consumers. Distinguish enabled, ready, requested, busy and completed states. Nested tasks are a hierarchy, time budgets are minutes, and authored names/IDs remain unchanged. Also the inline Undo beside 'Brief drafted' in the task editor.",
       "consumers": {
         "phone/lib/screens/home_screen.dart": "fac61637b99a862c276b12928d24a1c4a1801b98fd83083ae97be7245434c863",
         "phone/lib/widgets/meeting_followups.dart": "de9ff6817265a2e5f9e316d6cbe41e8fcd886f1414df4eaa1ada738f3bfaecc7",
         "phone/lib/widgets/store_undo.dart": "fac61637b99a862c276b12928d24a1c4a1801b98fd83083ae97be7245434c863",
+        "phone/lib/widgets/task_brief.dart": "2788f81d0a80b2f8aeb6cb92b9eeddae667447a4260f4d8870e114c01e409b6c",
         "plugin/src/TodoPort.tsx": "77d98bcbe49fab133d8cc2e65d20ec0e95355f8d099074758d67dbc67dbf323c",
         "plugin/src/components/GoalsSidebar.tsx": "e5ee90f07831c903a6235b328c5b36dca7218a6e52cbfe22eea6299ae2c4fe54",
         "web/src/App.tsx": "98d166cd99f50adc55f65d0ba2a5ef429821d4be2949b3c0f4070f5518f3e0c6",
@@ -25272,6 +25277,7 @@
     "Brief": {
       "meaning": "Heading of a task's execution brief: outcome, deliverable, done-when criterion, needed inputs and dependencies. A noun for a short work specification, not a legal brief or a summary report.",
       "consumers": {
+        "phone/lib/widgets/task_brief.dart": "a174cf73d01bf17722460563aef8f3c45acbb0a1b91585151377e6c708ba629c",
         "plugin/src/TaskBrief.tsx": "2487178d1c8deb03933a294b2dc6316df4127111e344ab6e51bbcea8672a55d5"
       },
       "translations": {
@@ -25289,6 +25295,7 @@
     "Deliverable": {
       "meaning": "Task brief field label: the concrete artifact the task must produce, such as a document, page or file. Noun.",
       "consumers": {
+        "phone/lib/widgets/task_brief.dart": "833892169ddd26752ce2f496b8856ca833e23cef81e88552d0d22363255945fe",
         "plugin/src/TaskBrief.tsx": "6de9e7c1d5bb9e57feb309c7d814d542a08f6074108277d0d16ed1c69485e89e"
       },
       "translations": {
@@ -25323,6 +25330,7 @@
     "Add input": {
       "meaning": "Action that adds one needed material or information item to the task brief's checklist.",
       "consumers": {
+        "phone/lib/widgets/task_brief.dart": "0ccb000075b83edc512f2d71c702a84e22d4b83aa023a2ab75337c0c2069762a",
         "plugin/src/TaskBrief.tsx": "5ee2741f251348267398e911ac8dd9fac7b2aba9688161bb007ea43fab4c1f3a"
       },
       "translations": {
@@ -25340,6 +25348,7 @@
     "Depends on": {
       "meaning": "Task brief field label and picker: other tasks that must be finished before this task can run.",
       "consumers": {
+        "phone/lib/widgets/task_brief.dart": "c1c54b380cf700768fe73fd9ec1a0169ad6f54c56c1da6a11537c2c5e46cf19e",
         "plugin/src/TaskBrief.tsx": "50d0df321f74f7b2a5e74f5ec5be53808c1d9a612d93318dfaea19805567343c"
       },
       "translations": {
@@ -25357,6 +25366,7 @@
     "Draft brief": {
       "meaning": "Action asking AI to draft the empty fields of the task brief; fields the person wrote are never overwritten. Verb plus noun.",
       "consumers": {
+        "phone/lib/widgets/task_brief.dart": "b01c81e6a6045f4f7b6c5aef0235d50b7045fa856b733e28481589c8696e4b8c",
         "plugin/src/TaskBrief.tsx": "fb67964f345e1859061052be53cb7d7fdf48bfac08c90640d52a3fa67a3b488d"
       },
       "translations": {
@@ -25374,6 +25384,8 @@
     "Brief drafted": {
       "meaning": "Undo receipt after AI filled the empty task brief fields. Completed state.",
       "consumers": {
+        "phone/lib/state/sticky_store.dart": "f6ab4f4d0f604f2fbd3dad8af1b856e9fb8b1e2c4304254fdbba980aa701064a",
+        "phone/lib/widgets/task_brief.dart": "53edcd58eb33923e0fa3857723fd46227625294a65dbfa388603069c5c97f5f4",
         "plugin/src/briefModel.ts": "fea37cf2e8d7ff69e614c2a8048f39d5c1a59f62d07f5d024e7c7d987ec34f36"
       },
       "translations": {
@@ -25389,8 +25401,10 @@
       }
     },
     "Choose a destination": {
-      "meaning": "Ready-check line beside Run: pick the Shiprite workspace where the task will run. Not travel.",
+      "meaning": "Ready-check line beside Run (on phone, under Assign in Shiprite and in the brief header): pick the Shiprite workspace where the task will run. Not travel.",
       "consumers": {
+        "phone/lib/widgets/task_brief.dart": "f722f1f148bbf040b5204dbebf20ebdcaa3913dd63a00171c92695088f726a93",
+        "phone/lib/widgets/workspace_assignments.dart": "dc5749757e7b522eaadd84630e182ccfdb000ae9a52f8d774ac1ce2c3e1bc71d",
         "plugin/src/TaskExecution.tsx": "fc2ea21f12fb104a4e3310f4f7945d0390fb62425ebd9a0d343153aff3ab0217",
         "plugin/src/briefModel.ts": "d48085b36ddf3dd733343f0433e2a60fd32f9edb30a566227052693e666cb0ce"
       },
@@ -25407,8 +25421,9 @@
       }
     },
     "Add a deliverable": {
-      "meaning": "Ready-check line beside Run and the empty Deliverable field: the task brief still needs its deliverable.",
+      "meaning": "Ready-check line beside Run (on phone, under Assign in Shiprite and in the brief header) and the empty Deliverable field: the task brief still needs its deliverable.",
       "consumers": {
+        "phone/lib/widgets/task_brief.dart": "edbcbf78b3b29ce79a6790015b2bb47a101338558d89c17a99757ce7a0eafe62",
         "plugin/src/TaskBrief.tsx": "501c3d78b9ee72b35086d7420b0f7171379bf12d362b74e85a9e9612a645b189",
         "plugin/src/briefModel.ts": "dd7a0a2f7c5bb887dcae2e5c08c3c4efa076ebe9ea4a4e3661009fbdc6dfab71"
       },
@@ -25425,8 +25440,9 @@
       }
     },
     "Add when it's done": {
-      "meaning": "Ready-check line beside Run and the empty done-when field: the brief still needs its acceptance criterion. Not a date or time.",
+      "meaning": "Ready-check line beside Run (on phone, under Assign in Shiprite and in the brief header) and the empty done-when field: the brief still needs its acceptance criterion. Not a date or time.",
       "consumers": {
+        "phone/lib/widgets/task_brief.dart": "7b06be33966bcd17ebd5c054e19a03ff03363343b09805a3cceae4e93a01e6d1",
         "plugin/src/briefModel.ts": "e6ba13f24b03d419a0c809a61b399e5b38511259c554aa17e8fdd4b08ca38505",
         "plugin/src/components/TaskFinish.tsx": "0291a2e32064f69d85412bbdff0fe4b19f19b353597af57f1485296d12083daf"
       },
@@ -25443,8 +25459,9 @@
       }
     },
     "{0} inputs still open": {
-      "meaning": "Ready-check line beside Run: count of needed brief inputs not yet supplied or ticked. {0} is a number.",
+      "meaning": "Ready-check line beside Run (on phone, under Assign in Shiprite and in the brief header): count of needed brief inputs not yet supplied or ticked. {0} is a number.",
       "consumers": {
+        "phone/lib/widgets/task_brief.dart": "ac206a25c134391d58a21dae53bf30bf02571307a47a59497483b16e39ff1a42",
         "plugin/src/briefModel.ts": "1379a48a76dd2528bda8a16325c98b9a5026182342f543b058b86004ffa53abb"
       },
       "translations": {
@@ -25460,8 +25477,9 @@
       }
     },
     "Waiting on {0}": {
-      "meaning": "Ready-check line beside Run: this task cannot run until the task named by {0} is finished.",
+      "meaning": "Ready-check line beside Run (on phone, under Assign in Shiprite and in the brief header): this task cannot run until the task named by {0} is finished.",
       "consumers": {
+        "phone/lib/widgets/task_brief.dart": "27c3245144626e304ad0f3b4fcf75cbf64a649c90287fc7317a04fbac3effee4",
         "plugin/src/briefModel.ts": "15d8c7d5a4823a1358d09335f69c3d9ba40adee00ac17aea40e526946ef8dd54"
       },
       "translations": {
@@ -25500,7 +25518,7 @@
     "phone/lib/interface_locale.dart": "23bfac0c0b4277b06193483d74711f8e953fc623c5e2f316326c9c28bd36d05f",
     "phone/lib/main.dart": "f6d32d9b1012704e28a6d2f41621f19282d2ef05aa6ebfbb211ff0647d18b6a3",
     "phone/lib/models/goal_progress.dart": "eaf1d65d549a306ac411f1c211e87a13a727149b40bf1181eaf8f28bcfe280d1",
-    "phone/lib/models/models.dart": "1b3260ebc0db28419c72937c7b882c16cb763429dee9b4069bb1a899d237b6e8",
+    "phone/lib/models/models.dart": "39a10e45d37282c7ad8f3387a730658070bb542e406b49593bc9d8718838cffc",
     "phone/lib/models/project_plan.dart": "ca7d6de07883b9e3e245fcd11faf91d2d62f68941c49e57e10c2567d20de3850",
     "phone/lib/models/workflow.dart": "fff61fbd9895c3e75e3325f0a0b65116ac9acedf3c9ed69566eb98975437d85b",
     "phone/lib/screens/account_screen.dart": "cad35aa6a1ac4310284e62ba089c990315e15344ce1e18bb3c3efb928cc900a1",
@@ -25513,14 +25531,14 @@
     "phone/lib/screens/plan_screen.dart": "d8f4fa081ed4396af63ae141413b2ac8650bee475a5eef30162e03fad7f713c6",
     "phone/lib/screens/project_schedule_screen.dart": "21b15700139dc54e9c8d95049a49e9bf4e67ad3604388dd22bc646bf972cae7c",
     "phone/lib/screens/settings_screen.dart": "9795e956c6158fb2d48718b4b82808310e2531d5978b02a25d78dc8c43262191",
-    "phone/lib/services/ai_service.dart": "e6c407966b97808ab691fed081c5a90d0c8ac8475e08059d04bdefc3669cb33b",
-    "phone/lib/services/cloud_sync.dart": "98f7ee8cc890107b2591eac88ea4baaf9e8938a7640f20570ebaeebda1c102b6",
+    "phone/lib/services/ai_service.dart": "d52a19f06219cdb84240e5edd8cb57cfb674b52b1f4c50ffd8bbb533427e8b73",
+    "phone/lib/services/cloud_sync.dart": "27984d696edab25e5b106cd8897f51a3f4b2722fee0296e3d7b22bd1d7ce381c",
     "phone/lib/services/files.dart": "6206f3aa6a108b65171c4bbf5be2b9efda4759ad9b4994d29ef4d2e34a561960",
     "phone/lib/services/persistence.dart": "702af4a6338be0c9604e6b31e815c34f4a94b3a95996d27a40103b426679275a",
-    "phone/lib/services/sync_display.dart": "9e89ee24f4e4468abdb7f63e2c0d2a4a72e4966ca3ce2b08b48a257b93c7dc3b",
+    "phone/lib/services/sync_display.dart": "a2c7d70df9aba35ed2fea8600db3a51e00c2c665c6d9ed0d3be0ace8b2c08e54",
     "phone/lib/services/sync_merge.dart": "ff97519c25f490b6df766810848b7de4c2299a6e9c9de73b2c00c6baa0d2ca99",
-    "phone/lib/services/workspace_assignment.dart": "db8f47992220f7d7743169f91f49c59a851d37f2dc4506fc459de862ace690d7",
-    "phone/lib/state/sticky_store.dart": "b750fbe68eb1d438c97bfb5f95444d20d07d5b528b8aff17c99b4f8926173c87",
+    "phone/lib/services/workspace_assignment.dart": "6496c854c9bdeab7075ea01f2fc9c04971cc3debe4efabb377a9294cc5038719",
+    "phone/lib/state/sticky_store.dart": "9d426058274d818c6a421f78a053108a929e6cfe40b8e19cf2558bc79f670665",
     "phone/lib/suite_destination_label.dart": "c91a64028c8cbd8fcdb9b063268ba4548602059c8cea515637a05a88538e770d",
     "phone/lib/widgets/assignment_entry.dart": "fc049261b7a8535b5c634f0ea7e13735bb59195d84efa022008b5ac4164001a8",
     "phone/lib/widgets/cloud_sync_button.dart": "6a92b2a02ef072ca6b3fd5c9421f74a077151b570bdbabdb841a6949ec8f6114",
@@ -25534,10 +25552,11 @@
     "phone/lib/widgets/notebook_refresh.dart": "0f88c91acbf5524d161e8cfefffd0460d761dec29e3a560f71c3e4f745eaf2a9",
     "phone/lib/widgets/store_undo.dart": "6b3bd0a9bcc3bc576e9fa39eae4438d5fc7963c3967e6e7bb80aaf41569217b2",
     "phone/lib/widgets/sync_progress.dart": "233176621c711ba0141e5ff5919e069d442892d8555ad7643b35f7099c997646",
+    "phone/lib/widgets/task_brief.dart": "c339985c376483a1000f18c3d3ca1860248d22eea98ba9c5248de0f2a2b33431",
     "phone/lib/widgets/task_grip.dart": "28fd7cc9ff02cf2ba0d3b18f97f4afd33dd7dc476ee2e11beeeeb2c4ad38095a",
-    "phone/lib/widgets/task_tile.dart": "1c0f3000f1c6f700cb41634178644a486e6de9936399e6488e35e7aabb0b4a1f",
+    "phone/lib/widgets/task_tile.dart": "6895fbc4bd5d3dc05a325dd21a26eeb714b9957f161ce8c2b438916e08b75098",
     "phone/lib/widgets/tree_drag.dart": "f3523aac65bb8409d1289d04f8842f19428303589e054759bbd68f134f13d37e",
-    "phone/lib/widgets/workspace_assignments.dart": "11198ee398bcc180bc95738aa492e29e5c0dde1eb37ea922f2fdf612e8dbcb99",
+    "phone/lib/widgets/workspace_assignments.dart": "21b2bb060c3ed7186a9561402b2671c50b981c3eeaef76a357473fed0c9d03c8",
     "plugin/src/BackupTools.tsx": "f7d924c16351d7ad936931a093167205709bc757f7a4c2e35ff0c1d0781f6abc",
     "plugin/src/MeetingMonitor.tsx": "91a2c0c407c33d06b3bce08d47abb67bd68af494a22f46188cac3f1bf4407a77",
     "plugin/src/PlanningSettings.tsx": "95eb95c73131b0359d739fb183da5cad9087b163f9fbefd3e73486ad201b4e37",

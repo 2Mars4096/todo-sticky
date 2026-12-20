@@ -108,6 +108,20 @@ void main() {
       );
       await tester.pump();
       await tap(find.byTooltip('Add step'));
+      // Assign waits for a ready brief.
+      final proposal = store.days[store.today]!.first;
+      store.editTaskDetails(
+        store.today,
+        proposal.id,
+        text: proposal.text,
+        outcome: 'Costs are agreed',
+        due: null,
+        brief: BriefEdit(
+          deliverable: 'A printing quote',
+          inputs: [BriefInput(id: 'specs', text: 'Paper specs', done: true)],
+        ),
+      );
+      await tester.pumpAndSettle();
       await tap(find.byTooltip('Open navigation menu'));
       await tap(find.text('Settings'));
       await tap(find.text('Account & sync'));
@@ -143,6 +157,13 @@ void main() {
         'title': 'Review the studio proposal',
         'instructions': 'Review the studio proposal\n- Estimate printing costs',
         'assigneeUid': 'studio-member',
+        'brief': {
+          'deliverable': 'A printing quote',
+          'inputs': [
+            {'id': 'specs', 'text': 'Paper specs', 'done': true},
+          ],
+          'doneWhen': 'Costs are agreed',
+        },
       });
       await tap(find.text('Check status'));
       expect(writes.last.method, 'GET');

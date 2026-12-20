@@ -377,6 +377,65 @@ class AiService {
     return (steps: steps, outcome: outcome);
   }
 
+  /// Drafts a brief for handing a task over. The signed-in shared agent has
+  /// no brief action yet, so through it only "done when" is drafted.
+  Future<BriefDraft> draftBrief(
+    Preferences prefs,
+    Task task, {
+    Map<String, dynamic>? evidence,
+  }) async {
+    final value = await jsonRequest(
+      prefs,
+      'Draft a short brief so someone else can do the supplied task without expanding its scope. '
+      'Use the task text, its steps, its finish fields and any meeting evidence; never invent facts, people or files. '
+      'Return {"outcome":"the result in one sentence","deliverable":"the concrete thing handed back","doneWhen":"how to tell it is done","inputs":["something needed before starting"]}. '
+      'At most 6 inputs; an empty array when nothing is needed. Write in the language of the task.',
+      {
+        'task': task.text,
+        'steps': [for (final step in task.flattened.skip(1)) step.text],
+        if (task.finish != null) 'finish': task.finish!.toJson(),
+        'meetingEvidence': ?evidence,
+      },
+      sharedAction: 'breakdown',
+      sharedInput: {
+        'taskText': task.text,
+        'task': task.toJson(),
+        'existingSubtasks': task.subtasks.map((step) => step.text).toList(),
+        'suggestFinish': true,
+      },
+    );
+    String? text(Object? raw) {
+      if (raw is! String) return null;
+      final trimmed = raw.trim();
+      return trimmed.isEmpty || trimmed.length > 2000 ? null : trimmed;
+    }
+
+    final draft = usesShared(prefs)
+        ? BriefDraft(doneWhen: text(value['finishSuggestion']))
+        : BriefDraft(
+            outcome: text(value['outcome']),
+            deliverable: text(value['deliverable']),
+            doneWhen: text(value['doneWhen']),
+            inputs: [
+              for (final raw
+                  in (value['inputs'] is List
+                          ? value['inputs'] as List
+                          : const [])
+                      .take(6))
+                ?text(raw is Map ? raw['text'] : raw),
+            ],
+          );
+    if (draft.outcome == null &&
+        draft.deliverable == null &&
+        draft.doneWhen == null &&
+        draft.inputs.isEmpty) {
+      throw const AiException(
+        'The provider did not draft a usable brief. Try again.',
+      );
+    }
+    return draft;
+  }
+
   Future<List<ProjectAction>> planProject(
     Preferences prefs,
     GoalItem goal,

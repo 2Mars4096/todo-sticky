@@ -57,19 +57,198 @@ int integerValue(Object? value) {
 
 enum TaskStatus { todo, done, partial, question, stopped }
 
+/// Copies JSON values so a kept unknown field is never shared between tasks.
+dynamic _jsonCopy(dynamic value) => jsonDecode(jsonEncode(value));
+
+/// Keys of [json] outside [known], kept verbatim so a field written by another
+/// client survives an edit and sync here.
+Map<String, dynamic> _unknown(Map<String, dynamic> json, Set<String> known) => {
+  for (final entry in json.entries)
+    if (!known.contains(entry.key)) entry.key: _jsonCopy(entry.value),
+};
+
+/// Limits of the shared brief contract (plugin `validBrief`, host
+/// `brief_problem`): texts up to 5000, up to 200 inputs and dependencies, ids
+/// up to 128 characters.
+const briefTextLimit = 5000, briefListLimit = 200, briefIdLimit = 128;
+
+/// Whether [value] has the shared brief shape. Keys a client does not know
+/// are allowed and kept.
+bool validBrief(Object? value) {
+  if (value is! Map) return false;
+  bool text(Object? item, int limit) => item is String && item.length <= limit;
+  bool id(Object? item) => text(item, briefIdLimit) && (item as String) != '';
+  if ([
+    'outcome',
+    'deliverable',
+  ].any((key) => value.containsKey(key) && !text(value[key], briefTextLimit))) {
+    return false;
+  }
+  final inputs = value['inputs'] ?? const [],
+      depends = value['dependsOn'] ?? const [];
+  return inputs is List &&
+      inputs.length <= briefListLimit &&
+      inputs.every(
+        (item) =>
+            item is Map &&
+            id(item['id']) &&
+            text(item['text'], briefTextLimit) &&
+            item['done'] is bool,
+      ) &&
+      depends is List &&
+      depends.length <= briefListLimit &&
+      depends.every(id);
+}
+
+/// Something the task needs before it can start.
+class BriefInput {
+  final String id;
+  String text;
+  bool done;
+  final Map<String, dynamic> extra;
+  BriefInput({
+    String? id,
+    required this.text,
+    this.done = false,
+    Map<String, dynamic>? extra,
+  }) : id = id ?? newId(),
+       extra = extra ?? {};
+  static const _known = {'id', 'text', 'done'};
+  factory BriefInput.fromJson(Map<String, dynamic> json) {
+    final id = json['id'], text = json['text'];
+    if (id is! String || id.isEmpty || text is! String) {
+      throw FormatException(ui("Invalid text"));
+    }
+    return BriefInput(
+      id: id,
+      text: text,
+      done: json['done'] == true,
+      extra: _unknown(json, _known),
+    );
+  }
+  Map<String, dynamic> toJson() => {
+    ...extra,
+    'id': id,
+    'text': text,
+    'done': done,
+  };
+}
+
+/// What a task hands over: the result it delivers, what it needs and what it
+/// waits on. "Done when" stays in [FinishPromise.doneWhen]. Every field is
+/// optional and empty fields are not stored.
+class TaskBrief {
+  String? outcome;
+  String? deliverable;
+  List<BriefInput> inputs;
+  List<String> dependsOn;
+  final Map<String, dynamic> extra;
+  TaskBrief({
+    this.outcome,
+    this.deliverable,
+    List<BriefInput>? inputs,
+    List<String>? dependsOn,
+    Map<String, dynamic>? extra,
+  }) : inputs = inputs ?? [],
+       dependsOn = dependsOn ?? [],
+       extra = extra ?? {};
+  static const _known = {'outcome', 'deliverable', 'inputs', 'dependsOn'};
+
+  /// Throws on a brief this client cannot read, which [FinishPromise] then
+  /// keeps untouched.
+  factory TaskBrief.fromJson(Map<String, dynamic> json) {
+    if (!validBrief(json)) throw FormatException(ui("Invalid text"));
+    String? text(Object? value) =>
+        value is String && value.trim().isNotEmpty ? value : null;
+    final inputs = json['inputs'] as List? ?? const [];
+    final depends = json['dependsOn'] as List? ?? const [];
+    return TaskBrief(
+      outcome: text(json['outcome']),
+      deliverable: text(json['deliverable']),
+      inputs: inputs.map((v) => BriefInput.fromJson(object(v))).toList(),
+      dependsOn: depends.cast<String>().toList(),
+      extra: _unknown(json, _known),
+    );
+  }
+
+  bool get isEmpty =>
+      (outcome?.trim().isEmpty ?? true) &&
+      (deliverable?.trim().isEmpty ?? true) &&
+      inputs.isEmpty &&
+      dependsOn.isEmpty &&
+      extra.isEmpty;
+
+  Map<String, dynamic> toJson() => {
+    ...extra,
+    if (outcome?.trim().isNotEmpty == true) 'outcome': outcome,
+    if (deliverable?.trim().isNotEmpty == true) 'deliverable': deliverable,
+    if (inputs.isNotEmpty) 'inputs': inputs.map((i) => i.toJson()).toList(),
+    if (dependsOn.isNotEmpty) 'dependsOn': [...dependsOn],
+  };
+
+  TaskBrief copy() => TaskBrief.fromJson(toJson());
+}
+
+/// Brief fields the task editor changed; null keeps the stored value, so a
+/// draft that arrived while editing is not overwritten by an untouched field.
+class BriefEdit {
+  final String? outcome, deliverable;
+  final List<BriefInput>? inputs;
+  final List<String>? dependsOn;
+  const BriefEdit({
+    this.outcome,
+    this.deliverable,
+    this.inputs,
+    this.dependsOn,
+  });
+  bool get isEmpty =>
+      outcome == null &&
+      deliverable == null &&
+      inputs == null &&
+      dependsOn == null;
+}
+
+/// A drafted brief. Only fields still empty on the task are filled.
+class BriefDraft {
+  final String? outcome, deliverable, doneWhen;
+  final List<String> inputs;
+  const BriefDraft({
+    this.outcome,
+    this.deliverable,
+    this.doneWhen,
+    this.inputs = const [],
+  });
+}
+
 class FinishPromise {
   String? doneWhen;
   String? by;
   String? originalBy;
   bool? reviewReady;
   List<Map<String, dynamic>> deadlineChanges;
+  TaskBrief? brief;
+
+  /// Finish fields this client does not know, including a brief it cannot
+  /// read. They are written back unchanged.
+  final Map<String, dynamic> extra;
   FinishPromise({
     this.doneWhen,
     this.by,
     this.originalBy,
     this.reviewReady,
     List<Map<String, dynamic>>? deadlineChanges,
-  }) : deadlineChanges = deadlineChanges ?? [];
+    this.brief,
+    Map<String, dynamic>? extra,
+  }) : deadlineChanges = deadlineChanges ?? [],
+       extra = extra ?? {};
+  static const _known = {
+    'doneWhen',
+    'by',
+    'originalBy',
+    'reviewReady',
+    'deadlineChanges',
+    'brief',
+  };
   factory FinishPromise.fromJson(Map<String, dynamic> json) {
     final by = json['by'] == '' ? null : json['by'] as String?;
     final original = json['originalBy'] == ''
@@ -77,6 +256,18 @@ class FinishPromise {
         : json['originalBy'] as String?;
     if (by != null) parseDate(by);
     if (original != null) parseDate(original);
+    final extra = _unknown(json, _known);
+    TaskBrief? brief;
+    final raw = json['brief'];
+    if (raw is Map) {
+      try {
+        brief = TaskBrief.fromJson(Map<String, dynamic>.from(raw));
+      } on Object {
+        extra['brief'] = _jsonCopy(raw);
+      }
+    } else if (raw != null) {
+      extra['brief'] = _jsonCopy(raw);
+    }
     return FinishPromise(
       doneWhen: json['doneWhen'] as String?,
       by: by,
@@ -87,15 +278,58 @@ class FinishPromise {
       deadlineChanges: (json['deadlineChanges'] as List? ?? [])
           .map(object)
           .toList(),
+      brief: brief == null || brief.isEmpty ? null : brief,
+      extra: extra,
     );
   }
   Map<String, dynamic> toJson() => {
+    ...extra,
     if (doneWhen != null) 'doneWhen': doneWhen,
     if (by != null) 'by': by,
     if (originalBy != null) 'originalBy': originalBy,
     if (reviewReady != null) 'reviewReady': reviewReady,
     if (deadlineChanges.isNotEmpty) 'deadlineChanges': deadlineChanges,
+    if (brief != null && !brief!.isEmpty) 'brief': brief!.toJson(),
   };
+}
+
+/// The first thing a task still needs before it can be handed over, in the
+/// order every client checks it.
+enum BriefGap { destination, deliverable, doneWhen, inputs, dependency }
+
+/// Computes readiness; nothing stores it. [lookup] resolves a task id; an id
+/// it cannot resolve counts as finished.
+({BriefGap gap, Object? detail})? briefGap(
+  Task task, {
+  required bool destination,
+  required Task? Function(String id) lookup,
+}) {
+  if (!destination) return (gap: BriefGap.destination, detail: null);
+  final finish = task.finish, brief = finish?.brief;
+  if (brief?.deliverable?.trim().isNotEmpty != true) {
+    return (gap: BriefGap.deliverable, detail: null);
+  }
+  if (finish?.doneWhen?.trim().isNotEmpty != true) {
+    return (gap: BriefGap.doneWhen, detail: null);
+  }
+  final open = brief!.inputs.where((input) => !input.done).length;
+  if (open > 0) return (gap: BriefGap.inputs, detail: open);
+  for (final id in brief.dependsOn) {
+    final other = lookup(id);
+    if (other != null && other.status != TaskStatus.done) {
+      return (gap: BriefGap.dependency, detail: briefTaskLabel(other.text));
+    }
+  }
+  return null;
+}
+
+/// A task's first line, for chips and the "Waiting on" line.
+String briefTaskLabel(String text) {
+  final line = text
+      .split('\n')
+      .map((l) => l.trim())
+      .firstWhere((l) => l.isNotEmpty, orElse: () => '');
+  return line.isEmpty ? ui("(Blank task)") : line;
 }
 
 class Task {

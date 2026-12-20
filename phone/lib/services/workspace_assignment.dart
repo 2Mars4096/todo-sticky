@@ -92,6 +92,13 @@ class WorkspaceAssignment {
       hex.substring(16, 20),
       hex.substring(20),
     ].join('-');
+    // The brief is an added field; the id and receipt do not depend on it.
+    final finish = row.task.finish;
+    final brief = {
+      ...?finish?.brief?.toJson(),
+      if (finish?.doneWhen?.trim().isNotEmpty == true)
+        'doneWhen': finish!.doneWhen!.trim(),
+    };
     return WorkspaceAssignment(id, workspace, {
       'id': id,
       'source': {
@@ -103,6 +110,7 @@ class WorkspaceAssignment {
       'title': String.fromCharCodes(lines.first.runes.take(200)),
       'instructions': instructions,
       'assigneeUid': assignee.isEmpty ? null : assignee,
+      if (brief.isNotEmpty) 'brief': brief,
     });
   }
 }
