@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-20 — Phone drafts the whole brief through the shared agent
+
+- [feature] Phone: Draft brief through the signed-in shared agent now sends `suggestBrief: true` on `breakdown`, like web, and fills outcome, deliverable and up to six inputs from the reply's `brief` as well as done when from `finishSuggestion`. A host that answers only `finishSuggestion` still fills done when. [Plan 32](plans/32-proposal-to-run.md)
+- [fix] Shiprite ([dear-diane#65](https://github.com/2Mars4096/dear-diane/pull/65)): the brief counts toward the 15,000-character handoff limit, so an oversized brief is refused with the existing 422 instead of making an oversized agent prompt.
+- [test] New phone test for the shared brief draft and the older-host reply; `shared_agent_test` and `task_brief_test` pass, analyze clean. iPhone simulator run (iOS 26.4, debug build, signed out): stored brief, editor alignment, dependency and input edits saved, drag reorder with Undo. Per-client verification is recorded in plan 32.
+
 ## 2026-12-20 — Plan 32 final pass: alignment and docs
 
 - [ux] Web/Mac: the selected task's project menu sits on the same label and value columns as Done when, Due and the brief, labelled "Project". It had sat in the label column with no label, and its larger text made the `6em` label column 6 px wider than the rows above. `check-task-brief` now asserts that every field row, the project menu included, shares one label edge and one value edge (it fails at 141 vs 135 px without the fix).

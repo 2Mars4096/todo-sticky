@@ -64,6 +64,43 @@ void main() {
     expect(calls, ['breakdown', 'project', 'albums']);
     ai.dispose();
   });
+  test('shared brief draft asks for a brief and reads it, older hosts give done when', () async {
+    Map<String, dynamic>? sent;
+    var reply = <String, dynamic>{
+      'finishSuggestion': 'The board can decide',
+      'brief': {
+        'outcome': 'A decision on Friday',
+        'deliverable': 'A ten-slide deck',
+        'inputs': ['Q4 numbers', '  ', 'Logo files'],
+      },
+      'subtasks': [],
+    };
+    final ai = AiService(
+      MemoryCredentials(),
+      client: MockClient((_) async => fail('Direct HTTP must not run')),
+      sharedRequest: (action, input) async {
+        expect(action, 'breakdown');
+        sent = input;
+        return reply;
+      },
+    );
+    final prefs = Preferences(provider: 'diane');
+    final task = Task(id: 'deck', text: 'Prepare the board deck');
+    final draft = await ai.draftBrief(prefs, task);
+    expect(sent!['suggestBrief'], isTrue);
+    expect(sent!['suggestFinish'], isTrue);
+    expect(draft.outcome, 'A decision on Friday');
+    expect(draft.deliverable, 'A ten-slide deck');
+    expect(draft.doneWhen, 'The board can decide');
+    expect(draft.inputs, ['Q4 numbers', 'Logo files']);
+    // A host without brief support answers only its usual finishSuggestion.
+    reply = {'finishSuggestion': 'Approved', 'subtasks': []};
+    final older = await ai.draftBrief(prefs, task);
+    expect(older.doneWhen, 'Approved');
+    expect(older.outcome, isNull);
+    expect(older.inputs, isEmpty);
+    ai.dispose();
+  });
   test(
     'album retries send recent picks and discard repeat artists or albums',
     () async {

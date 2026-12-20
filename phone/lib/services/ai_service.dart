@@ -377,8 +377,9 @@ class AiService {
     return (steps: steps, outcome: outcome);
   }
 
-  /// Drafts a brief for handing a task over. The signed-in shared agent has
-  /// no brief action yet, so through it only "done when" is drafted.
+  /// Drafts a brief for handing a task over. Through the signed-in shared agent
+  /// it asks `breakdown` for a brief (`suggestBrief`); an older host answers
+  /// only its usual `finishSuggestion`, so only "done when" is drafted then.
   Future<BriefDraft> draftBrief(
     Preferences prefs,
     Task task, {
@@ -402,6 +403,7 @@ class AiService {
         'task': task.toJson(),
         'existingSubtasks': task.subtasks.map((step) => step.text).toList(),
         'suggestFinish': true,
+        'suggestBrief': true,
       },
     );
     String? text(Object? raw) {
@@ -410,8 +412,21 @@ class AiService {
       return trimmed.isEmpty || trimmed.length > 2000 ? null : trimmed;
     }
 
+    final shared = value['brief'] is Map ? value['brief'] as Map : const {};
     final draft = usesShared(prefs)
-        ? BriefDraft(doneWhen: text(value['finishSuggestion']))
+        ? BriefDraft(
+            outcome: text(shared['outcome']),
+            deliverable: text(shared['deliverable']),
+            doneWhen: text(value['finishSuggestion']),
+            inputs: [
+              for (final raw
+                  in (shared['inputs'] is List
+                          ? shared['inputs'] as List
+                          : const [])
+                      .take(6))
+                ?text(raw is Map ? raw['text'] : raw),
+            ],
+          )
         : BriefDraft(
             outcome: text(value['outcome']),
             deliverable: text(value['deliverable']),

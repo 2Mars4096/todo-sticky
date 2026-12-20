@@ -3,6 +3,7 @@
 - [ ] From proposal to finished run. [Plan 32](plans/32-proposal-to-run.md)
   - [x] Inbox by project on web/Mac, the Shiprite plugin, iPhone and Android (1-1, 1-2).
   - [x] Task brief, Draft brief and the advisory ready line on every client (2-1 to 2-5); Shiprite accepts and prompts with the brief (dear-diane#60).
+  - [x] Phone drafts the whole brief through the shared agent; Shiprite counts the brief in the handoff size limit (2-7, dear-diane#65).
   - [ ] Deploy, in order: Shiprite (brief schema), `backend/app.py` (brief validation, `briefs: true`), meeting-summary (review `project`); then release clients. (2-6)
   - [ ] Prove one live run (0), then batch run and review (3).
 
