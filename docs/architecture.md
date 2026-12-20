@@ -80,6 +80,10 @@ Album recommendations use the existing provider transports. React and Flutter ca
 
 The dashboard push transaction maintains an owner-scoped group receipt for the project and list date. The receipt stores the active parent and next step position. Completed, deleted or moved parents retain their prior work. The next accepted step starts a new group.
 
+## Task brief (web/Mac)
+
+`finish.brief` holds outcome, deliverable, inputs and dependsOn; done when stays in `finish.doneWhen`. `taskBrief.ts` owns reading, cleaning (empty fields omitted, unknown keys kept), the ready check, the dispatch snapshot and draft fill/undo; `patchFinish` is the one place finish edits are built. `briefContext.ts` gives only the selected task's brief and run controls the listed tasks, drafts and the host capability, so editing a brief re-renders one row and drag does no new work. `components/TaskBrief.tsx` renders the section; motion is a grid-rows transition for open/close and WAAPI for input rows, both off under reduced motion. `useCloudSync` records `briefs` from sync responses per host; while synced to a host without it, no brief UI and no brief writes.
+
 ## Meeting follow-ups
 
 Saving a shared meeting analysis records the analysis ID, transcript revision, review time, eligible action indices and count in the same owner transaction. An account-scoped cursor reconciles earlier or separately saved analyses. Dockit polls in the foreground and fetches quotes on expansion. Generation checks cited claims against source segments and scans for uncovered explicit commitments. Review metadata contains no transcript text. Accepting a meeting follow-up writes the canonical Dockit task and its receipt. Each action's short `title` is the suggested to-do (`todo_text`); its fuller text is shown with the transcript. Skips are queued like adds and clears and stored per meeting analysis on the account (`POST /todo-reviews/skip`), so every client hides them; the host stops listing reviews older than 14 days.

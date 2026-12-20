@@ -117,6 +117,8 @@ All data calls use `Authorization: Bearer <Firebase ID token>`. A Firebase custo
 | `GET /v1/sync?after=<key>&pageSize=200&schemaVersion=2` | `{records:[...],nextCursor:string|null,schemaVersion:1,payloadSchemaVersion:2}`. Continue until cursor is null. Omitting the query version returns the legacy payload projection. |
 | `PUT /v1/sync/{key}` | `{expectedRevision,mutationId,deleted,payload,schemaVersion:2}` → saved record; 409 `{error:'conflict',current:record|null}`. Omitted mutation version means payload schema 1. |
 
+Task briefs (plan 32): `/v1/health`, `/v1/config`, `GET /v1/sync`, and `PUT /v1/sync/{key}` 200 and 409 bodies carry `briefs:true` when the service stores `finish.brief`; missing means it does not, and clients then neither show nor write briefs on synced days. The check is `{outcome?,deliverable?: string ≤5000, inputs?: ≤200 [{id: 1–128 chars, text ≤5000, done: bool}], dependsOn?: ≤200 ids of 1–128 chars}`; keys a client does not know are kept.
+
 A record has `{key,revision,deleted,payload,updatedAt,mutationId}`. Keys are `day:YYYY-MM-DD`, `goals` or `focus:<missionId>`. Day payloads are `{date,tasks:[{id,text,status,subtasks,finish?}]}`. IDs are 1–128 ASCII letters/digits/underscore/hyphen and unique per day; both platforms retain stable IDs. Deletes have `deleted:true,payload:null`. Unknown fields are rejected. Each record is limited to 600 KB and 2,000 tasks/goals; a task tree is at most 12 levels deep. HTTP bodies are limited to 700 KB while streaming.
 
 ### Goal plans and older clients

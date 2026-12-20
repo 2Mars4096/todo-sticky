@@ -222,10 +222,12 @@ pub async fn llm_breakdown(
     task_text: String,
     existing_subtasks: Vec<String>,
     suggest_finish: Option<bool>,
+    draft_brief: Option<bool>,
     stream_id: Option<String>,
     app: AppHandle,
 ) -> Result<Value, String> {
     if suggest_finish.unwrap_or(false) { return llm::suggest_finish(&app, &task_text).await; }
+    if draft_brief.unwrap_or(false) { return llm::draft_brief(&app, &task_text).await; }
     llm::breakdown(&app, &task_text, &existing_subtasks, stream_id).await
 }
 

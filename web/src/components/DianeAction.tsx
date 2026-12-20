@@ -3,8 +3,11 @@ import { open as chooseDirectory } from '@tauri-apps/plugin-dialog'
 import { suggestDianeSetup } from '../dianePreparation'
 import { suggestWorkspace } from '../dianeWorkspace'
 import { createPortal } from 'react-dom'
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { dianeRequest, dianeReceiptKey, readDianeReceipts, statusLabels, type DianeDispatch, type DianeProjects, type DianeReceipt, type DianeResult } from '../diane'
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { dianeRequest, dianeReceiptKey, readDianeReceipts, statusLabels, type DianeBrief, type DianeDispatch, type DianeProjects, type DianeReceipt, type DianeResult } from '../diane'
+import { briefReadiness, briefSnapshot, hasBrief } from '../taskBrief'
+import { useBriefsEnabled, useDependencyResolver } from '../briefContext'
+import type { FinishPromise, Task } from '../types'
 
 const STORAGE = 'sticky-todo-diane-v1'
 type Entries = Record<string, DianeReceipt>
@@ -17,7 +20,10 @@ interface Context {
   storageError: string
   busy: Set<string>
   keyFor: (id: string, sourceDate?: string) => string
-  run: (key: string, text: string, parent: string, steps: string[], projectId: string) => Promise<void>
+  /** The workspace chosen for one task, keyed by its receipt key and current snapshot. */
+  choices: Record<string, string>
+  choose: (choice: string, projectId: string) => void
+  run: (key: string, text: string, parent: string, steps: string[], projectId: string, brief?: DianeBrief) => Promise<void>
   action: (key: string, action: 'open' | 'stop' | 'retry') => Promise<void>
 }
 const DianeContext = createContext<Context | null>(null)
@@ -33,6 +39,8 @@ function ConnectedDianeProvider({ children, date, kbPath }: { children: ReactNod
   const [projects, setProjects] = useState<DianeProjects>()
   const locks = useRef(new Set<string>())
   const [busy, setBusy] = useState(new Set<string>())
+  const [choices, setChoices] = useState<Record<string, string>>({})
+  const choose = (choice: string, projectId: string) => setChoices(current => current[choice] === projectId ? current : { ...current, [choice]: projectId })
   const chooseFolder = async () => {
     if (!projects) return
     const root = await chooseDirectory({directory:true,multiple:false,title:ui("Choose Shiprite workspace")})
@@ -107,10 +115,10 @@ function ConnectedDianeProvider({ children, date, kbPath }: { children: ReactNod
     const result = await dianeRequest<DianeResult>('dispatch', undefined, receipt.request)
     update(key, { ...receipt, result, error: undefined, checkedAt: new Date().toISOString() })
   }
-  const run = (key: string, text: string, parent: string, steps: string[], projectId: string) => exclusive(key, async () => {
+  const run = (key: string, text: string, parent: string, steps: string[], projectId: string, brief?: DianeBrief) => exclusive(key, async () => {
     const project=projects?.projects.find(item=>item.id===projectId)
     if (saved.current[key] || storageError || !project?.root) return
-    const request: DianeDispatch = { request_id: crypto.randomUUID(), task_key: key, text, parent, steps, project_id: project.id }
+    const request: DianeDispatch = { request_id: crypto.randomUUID(), task_key: key, text, parent, steps, project_id: project.id, ...(brief ? { brief } : {}) }
     update(key, { request }) // Durable before any network mutation; retries use this exact snapshot.
     await send(key)
   })
@@ -121,13 +129,33 @@ function ConnectedDianeProvider({ children, date, kbPath }: { children: ReactNod
     const result = await dianeRequest<DianeResult>(action, receipt.request.request_id)
     if (action === 'stop') update(key, { ...receipt, result, error: undefined, checkedAt: new Date().toISOString() })
   })
-  return <DianeContext.Provider value={{ entries, date, connected: Boolean(projects), projects:projects?.projects??[], chooseFolder, storageError, busy, keyFor: (id, sourceDate) => dianeReceiptKey(saved.current, kbPath, sourceDate ?? date, id), run, action }}>{children}</DianeContext.Provider>
+  return <DianeContext.Provider value={{ entries, date, connected: Boolean(projects), projects:projects?.projects??[], chooseFolder, storageError, busy, keyFor: (id, sourceDate) => dianeReceiptKey(saved.current, kbPath, sourceDate ?? date, id), choices, choose, run, action }}>{children}</DianeContext.Provider>
 }
 
-export function DianeAction({ id, text, sourceDate, parent = '', steps = [] }: { id: string; sourceDate?: string; text: string; parent?: string; steps?: string[] }) {
+/** Step lines as a dispatch snapshots them: finished steps are marked as context. */
+export const dianeStepLines = (steps: Task[]) => steps.map(step => `${step.status === 'done' ? '[done] ' : ''}${step.text}`)
+
+/** The local workspace this task would run in: the one chosen for it, or a unique match. */
+export function useDianeDestination(id: string, text: string, sourceDate: string | undefined, parent: string, steps: string[]) {
   const context = useContext(DianeContext)
+  const projects = context?.projects
+  const joined = [text, parent, ...steps].join('\n')
+  const suggested = useMemo(() => projects ? suggestWorkspace(projects, joined)?.id : undefined, [projects, joined])
+  if (!context) return undefined
+  const chosen = context.choices[choiceKey(context.keyFor(id, sourceDate), id, text, sourceDate, parent, steps)]
+  return (chosen ?? suggested) || undefined
+}
+const choiceKey = (key: string, ...snapshot: unknown[]) => key + '\n' + JSON.stringify(snapshot)
+
+export function DianeAction({ id, text, sourceDate, parent = '', steps = [], finish, briefed = false }: {
+  id: string; sourceDate?: string; text: string; parent?: string; steps?: string[]
+  /** Tasks carry a brief that must be ready before Start; steps keep the destination check only. */
+  finish?: FinishPromise; briefed?: boolean
+}) {
+  const context = useContext(DianeContext)
+  const resolve = useDependencyResolver()
+  const briefs = useBriefsEnabled() && briefed
   const [expanded, setExpanded] = useState(false)
-  const [selectedProject,setSelectedProject]=useState<string|null>(null)
   const [folderError,setFolderError]=useState('')
   const [choosing,setChoosing]=useState(false)
   const [setupContext, setSetupContext] = useState('')
@@ -137,9 +165,13 @@ export function DianeAction({ id, text, sourceDate, parent = '', steps = [] }: {
   const taskSnapshot = JSON.stringify([id, text, sourceDate, parent, steps])
   useEffect(() => {
     generation.current++; edited.current++
-    setPreparing(false); setSetupContext(''); setSelectedProject(null); setFolderError('')
+    setPreparing(false); setSetupContext(''); setFolderError('')
     return () => { generation.current++ }
   }, [taskSnapshot])
+  // A choice belongs to this task as it is now; an edited task asks again.
+  const choice = context ? choiceKey(context.keyFor(id, sourceDate), id, text, sourceDate, parent, steps) : ''
+  const selectedProject = context && Object.prototype.hasOwnProperty.call(context.choices, choice) ? context.choices[choice] : null
+  const setSelectedProject = (projectId: string) => context?.choose(choice, projectId)
   const suggestSetup = async () => {
     if (!context?.connected || preparing) return
     const token = ++generation.current, version = edited.current
@@ -208,6 +240,8 @@ export function DianeAction({ id, text, sourceDate, parent = '', steps = [] }: {
   const suggested=suggestWorkspace(context.projects,[text,parent,...steps].join('\n'))
   const projectId=selectedProject??suggested?.id??''
   const project=context.projects.find(item=>item.id===projectId)
+  // Advisory: Start enables exactly as before; a task with a brief also names its first missing item.
+  const readiness = briefs && hasBrief(finish) ? briefReadiness(finish, Boolean(project), resolve) : null
   const title = !receipt && !context.connected ? ui("Push to Shiprite · Local Shiprite is not connected") : receipt ? ui("{0}. Open details for {1}", [label, text]) : ui("Push to Shiprite · {0}", [project?.name||ui('Choose workspace')])
   return <span ref={root} className="diane-action-wrap" title={title} onKeyDown={event => { if (event.key === 'Escape') { setExpanded(false); root.current?.querySelector('button')?.focus() } }}>
     <button type="button" className={`task-action diane-action${receipt ? " diane-linked" : ""}`} title={title} aria-label={title}
@@ -234,8 +268,9 @@ export function DianeAction({ id, text, sourceDate, parent = '', steps = [] }: {
             <button disabled={choosing || !context.connected} onClick={()=>{edited.current++;setChoosing(true);setFolderError('');void context.chooseFolder().then(value=>{if(value)setSelectedProject(value.id)}).catch(e=>setFolderError(String(e))).finally(()=>setChoosing(false))}}>{choosing?ui("Choosing…"):ui("Choose folder…")}</button>
             <button disabled={preparing||!context.connected} onClick={()=>void suggestSetup()}>{preparing?ui("Suggesting…"):ui("Suggest setup")}</button>
             <button disabled={busy||preparing||!context.connected||!project||Boolean(context.storageError)||text.length+setupContext.length+12>20000}
-              onClick={()=>void context.run(key, setupContext.trim() ? text+'\n\nContext\n'+setupContext.trim() : text, parent, steps, projectId)}>{ui("Start")}</button>
+              onClick={()=>void context.run(key, setupContext.trim() ? text+'\n\nContext\n'+setupContext.trim() : text, parent, steps, projectId, briefs ? briefSnapshot(finish) : undefined)}>{ui("Start")}</button>
           </span>
+          {readiness && <small className="brief-ready-line">{readiness.label}</small>}
         {(context.storageError||folderError)&&<span role="alert">{context.storageError||folderError}</span>}
       </> : <>
       {result && <span>{result.project_name}</span>}

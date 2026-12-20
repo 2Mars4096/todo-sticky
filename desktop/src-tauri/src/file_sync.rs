@@ -364,7 +364,8 @@ mod tests {
             let mut parent = task("destination", "Task 1");
             parent.status = status.into();
             parent.finish = Some(
-                serde_json::json!({"doneWhen": "A usable result", "reviewReady": true}),
+                serde_json::json!({"doneWhen": "A usable result", "reviewReady": true,
+                    "brief": {"deliverable": "A PDF", "inputs": [{"id": "i1", "text": "Access", "done": false}]}, "futureKey": 1}),
             );
             let mut tasks = vec![parent];
             merge_subtask_under_parent(
@@ -378,6 +379,8 @@ mod tests {
             );
             assert_eq!(tasks[0].finish.as_ref().unwrap()["reviewReady"], false);
             assert_eq!(tasks[0].finish.as_ref().unwrap()["doneWhen"], "A usable result");
+            assert_eq!(tasks[0].finish.as_ref().unwrap()["brief"]["deliverable"], "A PDF");
+            assert_eq!(tasks[0].finish.as_ref().unwrap()["futureKey"], 1);
         }
     }
 

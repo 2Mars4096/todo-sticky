@@ -95,6 +95,17 @@ function validDate(value: unknown): boolean {
 function validId(value: unknown): value is string {
   return typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value)
 }
+/** Task brief, the shared contract: keys a client does not know are kept, not rejected. */
+export function validBrief(value: any): boolean {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  if (['outcome', 'deliverable'].some(name => value[name] !== undefined && (typeof value[name] !== 'string' || value[name].length > 5000))) return false
+  const id = (item: unknown) => typeof item === 'string' && item.length > 0 && item.length <= 128
+  const inputs = value.inputs ?? []
+  if (!Array.isArray(inputs) || inputs.length > 200 || !inputs.every((item: any) => item && typeof item === 'object' && id(item.id)
+    && typeof item.text === 'string' && item.text.length <= 5000 && typeof item.done === 'boolean')) return false
+  const depends = value.dependsOn ?? []
+  return Array.isArray(depends) && depends.length <= 200 && depends.every(id)
+}
 function validText(value: unknown): value is string { return typeof value === 'string' && Boolean(value.trim()) && value.length <= 5000 }
 
 export function hasGoalPlanningMetadata(payload: SyncPayload): boolean {
@@ -163,6 +174,7 @@ function validPayload(key: string, payload: any): boolean {
         if (finish.doneWhen !== undefined && (typeof finish.doneWhen !== 'string' || finish.doneWhen.length > 5000)) return false
         for (const name of ['by', 'originalBy']) if (finish[name] !== undefined && finish[name] !== '' && !validDate(finish[name])) return false
         if (finish.reviewReady !== undefined && typeof finish.reviewReady !== 'boolean') return false
+        if (finish.brief !== undefined && !validBrief(finish.brief)) return false
         if (finish.deadlineChanges !== undefined && (!Array.isArray(finish.deadlineChanges) || !finish.deadlineChanges.every((change: any) => change && (change.from === null || validDate(change.from)) && (change.to === null || validDate(change.to)) && typeof change.at === 'string'))) return false
       }
       return tasks(item.subtasks, depth + 1)

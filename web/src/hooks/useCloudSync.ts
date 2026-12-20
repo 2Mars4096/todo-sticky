@@ -11,6 +11,7 @@ import { preserveConflict, reviewedConflictMatches, type SyncRecoveryEntry } fro
 import type { GoalItem, StarFocusMissionRecord, Task } from '../types'
 
 const SERVER_KEY = 'todo-sticky-cloud-server-v1'
+const BRIEFS_KEY = 'todo-sticky-sync-briefs-v1:'
 const OWNER_KEY = 'todo-sticky-cloud-owner-v1'
 function rememberedServer(kbPath: string): string {
   const explicit = stored(SERVER_KEY)
@@ -128,6 +129,15 @@ export function useCloudSync(hooks: Hooks) {
   useEffect(() => () => clearTimeout(retryTimer.current), [])
   const [signingIn, setSigningIn] = useState(false)
   const [enabled, setEnabled] = useState(false)
+  // Whether the sync host can store task briefs (finish.brief). Hosts say so with `briefs: true` on
+  // their sync responses; a missing flag means no. Remembered per host so the brief does not flicker.
+  const [hostBriefs, setHostBriefs] = useState(() => stored(BRIEFS_KEY + server) === '1')
+  useEffect(() => { setHostBriefs(stored(BRIEFS_KEY + server) === '1') }, [server])
+  const noteBriefs = useCallback((response: any) => {
+    const value = response?.briefs === true
+    setHostBriefs(value)
+    try { if (value) localStorage.setItem(BRIEFS_KEY + server, '1'); else localStorage.removeItem(BRIEFS_KEY + server) } catch {}
+  }, [server])
   const [message, setMessage] = useState('Not signed in')
   const [error, setError] = useState<string | null>(null)
   const [conflicts, setConflicts] = useState<SyncAction[]>([])
@@ -291,6 +301,7 @@ export function useCloudSync(hooks: Hooks) {
         const query = new URLSearchParams({ ifGeneration: known.generation, ...(payloadSchemaVersion === 2 ? { schemaVersion: '2' } : {}) })
         const quick = await requestJson(server, '/v1/sync?' + query.toString(), {}, token)
         assertCurrent()
+        noteBriefs(quick)
         if (quick.notModified === true && quick.generation === known.generation && !quick.nextCursor && hooksRef.current.changeKey === changeAtStart) {
           quickChecks.current++
           localRaceRetries.current = 0
@@ -323,6 +334,7 @@ export function useCloudSync(hooks: Hooks) {
         const query = parameters.toString()
         const page = await requestJson(server, '/v1/sync' + (query ? '?' + query : ''), {}, token)
         assertCurrent()
+        noteBriefs(page)
         if (page.schemaVersion !== 1) throw new Error(ui("The sync service version is incompatible."))
         if (payloadSchemaVersion === 2 && page.payloadSchemaVersion !== 2) throw new Error(ui("The sync service did not return goal plans. Sync stopped before changing local data."))
         if(page.notModified===true){
@@ -454,7 +466,9 @@ export function useCloudSync(hooks: Hooks) {
             }),
           }, token)
           assertCurrent()
-          const record = validateRecords([result])[0]
+          noteBriefs(result)
+          const { briefs: _briefs, ...acknowledged } = result ?? {}
+          const record = validateRecords([acknowledged])[0]
           if (record.key !== action.key || canonical(record.payload) !== fingerprint) throw new Error(ui("The sync acknowledgement did not match the saved record."))
           meta.baseline[action.key] = baseline(record, payloadSchemaVersion); delete meta.pending[action.key]; persist(); advance()
           continue
@@ -498,6 +512,8 @@ export function useCloudSync(hooks: Hooks) {
       if(remoteSnapshot.current?.key===key)remoteSnapshot.current=null
       const detail = cause instanceof Error ? cause.message : String(cause)
       const reach = !foreground.current ? connectionProblem(cause) : null
+      // A host that cannot store briefs refuses the day; hide the brief and stop like any other refusal.
+      if ((cause as { status?: unknown })?.status === 422 && detail.includes('task briefs')) noteBriefs(null)
       if (detail.includes('Local tasks changed during sync.')) localChanged()
       else if (reach) {
         // Offline or a briefly unavailable service: one calm status and
@@ -525,7 +541,7 @@ export function useCloudSync(hooks: Hooks) {
         followUpTimer.current = setTimeout(() => { void syncRef.current() }, 900)
       }
     }
-  }, [user, auth, enabled, key, owner, server, snapshot, report, advance, toggleEnabled])
+  }, [user, auth, enabled, key, owner, server, snapshot, report, advance, toggleEnabled, noteBriefs])
 
   const exportRecovery = useCallback((filter?: { key: string; at?: string }) => {
     try {
@@ -566,7 +582,10 @@ export function useCloudSync(hooks: Hooks) {
     return () => { clearInterval(timer); clearTimeout(editTimer.current); document.removeEventListener('focusout', edited); document.removeEventListener('visibilitychange', reconnect); window.removeEventListener('online', reconnect); window.removeEventListener('focus', reconnect) }
   }, [enabled])
 
-  return { identityReady, connection, knownAccount: user ? null : knownAccount, upToDate: acknowledged?.key === key && acknowledged?.change === hooks.changeKey && hooks.ready, server, configure, user, auth, connected: Boolean(auth), busy, background, progress, applying, signingIn, enabled, message, error, conflicts, recovery, lastSynced, login, logout, toggleEnabled, exportRecovery,
+  // Local-only notes always keep briefs; synced notes only when the host can store them.
+  const syncing = Boolean(server) && (user ? enabled : knownAccount !== null)
+  const briefs = !syncing || hostBriefs
+  return { briefs, identityReady, connection, knownAccount: user ? null : knownAccount, upToDate: acknowledged?.key === key && acknowledged?.change === hooks.changeKey && hooks.ready, server, configure, user, auth, connected: Boolean(auth), busy, background, progress, applying, signingIn, enabled, message, error, conflicts, recovery, lastSynced, login, logout, toggleEnabled, exportRecovery,
     reconnect: () => { setError(null); setConnectAttempt(value => value + 1) },
     cancelSignIn: () => signInController.current?.abort(), sync: () => synchronize(undefined, true), resolve: (key: string, choice: 'local' | 'cloud', fingerprint: string) => synchronize({ key, choice, fingerprint }), resolveItems: (key: string, choices: MergeChoices, fingerprint: string) => synchronize({ key, choices, fingerprint }) }
 }

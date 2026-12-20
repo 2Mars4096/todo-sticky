@@ -476,6 +476,7 @@ export function TaskList({
           {(!task.sourceDate || carriedOpen) && <TaskItem fresh={task.id === freshId}
             projects={projects} goalId={effectiveProject(task,projects)} onOpenProject={onOpenProject} onAssignProject={onAssignProject ? (value,step)=>onAssignProject(task.id,value,step):undefined}
             id={task.id}
+            originalId={task.originalId}
             sourceDate={task.sourceDate}
             text={task.text}
             status={task.status}

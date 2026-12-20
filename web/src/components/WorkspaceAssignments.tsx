@@ -1,6 +1,7 @@
 import { ui } from '../interfaceLocale'
 import { AssignmentEntry } from '../assignmentEntry'
-import { useContext, useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { briefReadiness, hasBrief, taskResolver } from '../taskBrief'
 import { archiveRows } from '../taskArchive'
 import { SuiteLink } from './SuiteLink'
 import type { Auth, User } from '../cloudAccount'
@@ -60,6 +61,9 @@ export function WorkspaceAssignments({auth, user, flush}: {auth: Auth; user: Use
   const tasks = archiveRows(days).map(row => ({...row,key:row.date + ':' + row.task.id}))
   const selected = tasks.find(item => item.key === taskKey)
   const eligible = members.some(row => row.id === workspace)
+  const resolve = useMemo(() => taskResolver(tasks.map(row => row.task)), [days])
+  // Advisory, as beside Start: Assign enables as before; a task with a brief names its first missing item.
+  const readiness = entry?.briefs && selected && !selected.parents.length && hasBrief(selected.task.finish) ? briefReadiness(selected.task.finish, eligible, resolve) : null
   // A task assigned before opens with the recipient it was sent to, so Check status finds it.
   useEffect(() => {
     const saved = selected && savedAssignments(user.uid)[selected.task.id]
@@ -114,7 +118,8 @@ export function WorkspaceAssignments({auth, user, flush}: {auth: Auth; user: Use
     </div>}
     <label className="cloud-review-select">{ui("Assignee UID (optional)")}<input maxLength={128} value={member} disabled={busy} onChange={e => { setMember(e.target.value); setReceipt(undefined); setNotice('') }}/></label>
     <div className="assignment-actions"><button type="button" className="cloud-primary" disabled={busy || !selected} onClick={() => void assign()}>{ui("Assign in Shiprite")}</button>
-      <button type="button" className="cloud-quiet" disabled={busy || !selected} onClick={() => void assign(true)}>{ui("Check status")}</button></div></>}
+      <button type="button" className="cloud-quiet" disabled={busy || !selected} onClick={() => void assign(true)}>{ui("Check status")}</button></div>
+    {readiness && <small className="brief-ready-line" aria-live="polite">{readiness.label}</small>}</>}
     {receipt && <div className="assignment-receipt" ref={receiptView} tabIndex={-1} role="status"><strong>{ui(receipt.label)}</strong> <span>{ui("Revision {0}", [receipt.revision])}</span>
       <SuiteLink destination="shiprite" href={receipt.url}>{ui("Open in Shiprite")}</SuiteLink></div>}
     <button type="button" className="cloud-quiet" disabled={busy} onClick={() => setAttempt(n => n + 1)}>{ui("Refresh workspaces")}</button>

@@ -5,6 +5,7 @@ import type { PlannedBlock } from './taskPlanning'
 import { planStepPrefix, planTextHash, isReplaceablePlanStep } from './taskPlanning'
 import { isRoutineTask, skippedRoutine } from './routines'
 import { mapStep, siblingsOf, stepPath } from './taskNesting'
+import { undoBriefDraft, type DraftField } from './taskBrief'
 
 interface PositionedTask {
   task: AggregatedTask
@@ -34,6 +35,13 @@ export type TaskUndo = {
   label: string
   before: AggregatedTask[]
   after: AggregatedTask[]
+} | {
+  /** A drafted brief filled these empty fields of one task. */
+  kind: 'brief'
+  date: string
+  label: string
+  taskId: string
+  filled: Partial<Record<DraftField, unknown>>
 } | {
   kind: 'plan'
   date: string
@@ -139,6 +147,10 @@ export function restoreTaskChange(tasks: AggregatedTask[], undo: TaskUndo): Aggr
     }
     const steps = (list: Task[]): Task[] => list.map(step => ({ ...state(step), subtasks: steps(step.subtasks) }))
     return tasks.map(task => task.id === undo.taskId ? { ...state(task), todaySubtasks: steps(task.todaySubtasks) } : task)
+  }
+  if (undo.kind === 'brief') {
+    // Only fields still holding the drafted value return; edits made since stay.
+    return tasks.map(task => task.id === undo.taskId ? { ...task, finish: undoBriefDraft(task.finish, undo.filled) } : task)
   }
   if (undo.kind === 'structure') {
     // Only while the day is exactly as the move left it, so later edits stay.

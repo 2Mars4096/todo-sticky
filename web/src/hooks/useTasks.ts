@@ -9,6 +9,7 @@ import { carriedTasks, completeTree, flattenTasks, mergeCarriedSection, moveCarr
 import { applyPlanWithUndo, deleteWithUndo, restoreTaskChange, statusUndo, type TaskUndo } from '../taskHistory'
 import { assignTaskProject } from '../projectPlanning'
 import { dayPlanCoverage, planningTaskKey, type PlannedBlock } from '../taskPlanning'
+import { fillEmptyBrief, patchFinish, type BriefDraft, type DraftField } from '../taskBrief'
 
 // A stalled archive must not leave the entire task surface waiting forever.
 function readWithTimeout<T>(request: Promise<T>, milliseconds = 8000): Promise<T> {
@@ -437,14 +438,21 @@ export function useTasks(dateStr: string, isCurrentDay = false) {
     setTasks(prev => {
       const next = prev.map(task => {
         if (task.id !== taskId) return task
-        const finish = { ...task.finish, ...patch }
-        if ('by' in patch && patch.by !== task.finish?.by) {
-          finish.originalBy = task.finish?.originalBy || task.finish?.by || patch.by
-          finish.deadlineChanges = [...(task.finish?.deadlineChanges ?? []),
-            { from: task.finish?.by ?? null, to: patch.by || null, at: new Date().toISOString() }]
-        }
-        return { ...task, finish }
+        return { ...task, finish: patchFinish(task.finish, patch) }
       })
+      persist(next)
+      return next
+    })
+  }, [persist])
+
+  /** A drafted brief fills only fields that are still empty when it lands; one Undo takes it back. */
+  const applyBriefDraft = useCallback((taskId: string, draft: BriefDraft, busy?: ReadonlySet<DraftField>) => {
+    setTasks(prev => {
+      const task = prev.find(item => item.id === taskId)
+      const change = task && fillEmptyBrief(task.finish, draft, newId, busy)
+      if (!task || !change) return prev
+      setUndo({ kind: 'brief', date: loadedDateRef.current, label: ui("Brief drafted"), taskId, filled: change.filled })
+      const next = prev.map(item => item.id === taskId ? { ...item, finish: change.finish } : item)
       persist(next)
       return next
     })
@@ -707,7 +715,7 @@ export function useTasks(dateStr: string, isCurrentDay = false) {
     flushPendingSave,
     saveError, saving, retrySave, undo, undoLastAction, dismissUndo: () => setUndo(null), moving,
     tasks, loading, loadError, rolloverLoading, rolloverError, load, dataDate: loadedDateRef.current,
-    assignProject, ensureRoutineTask, updateFinish, reviewTask, addTask, addTaskBundle, toggleStatus, deleteTask, carryForward, carryForwardTarget,
+    assignProject, ensureRoutineTask, updateFinish, applyBriefDraft, reviewTask, addTask, addTaskBundle, toggleStatus, deleteTask, carryForward, carryForwardTarget,
     addSubtask, moveToToday, reorderTasks, reorderSubtasks, placeTask, updateTaskText, addAISubtasks, applySchedule,
     addDebugTask, addDebugTaskPack, clearAllTasks,
   }

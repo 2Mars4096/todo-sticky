@@ -104,6 +104,25 @@ def iso_date(value: Any) -> None:
         fail("Invalid date")
 
 
+def brief(value: Any) -> None:
+    """Task brief (plan 32), the same contract as the Shiprite plugin: keys a client does not know are kept."""
+    if not isinstance(value, dict):
+        fail("Invalid task brief")
+    for name in ("outcome", "deliverable"):
+        if name in value and (not isinstance(value[name], str) or len(value[name]) > 5000):
+            fail("Invalid task brief text")
+    inputs = value.get("inputs", [])
+    if not isinstance(inputs, list) or len(inputs) > 200:
+        fail("Invalid task brief inputs")
+    for item in inputs:
+        if (not isinstance(item, dict) or not isinstance(item.get("id"), str) or not 0 < len(item["id"]) <= 128
+                or not isinstance(item.get("text"), str) or len(item["text"]) > 5000 or not isinstance(item.get("done"), bool)):
+            fail("Invalid task brief input")
+    depends = value.get("dependsOn", [])
+    if not isinstance(depends, list) or len(depends) > 200 or any(not isinstance(item, str) or not 0 < len(item) <= 128 for item in depends):
+        fail("Invalid task dependencies")
+
+
 def validate_payload(key: str, mutation: Mutation) -> None:
     if not KEY.fullmatch(key):
         fail("Invalid record key")
@@ -144,7 +163,9 @@ def validate_payload(key: str, mutation: Mutation) -> None:
                     fail("Goal links require payload schema version 2")
                 finish = item.get("finish")
                 if finish is not None:
-                    fields(finish, {"doneWhen", "by", "originalBy", "deadlineChanges", "reviewReady"}, set())
+                    fields(finish, {"doneWhen", "by", "originalBy", "deadlineChanges", "reviewReady", "brief"}, set())
+                    if "brief" in finish:
+                        brief(finish["brief"])
                     if "doneWhen" in finish:
                         if not isinstance(finish["doneWhen"], str) or len(finish["doneWhen"]) > 5000:
                             fail("Invalid outcome text")
@@ -263,7 +284,7 @@ def make_record(key: str, request: Mutation, current: dict | None) -> dict:
             raise HTTPException(409, "Mutation ID was reused with different contents")
         return current
     if request.expectedRevision != (current["revision"] if current else 0):
-        raise HTTPException(409, {"error": "conflict", "current": project_record(current, request.schemaVersion)})
+        raise HTTPException(409, {"error": "conflict", "current": project_record(current, request.schemaVersion), "briefs": True})
     return {
         "key": key, "revision": request.expectedRevision + 1,
         "deleted": request.deleted, "payload": payload,
@@ -388,7 +409,7 @@ def create_app(store=None, verifier: Callable | None = None, mint: Callable | No
     @app.get("/v1/health")
     @app.get("/healthz")
     def health():
-        return {"ok": True}
+        return {"ok": True, "briefs": True}
 
     @app.get("/v1/config")
     def config():
@@ -398,7 +419,7 @@ def create_app(store=None, verifier: Callable | None = None, mint: Callable | No
             "authDomain": os.getenv("FIREBASE_AUTH_DOMAIN", ""),
             "projectId": os.getenv("GOOGLE_CLOUD_PROJECT", ""),
             "appId": os.getenv("FIREBASE_WEB_APP_ID", ""),
-        }, "schemaVersion": 1, "payloadSchemaVersions": [1, 2], "goalPlanning": True}
+        }, "schemaVersion": 1, "payloadSchemaVersions": [1, 2], "goalPlanning": True, "briefs": True}
 
     @app.get("/signin")
     def signin():
@@ -437,12 +458,12 @@ def create_app(store=None, verifier: Callable | None = None, mint: Callable | No
             fail("Invalid cursor")
         records, cursor = services()[0].records(user["uid"], after, pageSize)
         return {"records": [project_record(record, schemaVersion) for record in records], "nextCursor": cursor,
-                "schemaVersion": 1, "payloadSchemaVersion": schemaVersion}
+                "schemaVersion": 1, "payloadSchemaVersion": schemaVersion, "briefs": True}
 
     @app.put("/v1/sync/{key}")
     def mutate(key: str, body: Mutation, user: dict = Depends(identity)):
         validate_payload(key, body)
-        return project_record(services()[0].mutate(user["uid"], key, body), body.schemaVersion)
+        return {**project_record(services()[0].mutate(user["uid"], key, body), body.schemaVersion), "briefs": True}
 
     return app
 

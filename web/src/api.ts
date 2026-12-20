@@ -91,8 +91,8 @@ export const api = {
     invoke<string[]>('list_weekly_files'),
 
   /** With onSteps and a direct provider in the app, finished steps arrive while the model writes them. */
-  llmBreakdown: async (data: { taskText: string; existingSubtasks: string[]; suggestFinish?: boolean }, onSteps?: (steps: string[]) => void) => {
-    type Breakdown = { finishSuggestion?: string; subtasks: { text: string; estimatedMinutes?: number; machineTask?: boolean }[] }
+  llmBreakdown: async (data: { taskText: string; existingSubtasks: string[]; suggestFinish?: boolean; draftBrief?: boolean; suggestBrief?: boolean }, onSteps?: (steps: string[]) => void) => {
+    type Breakdown = { finishSuggestion?: string; brief?: unknown; subtasks: { text: string; estimatedMinutes?: number; machineTask?: boolean }[] }
     if (!onSteps || !isTauri()) return agentCall<Breakdown>('breakdown',data,'llm_breakdown',data)
     const settings=await invoke<AppSettings>('get_settings')
     if (usesDianeOpenRouter(settings.provider, settings.apiBase)) return agentCall<Breakdown>('breakdown',data,'llm_breakdown',data)

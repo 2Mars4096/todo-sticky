@@ -6,9 +6,10 @@ import { isRoutineTask } from '../routines'
 import { useContext } from 'react'
 import { TaskCitation } from './MynitCitation'
 import { DeleteAction } from './DeleteAction'
-import { DianeAction } from './DianeAction'
+import { DianeAction, dianeStepLines } from './DianeAction'
+import { BriefSection } from './TaskBrief'
 import { ParagraphInput } from './ParagraphInput'
-import { useState, useRef, useEffect, useId, type CSSProperties, type PointerEvent, type KeyboardEvent } from 'react'
+import { useState, useRef, useEffect, useId, useCallback, type CSSProperties, type PointerEvent, type KeyboardEvent } from 'react'
 import { format, subDays } from 'date-fns'
 import { TaskFinish } from './TaskFinish'
 import { copyRichText } from '../clipboard'
@@ -110,6 +111,8 @@ interface Props {
   finish?: FinishPromise
   onUpdateFinish?: (patch: Partial<FinishPromise>) => void
   onReview?: (decision: 'complete' | 'revise' | 'stop') => void
+  /** The stored id; a carried row's id carries its source date. */
+  originalId?: string
   id: string
   text: string
   status: Task['status']
@@ -152,7 +155,7 @@ interface Props {
 }
 
 export function TaskItem({
-  projects=[], goalId, onOpenProject, onAssignProject,
+  projects=[], goalId, onOpenProject, onAssignProject, originalId,
   id, text, status, isSubtask, isOtherDate, sourceDate, dianeSourceDate, moveTargetLabel, subtaskMoveTargetLabel,
   isFocusSelected, isFocusLocked, onToggle, onDelete, onPush, onTextChange,
   onCopyTask, onFocusSelect, onFocusSubtask, onAddSubtask, onAIBreakdown, draftSteps,
@@ -198,6 +201,9 @@ export function TaskItem({
   const stepsId = useId()
   const closed = status === 'done' || status === 'stopped'
   const steps = todaySubtasks ?? []
+  // The brief keeps the same update function while rows redraw during a drag.
+  const updateFinish = useRef(onUpdateFinish); updateFinish.current = onUpdateFinish
+  const saveBrief = useCallback((patch: Partial<FinishPromise>) => updateFinish.current?.(patch), [])
   const history = otherSubtasks ?? []
   const doneSteps = steps.filter(step => step.status === 'done').length
   const nextStep = steps.find(step => step.status !== 'done' && step.status !== 'stopped')
@@ -363,7 +369,10 @@ export function TaskItem({
           {dateLabel && <span className="task-source-label">{dateLabel}</span>}
         </div>}
         {!isSubtask && !isOtherDate && onUpdateFinish && onReview && <TaskFinish taskText={text} finish={finish}
-          selected={selected && !editing} dateOpen={dateOpen} setDateOpen={setDateOpen} status={status} onUpdate={onUpdateFinish} onReview={onReview} settleLayout={settleLayout} />}
+          selected={selected && !editing} dateOpen={dateOpen} setDateOpen={setDateOpen} status={status} onUpdate={onUpdateFinish} onReview={onReview} settleLayout={settleLayout}>
+          {selected && !editing && <BriefSection rowId={id} storedId={originalId ?? id} text={text} sourceDate={dianeSourceDate ?? sourceDate} parent={parentText ?? ''}
+            steps={steps} finish={finish} closed={closed} onUpdate={saveBrief} />}
+        </TaskFinish>}
         {!isOtherDate && projects.length>0 && (goalId || selected) && <div className="task-project">
           {selected && !editing && onAssignProject ? <select aria-label={ui("Project for {0}", [text])} value={goalId??''} onChange={event=>onAssignProject(event.target.value)}>
             <option value="" disabled={Boolean(goalId)}>{ui("No project")}</option>{projects.filter(project=>!project.done||project.id===goalId).map(project=><option key={project.id} value={project.id}>{project.text.split('\n')[0]}</option>)}
@@ -383,7 +392,7 @@ export function TaskItem({
         </div>}
         {(selected && !isOtherDate) && !editing && <div className="task-primary-actions">
           {!isOtherDate && assignment && <button type="button" className="task-text-action" onClick={() => assignment.open(id,dianeSourceDate ?? sourceDate)}>{ui("Assign in Shiprite")}</button>}
-          <DianeAction id={id} text={text} sourceDate={dianeSourceDate??sourceDate} parent={parentText} steps={steps.map(step=>`${step.status==='done'?'[done] ':''}${step.text}`)} />
+          <DianeAction id={id} text={text} sourceDate={dianeSourceDate??sourceDate} parent={parentText} steps={dianeStepLines(steps)} finish={finish} briefed={!isSubtask} />
           {!isOtherDate && !closed && onFocusSelect && <button type="button" className={`task-text-action task-icon-action task-focus-action${isFocusSelected ? ' active' : ''}`}
             onClick={event => { event.currentTarget.focus(); onFocusSelect() }} disabled={Boolean(isFocusLocked && !isFocusSelected)}
             title={isFocusLocked && !isFocusSelected ? ui("A focus session is already active") : ui("Focus")}

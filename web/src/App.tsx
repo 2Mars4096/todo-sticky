@@ -6,7 +6,9 @@ import { MeetingMonitor, type ReviewRequest } from './components/MeetingMonitor'
 import { CitationLookup,TaskCitationContext } from './components/MynitCitation'
 import type { MynitSource } from './mynitSource'
 import { AssignmentEntry } from './assignmentEntry'
-import { assignmentsChanged, savedAssignments } from './suiteWorkspace'
+import { assignmentsChanged, savedAssignments, selectedWorkspace, workspaceChanged } from './suiteWorkspace'
+import { BriefContext, type DraftState } from './briefContext'
+import { briefDraftContext, parseBriefDraft, type DraftField } from './taskBrief'
 import { datedNotebookTask } from './suiteWorkspace'
 import { requestJson, assertSharedNotebookOwner, notebookCitation } from './cloudAccount'
 import { listen } from '@tauri-apps/api/event'
@@ -169,6 +171,14 @@ export default function App() {
     read()
     window.addEventListener(assignmentsChanged, read)
     return () => window.removeEventListener(assignmentsChanged, read)
+  }, [assignmentOwner])
+  // The chosen hosted workspace is the destination a task brief checks for Assign.
+  const [assignmentWorkspace, setAssignmentWorkspace] = useState('')
+  useEffect(() => {
+    const read = () => { try { setAssignmentWorkspace(assignmentOwner ? selectedWorkspace(assignmentOwner) : '') } catch { setAssignmentWorkspace('') } }
+    read()
+    window.addEventListener(workspaceChanged, read)
+    return () => window.removeEventListener(workspaceChanged, read)
   }, [assignmentOwner])
   const routines = useRoutines(aiSettings?.kbPath ?? '', format(new Date(), 'yyyy-MM-dd'), calendar.isCurrentDay && !tasks.loading && !tasks.loadError && !tasks.saveError && !tasks.rolloverLoading && !tasks.rolloverError && !goals.storageError && !account.applying, goals.recurring, tasks.ensureRoutineTask)
   useEffect(() => {
@@ -574,6 +584,41 @@ export default function App() {
     }
   }, [presentNotice])
 
+  // One brief draft per task at a time. It runs beside everything else and lands only in empty fields.
+  const [briefDrafts, setBriefDrafts] = useState<Record<string, DraftState>>({})
+  const briefDraftsRunning = useRef(new Set<string>())
+  const citationRef = useRef(citation); citationRef.current = citation
+  const lookupCitationRef = useRef(lookupCitation); lookupCitationRef.current = lookupCitation
+  const briefsRef = useRef(account.briefs); briefsRef.current = account.briefs
+  const handleDraftBrief = useCallback(async (taskId: string, busy: () => ReadonlySet<DraftField>) => {
+    if (!briefsRef.current) return
+    const list = tasksRef.current
+    const task = list.tasks.find(t => t.id === taskId)
+    if (!task || task.status === 'done' || task.status === 'stopped' || list.loading || briefDraftsRunning.current.has(taskId)) return
+    briefDraftsRunning.current.add(taskId)
+    setBriefDrafts(drafts => ({ ...drafts, [taskId]: { drafting: true } }))
+    try {
+      // Meeting evidence helps when the task came from a follow-up; the draft never waits long for it.
+      const linked = citationRef.current?.taskId === taskId ? citationRef.current.source : undefined
+      const lookup = lookupCitationRef.current
+      const source = linked ?? (lookup ? await Promise.race([lookup(taskId).catch(() => undefined), new Promise<undefined>(resolve => setTimeout(resolve, 4000))]) : undefined)
+      const result = await api.llmBreakdown({
+        taskText: briefDraftContext({ text: task.text, finish: task.finish, steps: task.todaySubtasks }, source?.excerpts.map(excerpt => excerpt.quote)),
+        // draftBrief for the native bridge; suggestBrief for the shared agent's breakdown action.
+        existingSubtasks: [], draftBrief: true, suggestBrief: true,
+      })
+      // The host may have refused briefs while the draft was out; then nothing is written.
+      if (briefsRef.current) tasksRef.current.applyBriefDraft(taskId, parseBriefDraft(result), busy())
+      setBriefDrafts(drafts => ({ ...drafts, [taskId]: { drafting: false, drafted: Date.now() } }))
+    } catch (error) {
+      setBriefDrafts(drafts => ({ ...drafts, [taskId]: { drafting: false, error: aiErrorMessage(error, ui("Check the AI provider in Settings, then try again.")) } }))
+    } finally {
+      briefDraftsRunning.current.delete(taskId)
+    }
+  }, [])
+  const briefContext = useMemo(() => ({ tasks: listedTasks, drafts: briefDrafts, enabled: account.briefs, draft: (taskId: string, busy: () => ReadonlySet<DraftField>) => void handleDraftBrief(taskId, busy) }),
+    [listedTasks, briefDrafts, account.briefs, handleDraftBrief])
+
   const handleApplyPlan = useCallback((schedule: PlannedBlock[], date: string, taskKey: string) => {
     if (tasks.loading || date !== calendar.dateStr || taskKey !== planningTaskKey(tasks.tasks)) return
     tasks.applySchedule(schedule, date, taskKey)
@@ -711,7 +756,7 @@ export default function App() {
     <CitationLookup.Provider value={lookupCitation}><AssignmentEntry.Provider value={{requested:assignmentKey,open:(id,date) => {
       setAssignmentKey((date || calendar.dateStr) + ':' + id)
       setSettingsAccount(true); setShowSettings(true)
-    },state:id => assignments[id]?.state}}><TaskCitationContext.Provider value={citation && citation.uid === account.user?.uid && citation.date === calendar.dateStr ? citation : undefined}><div data-material={noteMaterial.material} className={`app-shell ${isCompactWindow ? 'is-compact' : 'is-wide'}`}>
+    },state:id => assignments[id]?.state,workspace:assignmentWorkspace,briefs:account.briefs}}><TaskCitationContext.Provider value={citation && citation.uid === account.user?.uid && citation.date === calendar.dateStr ? citation : undefined}><div data-material={noteMaterial.material} className={`app-shell ${isCompactWindow ? 'is-compact' : 'is-wide'}`}>
       {isTauri() && /Mac/.test(navigator.platform) && <SentScreenshots date={calendar.dateStr}
         disabled={tasks.loading || Boolean(tasks.loadError) || tasks.dataDate !== calendar.dateStr}
         onAdd={(title, steps) => { tasks.addTaskBundle(title, steps); if (firstRun) dismissIntro() }} />}
@@ -809,7 +854,7 @@ export default function App() {
         )}
 
         <DianeProvider enabled={aiSettings?.connectDiane === true} date={calendar.dateStr} kbPath={aiSettings?.kbPath || "default"}>
-          <TaskList
+          <BriefContext.Provider value={briefContext}><TaskList
             projects={goals.targets} onOpenProject={openProject} onAssignProject={assignProject}
             rolloverLoading={tasks.rolloverLoading}
             rolloverError={tasks.rolloverError}
@@ -840,7 +885,7 @@ export default function App() {
             onFocusTask={handleFocusTask}
             onGoToday={() => { void navigateAfterSave(calendar.goToday) }}
             onRetryLoad={tasks.load}
-          />
+          /></BriefContext.Provider>
         </DianeProvider>
 
         {isDevMode && showDevTools && (

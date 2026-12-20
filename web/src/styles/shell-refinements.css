@@ -37,7 +37,8 @@
 .task-undo-notice > span { flex: 1; }
 .task-undo-notice button { border: 0; color: #5d4c27; background: transparent; font: inherit; font-weight: 600; min-height: 28px; min-width: 28px; padding: 3px 6px; cursor: pointer; }
 .app-shell .schedule-toast { z-index: 8; }
-.app-shell .task-entry .finish-field { grid-template-columns: max(54px, 5em) minmax(0, 1fr); column-gap: 6px; }
+/* Wide enough for Done when…, Deliverable and Depends on; longer translations wrap inside the label column. */
+.app-shell .task-entry .finish-field { grid-template-columns: max(54px, 6em) minmax(0, 1fr); column-gap: 6px; }
 @media (prefers-reduced-motion: reduce) {
   .app-shell .schedule-toast { animation: none; }
 }

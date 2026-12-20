@@ -5,6 +5,8 @@
   - [x] Shiprite plugin: task brief, Draft brief and ready line.
   - [ ] Shiprite: accept `brief` in the task extension schema, then deploy it with the plugin backend; optionally show the brief in the agent prompt.
   - [x] Phone: task brief, Draft brief and the ready check in Assign in Shiprite. [Plan 32](plans/32-proposal-to-run.md#tasks)
+  - [x] Task brief and advisory ready line on web/Mac (2-1 to 2-5).
+  - [ ] Deploy `backend/app.py` (brief validation and `briefs: true`) before web/Mac users of the Google service can keep briefs in sync.
 
 - [x] On the shared pipedreams service, sign-in says "Continue with pipedreams" with the one-account line on web, Mac and phone; separate Google services keep their own button.
 

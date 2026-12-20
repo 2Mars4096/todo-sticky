@@ -15,6 +15,14 @@ export interface DianeResult {
   updated_at: string
   stopping: boolean
 }
+/** The task's brief at dispatch time; an added field that older Shiprite versions ignore. */
+export interface DianeBrief {
+  outcome?: string
+  deliverable?: string
+  doneWhen?: string
+  inputs?: { text: string; done: boolean }[]
+  dependsOn?: string[]
+}
 export interface DianeDispatch {
   request_id: string
   task_key: string
@@ -22,6 +30,7 @@ export interface DianeDispatch {
   parent: string
   steps: string[]
   project_id: string
+  brief?: DianeBrief
 }
 export interface DianeReceipt {
   request: DianeDispatch
@@ -54,6 +63,7 @@ export function readDianeReceipts(raw: string | null): Record<string, DianeRecei
     return !['request_id', 'task_key', 'text', 'parent', 'project_id'].every(key => typeof request[key] === 'string')
       || !request.request_id || !request.task_key
       || !Array.isArray(request.steps) || !request.steps.every(step => typeof step === 'string')
+      || (request.brief !== undefined && !record(request.brief))
       || (value.result !== undefined && !validResult(value.result))
       || (value.error !== undefined && typeof value.error !== 'string')
       || (value.checkedAt !== undefined && typeof value.checkedAt !== 'string')

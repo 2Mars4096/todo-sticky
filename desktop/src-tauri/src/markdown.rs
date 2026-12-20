@@ -412,6 +412,28 @@ title: Weekly Report
         assert_eq!(get_tasks_for_date(&loaded, "2026-10-21")[0].finish, parsed.date_sections[0].tasks[0].finish);
     }
 
+    #[test]
+    fn round_trips_a_brief_and_unknown_finish_keys_byte_for_byte() {
+        let mut parsed = parse_weekly_file("## 2026-12-20\n- [ ] Send the review --> today\n");
+        parsed.date_sections[0].tasks[0].finish = Some(serde_json::json!({
+            "doneWhen": "Two reviewers replied",
+            "by": "2026-12-22",
+            "brief": {
+                "outcome": "评审 <b>notes</b> --> \"quoted\"",
+                "deliverable": "One PDF\nwith comments",
+                "inputs": [{"id": "in_1", "text": "Draft link", "done": true}, {"id": "in_2", "text": "Reviewer names", "done": false}],
+                "dependsOn": ["task_a", "task_b"],
+                "laterField": {"kept": [1, 2]}
+            },
+            "futureKey": "kept"
+        }));
+        let saved = serialize_date_section("2026-12-20", &parsed.date_sections[0].tasks);
+        let loaded = parse_weekly_file(&saved);
+        assert_eq!(loaded.date_sections[0].tasks[0].finish, parsed.date_sections[0].tasks[0].finish);
+        assert_eq!(loaded.date_sections[0].tasks[0].text, "Send the review --> today");
+        assert_eq!(serialize_date_section("2026-12-20", &loaded.date_sections[0].tasks), saved);
+    }
+
 }
 
 #[cfg(test)]
