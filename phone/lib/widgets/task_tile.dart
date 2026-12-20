@@ -502,8 +502,11 @@ class _TaskTileState extends State<TaskTile> {
                             widget.dragHandle!
                           else if (widget.reorderIndex != null)
                             treeGrip(
+                              // The row is one screen-reader item that already
+                              // reads the task, so the grip adds only its move
+                              // actions: no label or tooltip of its own, which
+                              // would read the task's name twice.
                               Semantics(
-                                label: tr(context, "Reorder {0}", [task.text]),
                                 customSemanticsActions: {
                                   CustomSemanticsAction(
                                     label: ui('Move up'),
@@ -528,6 +531,7 @@ class _TaskTileState extends State<TaskTile> {
                                 // holding before moving still drags.
                                 child: Tooltip(
                                   triggerMode: TooltipTriggerMode.manual,
+                                  excludeFromSemantics: true,
                                   message: tr(context, "Drag to reorder"),
                                   child: TaskGrip(height: controlHeight),
                                 ),

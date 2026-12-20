@@ -1,5 +1,8 @@
 # Bugs And Failed Approaches
 
+## 2026-12-20 — Phone rows read the task twice
+- A task row is one screen-reader item: Flutter merges the grip's `Semantics` (no `container`) and the title text into the row's node. A `label` on the grip ("Reorder {0}") therefore read the name twice, and the grip's `Tooltip` added "Drag to reorder". The grip now adds only its move actions and its tooltip is `excludeFromSemantics`; `test/row_semantics_test.dart` guards it. Do not name the task on a control whose semantics merge into the row.
+
 ## 2026-12-20 — Task brief on the phone
 - Phone builds before this branch drop every `finish` key they do not know (`FinishPromise.fromJson`) and their sync validator rejects a downloaded day with one. An older installed phone build that edits a task loses its brief, and its sync stops on a day with a brief until it is updated.
 - The shared sync hosts (`backend/app.py` and `plugin/backend/src/diane/plugins/todo_sync_protocol.py`) also reject unknown `finish` keys, so uploading a day with `finish.brief` fails there until they accept it. Same lesson as the routine tombstone below.

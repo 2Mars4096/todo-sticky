@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-20 — Phone rows read the task once with VoiceOver and TalkBack
+
+- [a11y] iPhone and Android: a task row read its name twice plus a drag hint ("Reorder Book the room, Book the room, Drag to reorder"), because the grip's label and tooltip merged into the row's single screen-reader item. The row now reads the task (and its done-when line) once and keeps Move up, Move down and the level actions. The visible drag tooltip is unchanged; web, which labels a separate grip button, is unchanged.
+- [test] New `row_semantics_test.dart` (fails without the fix); full phone suite 286 passed, analyze and format clean; `npm test` and `npm run check:translations:release`, with the two moved strings' contexts re-recorded. On the iPhone simulator (iOS 26.4) the accessibility tree shows each row once, e.g. "Collect the Q4 numbers".
+
 ## 2026-12-20 — Phone drafts the whole brief through the shared agent
 
 - [feature] Phone: Draft brief through the signed-in shared agent now sends `suggestBrief: true` on `breakdown`, like web, and fills outcome, deliverable and up to six inputs from the reply's `brief` as well as done when from `finishSuggestion`. A host that answers only `finishSuggestion` still fills done when. [Plan 32](plans/32-proposal-to-run.md)

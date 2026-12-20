@@ -6202,7 +6202,7 @@
     "Drag to reorder": {
       "meaning": "Inspected connection, recovery, deadline and task-control wording against linked source consumers. Failed-operation messages report failure rather than instructing the operation. API keys are credentials; connection pending/completed states remain distinct; task/goal hierarchy and authored arguments are preserved.",
       "consumers": {
-        "phone/lib/widgets/task_tile.dart": "d98a6d5751e3954bc8d4bcade98407d794dd37014af310538da8d0b466ec3b16"
+        "phone/lib/widgets/task_tile.dart": "625dbe009e03893771bc36031d51dd3447338c8307ee7c59db1fd024ca7aed29"
       },
       "translations": {
         "zh-Hans": "b45ee3169aeea1eac29821774e9d356ee88bc53c4abd2152ff0a39818683ab24",
@@ -14429,7 +14429,6 @@
     "Reorder {0}": {
       "meaning": "Reviewed proposal, recovery, review and execution controls at their source boundaries. Review commands do not claim review completion; refresh/reload fetches current content rather than cleaning or restoring backups. Routine is recurring work, and execution run is a software job.",
       "consumers": {
-        "phone/lib/widgets/task_tile.dart": "e373001fbf380fc05e1723b390f496907c84c54999c55ca5ca06a259a532dc70",
         "plugin/src/components/TaskList.tsx": "2ec490302f50a4f3d09f5f7c8ac9cbbd279799d43108e824136acb6a03e281e2",
         "web/src/components/TaskList.tsx": "ce9aadfa0a7f4d64197609f90f72afb1d6fc94dfa72e960de67503fc5d7f7439"
       },
@@ -25556,7 +25555,7 @@
     "phone/lib/widgets/sync_progress.dart": "233176621c711ba0141e5ff5919e069d442892d8555ad7643b35f7099c997646",
     "phone/lib/widgets/task_brief.dart": "c339985c376483a1000f18c3d3ca1860248d22eea98ba9c5248de0f2a2b33431",
     "phone/lib/widgets/task_grip.dart": "28fd7cc9ff02cf2ba0d3b18f97f4afd33dd7dc476ee2e11beeeeb2c4ad38095a",
-    "phone/lib/widgets/task_tile.dart": "6895fbc4bd5d3dc05a325dd21a26eeb714b9957f161ce8c2b438916e08b75098",
+    "phone/lib/widgets/task_tile.dart": "dc25b587219924d76bf1c803da6f648dbb644940e01ec9605e58a0e2c3e4382c",
     "phone/lib/widgets/tree_drag.dart": "f3523aac65bb8409d1289d04f8842f19428303589e054759bbd68f134f13d37e",
     "phone/lib/widgets/workspace_assignments.dart": "21b2bb060c3ed7186a9561402b2671c50b981c3eeaef76a357473fed0c9d03c8",
     "plugin/src/BackupTools.tsx": "f7d924c16351d7ad936931a093167205709bc757f7a4c2e35ff0c1d0781f6abc",
