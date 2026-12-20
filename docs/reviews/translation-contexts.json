@@ -25533,7 +25533,7 @@
     "phone/lib/screens/plan_screen.dart": "d8f4fa081ed4396af63ae141413b2ac8650bee475a5eef30162e03fad7f713c6",
     "phone/lib/screens/project_schedule_screen.dart": "21b15700139dc54e9c8d95049a49e9bf4e67ad3604388dd22bc646bf972cae7c",
     "phone/lib/screens/settings_screen.dart": "9795e956c6158fb2d48718b4b82808310e2531d5978b02a25d78dc8c43262191",
-    "phone/lib/services/ai_service.dart": "d52a19f06219cdb84240e5edd8cb57cfb674b52b1f4c50ffd8bbb533427e8b73",
+    "phone/lib/services/ai_service.dart": "bcffa99d1c30483ccb83fced1766d0139c7fca0dd9934ec5574f6aa31443cfb5",
     "phone/lib/services/cloud_sync.dart": "27984d696edab25e5b106cd8897f51a3f4b2722fee0296e3d7b22bd1d7ce381c",
     "phone/lib/services/files.dart": "6206f3aa6a108b65171c4bbf5be2b9efda4759ad9b4994d29ef4d2e34a561960",
     "phone/lib/services/persistence.dart": "702af4a6338be0c9604e6b31e815c34f4a94b3a95996d27a40103b426679275a",
