@@ -40,7 +40,7 @@
     "phone/lib/widgets/notebook_refresh.dart": "0f88c91acbf5524d161e8cfefffd0460d761dec29e3a560f71c3e4f745eaf2a9",
     "phone/lib/widgets/store_undo.dart": "6b3bd0a9bcc3bc576e9fa39eae4438d5fc7963c3967e6e7bb80aaf41569217b2",
     "phone/lib/widgets/sync_progress.dart": "233176621c711ba0141e5ff5919e069d442892d8555ad7643b35f7099c997646",
-    "phone/lib/widgets/task_brief.dart": "9355486e92e103ff143ba9387d7240d1d71e381ec40b992dc8c8962570173d47",
+    "phone/lib/widgets/task_brief.dart": "c339985c376483a1000f18c3d3ca1860248d22eea98ba9c5248de0f2a2b33431",
     "phone/lib/widgets/task_grip.dart": "28fd7cc9ff02cf2ba0d3b18f97f4afd33dd7dc476ee2e11beeeeb2c4ad38095a",
     "phone/lib/widgets/task_tile.dart": "6895fbc4bd5d3dc05a325dd21a26eeb714b9957f161ce8c2b438916e08b75098",
     "phone/lib/widgets/tree_drag.dart": "f3523aac65bb8409d1289d04f8842f19428303589e054759bbd68f134f13d37e",
@@ -4736,7 +4736,7 @@
       },
       {
         "file": "widgets/task_brief.dart",
-        "line": 69,
+        "line": 73,
         "column": 39,
         "key": "Choose a destination",
         "kind": "call",
@@ -4744,7 +4744,7 @@
       },
       {
         "file": "widgets/task_brief.dart",
-        "line": 70,
+        "line": 74,
         "column": 39,
         "key": "Add a deliverable",
         "kind": "call",
@@ -4752,7 +4752,7 @@
       },
       {
         "file": "widgets/task_brief.dart",
-        "line": 71,
+        "line": 75,
         "column": 36,
         "key": "Add when it's done",
         "kind": "call",
@@ -4760,7 +4760,7 @@
       },
       {
         "file": "widgets/task_brief.dart",
-        "line": 72,
+        "line": 76,
         "column": 34,
         "key": "{0} inputs still open",
         "kind": "call",
@@ -4768,7 +4768,7 @@
       },
       {
         "file": "widgets/task_brief.dart",
-        "line": 73,
+        "line": 77,
         "column": 38,
         "key": "Waiting on {0}",
         "kind": "call",
@@ -4776,7 +4776,7 @@
       },
       {
         "file": "widgets/task_brief.dart",
-        "line": 488,
+        "line": 492,
         "column": 21,
         "key": "Brief",
         "kind": "call",
@@ -4784,7 +4784,7 @@
       },
       {
         "file": "widgets/task_brief.dart",
-        "line": 510,
+        "line": 514,
         "column": 62,
         "key": "Outcome",
         "kind": "call",
@@ -4792,7 +4792,7 @@
       },
       {
         "file": "widgets/task_brief.dart",
-        "line": 519,
+        "line": 523,
         "column": 62,
         "key": "Deliverable",
         "kind": "call",
@@ -4800,7 +4800,7 @@
       },
       {
         "file": "widgets/task_brief.dart",
-        "line": 547,
+        "line": 551,
         "column": 30,
         "key": "Add input",
         "kind": "call",
@@ -4808,7 +4808,7 @@
       },
       {
         "file": "widgets/task_brief.dart",
-        "line": 555,
+        "line": 559,
         "column": 32,
         "key": "Depends on",
         "kind": "call",
@@ -4816,7 +4816,7 @@
       },
       {
         "file": "widgets/task_brief.dart",
-        "line": 580,
+        "line": 584,
         "column": 30,
         "key": "Draft brief",
         "kind": "call",
@@ -4824,7 +4824,7 @@
       },
       {
         "file": "widgets/task_brief.dart",
-        "line": 583,
+        "line": 587,
         "column": 50,
         "key": "Brief drafted",
         "kind": "call",
@@ -4832,7 +4832,7 @@
       },
       {
         "file": "widgets/task_brief.dart",
-        "line": 593,
+        "line": 597,
         "column": 45,
         "key": "Brief drafted",
         "kind": "call",
@@ -4840,7 +4840,7 @@
       },
       {
         "file": "widgets/task_brief.dart",
-        "line": 599,
+        "line": 603,
         "column": 43,
         "key": "Undo",
         "kind": "call",
@@ -4848,31 +4848,23 @@
       },
       {
         "file": "widgets/task_brief.dart",
-        "line": 714,
-        "column": 34,
-        "key": "Remove",
-        "kind": "call",
-        "literal": "Remove"
-      },
-      {
-        "file": "widgets/task_brief.dart",
         "line": 762,
-        "column": 37,
+        "column": 33,
         "key": "Waiting on {0}",
         "kind": "call",
         "literal": "Waiting on {0}"
       },
       {
         "file": "widgets/task_brief.dart",
-        "line": 790,
-        "column": 61,
+        "line": 843,
+        "column": 26,
         "key": "Remove",
         "kind": "call",
         "literal": "Remove"
       },
       {
         "file": "widgets/task_brief.dart",
-        "line": 819,
+        "line": 866,
         "column": 25,
         "key": "Depends on",
         "kind": "call",

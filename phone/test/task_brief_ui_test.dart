@@ -113,19 +113,26 @@ void expectGrid(WidgetTester tester, [String Function(String) t = english]) {
     expect(tester.getCenter(removes.at(i)).dy, closeTo(firstLine, .5));
     expect(tester.getSize(removes.at(i)).height, greaterThanOrEqualTo(48));
   }
-  final chips = inEditor(find.byType(InputChip));
-  for (var i = 1; i < chips.evaluate().length; i++) {
-    if (tester.getTopLeft(chips.at(i)).dy !=
-        tester.getTopLeft(chips.at(i - 1)).dy) {
-      continue;
-    }
-    expect(
-      tester.getCenter(chips.at(i)).dy,
-      tester.getCenter(chips.at(i - 1)).dy,
-    );
+  // One right column: every Remove (inputs and dependencies) is centred half
+  // that column in from the fields' right edge.
+  final fieldRight = tester
+      .getTopRight(inEditor(find.widgetWithText(TextField, t('Deliverable'))))
+      .dx;
+  for (final element in removes.evaluate()) {
+    final box = element.renderObject! as RenderBox;
+    final centre = box.localToGlobal(box.size.center(Offset.zero)).dx;
+    expect(centre, closeTo(fieldRight - editorTrailingColumn / 2, .01));
+    expect(box.size.width, greaterThanOrEqualTo(48));
   }
-  if (chips.evaluate().isNotEmpty) {
-    expect(x(chips.first), closeTo(content, 4.01));
+  // Dependency chips start on the content column, their status icons line up.
+  for (final icon in [
+    Icons.radio_button_unchecked_rounded,
+    Icons.check_circle_rounded,
+  ]) {
+    for (final element in inEditor(find.byIcon(icon)).evaluate()) {
+      final box = element.renderObject! as RenderBox;
+      expect(box.localToGlobal(Offset.zero).dx, closeTo(content + 12, .01));
+    }
   }
 }
 
@@ -220,7 +227,10 @@ void main() {
         await tapIn(tester, inEditor(find.text('Depends on')));
         await tester.tap(find.text('Collect the Q4 numbers').last);
         await tester.pumpAndSettle();
-        expect(inEditor(find.byType(InputChip)), findsOneWidget);
+        expect(
+          inEditor(find.byIcon(Icons.radio_button_unchecked_rounded)),
+          findsOneWidget,
+        );
         expectGrid(tester);
         await tapIn(tester, inEditor(find.text('Save')));
         final brief = store.findTask(store.selectedDate, task.id)!.finish!;
@@ -685,7 +695,9 @@ void main() {
         );
         await scrollToBrief();
         await capture('4-waiting');
-        await tester.ensureVisible(inEditor(find.byType(InputChip)).first);
+        await tester.ensureVisible(
+          inEditor(find.byIcon(Icons.radio_button_unchecked_rounded)).first,
+        );
         await capture('4-waiting-chips');
         expectGrid(tester, t);
         await tester.tap(inEditor(find.text(t('Save'))));

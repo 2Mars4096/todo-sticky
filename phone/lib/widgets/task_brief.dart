@@ -19,6 +19,10 @@ import 'notebook_motion.dart';
 const editorControlColumn = 24.0;
 const editorContentInset = 44.0;
 
+/// Width of the brief's right column; every Remove is centred on it, half
+/// its width in from the fields' right edge.
+const editorTrailingColumn = 48.0;
+
 /// A quiet editor action on the grid: icon in the control column, label in
 /// the content column, at least 48 px tall.
 class EditorAction extends StatelessWidget {
@@ -708,21 +712,17 @@ class _InputRow extends StatelessWidget {
           ),
         ),
         SizedBox(
-          width: 48,
+          width: editorTrailingColumn,
           height: first,
-          child: IconButton(
-            tooltip: tr(context, "Remove"),
-            onPressed: onRemove,
-            icon: const Icon(Icons.close, size: 20),
-          ),
+          child: _RemoveButton(onPressed: onRemove),
         ),
       ],
     );
   }
 }
 
-/// Dependencies as chips on the content column: open ones wait, finished
-/// ones show a check. An id that no longer resolves shows nothing.
+/// Dependencies as full-width chips on the content column: open ones wait,
+/// finished ones show a check. An id that no longer resolves shows nothing.
 class _DependencyChips extends StatelessWidget {
   const _DependencyChips({
     required this.ids,
@@ -741,62 +741,109 @@ class _DependencyChips extends StatelessWidget {
         if (lookup(id) case final task?) (id: id, task: task),
     ];
     if (chips.isEmpty) return const SizedBox.shrink();
+    final chipTheme = ChipTheme.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final shape = StadiumBorder(
+      side: chipTheme.side ?? BorderSide(color: scheme.outlineVariant),
+    );
     return Padding(
       padding: const EdgeInsetsDirectional.only(
         start: editorContentInset,
         top: 4,
         bottom: 4,
       ),
-      child: LayoutBuilder(
-        builder: (context, box) => Wrap(
-          spacing: 8,
-          runSpacing: 0,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            for (final chip in chips)
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: box.maxWidth),
-                child: Semantics(
-                  label: chip.task.status == TaskStatus.done
-                      ? null
-                      : tr(context, "Waiting on {0}", [
-                          briefTaskLabel(chip.task.text),
-                        ]),
-                  child: InputChip(
-                    avatar: Icon(
-                      chip.task.status == TaskStatus.done
-                          ? Icons.check_circle_rounded
-                          : Icons.radio_button_unchecked_rounded,
-                      size: 18,
-                      color: chip.task.status == TaskStatus.done
-                          ? mutedInk
-                          : amber,
-                    ),
-                    label: Text(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final chip in chips)
+            Semantics(
+              label: chip.task.status == TaskStatus.done
+                  ? null
+                  : tr(context, "Waiting on {0}", [
                       briefTaskLabel(chip.task.text),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: chip.task.status == TaskStatus.done
-                            ? mutedInk
-                            : null,
-                        decoration: chip.task.status == TaskStatus.done
-                            ? TextDecoration.lineThrough
-                            : null,
-                        decorationColor: mutedInk,
+                    ]),
+              // Full width, so every Remove sits on the brief's right column
+              // (centred editorTrailingColumn / 2 from the fields' edge), the
+              // same as the input rows.
+              child: SizedBox(
+                height: 48,
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: DecoratedBox(
+                          decoration: ShapeDecoration(
+                            shape: shape,
+                            color: chipTheme.backgroundColor,
+                          ),
+                          child: Row(
+                            children: [
+                              const SizedBox(width: 12),
+                              Icon(
+                                chip.task.status == TaskStatus.done
+                                    ? Icons.check_circle_rounded
+                                    : Icons.radio_button_unchecked_rounded,
+                                size: 18,
+                                color: chip.task.status == TaskStatus.done
+                                    ? mutedInk
+                                    : amber,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  briefTaskLabel(chip.task.text),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.labelLarge
+                                      ?.copyWith(
+                                        color:
+                                            chip.task.status == TaskStatus.done
+                                            ? mutedInk
+                                            : null,
+                                        decoration:
+                                            chip.task.status == TaskStatus.done
+                                            ? TextDecoration.lineThrough
+                                            : null,
+                                        decorationColor: mutedInk,
+                                      ),
+                                ),
+                              ),
+                              const SizedBox(width: editorTrailingColumn),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
-                    deleteIcon: const Icon(Icons.close, size: 18),
-                    deleteButtonTooltipMessage: tr(context, "Remove"),
-                    onDeleted: () => onRemove(chip.id),
-                  ),
+                    PositionedDirectional(
+                      end: 0,
+                      top: 0,
+                      bottom: 0,
+                      width: editorTrailingColumn,
+                      child: _RemoveButton(onPressed: () => onRemove(chip.id)),
+                    ),
+                  ],
                 ),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }
+}
+
+/// Remove, centred on the brief's right column.
+class _RemoveButton extends StatelessWidget {
+  const _RemoveButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: tr(context, "Remove"),
+    onPressed: onPressed,
+    icon: const Icon(Icons.close, size: 20),
+  );
 }
 
 class _DependencyPicker extends StatelessWidget {
