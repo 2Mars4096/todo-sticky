@@ -51,6 +51,10 @@ Roadmap item "Dockit — 25%": project-grouped inbox, bulk approve/dismiss, exec
   - Dockit collects missing inputs before dispatch; questions raised during a run are answered in Shiprite.
   - Dockit shows status, a result summary and Open in Shiprite; approval happens in Shiprite. The Dockit checkbox stays manual.
 - Fixed by AGENTS.md: Dockit stays fully usable without Shiprite; integration errors stay on its own controls.
+- 2026-12-20, owner: build 1 and 2 now on every client, one parallel branch and PR per piece; no live run yet (0 stays open).
+- Project label: the todo review list from meeting-summary adds `project` to each review (the meeting's `extensions.project`, spaces collapsed, `""` when none). Clients group by it ignoring case, the same rule the push already uses, and fall back to one group per meeting when the field is missing (older host).
+- Brief storage: `finish.brief = { outcome?, deliverable?, inputs?: [{ id, text, done }], dependsOn?: [taskId] }`, with "done when" kept in the existing `finish.doneWhen`. The native markdown layer already stores `finish` as opaque JSON, so it needs no change. Every client must keep `finish` keys it does not know, so an older or newer brief survives an edit elsewhere.
+- Ready check, in this order: destination chosen, deliverable, done when, every input done, every dependency finished. The first missing item is shown in words where Run or Assign sits.
 
 ## Open questions
 - Is "25%" progress so far or a share of effort?
