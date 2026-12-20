@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-20 — Plan for proposal-to-run
+
+- [docs] Plan 32 turns the eight-item Dockit roadmap (proposal inbox to batch dispatch and review) into four milestones: one live Shiprite run first, a project-grouped inbox, a task brief with computed readiness, then batch runs. Records what already exists on each client and the open decisions. No code changed. [Plan 32](plans/32-proposal-to-run.md)
+
 ## 2026-12-14 — Web and Android 3.0.9 (2056) with the pipedreams account line
 
 - [infra] Published `https://dockit.pipedreams.work/app/` from `26fad98` (main after PRs #7 and #8) with the same settings as before (`STICKY_WEB_BASE=/app/ STICKY_SHARED_CUTOVER=1 VITE_SYNC_SERVER_URL=https://dear-diane-202610-api.web.app`, live landing page kept unchanged). Hosting version `6d51f24b34d261b1` (release `1797254225586000`), was `c656abc731965675`; roll back by releasing that version. Besides the account line it carries plan 31 for web: short meeting follow-up titles, skips synced across devices (the shared host has served `/todo-reviews/skip` since 2026-12-13), instant goal/routine/project delete with Undo, one add field, per-task step suggestions with Undo, quick sync checks and the smoothness fixes. Streaming suggestions stay Mac-only. 38 Node suites and `tsc` pass; all 80 staged files match the live manifest and the 79 `/app/` files are served byte-for-byte; `/`, `/app`, `/app/` and `/tasks/…` answer 200; in headless Chrome, Settings → Account shows "Continue with pipedreams" with the one-account line and no page errors. Not signed in.
