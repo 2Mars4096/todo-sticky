@@ -67,6 +67,39 @@ Map<String, dynamic> _unknown(Map<String, dynamic> json, Set<String> known) => {
     if (!known.contains(entry.key)) entry.key: _jsonCopy(entry.value),
 };
 
+/// Limits of the shared brief contract (plugin `validBrief`, host
+/// `brief_problem`): texts up to 5000, up to 200 inputs and dependencies, ids
+/// up to 128 characters.
+const briefTextLimit = 5000, briefListLimit = 200, briefIdLimit = 128;
+
+/// Whether [value] has the shared brief shape. Keys a client does not know
+/// are allowed and kept.
+bool validBrief(Object? value) {
+  if (value is! Map) return false;
+  bool text(Object? item, int limit) => item is String && item.length <= limit;
+  bool id(Object? item) => text(item, briefIdLimit) && (item as String) != '';
+  if ([
+    'outcome',
+    'deliverable',
+  ].any((key) => value.containsKey(key) && !text(value[key], briefTextLimit))) {
+    return false;
+  }
+  final inputs = value['inputs'] ?? const [],
+      depends = value['dependsOn'] ?? const [];
+  return inputs is List &&
+      inputs.length <= briefListLimit &&
+      inputs.every(
+        (item) =>
+            item is Map &&
+            id(item['id']) &&
+            text(item['text'], briefTextLimit) &&
+            item['done'] is bool,
+      ) &&
+      depends is List &&
+      depends.length <= briefListLimit &&
+      depends.every(id);
+}
+
 /// Something the task needs before it can start.
 class BriefInput {
   final String id;
@@ -124,24 +157,16 @@ class TaskBrief {
   /// Throws on a brief this client cannot read, which [FinishPromise] then
   /// keeps untouched.
   factory TaskBrief.fromJson(Map<String, dynamic> json) {
-    String? text(Object? value) {
-      if (value == null) return null;
-      if (value is! String) throw FormatException(ui("Invalid text"));
-      return value.trim().isEmpty ? null : value;
-    }
-
-    final inputs = json['inputs'] ?? const [];
-    final depends = json['dependsOn'] ?? const [];
-    if (inputs is! List ||
-        depends is! List ||
-        depends.any((v) => v is! String)) {
-      throw FormatException(ui("Invalid text"));
-    }
+    if (!validBrief(json)) throw FormatException(ui("Invalid text"));
+    String? text(Object? value) =>
+        value is String && value.trim().isNotEmpty ? value : null;
+    final inputs = json['inputs'] as List? ?? const [];
+    final depends = json['dependsOn'] as List? ?? const [];
     return TaskBrief(
       outcome: text(json['outcome']),
       deliverable: text(json['deliverable']),
       inputs: inputs.map((v) => BriefInput.fromJson(object(v))).toList(),
-      dependsOn: depends.cast<String>().where((v) => v.isNotEmpty).toList(),
+      dependsOn: depends.cast<String>().toList(),
       extra: _unknown(json, _known),
     );
   }

@@ -183,6 +183,106 @@ void main() {
         throwsFormatException,
       );
     });
+
+    test('brief shape matches the shared contract', () {
+      Map<String, dynamic> input(String id, {Object? done = false}) => {
+        'id': id,
+        'text': 'x',
+        'done': ?done,
+      };
+      final ids = [for (var i = 0; i < 200; i++) 'id-$i'];
+      final valid = <Object>[
+        <String, dynamic>{},
+        {
+          'future': {'nested': true},
+        },
+        {'outcome': '', 'deliverable': 'd' * 5000},
+        {
+          'inputs': [for (final id in ids) input(id)..['extra'] = 1],
+          'dependsOn': ids,
+        },
+        {
+          'inputs': [input('i' * 128)],
+          'dependsOn': ['d' * 128],
+        },
+      ];
+      final invalid = <Object?>[
+        null,
+        'brief',
+        {'outcome': null},
+        {'deliverable': 'd' * 5001},
+        {
+          'inputs': [
+            for (final id in [...ids, 'one-more']) input(id),
+          ],
+        },
+        {
+          'dependsOn': [...ids, 'one-more'],
+        },
+        {
+          'inputs': [input('')],
+        },
+        {
+          'inputs': [input('i' * 129)],
+        },
+        {
+          'inputs': [input('a', done: null)],
+        },
+        {
+          'inputs': [
+            {'id': 'a', 'text': 't' * 5001, 'done': false},
+          ],
+        },
+        {
+          'dependsOn': [''],
+        },
+        {
+          'dependsOn': ['d' * 129],
+        },
+        {
+          'dependsOn': [1],
+        },
+      ];
+      Map<String, dynamic> dayWith(Object? brief) => {
+        'date': '2026-12-20',
+        'tasks': [
+          {
+            'id': 'a',
+            'text': 'Board deck',
+            'status': 'todo',
+            'subtasks': <Object>[],
+            'finish': {'brief': brief},
+          },
+        ],
+      };
+      for (final brief in valid) {
+        expect(validBrief(brief), isTrue, reason: '$brief');
+        expect(
+          () => validateSyncPayload('day:2026-12-20', dayWith(brief)),
+          returnsNormally,
+        );
+        final read = FinishPromise.fromJson({'brief': brief});
+        expect(read.extra.containsKey('brief'), isFalse);
+        expect(
+          canonicalJson(read.toJson()['brief'] ?? <String, dynamic>{}),
+          canonicalJson({
+            for (final e in (brief as Map).entries)
+              if (e.value != '') e.key: e.value,
+          }),
+        );
+      }
+      for (final brief in invalid) {
+        expect(validBrief(brief), isFalse, reason: '$brief');
+        expect(
+          () => validateSyncPayload('day:2026-12-20', dayWith(brief)),
+          throwsFormatException,
+        );
+      }
+      // An unreadable brief is kept untouched.
+      final kept = FinishPromise.fromJson({'brief': invalid[3]});
+      expect(kept.brief, isNull);
+      expect(kept.toJson()['brief'], invalid[3]);
+    });
   });
 
   group('brief edits', () {

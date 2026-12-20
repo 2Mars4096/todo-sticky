@@ -1398,7 +1398,7 @@ class _TaskEditorState extends State<TaskEditor> {
       brief.dirty;
 
   /// Saves with Undo and closes. Leaving by Back or the scrim saves too; an
-  /// empty title keeps the previous one.
+  /// empty title keeps the previous one. A hidden brief is never written.
   void save() {
     try {
       widget.store.editTaskDetails(
@@ -1407,7 +1407,7 @@ class _TaskEditorState extends State<TaskEditor> {
         text: title.text,
         outcome: outcomeTouched ? outcome.text : null,
         due: due,
-        brief: brief.edit(),
+        brief: briefsAvailable(context) ? brief.edit() : null,
       );
     } catch (error) {
       // Keep the sheet and its edits open when the task moved or is too long.
@@ -1468,7 +1468,9 @@ class _TaskEditorState extends State<TaskEditor> {
             maxLines: null,
             textCapitalization: TextCapitalization.sentences,
             scrollPadding: const EdgeInsets.only(bottom: 120),
-            decoration: InputDecoration(labelText: tr(context, "Done when…")),
+            decoration: InputDecoration(
+              labelText: doneWhenLabel(tr(context, "Done when…")),
+            ),
           ),
           const SizedBox(height: 4),
           EditorAction(
@@ -1566,14 +1568,16 @@ class _TaskEditorState extends State<TaskEditor> {
                   ),
               ],
             ),
-          BriefSection(
-            store: widget.store,
-            ai: widget.ai,
-            date: widget.date,
-            taskId: widget.task.id,
-            fields: brief,
-            doneWhen: outcome,
-            onChanged: _refresh,
+          _BriefGate(
+            builder: (context) => BriefSection(
+              store: widget.store,
+              ai: widget.ai,
+              date: widget.date,
+              taskId: widget.task.id,
+              fields: brief,
+              doneWhen: outcome,
+              onChanged: _refresh,
+            ),
           ),
           const SizedBox(height: 16),
           Row(
@@ -1594,6 +1598,25 @@ class _TaskEditorState extends State<TaskEditor> {
       ),
     ),
   );
+}
+
+/// Shows the brief only where it can be saved; follows the account, so the
+/// section appears once the sync host reports that it stores briefs.
+class _BriefGate extends StatelessWidget {
+  const _BriefGate({required this.builder});
+
+  final WidgetBuilder builder;
+
+  @override
+  Widget build(BuildContext context) {
+    final account = AssignmentEntry.of(context)?.account;
+    if (account == null) return builder(context);
+    return ListenableBuilder(
+      listenable: account,
+      builder: (context, _) =>
+          account.briefsAllowed ? builder(context) : const SizedBox.shrink(),
+    );
+  }
 }
 
 /// The expanded task's buttons on a single line at every phone width.

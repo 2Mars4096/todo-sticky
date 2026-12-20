@@ -878,6 +878,11 @@ class StickyStore extends ChangeNotifier {
         _checkTaskText(value.trim());
       }
     }
+    // The shared contract's list limits; the editor stops adding at them.
+    if ((brief?.inputs?.length ?? 0) > briefListLimit ||
+        (brief?.dependsOn?.toSet().length ?? 0) > briefListLimit) {
+      throw ArgumentError(ui("Invalid text"));
+    }
     updateTask(
       date,
       id,

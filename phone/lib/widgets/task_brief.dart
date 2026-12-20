@@ -73,6 +73,12 @@ String briefGapLabel(
   BriefGap.dependency => tr(context, "Waiting on {0}", [missing.detail]),
 };
 
+/// Whether briefs can be edited here: always without an account or with
+/// sync off; with sync on only when the host stores them, so a synced day
+/// never carries a brief its host would refuse.
+bool briefsAvailable(BuildContext context) =>
+    AssignmentEntry.of(context)?.account.briefsAllowed ?? true;
+
 /// Whether a shared workspace is chosen for assignments on this device. It
 /// is read locally; the editor never waits on the network for it.
 bool briefDestinationChosen(BuildContext context) {
@@ -464,7 +470,8 @@ class _BriefSectionState extends State<BriefSection> {
     final choices = _allChoices.where(
       (row) => !fields.dependsOn.contains(row.task.id),
     );
-    final showLine = missing != null && (open || fields.hasContent);
+    // Advisory: only a task with a brief shows what it still needs.
+    final showLine = missing != null && fields.hasContent;
     return ExpansionTile(
       initiallyExpanded: open,
       tilePadding: EdgeInsets.zero,
@@ -528,14 +535,17 @@ class _BriefSectionState extends State<BriefSection> {
               onChanged: _changed,
               onRemove: () => _removeInput(field),
               onSubmitted: () {
-                if (field.text.text.trim().isNotEmpty) _addInput();
+                if (field.text.text.trim().isNotEmpty &&
+                    fields.inputs.length < briefListLimit) {
+                  _addInput();
+                }
               },
             ),
           ),
         EditorAction(
           icon: const Icon(Icons.add),
           label: tr(context, "Add input"),
-          onPressed: _addInput,
+          onPressed: fields.inputs.length < briefListLimit ? _addInput : null,
         ),
         // The action names the chips below it; with nothing left to pick it
         // stays as their label.
@@ -543,7 +553,10 @@ class _BriefSectionState extends State<BriefSection> {
           EditorAction(
             icon: const Icon(Icons.link),
             label: tr(context, "Depends on"),
-            onPressed: choices.isEmpty ? null : _pickDependency,
+            onPressed:
+                choices.isEmpty || fields.dependsOn.length >= briefListLimit
+                ? null
+                : _pickDependency,
           ),
         if (fields.dependsOn.isNotEmpty)
           _DependencyChips(

@@ -162,6 +162,14 @@ class FakeAccount extends CloudSyncController {
   }
 }
 
+class GatedAccount extends FakeAccount {
+  GatedAccount(super.store);
+  bool allowed = false;
+  @override
+  bool get briefsAllowed => allowed;
+  void notify() => notifyListeners();
+}
+
 void main() {
   for (final size in [const Size(360, 640), const Size(430, 932)]) {
     testWidgets(
@@ -180,12 +188,15 @@ void main() {
         expect(inEditor(find.text('Outcome')), findsNothing);
         expect(inEditor(find.text('Choose a destination')), findsNothing);
         await openBrief(tester);
-        // Signed out: the first missing item still shows.
-        expect(inEditor(find.text('Choose a destination')), findsOneWidget);
+        // No brief yet: no line.
+        expect(inEditor(find.text('Choose a destination')), findsNothing);
         await tester.enterText(
           inEditor(find.widgetWithText(TextField, 'Outcome')),
           'The board can decide',
         );
+        await tester.pump();
+        // Signed out, a brief still names its first missing item.
+        expect(inEditor(find.text('Choose a destination')), findsOneWidget);
         await tester.enterText(
           inEditor(find.widgetWithText(TextField, 'Deliverable')),
           'Ten-slide deck',
@@ -425,7 +436,7 @@ void main() {
     store.dispose();
   });
 
-  testWidgets('Assign waits for a ready brief and names what is missing', (
+  testWidgets('the ready line is advisory; Assign enables as before', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -456,21 +467,6 @@ void main() {
 
     FilledButton assign() =>
         tester.widget(find.widgetWithText(FilledButton, 'Assign in Shiprite'));
-
-    await show();
-    expect(find.text('Choose a destination'), findsOneWidget);
-    await account.chooseWorkspace('studio');
-    await show();
-    expect(find.text('Choose a destination'), findsNothing);
-    expect(find.text('Add a deliverable'), findsOneWidget);
-    expect(assign().onPressed, isNull);
-    // Check status needs no brief.
-    expect(
-      tester
-          .widget<TextButton>(find.widgetWithText(TextButton, 'Check status'))
-          .onPressed,
-      isNotNull,
-    );
     void edit(BriefEdit brief, {String? doneWhen}) => store.editTaskDetails(
       store.selectedDate,
       task.id,
@@ -479,6 +475,24 @@ void main() {
       due: null,
       brief: brief,
     );
+
+    // Without a brief nothing new shows, before or after choosing.
+    await show();
+    expect(find.text('Choose a destination'), findsNothing);
+    await account.chooseWorkspace('studio');
+    await show();
+    expect(find.text('Add a deliverable'), findsNothing);
+    expect(assign().onPressed, isNotNull);
+    await account.chooseWorkspace('');
+    edit(const BriefEdit(outcome: 'The board can decide'));
+    await show();
+    expect(find.text('Choose a destination'), findsOneWidget);
+    await account.chooseWorkspace('studio');
+    await show();
+    expect(find.text('Choose a destination'), findsNothing);
+    expect(find.text('Add a deliverable'), findsOneWidget);
+    // Advisory only: Assign enables exactly as before.
+    expect(assign().onPressed, isNotNull);
     edit(const BriefEdit(deliverable: 'Deck'));
     await show();
     expect(find.text("Add when it's done"), findsOneWidget);
@@ -502,7 +516,7 @@ void main() {
     );
     await show();
     expect(find.text('Waiting on Collect the Q4 numbers'), findsOneWidget);
-    expect(assign().onPressed, isNull);
+    expect(assign().onPressed, isNotNull);
     store.updateTask(
       store.selectedDate,
       prerequisite.id,
@@ -510,7 +524,55 @@ void main() {
     );
     await show();
     expect(find.textContaining('Waiting on'), findsNothing);
-    expect(assign().onPressed, isNotNull);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    account.dispose();
+    store.dispose();
+  });
+
+  testWidgets('a synced notebook shows the brief only if its host stores it', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final store = await notebook();
+    final task = store.addTask('Prepare the board deck');
+    // A brief another client wrote stays intact while hidden.
+    store.findTask(store.selectedDate, task.id)!.finish = FinishPromise(
+      brief: TaskBrief(deliverable: 'Deck', extra: {'future': 1}),
+    );
+    final account = GatedAccount(store);
+    await tester.pumpWidget(
+      AssignmentEntry(
+        account: account,
+        open: (_, _) {},
+        child: StickyApp(store: store),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await openEditor(tester);
+    expect(inEditor(find.text('Brief')), findsNothing);
+    expect(inEditor(find.text('Draft brief')), findsNothing);
+    // The host starts storing briefs: the section appears in place.
+    account.allowed = true;
+    account.notify();
+    await tester.pumpAndSettle();
+    expect(inEditor(find.text('Brief')), findsOneWidget);
+    account.allowed = false;
+    account.notify();
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      inEditor(find.widgetWithText(TextField, 'Task')),
+      'Prepare the board deck for Friday',
+    );
+    await tapIn(tester, inEditor(find.text('Save')));
+    final saved = store.findTask(store.selectedDate, task.id)!;
+    expect(saved.text, 'Prepare the board deck for Friday');
+    expect(saved.finish!.toJson()['brief'], {
+      'future': 1,
+      'deliverable': 'Deck',
+    });
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
     account.dispose();

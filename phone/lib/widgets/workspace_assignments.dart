@@ -106,9 +106,10 @@ class _WorkspaceAssignmentsState extends State<WorkspaceAssignments> {
         '${item.date}:${item.task.id}': DatedTask(item.date, item.task),
     };
     final row = tasks[taskKey];
-    // Assign waits for a ready brief; the first missing item is named where
-    // the button sits. Check status stays available.
-    final missing = row == null
+    // Advisory: a task with a brief names what it still needs where the
+    // button sits. Assign enables exactly as before.
+    final missing =
+        row == null || !account.briefsAllowed || row.task.finish?.brief == null
         ? null
         : briefGap(
             row.task,
@@ -181,9 +182,8 @@ class _WorkspaceAssignmentsState extends State<WorkspaceAssignments> {
                   },
           ),
         if (loaded &&
-            widget.initialTask != null &&
-            workspaces.isNotEmpty &&
-            !workspaces.containsKey(selected))
+            missing?.gap == BriefGap.destination &&
+            workspaces.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Semantics(
@@ -270,9 +270,7 @@ class _WorkspaceAssignmentsState extends State<WorkspaceAssignments> {
             runSpacing: 8,
             children: [
               FilledButton(
-                onPressed: busy || row == null || missing != null
-                    ? null
-                    : () => send(false),
+                onPressed: busy || row == null ? null : () => send(false),
                 child: Text(tr(context, "Assign in Shiprite")),
               ),
               TextButton(
@@ -281,7 +279,7 @@ class _WorkspaceAssignmentsState extends State<WorkspaceAssignments> {
               ),
             ],
           ),
-          if (missing != null)
+          if (missing != null && missing.gap != BriefGap.destination)
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Semantics(

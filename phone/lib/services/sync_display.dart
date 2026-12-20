@@ -16,12 +16,18 @@ const _fields = <String, String>{
   r'$order': 'Order',
 };
 const _collections = {'tasks', 'subtasks', 'targets', 'recurring', 'plan'};
+
+/// The shared "Done when…" label without its trailing ellipsis, for use as a
+/// field name; "Outcome" now names the brief's own outcome.
+String doneWhenLabel(String label) =>
+    label.replaceFirst(RegExp(r'\s*(…|\.\.\.)$'), '');
+
 String syncFieldLabel(String field) =>
     <String, String>{
       'text': ui('Text'),
       'status': ui('Status'),
       'done': ui('Completion'),
-      'doneWhen': ui('Outcome'),
+      'doneWhen': doneWhenLabel(ui('Done when…')),
       'by': ui('Due date'),
       'originalBy': ui('Original due date'),
       'deadlineChanges': ui('Deadline history'),
