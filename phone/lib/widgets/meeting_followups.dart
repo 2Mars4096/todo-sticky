@@ -11,6 +11,7 @@ import '../interface_locale.dart';
 import '../models/models.dart';
 import '../services/cloud_sync.dart' show CloudFailure;
 import 'mynit_citation.dart';
+import 'notebook_motion.dart' show easeOutQuart, motionState, reduceMotion;
 import 'task_tile.dart' show backSwipeClearance;
 
 typedef MeetingRequest = Future<Map<String, dynamic>> Function(
@@ -91,6 +92,56 @@ String followupCount(BuildContext context, int suggestions, int meetings) =>
     ? tr(context, "{0} follow-ups from 1 meeting", [suggestions])
     : tr(context, "{0} follow-ups from {1} meetings", [suggestions, meetings]);
 
+/// A review's project with repeated spaces collapsed, as written; `''` when
+/// the host sent none (older hosts omit the field).
+String projectLabel(Map review) => review['project'] is String
+    ? (review['project'] as String).trim().replaceAll(RegExp(r'\s+'), ' ')
+    : '';
+
+/// Reviews of one project share a group, compared ignoring case and repeated
+/// spaces: the rule the server uses to build one parent task per project.
+String projectKey(Map review) => projectLabel(review).toLowerCase();
+
+/// Meetings of one project, or a single meeting without one.
+class FollowupGroup {
+  const FollowupGroup(this.key, this.label, this.reviews);
+
+  /// The project key, or `null` for a meeting shown on its own.
+  final String? key;
+
+  /// The project as written on the group's most recent review.
+  final String label;
+  final List<Map<String, dynamic>> reviews;
+}
+
+/// Groups [reviews] (newest first) by project. Groups come first, ordered by
+/// their most recent review; meetings without a project follow on their own
+/// in their usual order.
+List<FollowupGroup> groupByProject(List<Map<String, dynamic>> reviews) {
+  final projects = <String, List<Map<String, dynamic>>>{};
+  final loose = <FollowupGroup>[];
+  for (final r in reviews) {
+    final key = projectKey(r);
+    if (key.isEmpty) {
+      loose.add(FollowupGroup(null, '', [r]));
+    } else {
+      (projects[key] ??= []).add(r);
+    }
+  }
+  int sequence(Map r) => r['sequence'] is int ? r['sequence'] as int : -1;
+  return [
+    for (final e in projects.entries)
+      FollowupGroup(
+        e.key,
+        projectLabel(
+          e.value.reduce((a, b) => sequence(b) > sequence(a) ? b : a),
+        ),
+        e.value,
+      ),
+    ...loose,
+  ];
+}
+
 /// The server refused a change; it will not succeed by retrying.
 class _Refused implements Exception {
   _Refused(this.message);
@@ -140,7 +191,13 @@ class _Followups extends ChangeNotifier {
   List<Map<String, dynamic>> pending = [];
   final _fetching = <String>{};
   final _clearTimers = <String, Timer>{};
-  ({String key, int index})? lastSkip;
+
+  /// The last skip while its Undo shows: meeting key to skipped indices.
+  Map<String, List<int>>? lastSkip;
+
+  /// Project groups folded on this screen; open by default and kept across
+  /// refreshes and older pages while the app runs.
+  final folded = <String>{};
   Timer? _undoTimer;
   bool _closed = false, _again = false;
   Future<void> _saving = Future.value();
@@ -468,9 +525,39 @@ class _Followups extends ChangeNotifier {
   bool fetching(Map r) => _fetching.contains(keyOf(r));
 
   void add(Map<String, dynamic> r, List<int> indices) {
+    if (!_queueAdd(r, indices)) return;
+    _save();
+    _changed();
+    unawaited(sync());
+    // Leave the check marks in view briefly before the meeting goes.
+    _settle(r, after: const Duration(milliseconds: 1200));
+  }
+
+  /// Suggestions waiting in [rows] whose meetings have loaded.
+  int waitingIn(Iterable<Map<String, dynamic>> rows) => rows
+      .where((r) => previews.containsKey(keyOf(r)))
+      .fold(0, (n, r) => n + waiting(r).length);
+
+  /// Adds everything waiting in [rows]: one request per meeting, as when
+  /// each meeting's suggestions are added on their own.
+  void addMeetings(Iterable<Map<String, dynamic>> rows) {
+    final added = [
+      for (final r in rows.toList())
+        if (_queueAdd(r, waiting(r))) r,
+    ];
+    if (added.isEmpty) return;
+    _save();
+    _changed();
+    unawaited(sync());
+    for (final r in added) {
+      _settle(r, after: const Duration(milliseconds: 1200));
+    }
+  }
+
+  bool _queueAdd(Map<String, dynamic> r, List<int> indices) {
     final key = keyOf(r);
     final data = previews[key];
-    if (data == null || indices.isEmpty) return;
+    if (data == null || indices.isEmpty) return false;
     reviewErrors.remove(key);
     final actions = data['actions'] as List;
     for (var start = 0; start < indices.length; start += 40) {
@@ -503,31 +590,41 @@ class _Followups extends ChangeNotifier {
         },
       });
     }
-    _save();
-    _changed();
-    unawaited(sync());
-    // Leave the check marks in view briefly before the meeting goes.
-    _settle(r, after: const Duration(milliseconds: 1200));
+    return true;
   }
 
   /// Queues a skip or its Undo, so the account's other devices follow it.
-  void _sendSkip(Map r, int index, {required bool skip}) {
+  void _sendSkip(Map r, List<int> indices, {required bool skip}) {
     pending.add({
       'kind': 'skip',
       'key': keyOf(r),
       'meeting_id': r['meeting_id'],
       'analysis_id': r['analysis_id'],
-      'skip': [if (skip) index],
-      'restore': [if (!skip) index],
+      'skip': skip ? indices : <int>[],
+      'restore': skip ? <int>[] : indices,
     });
     unawaited(sync());
   }
 
-  void skip(Map<String, dynamic> r, int index) {
-    final key = keyOf(r);
-    (skipped[key] ??= {}).add(index);
-    _sendSkip(r, index, skip: true);
-    lastSkip = (key: key, index: index);
+  void skip(Map<String, dynamic> r, int index) => _skip([
+    (r, [index]),
+  ]);
+
+  /// Skips everything waiting in [rows]' loaded meetings in one step with
+  /// one Undo; each meeting sends its own request.
+  void skipMeetings(Iterable<Map<String, dynamic>> rows) => _skip([
+    for (final r in rows.toList())
+      if (previews.containsKey(keyOf(r)) && waiting(r).isNotEmpty)
+        (r, waiting(r)),
+  ]);
+
+  void _skip(List<(Map<String, dynamic>, List<int>)> items) {
+    if (items.isEmpty) return;
+    for (final (r, indices) in items) {
+      (skipped[keyOf(r)] ??= {}).addAll(indices);
+      _sendSkip(r, indices, skip: true);
+    }
+    lastSkip = {for (final (r, indices) in items) keyOf(r): indices};
     _undoTimer?.cancel();
     _undoTimer = Timer(const Duration(seconds: 6), () {
       lastSkip = null;
@@ -536,17 +633,21 @@ class _Followups extends ChangeNotifier {
     _save();
     _changed();
     // A finished meeting waits out the Undo window before it is cleared.
-    _settle(r, after: const Duration(seconds: 6));
+    for (final (r, _) in items) {
+      _settle(r, after: const Duration(seconds: 6));
+    }
   }
 
   void undoSkip() {
     final last = lastSkip;
     if (last == null) return;
-    skipped[last.key]?.remove(last.index);
-    if (skipped[last.key]?.isEmpty ?? false) skipped.remove(last.key);
-    final review = reviews.where((r) => keyOf(r) == last.key).firstOrNull;
-    if (review != null) _sendSkip(review, last.index, skip: false);
-    _clearTimers.remove(last.key)?.cancel();
+    for (final MapEntry(:key, value: indices) in last.entries) {
+      skipped[key]?.removeAll(indices);
+      if (skipped[key]?.isEmpty ?? false) skipped.remove(key);
+      final review = reviews.where((r) => keyOf(r) == key).firstOrNull;
+      if (review != null) _sendSkip(review, indices, skip: false);
+      _clearTimers.remove(key)?.cancel();
+    }
     lastSkip = null;
     _undoTimer?.cancel();
     _save();
@@ -567,19 +668,28 @@ class _Followups extends ChangeNotifier {
     });
   }
 
-  void clear(Map<String, dynamic> r) {
-    final key = keyOf(r);
-    reviewErrors.remove(key);
-    reviews.removeWhere((row) => keyOf(row) == key);
-    previews.remove(key);
-    skipped.remove(key);
-    if (lastSkip?.key == key) lastSkip = null;
-    pending.add({
-      'kind': 'clear',
-      'key': key,
-      'meeting_id': r['meeting_id'],
-      'through': r['sequence'],
-    });
+  void clear(Map<String, dynamic> r) => clearMeetings([r]);
+
+  /// Clears each meeting in [rows] with its own request.
+  void clearMeetings(Iterable<Map<String, dynamic>> rows) {
+    final cleared = rows.where((r) => r['sequence'] is int).toList();
+    if (cleared.isEmpty) return;
+    for (final r in cleared) {
+      final key = keyOf(r);
+      reviewErrors.remove(key);
+      reviews.removeWhere((row) => keyOf(row) == key);
+      previews.remove(key);
+      skipped.remove(key);
+      _clearTimers.remove(key)?.cancel();
+      lastSkip?.remove(key);
+      if (lastSkip?.isEmpty ?? false) lastSkip = null;
+      pending.add({
+        'kind': 'clear',
+        'key': key,
+        'meeting_id': r['meeting_id'],
+        'through': r['sequence'],
+      });
+    }
     _save();
     _changed();
     unawaited(sync());
@@ -820,6 +930,7 @@ class _ReviewSheetState extends State<_ReviewSheet> {
                 model.reviewErrors.containsKey(_Followups.keyOf(r)),
           )
           .toList();
+      final groups = groupByProject(shown);
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -870,12 +981,22 @@ class _ReviewSheetState extends State<_ReviewSheet> {
                       style: const TextStyle(color: mutedInk),
                     ),
                   ),
-                for (final r in shown)
-                  _MeetingGroup(
-                    key: ValueKey(_Followups.keyOf(r)),
-                    model: model,
-                    review: r,
-                  ),
+                for (final (i, group) in groups.indexed)
+                  if (group.key case final project?)
+                    _ProjectGroup(
+                      key: ValueKey('project/$project'),
+                      model: model,
+                      group: group,
+                      ruled: i > 0,
+                    )
+                  else
+                    _MeetingGroup(
+                      key: ValueKey(_Followups.keyOf(group.reviews.single)),
+                      model: model,
+                      review: group.reviews.single,
+                      // Meetings without a project start below the last one.
+                      ruled: i > 0 && groups[i - 1].key != null,
+                    ),
                 if (model.before != null)
                   Align(
                     alignment: Alignment.centerLeft,
@@ -954,12 +1075,216 @@ class _ErrorLine extends StatelessWidget {
   );
 }
 
+/// One project's meetings under a header with the project's open count and
+/// actions for all of them. The header folds the meetings away.
+class _ProjectGroup extends StatefulWidget {
+  const _ProjectGroup({
+    super.key,
+    required this.model,
+    required this.group,
+    required this.ruled,
+  });
+  final _Followups model;
+  final FollowupGroup group;
+
+  /// Whether a rule separates this project from what is above it.
+  final bool ruled;
+  @override
+  State<_ProjectGroup> createState() => _ProjectGroupState();
+}
+
+class _ProjectGroupState extends State<_ProjectGroup>
+    with SingleTickerProviderStateMixin {
+  bool get open => !widget.model.folded.contains(widget.group.key);
+  late final AnimationController fold = AnimationController(
+    vsync: this,
+    value: open ? 1 : 0,
+  )..addStatusListener((_) => setState(() {}));
+  late final turns = fold.drive(Tween(begin: 0.0, end: .25));
+
+  @override
+  void dispose() {
+    fold.dispose();
+    super.dispose();
+  }
+
+  /// Folds or unfolds from wherever the motion is, so a second tap mid-way
+  /// turns it around without a jump.
+  void toggle() {
+    final folded = widget.model.folded;
+    final key = widget.group.key!;
+    if (!folded.remove(key)) folded.add(key);
+    if (reduceMotion(context)) {
+      fold.value = open ? 1 : 0;
+    } else if (open) {
+      fold.animateTo(1, duration: motionState, curve: easeOutQuart);
+    } else {
+      // Backwards, so a folded group reports dismissed and drops its rows.
+      fold.animateBack(0, duration: motionState, curve: easeOutQuart);
+    }
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final model = widget.model;
+    final group = widget.group;
+    final count = model.waitingIn(group.reviews);
+    final meetings = group.reviews.where(
+      (r) =>
+          model.previews.containsKey(_Followups.keyOf(r)) &&
+          model.waiting(r).isNotEmpty,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (widget.ruled) const Divider(height: _rule),
+        Padding(
+          // A rule brings its own space: the name then sits as far below it
+          // as a meeting title does below its rule.
+          padding: EdgeInsets.only(top: widget.ruled ? 0 : 8),
+          child: Row(
+            children: [
+              Expanded(
+                child: InkWell(
+                  onTap: toggle,
+                  borderRadius: BorderRadius.circular(10),
+                  child: Semantics(
+                    button: true,
+                    expanded: open,
+                    label: count == 0
+                        ? group.label
+                        : '${group.label}, '
+                              '${followupCount(context, count, meetings.length)}',
+                    excludeSemantics: true,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: Row(
+                        children: [
+                          // Hangs in the step indent, so the project name
+                          // lines up with its meetings' titles.
+                          SizedBox(
+                            width: _step,
+                            // The open chevron's ink starts on the text edge.
+                            child: Transform.translate(
+                              offset: const Offset(-5, 0),
+                              child: RotationTransition(
+                                turns: turns,
+                                child: const Icon(
+                                  Icons.chevron_right_rounded,
+                                  size: _step,
+                                  color: mutedInk,
+                                ),
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            // Name and count share a baseline.
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.baseline,
+                              textBaseline: TextBaseline.alphabetic,
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    group.label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w600,
+                                      color: ink,
+                                    ),
+                                  ),
+                                ),
+                                // One column for every project's count.
+                                SizedBox(
+                                  width: 40,
+                                  child: Text(
+                                    count == 0 ? '' : '$count',
+                                    textAlign: TextAlign.end,
+                                    maxLines: 1,
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      color: mutedInk,
+                                      fontFeatures: [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              // The same columns as each suggestion's Skip and Add.
+              IconButton(
+                tooltip: tr(context, "Skip all"),
+                onPressed: count == 0
+                    ? null
+                    : () => model.skipMeetings(group.reviews),
+                icon: const Icon(Icons.close, color: mutedInk),
+              ),
+              IconButton.filledTonal(
+                tooltip: tr(context, "Add {0} to today", [count]),
+                onPressed: count == 0
+                    ? null
+                    : () => model.addMeetings(group.reviews),
+                icon: const Icon(Icons.add),
+              ),
+            ],
+          ),
+        ),
+        if (fold.status != AnimationStatus.dismissed)
+          SizeTransition(
+            sizeFactor: fold,
+            alignment: AlignmentDirectional.topStart,
+            child: FadeTransition(
+              opacity: fold,
+              child: Padding(
+                padding: const EdgeInsets.only(left: _step),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final r in group.reviews)
+                      _MeetingGroup(
+                        key: ValueKey(_Followups.keyOf(r)),
+                        model: model,
+                        review: r,
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// The indent of one level: a meeting under its project, a suggestion under
+/// its meeting.
+const _step = 20.0;
+
+/// The space a rule between projects takes.
+const _rule = 17.0;
+
 /// A meeting and its suggestions, shown open, as faint steps of the tasks
 /// they would become.
 class _MeetingGroup extends StatelessWidget {
-  const _MeetingGroup({super.key, required this.model, required this.review});
+  const _MeetingGroup({
+    super.key,
+    required this.model,
+    required this.review,
+    this.ruled = false,
+  });
   final _Followups model;
   final Map<String, dynamic> review;
+  final bool ruled;
 
   void _transcript(BuildContext context, Map action) {
     final preview = model.previews[_Followups.keyOf(review)];
@@ -1011,7 +1336,7 @@ class _MeetingGroup extends StatelessWidget {
     final stamp = DateTime.tryParse(review['reviewed_at']?.toString() ?? '');
     final actions = model.actionsOf(review);
     final skipped = model.skipsOf(review);
-    return Padding(
+    final body = Padding(
       padding: const EdgeInsets.only(top: 14, bottom: 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1042,6 +1367,10 @@ class _MeetingGroup extends StatelessWidget {
               ),
               if (waiting.length >= 2)
                 TextButton(
+                  // The label ends on the Add buttons' edge below it.
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.only(left: 12, right: 4),
+                  ),
                   onPressed: () => model.add(review, waiting),
                   child: Text(tr(context, "Add all")),
                 ),
@@ -1073,6 +1402,14 @@ class _MeetingGroup extends StatelessWidget {
         ],
       ),
     );
+    if (!ruled) return body;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Divider(height: _rule),
+        body,
+      ],
+    );
   }
 }
 
@@ -1099,7 +1436,7 @@ class _Suggestion extends StatelessWidget {
     final hasEvidence = (action['evidence'] as List?)?.isNotEmpty ?? false;
     return Padding(
       // Indented one step level under the meeting, like a step of a task.
-      padding: const EdgeInsets.only(left: 20, top: 4),
+      padding: const EdgeInsets.only(left: _step, top: 4),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

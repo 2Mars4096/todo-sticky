@@ -412,4 +412,413 @@ void main() {
     });
     expect(find.text('3 follow-ups from 1 meeting'), findsOneWidget);
   });
+
+  group('by project', projectTests);
+}
+
+/// Five meetings: two of one project written two ways, one of another, one
+/// with an empty project and one from a host without the field.
+FakeMeetings projectMeetings() {
+  final server = FakeMeetings(head: 5);
+  Map<String, dynamic> meeting(String id, String title, int seq, String? p) => {
+    ...FakeMeetings.review(id, title, seq, 1),
+    'project': ?p,
+  };
+  server.reviews
+    ..clear()
+    ..addAll([
+      meeting('sync', 'Launch sync', 5, 'Launch  plan'),
+      meeting('standup', 'Standup', 4, null),
+      meeting('budget', 'Budget review', 3, 'Finance'),
+      meeting('kickoff', 'Kickoff', 2, 'launch PLAN'),
+      meeting('oneonone', 'One on one', 1, ''),
+    ]);
+  for (final id in ['sync', 'standup', 'budget', 'kickoff', 'oneonone']) {
+    server.actions[id] = [
+      {'text': 'Follow up on $id', 'evidence': [], 'pushed': false},
+    ];
+  }
+  server.actions['sync']!.add({
+    'text': 'Send the launch notes',
+    'evidence': [],
+    'pushed': false,
+  });
+  return server;
+}
+
+Finder projectHeader(String label) => find.ancestor(
+  of: find.text(label),
+  matching: find.byWidgetPredicate(
+    (w) => w is Semantics && w.properties.expanded != null,
+  ),
+);
+
+void projectTests() {
+  testWidgets('groups meetings by project ignoring case and spacing', (
+    tester,
+  ) async {
+    await pump(tester, projectMeetings());
+    tester.view.physicalSize = const Size(390, 1400);
+    await openSheet(tester, '6 follow-ups from 5 meetings');
+    // The label is written as on the most recent review, spaces collapsed.
+    expect(find.text('Launch plan'), findsOneWidget);
+    expect(find.text('launch PLAN'), findsNothing);
+    expect(find.text('Finance'), findsOneWidget);
+    expect(find.textContaining('No project'), findsNothing);
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    // Groups first, by their newest meeting; then meetings on their own,
+    // newest first.
+    final order = [
+      'Launch plan',
+      'Launch sync',
+      'Kickoff',
+      'Finance',
+      'Budget review',
+      'Standup',
+      'One on one',
+    ];
+    for (var i = 1; i < order.length; i++) {
+      expect(top(order[i]), greaterThan(top(order[i - 1])), reason: order[i]);
+    }
+    // The header counts the project's open suggestions across its meetings.
+    expect(
+      find.descendant(
+        of: projectHeader('Launch plan'),
+        matching: find.text('3'),
+      ),
+      findsOneWidget,
+    );
+    // Meetings in a project sit one step in, level with the project name.
+    expect(
+      tester.getTopLeft(find.text('Launch sync')).dx,
+      tester.getTopLeft(find.text('Launch plan')).dx,
+    );
+    expect(
+      tester.getTopLeft(find.text('Standup')).dx,
+      tester.getTopLeft(find.text('Launch plan')).dx - 20,
+    );
+  });
+
+  testWidgets('a project folds and stays folded across a refresh', (
+    tester,
+  ) async {
+    final server = projectMeetings();
+    await pump(tester, server);
+    tester.view.physicalSize = const Size(390, 1400);
+    await openSheet(tester, '6 follow-ups from 5 meetings');
+    await tester.tap(find.text('Launch plan'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    // Mid-way the rows are still there; a second tap turns the fold around.
+    expect(find.text('Kickoff'), findsOneWidget);
+    await tester.tap(find.text('Launch plan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kickoff'), findsOneWidget);
+    await tester.tap(find.text('Launch plan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kickoff'), findsNothing);
+    expect(find.text('Follow up on sync'), findsNothing);
+    expect(find.text('Budget review'), findsOneWidget);
+    expect(
+      tester.getSemantics(find.text('Launch plan')),
+      matchesSemantics(
+        isButton: true,
+        hasExpandedState: true,
+        isExpanded: false,
+        hasTapAction: true,
+        hasFocusAction: true,
+        isFocusable: true,
+        label: 'Launch plan, 3 follow-ups from 2 meetings',
+      ),
+    );
+    // A refresh with a new meeting keeps the fold.
+    server.reviews.insert(0, {
+      ...FakeMeetings.review('later', 'Later', 6, 1),
+      'project': 'LAUNCH plan',
+    });
+    server.actions['later'] = [
+      {'text': 'Follow up on later', 'evidence': [], 'pushed': false},
+    ];
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(find.text('LAUNCH plan'), findsOneWidget);
+    expect(find.text('Later'), findsNothing);
+    expect(
+      find.descendant(
+        of: projectHeader('LAUNCH plan'),
+        matching: find.text('4'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('folding is instant with reduced motion', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await pump(tester, projectMeetings());
+    tester.view.physicalSize = const Size(390, 1400);
+    await openSheet(tester, '6 follow-ups from 5 meetings');
+    await tester.tap(find.text('Launch plan'));
+    await tester.pump();
+    expect(find.text('Kickoff'), findsNothing);
+  });
+
+  testWidgets('adds a project with one request per meeting', (tester) async {
+    final server = projectMeetings();
+    await pump(tester, server);
+    tester.view.physicalSize = const Size(390, 1400);
+    await openSheet(tester, '6 follow-ups from 5 meetings');
+    await tester.tap(find.byTooltip('Add 3 to today'));
+    await tester.pumpAndSettle();
+    final pushes = server.calls
+        .where((c) => c.$2 != null && c.$1.endsWith('/todo-push'))
+        .toList();
+    expect(
+      [for (final c in pushes) c.$1],
+      ['meetings/sync/todo-push', 'meetings/kickoff/todo-push'],
+    );
+    expect([for (final c in pushes) (c.$2!['actions'] as List).length], [2, 1]);
+    expect({for (final c in pushes) c.$2!['request_id']}, hasLength(2));
+    expect(find.text('Added to your Dockit notebook'), findsNWidgets(3));
+    // Both meetings finish and clear themselves; the others stay.
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.text('Launch plan'), findsNothing);
+    expect(find.text('Finance'), findsOneWidget);
+    expect(find.text('Standup'), findsOneWidget);
+  });
+
+  testWidgets('skips a project in one step with one Undo', (tester) async {
+    final server = projectMeetings();
+    await pump(tester, server);
+    tester.view.physicalSize = const Size(390, 1400);
+    await openSheet(tester, '6 follow-ups from 5 meetings');
+    Finder skip() => find.descendant(
+      of: find
+          .ancestor(
+            of: projectHeader('Launch plan'),
+            matching: find.byType(Row),
+          )
+          .last,
+      matching: find.byTooltip('Skip all'),
+    );
+    List<Map<String, dynamic>?> skips() => [
+      for (final c in server.calls)
+        if (c.$1 == 'todo-reviews/skip') c.$2,
+    ];
+    await tester.tap(skip());
+    await tester.pump();
+    // No question first: the project goes at once, one request per meeting.
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('Launch plan'), findsNothing);
+    expect(find.text('Finance'), findsOneWidget);
+    expect(find.text('Skipped'), findsOneWidget);
+    await tester.pump();
+    expect(skips(), [
+      {
+        'meeting_id': 'sync',
+        'analysis_id': 'a-sync',
+        'skip': [0, 1],
+        'restore': <int>[],
+      },
+      {
+        'meeting_id': 'kickoff',
+        'analysis_id': 'a-kickoff',
+        'skip': [0],
+        'restore': <int>[],
+      },
+    ]);
+    // One Undo brings the whole project back.
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Launch plan'), findsOneWidget);
+    expect(find.text('Follow up on kickoff'), findsOneWidget);
+    expect(find.text('Send the launch notes'), findsOneWidget);
+    expect(skips().skip(2), [
+      {
+        'meeting_id': 'sync',
+        'analysis_id': 'a-sync',
+        'skip': <int>[],
+        'restore': [0, 1],
+      },
+      {
+        'meeting_id': 'kickoff',
+        'analysis_id': 'a-kickoff',
+        'skip': <int>[],
+        'restore': [0],
+      },
+    ]);
+    // Skipped again and left: once Undo is gone each meeting clears itself.
+    await tester.tap(skip());
+    await tester.pump(const Duration(seconds: 7));
+    await tester.pumpAndSettle();
+    expect(
+      [
+        for (final c in server.calls)
+          if (c.$1 == 'todo-reviews/clear') c.$2,
+      ],
+      [
+        {'through': 5, 'meeting_id': 'sync'},
+        {'through': 2, 'meeting_id': 'kickoff'},
+      ],
+    );
+    expect(find.text('3 follow-ups from 3 meetings'), findsOneWidget);
+  });
+
+  testWidgets('the saved copy keeps each meeting’s project', (tester) async {
+    final server = projectMeetings();
+    final saved = await pump(tester, server);
+    expect(
+      [for (final r in saved.value!['reviews'] as List) r['project']],
+      ['Launch  plan', null, 'Finance', 'launch PLAN', ''],
+    );
+    server.offline = true;
+    await pump(tester, server, saved: saved);
+    tester.view.physicalSize = const Size(390, 1400);
+    await openSheet(tester, '6 follow-ups from 5 meetings');
+    expect(find.text('Launch plan'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Kickoff')).dx,
+      tester.getTopLeft(find.text('Launch plan')).dx,
+    );
+  });
+
+  testWidgets('a project header holds enlarged text without overlap', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final server = projectMeetings();
+    server.reviews.first['project'] = '二〇二七年产品路线图与跨部门协作的长期规划和预算审查项目';
+    await pump(tester, server);
+    tester.view.physicalSize = const Size(360, 640);
+    await openSheet(tester, '6 follow-ups from 5 meetings');
+    final header = projectHeader('二〇二七年产品路线图与跨部门协作的长期规划和预算审查项目');
+    expect(tester.getSize(header).height, greaterThanOrEqualTo(48));
+    expect(
+      tester.getTopRight(find.text('二〇二七年产品路线图与跨部门协作的长期规划和预算审查项目')).dx,
+      lessThanOrEqualTo(
+        tester
+            .getTopLeft(find.descendant(of: header, matching: find.text('2')))
+            .dx,
+      ),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final size in const [Size(360, 640), Size(430, 932)]) {
+    testWidgets(
+      'project rows share the suggestion grid at ${size.width}',
+      (tester) async {
+        final server = projectMeetings();
+        server.reviews.first['project'] = '二〇二七年产品路线图与跨部门协作的长期规划和预算审查项目';
+        server.reviews[2]['project'] =
+            'Customer onboarding redesign and the migration of legacy accounts';
+        await pump(tester, server);
+        tester.view.physicalSize = size;
+        tester.view.physicalSize = const Size(390, 1400);
+        await openSheet(tester, '6 follow-ups from 5 meetings');
+        final headers = find.byWidgetPredicate(
+          (w) => w is Semantics && w.properties.expanded != null,
+        );
+        expect(headers, findsNWidgets(3));
+        final suggestion = find
+            .ancestor(
+              of: find.text('Follow up on kickoff'),
+              matching: find.byType(Padding),
+            )
+            .at(1);
+        final suggestionSkip = tester.getCenter(
+          find.descendant(of: suggestion, matching: find.byTooltip('Skip')),
+        );
+        final suggestionAdd = tester.getCenter(
+          find.descendant(
+            of: suggestion,
+            matching: find.byTooltip('Add to today'),
+          ),
+        );
+        final counts = <double>[];
+        for (var i = 0; i < 3; i++) {
+          final header = headers.at(i);
+          final row = find
+              .ancestor(of: header, matching: find.byType(Row))
+              .first;
+          final name = find.descendant(
+            of: header,
+            matching: find.byWidgetPredicate(
+              (w) => w is Text && w.maxLines == 1 && w.textAlign == null,
+            ),
+          );
+          final count = find.descendant(
+            of: header,
+            matching: find.byWidgetPredicate(
+              (w) => w is Text && w.textAlign == TextAlign.end,
+            ),
+          );
+          final chevron = find.descendant(
+            of: header,
+            matching: find.byIcon(Icons.chevron_right_rounded),
+          );
+          final skip = tester.getCenter(
+            find.descendant(of: row, matching: find.byTooltip('Skip all')),
+          );
+          final add = tester.getCenter(
+            find.descendant(
+              of: row,
+              matching: find.byWidgetPredicate(
+                (w) =>
+                    w is IconButton &&
+                    w.icon is Icon &&
+                    (w.icon as Icon).icon == Icons.add,
+              ),
+            ),
+          );
+          // Header actions sit in the suggestions' Skip and Add columns.
+          expect(skip.dx, suggestionSkip.dx);
+          expect(add.dx, suggestionAdd.dx);
+          // Chevron, name, count and buttons share one centre line.
+          final line = tester.getCenter(name).dy;
+          expect(
+            tester.getCenter(chevron).dy,
+            moreOrLessEquals(line, epsilon: .5),
+          );
+          double baseline(Finder text) {
+            final box = tester.renderObject<RenderBox>(
+              find.descendant(of: text, matching: find.byType(RichText)),
+            );
+            return box
+                .localToGlobal(
+                  Offset(
+                    0,
+                    box.getDryBaseline(
+                      box.constraints,
+                      TextBaseline.alphabetic,
+                    )!,
+                  ),
+                )
+                .dy;
+          }
+
+          expect(baseline(count), baseline(name));
+          expect(skip.dy, moreOrLessEquals(line, epsilon: .5));
+          expect(tester.getSize(header).height, greaterThanOrEqualTo(48));
+          // A long name ends before the count column.
+          expect(
+            tester.getTopRight(name).dx,
+            lessThanOrEqualTo(tester.getTopLeft(count).dx),
+          );
+          counts.add(tester.getTopRight(count).dx);
+        }
+        // Counts line up in one column.
+        expect(counts.toSet(), hasLength(1));
+        expect(tester.takeException(), isNull);
+      },
+      variant: TargetPlatformVariant(const {
+        TargetPlatform.android,
+        TargetPlatform.iOS,
+      }),
+    );
+  }
 }

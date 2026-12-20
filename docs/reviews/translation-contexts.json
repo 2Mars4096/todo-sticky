@@ -1095,7 +1095,7 @@
     "Add all": {
       "meaning": "Adds every remaining suggestion of one meeting to today’s notebook.",
       "consumers": {
-        "phone/lib/widgets/meeting_followups.dart": "b869ac57ba1509f55623201c64d3b2d42edbc95f94575c72281e8212c70ac995",
+        "phone/lib/widgets/meeting_followups.dart": "4520efacfcc53abbe762bd1aebd14a408fd017f77d826008537ede495ff6a761",
         "web/src/components/MeetingMonitor.tsx": "cd46020bcdd4bc0a05e0f072ad930a779cf3c9ebe48fa8ce7ab336f092fa0962"
       },
       "translations": {
@@ -1437,8 +1437,9 @@
       }
     },
     "Add {0} to today": {
-      "meaning": "Inspected short control/status vocabulary in the linked consumers. Preserve action versus completed/pending state, goal/project/task distinction and numbered arguments. Focus uses journey metaphors; music albums are audio albums, machine means a worker computer, API key is a credential, and authored task text stays verbatim.",
+      "meaning": "Adds {0} meeting follow-ups to today’s notebook: the selected ones, or every waiting one of a project’s meetings (plugin project row, phone project header). {0} is a number. Preserve action versus completed/pending state and the numbered argument.",
       "consumers": {
+        "phone/lib/widgets/meeting_followups.dart": "0caa55cad1500d11c3e8c108d84b272db481a8fe4caecb2a98c2d93882101b61",
         "plugin/src/MeetingMonitor.tsx": "e2c0cbc1cff13e995336f7a5e1b1fb6bc3dbe671b677891d18841c9b2d2c3331",
         "web/src/components/MeetingMonitor.tsx": "58dd36a78d533184bff758067a85ec8ea7a5f3575fa6fc559171156aa530420c"
       },
@@ -17435,9 +17436,9 @@
       }
     },
     "Skip all": {
-      "meaning": "Leaves a meeting suggestion out without adding it; reversible with Undo. Not deletion of the meeting. {0} is the authored suggestion.",
+      "meaning": "Skips every remaining meeting follow-up: all reviewed meetings from the sheet header after a confirmation, or one project’s waiting follow-ups from its header in one step with Undo. Not deletion of the meetings or of tasks already added.",
       "consumers": {
-        "phone/lib/widgets/meeting_followups.dart": "b5cc541718dccb2745bb7ce779155994705f89b414ea6a9bf2acf352f6543d37",
+        "phone/lib/widgets/meeting_followups.dart": "23d3da0deecb13af81d7d9cd9c661b7815d94f7dfa33aa1abeaf18510596cfb4",
         "web/src/components/MeetingMonitor.tsx": "16009b923a9b1bd33137e3795d79c1fa5394dc4b612c25a98796ea5c2f962ac3"
       },
       "translations": {
@@ -24278,7 +24279,7 @@
     "{0} follow-ups from {1} meetings": {
       "meaning": "Today line summarising meeting suggestions waiting for a decision. Follow-up is a work item from a meeting, never a medical or sales follow-up. Both counts are numbers.",
       "consumers": {
-        "phone/lib/widgets/meeting_followups.dart": "1de29d38477a68e75960df50eb22d0c67a7a6392f0edf4822ef4d85faa993341",
+        "phone/lib/widgets/meeting_followups.dart": "041c01b3ee09bf04efa9887bbda24bbb9b2d64a347af4af651fbbc292b88c2d4",
         "web/src/components/MeetingMonitor.tsx": "76d2d764ea2a4e335712fd8d315d4ea65fafc0f94d413f12dfdbf9ae40898d61"
       },
       "translations": {
@@ -25308,7 +25309,7 @@
     "phone/lib/widgets/cloud_sync_button.dart": "6a92b2a02ef072ca6b3fd5c9421f74a077151b570bdbabdb841a6949ec8f6114",
     "phone/lib/widgets/conflict_items.dart": "e0400ef25bbd2b69a766f92a0de16311ad75e3eb07d76ca3be0772ae28e0baec",
     "phone/lib/widgets/dockit_footer_mark.dart": "8dac327e6991ef0437114f0dad36fdb36a1b39458d99232f200d5fa1cbaad798",
-    "phone/lib/widgets/meeting_followups.dart": "6c45934896bf0056655568596121ede79ce229dced78d5c021aeae073426db66",
+    "phone/lib/widgets/meeting_followups.dart": "37a5cf0ba737432e009db40f2926551a7459b14ab9dd66fc330136b2ff7892a4",
     "phone/lib/widgets/mynit_citation.dart": "e28ffb2c3d901b9071f3030ba15d641b9ea85b63ee091975e5a599930835465c",
     "phone/lib/widgets/notebook_capture_field.dart": "1fdfaaa77bc376fd24c4a4065a9fbdb2045d2927bfa7b775818ca3f6832809bc",
     "phone/lib/widgets/notebook_date_picker.dart": "c5b34bd625c7481ce81547b0dbe24966e0e4affac0f288c2a05914363bf64371",
