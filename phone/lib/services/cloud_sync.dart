@@ -382,14 +382,35 @@ void validateSyncPayload(String key, Map<String, dynamic> payload) {
           invalid();
         }
         if (item['finish'] != null) {
+          // Finish keys this client does not know (a newer client's fields)
+          // are kept as they are, so they do not make the note invalid.
           final finish = object(item['finish']);
-          fields(finish, {}, {
-            'doneWhen',
-            'by',
-            'originalBy',
-            'deadlineChanges',
-            'reviewReady',
-          });
+          if (finish['brief'] != null) {
+            final brief = object(finish['brief']);
+            for (final name in ['outcome', 'deliverable']) {
+              final value = brief[name];
+              if (value != null && (value is! String || value.length > 5000)) {
+                invalid();
+              }
+            }
+            final inputs = brief['inputs'] ?? const [];
+            final depends = brief['dependsOn'] ?? const [];
+            if (inputs is! List ||
+                inputs.length > 500 ||
+                depends is! List ||
+                depends.length > 500 ||
+                depends.any((value) => value is! String)) {
+              invalid();
+            }
+            for (final raw in inputs) {
+              final input = object(raw);
+              if (input['id'] is! String ||
+                  !text(input['text'], allowBlank: true, multiline: true) ||
+                  (input.containsKey('done') && input['done'] is! bool)) {
+                invalid();
+              }
+            }
+          }
           if (finish.containsKey('doneWhen') &&
               (finish['doneWhen'] is! String ||
                   (finish['doneWhen'] as String).length > 5000)) {

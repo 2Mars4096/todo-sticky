@@ -12,6 +12,10 @@ Phone `FilePersistence` loads and saves on a background isolate (`Isolate.run`);
 
 `phone/lib/widgets/notebook_motion.dart` holds the phone motion vocabulary: durations, ease-out curves, haptics, paper grain, ink strike, fresh-ink wash and the Undo receipt. Every effect checks `MediaQuery.disableAnimations`. `phone/lib/date_labels.dart` formats stored `yyyy-MM-dd` keys with locale skeletons; storage and sync keep ISO keys. `maxTaskTextLength` (5,000) and `maxStepDepth` (12) in `models.dart` mirror the sync validator and are enforced by `StickyStore` at input and import. `StickyStore.changed()` never persists before a successful load. Status changes register a tree-wide Undo. [Plan 27](plans/27-phone-release-polish.md)
 
+## Task brief (phone)
+
+`FinishPromise` keeps unknown keys (`extra`) and reads `finish.brief` into `TaskBrief` (outcome, deliverable, `BriefInput` rows, `dependsOn` ids); an unreadable brief stays in `extra`, an empty one is not stored. `briefGap` computes readiness in the shared order (destination, deliverable, done when, open inputs, unfinished dependency; an unknown id counts as finished). `widgets/task_brief.dart` holds the editor's `BriefSection` on a 24 px control column and 44 px content column shared with the due-date row and `EditorAction`, plus `BriefFields`, which lets untouched fields follow a draft that lands while editing. `StickyStore.draftBrief` fills only empty fields with Undo, like `suggestSteps`; `editTaskDetails` takes a `BriefEdit` whose null fields keep what is stored. `WorkspaceAssignments` disables Assign with the first missing item; `WorkspaceAssignment.fromTask` adds `brief` to the body without changing the id. [Plan 32](plans/32-proposal-to-run.md)
+
 ## Selected-day planning
 
 The web and Mac planner groups open tasks by selected date and checks coverage both in preview and immediately before mutating tasks. Earlier work uses unclaimed resources or follows selected-day work on the same resource. Existing time budgets, unavailable periods, stale-context checks and Undo still apply.

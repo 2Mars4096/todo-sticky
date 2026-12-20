@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-20 — Task brief and ready check on the phone
+
+- [phone] The task editor has a Brief section under the due date: Outcome, Deliverable, an Inputs checklist (add, tick, edit, remove; Done on the keyboard adds the next) and Depends on (open tasks as chips that show finished or waiting). "Done when" stays in its field above. Saving keeps the "Task edited · Undo" receipt. The task row is unchanged. [Plan 32](plans/32-proposal-to-run.md)
+- [phone] "Draft brief" asks the configured provider once from the store, with the task, its steps, finish fields and Mynit evidence when signed in. It fills only empty fields, an edit in progress wins, "Brief drafted · Undo" shows in the brief, a deleted task gets nothing, and errors stay on the brief. Through the signed-in shared agent it drafts only "done when" (the host has no brief action yet).
+- [phone] Assign in Shiprite stays disabled until the brief is ready and names the first missing item under it: Choose a destination, Add a deliverable, Add when it's done, {0} inputs still open, Waiting on {0}. Signed out, the brief and its line still show. The assignment body gains `brief`; ids and receipts are unchanged.
+- [phone] `finish` keys this client does not know, including a brief from another client, survive parse, edit, carry, Markdown, backup and sync; the sync validator no longer rejects them. The shared sync hosts still do (see bugs).
+- [phone] The editor's actions (Suggest outcome, Add input, Depends on, Draft brief) and the due date share one grid: icons on a 24 px column, text at 44 px. Inputs and the section fold in and out (220 ms, ease-out-quart; instant with reduced motion). Typing in the brief never notifies the notebook; task drag and reorder code is untouched.
+- [validation] `flutter test`: 268 pass (3 optional captures skipped), including new `task_brief_test.dart` and `task_brief_ui_test.dart` (unknown-key round trips, ready-check order, draft fill-empty-only and Undo, grid alignment at 360 and 430 px, reduced motion, assignment line). `flutter analyze` clean; `npm run check:translations:release` passes with 11 new keys in nine languages. Captures (English and Chinese, 360×640 and 430×932, keyboard open) under `output/plan32-brief-phone/`, not committed.
+- [validation] Android: `flutter build apk --debug --target-platform android-arm64` succeeds. iPhone: `flutter build ios --simulator --no-codesign --debug` succeeds (Xcode project changes from CocoaPods reverted). Neither was run on an emulator, simulator or device; frame timing was not profiled.
+
 ## 2026-12-20 — Task brief in the Shiprite plugin
 
 - [feature] Plugin: an opened task shows a Brief section under Due: Outcome, Deliverable, Done when, an Inputs checklist (add, tick, edit, remove from the keyboard) and Depends on chips picked from open tasks. Collapsed rows are unchanged. Stored as `finish.brief`; unknown `finish` and brief keys survive every plugin path. [Plan 32](plans/32-proposal-to-run.md)

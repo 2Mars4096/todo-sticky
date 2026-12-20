@@ -4,9 +4,11 @@ import '../suite_destination_label.dart';
 
 import 'package:flutter/material.dart';
 
+import '../app.dart' show mutedInk;
 import '../models/models.dart';
 import '../models/workflow.dart';
 import '../services/cloud_sync.dart';
+import 'task_brief.dart' show briefGapLabel;
 
 class WorkspaceAssignments extends StatefulWidget {
   final CloudSyncController account;
@@ -104,6 +106,17 @@ class _WorkspaceAssignmentsState extends State<WorkspaceAssignments> {
         '${item.date}:${item.task.id}': DatedTask(item.date, item.task),
     };
     final row = tasks[taskKey];
+    // Assign waits for a ready brief; the first missing item is named where
+    // the button sits. Check status stays available.
+    final missing = row == null
+        ? null
+        : briefGap(
+            row.task,
+            destination: workspaces.containsKey(selected),
+            lookup: account.store.taskById,
+          );
+    final quiet = Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(color: mutedInk);
     Future<void> send(bool statusOnly) => run(() async {
       if (row == null) return;
       receipt = null;
@@ -166,6 +179,17 @@ class _WorkspaceAssignmentsState extends State<WorkspaceAssignments> {
                       });
                     }
                   },
+          ),
+        if (loaded &&
+            widget.initialTask != null &&
+            workspaces.isNotEmpty &&
+            !workspaces.containsKey(selected))
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(tr(context, "Choose a destination"), style: quiet),
+            ),
           ),
         if (loaded && workspaces.isEmpty)
           Text(
@@ -246,7 +270,9 @@ class _WorkspaceAssignmentsState extends State<WorkspaceAssignments> {
             runSpacing: 8,
             children: [
               FilledButton(
-                onPressed: busy || row == null ? null : () => send(false),
+                onPressed: busy || row == null || missing != null
+                    ? null
+                    : () => send(false),
                 child: Text(tr(context, "Assign in Shiprite")),
               ),
               TextButton(
@@ -255,6 +281,19 @@ class _WorkspaceAssignmentsState extends State<WorkspaceAssignments> {
               ),
             ],
           ),
+          if (missing != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  briefGapLabel(context, missing),
+                  style: quiet,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
           if (receipt case final confirmed?) ...[
             Semantics(
               liveRegion: true,

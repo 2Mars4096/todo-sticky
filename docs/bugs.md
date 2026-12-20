@@ -1,5 +1,11 @@
 # Bugs And Failed Approaches
 
+## 2026-12-20 — Task brief on the phone
+- Phone builds before this branch drop every `finish` key they do not know (`FinishPromise.fromJson`) and their sync validator rejects a downloaded day with one. An older installed phone build that edits a task loses its brief, and its sync stops on a day with a brief until it is updated.
+- The shared sync hosts (`backend/app.py` and `plugin/backend/src/diane/plugins/todo_sync_protocol.py`) also reject unknown `finish` keys, so uploading a day with `finish.brief` fails there until they accept it. Same lesson as the routine tombstone below.
+- The phone validator now accepts unknown `finish` keys and checks only the brief's shape; an unreadable brief is kept verbatim, not dropped.
+- In widget tests, `pumpAndSettle` while a draft's spinner runs keeps pumping until the AI request times out in fake time. Pump single frames while a request is open.
+
 ## 2026-12-20 — Meeting follow-ups by project
 - One panel-wide "opened by pointer" flag for the project rows restarted the fade-in on every other open project when it switched on (a CSS animation starts when its rule begins to apply). The flag names the one project last toggled by pointer.
 - The plugin's `.meeting-commit` used `--wb-bg`, which Shiprite does not set, so the bar fell back to the light note colour in a dark host. It uses `--wb-paper` first.
