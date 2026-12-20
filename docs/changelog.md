@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-20 — Plan 32 final pass: alignment and docs
+
+- [ux] Web/Mac: the selected task's project menu sits on the same label and value columns as Done when, Due and the brief, labelled "Project". It had sat in the label column with no label, and its larger text made the `6em` label column 6 px wider than the rows above. `check-task-brief` now asserts that every field row, the project menu included, shares one label edge and one value edge (it fails at 141 vs 135 px without the fix).
+- [ux] Phone: a meeting's "Add all" centres on the title's first line instead of on the title and date together, keeping its 48 px target; the title sits where it does without the button, also with enlarged text. New widget test.
+- [docs] Plan 32 records what shipped: inbox by project and the task brief on every client, the advisory ready check, the shared brief limits and the `briefs` host flag, and the deploy order before any client release (Shiprite, `backend/app.py`, meeting-summary). Context reviews for seven strings whose surrounding code moved, the source inventory and the Dart inventory were re-recorded.
+- [test] On merged main: 40 Node suites, `tsc`, `npm run check:translations:release`, the drag, nesting, checkbox, brief, inbox, disclosure and interaction browser checks (`check-materials-and-promotion` timed out once under parallel load and passed alone), and 284 phone tests with `flutter analyze` and the format check.
+
 ## 2026-12-20 — Task brief on web and Mac
 
 - [feature] Web/Mac: a selected task gets a Brief section under Due (closed by default, remembered): Outcome, Deliverable, the existing Done when, an Inputs checklist (add with Enter and stay, tick with Space, edit, remove) and Depends on (open tasks as chips with their state dot, removable). Stored as `finish.brief`; empty fields are omitted and an empty brief is removed. Saves, Undo and persistence are the ordinary task-edit ones. Collapsed rows get nothing new. [Plan 32](plans/32-proposal-to-run.md)

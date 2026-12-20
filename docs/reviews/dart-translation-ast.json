@@ -32,7 +32,7 @@
     "phone/lib/widgets/cloud_sync_button.dart": "6a92b2a02ef072ca6b3fd5c9421f74a077151b570bdbabdb841a6949ec8f6114",
     "phone/lib/widgets/conflict_items.dart": "e0400ef25bbd2b69a766f92a0de16311ad75e3eb07d76ca3be0772ae28e0baec",
     "phone/lib/widgets/dockit_footer_mark.dart": "8dac327e6991ef0437114f0dad36fdb36a1b39458d99232f200d5fa1cbaad798",
-    "phone/lib/widgets/meeting_followups.dart": "37a5cf0ba737432e009db40f2926551a7459b14ab9dd66fc330136b2ff7892a4",
+    "phone/lib/widgets/meeting_followups.dart": "5ee3ecbec20b44c4fbb8774da8a6a13061851b217b2c8fe3a33f47b9457aad05",
     "phone/lib/widgets/mynit_citation.dart": "e28ffb2c3d901b9071f3030ba15d641b9ea85b63ee091975e5a599930835465c",
     "phone/lib/widgets/notebook_capture_field.dart": "1fdfaaa77bc376fd24c4a4065a9fbdb2045d2927bfa7b775818ca3f6832809bc",
     "phone/lib/widgets/notebook_date_picker.dart": "c5b34bd625c7481ce81547b0dbe24966e0e4affac0f288c2a05914363bf64371",
@@ -4416,7 +4416,7 @@
       },
       {
         "file": "widgets/meeting_followups.dart",
-        "line": 90,
+        "line": 91,
         "column": 19,
         "key": "1 follow-up from 1 meeting",
         "kind": "call",
@@ -4424,7 +4424,7 @@
       },
       {
         "file": "widgets/meeting_followups.dart",
-        "line": 92,
+        "line": 93,
         "column": 19,
         "key": "{0} follow-ups from 1 meeting",
         "kind": "call",
@@ -4432,7 +4432,7 @@
       },
       {
         "file": "widgets/meeting_followups.dart",
-        "line": 93,
+        "line": 94,
         "column": 19,
         "key": "{0} follow-ups from {1} meetings",
         "kind": "call",
@@ -4440,7 +4440,7 @@
       },
       {
         "file": "widgets/meeting_followups.dart",
-        "line": 364,
+        "line": 365,
         "column": 16,
         "key": "Dockit did not confirm these tasks. Reload or retry.",
         "kind": "call",
@@ -4448,7 +4448,7 @@
       },
       {
         "file": "widgets/meeting_followups.dart",
-        "line": 510,
+        "line": 511,
         "column": 29,
         "key": "The meeting analysis changed. Refresh the list.",
         "kind": "call",
@@ -4456,7 +4456,7 @@
       },
       {
         "file": "widgets/meeting_followups.dart",
-        "line": 903,
+        "line": 904,
         "column": 33,
         "key": "Skip all meeting follow-ups?",
         "kind": "call",
@@ -4464,7 +4464,7 @@
       },
       {
         "file": "widgets/meeting_followups.dart",
-        "line": 905,
+        "line": 906,
         "column": 23,
         "key": "Your meetings and tasks already added will stay.",
         "kind": "call",
@@ -4472,7 +4472,7 @@
       },
       {
         "file": "widgets/meeting_followups.dart",
-        "line": 910,
+        "line": 911,
         "column": 37,
         "key": "Cancel",
         "kind": "call",
@@ -4480,7 +4480,7 @@
       },
       {
         "file": "widgets/meeting_followups.dart",
-        "line": 914,
+        "line": 915,
         "column": 37,
         "key": "Skip all",
         "kind": "call",
@@ -4488,7 +4488,7 @@
       },
       {
         "file": "widgets/meeting_followups.dart",
-        "line": 943,
+        "line": 944,
         "column": 33,
         "key": "Meeting follow-ups",
         "kind": "call",
@@ -4496,7 +4496,7 @@
       },
       {
         "file": "widgets/meeting_followups.dart",
-        "line": 954,
+        "line": 955,
         "column": 45,
         "key": "Skip all",
         "kind": "call",
@@ -4504,7 +4504,7 @@
       },
       {
         "file": "widgets/meeting_followups.dart",
-        "line": 957,
+        "line": 958,
         "column": 40,
         "key": "Close",
         "kind": "call",
@@ -4512,7 +4512,7 @@
       },
       {
         "file": "widgets/meeting_followups.dart",
-        "line": 973,
+        "line": 974,
         "column": 41,
         "key": "Retry",
         "kind": "call",
@@ -4520,7 +4520,7 @@
       },
       {
         "file": "widgets/meeting_followups.dart",
-        "line": 980,
+        "line": 981,
         "column": 35,
         "key": "Checking meetings…",
         "kind": "call",
@@ -4528,7 +4528,7 @@
       },
       {
         "file": "widgets/meeting_followups.dart",
-        "line": 1007,
+        "line": 1008,
         "column": 43,
         "key": "Loading older reviews…",
         "kind": "call",
@@ -4536,7 +4536,7 @@
       },
       {
         "file": "widgets/meeting_followups.dart",
-        "line": 1008,
+        "line": 1009,
         "column": 43,
         "key": "Older reviews",
         "kind": "call",
@@ -4544,7 +4544,7 @@
       },
       {
         "file": "widgets/meeting_followups.dart",
-        "line": 1031,
+        "line": 1032,
         "column": 45,
         "key": "Skipped",
         "kind": "call",
@@ -4552,7 +4552,7 @@
       },
       {
         "file": "widgets/meeting_followups.dart",
-        "line": 1041,
+        "line": 1042,
         "column": 53,
         "key": "Undo",
         "kind": "call",
@@ -4560,7 +4560,7 @@
       },
       {
         "file": "widgets/meeting_followups.dart",
-        "line": 1226,
+        "line": 1227,
         "column": 38,
         "key": "Skip all",
         "kind": "call",
@@ -4568,7 +4568,7 @@
       },
       {
         "file": "widgets/meeting_followups.dart",
-        "line": 1233,
+        "line": 1234,
         "column": 38,
         "key": "Add {0} to today",
         "kind": "call",
@@ -4576,7 +4576,7 @@
       },
       {
         "file": "widgets/meeting_followups.dart",
-        "line": 1325,
+        "line": 1326,
         "column": 37,
         "key": "Close",
         "kind": "call",
@@ -4584,23 +4584,23 @@
       },
       {
         "file": "widgets/meeting_followups.dart",
-        "line": 1360,
-        "column": 37,
+        "line": 1371,
+        "column": 39,
         "key": "Reviewed {0}",
         "kind": "call",
         "literal": "Reviewed {0}"
       },
       {
         "file": "widgets/meeting_followups.dart",
-        "line": 1375,
-        "column": 43,
+        "line": 1391,
+        "column": 45,
         "key": "Add all",
         "kind": "call",
         "literal": "Add all"
       },
       {
         "file": "widgets/meeting_followups.dart",
-        "line": 1387,
+        "line": 1404,
         "column": 35,
         "key": "Reload",
         "kind": "call",
@@ -4608,7 +4608,7 @@
       },
       {
         "file": "widgets/meeting_followups.dart",
-        "line": 1471,
+        "line": 1488,
         "column": 41,
         "key": "Waiting to add",
         "kind": "call",
@@ -4616,7 +4616,7 @@
       },
       {
         "file": "widgets/meeting_followups.dart",
-        "line": 1472,
+        "line": 1489,
         "column": 41,
         "key": "Added to your Dockit notebook",
         "kind": "call",
@@ -4624,7 +4624,7 @@
       },
       {
         "file": "widgets/meeting_followups.dart",
-        "line": 1508,
+        "line": 1525,
         "column": 49,
         "key": "Transcript",
         "kind": "call",
@@ -4632,7 +4632,7 @@
       },
       {
         "file": "widgets/meeting_followups.dart",
-        "line": 1526,
+        "line": 1543,
         "column": 36,
         "key": "Skip",
         "kind": "call",
@@ -4640,7 +4640,7 @@
       },
       {
         "file": "widgets/meeting_followups.dart",
-        "line": 1531,
+        "line": 1548,
         "column": 36,
         "key": "Add to today",
         "kind": "call",

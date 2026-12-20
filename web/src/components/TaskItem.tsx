@@ -373,11 +373,13 @@ export function TaskItem({
           {selected && !editing && <BriefSection rowId={id} storedId={originalId ?? id} text={text} sourceDate={dianeSourceDate ?? sourceDate} parent={parentText ?? ''}
             steps={steps} finish={finish} closed={closed} onUpdate={saveBrief} />}
         </TaskFinish>}
-        {!isOtherDate && projects.length>0 && (goalId || selected) && <div className="task-project">
-          {selected && !editing && onAssignProject ? <select aria-label={ui("Project for {0}", [text])} value={goalId??''} onChange={event=>onAssignProject(event.target.value)}>
-            <option value="" disabled={Boolean(goalId)}>{ui("No project")}</option>{projects.filter(project=>!project.done||project.id===goalId).map(project=><option key={project.id} value={project.id}>{project.text.split('\n')[0]}</option>)}
-          </select> : goalId && <button onClick={()=>onOpenProject?.(goalId)} title={ui("Open project")}>{projects.find(project=>project.id===goalId)?.text.split('\n')[0]??ui("Project")}</button>}
-        </div>}
+        {!isOtherDate && projects.length>0 && (goalId || selected) && (selected && !editing && onAssignProject
+          // The menu sits on the same label and value columns as Done when, Due and the brief.
+          ? <div className="task-project finish-field"><span className="finish-field-label" aria-hidden="true">{ui("Project")}</span>
+            <div className="finish-field-value"><select aria-label={ui("Project for {0}", [text])} value={goalId??''} onChange={event=>onAssignProject(event.target.value)}>
+              <option value="" disabled={Boolean(goalId)}>{ui("No project")}</option>{projects.filter(project=>!project.done||project.id===goalId).map(project=><option key={project.id} value={project.id}>{project.text.split('\n')[0]}</option>)}
+            </select></div></div>
+          : goalId && <div className="task-project"><button onClick={()=>onOpenProject?.(goalId)} title={ui("Open project")}>{projects.find(project=>project.id===goalId)?.text.split('\n')[0]??ui("Project")}</button></div>)}
         {!isOtherDate && assignmentState && <button type="button" className={`task-assignment assignment-${assignmentState}`} title={ui("Check status")}
           onClick={() => assignment?.open(id,dianeSourceDate ?? sourceDate)}>{ui("Shiprite · {0}", [ui(assignmentStates[assignmentState])])}</button>}
         {!isSubtask && steps.length > 0 && <div className="task-steps-summary">
