@@ -1,0 +1,127 @@
+/* Task brief inside the opened task. Every finish field shares one label column,
+   so Due, the brief rows and "done when" start their values on the same left edge.
+   Rows keep one rhythm: a 24px first line (12px text, 18px line height, 3px inset). */
+.diane-todo-port .task-entry .task-finish {
+  --brief-line: 18px;
+  --brief-row: 24px;
+  --brief-inset: calc((var(--brief-row) - var(--brief-line)) / 2);
+  display: grid;
+  /* A whole-pixel minimum keeps value edges crisp; longer translated labels widen it. */
+  grid-template-columns: minmax(72px, max-content) minmax(0, 1fr);
+  column-gap: var(--wb-space-2, 8px);
+  row-gap: var(--wb-space-1, 4px);
+  align-items: start;
+}
+.diane-todo-port .task-entry .task-finish > * { grid-column: 1 / -1; min-width: 0; }
+.diane-todo-port .task-entry .task-finish > .finish-field {
+  display: grid; grid-template-columns: subgrid; column-gap: inherit;
+  align-items: baseline; padding-top: 0;
+}
+.diane-todo-port .task-entry .task-finish > .finish-field > .finish-field-label {
+  padding-block: var(--brief-inset); font-size: 11px; line-height: var(--brief-line);
+  white-space: nowrap; color: var(--wb-muted);
+}
+.diane-todo-port .task-entry .task-finish > .finish-field > .finish-field-value { min-width: 0; }
+.diane-todo-port .task-entry .task-finish .outcome-value,
+.diane-todo-port .task-entry .task-finish .due-empty {
+  display: block; box-sizing: border-box; width: 100%; min-height: var(--brief-row);
+  padding: var(--brief-inset) 0; margin: 0; border-radius: 0;
+  font-size: 12px; line-height: var(--brief-line); text-align: left; overflow-wrap: anywhere;
+}
+.diane-todo-port .task-entry .task-finish button.outcome-value:hover,
+.diane-todo-port .task-entry .task-finish button.due-empty:hover { background: transparent; text-decoration: underline; text-decoration-color: var(--wb-line); text-underline-offset: 3px; }
+.diane-todo-port .task-entry .task-finish .deadline-badge { margin: 0; }
+
+/* Heading row: written heading on the label edge, the one AI action on the right. */
+.diane-todo-port .task-entry .task-finish > .finish-brief-head {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--wb-space-2, 8px);
+  box-sizing: content-box; min-height: var(--brief-row); margin-top: var(--wb-space-2, 8px); padding-top: var(--wb-space-2, 8px);
+  border-top: 1px solid var(--wb-line);
+}
+.diane-todo-port .task-entry .task-finish > .finish-brief-head:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.diane-todo-port .task-entry .finish-brief-title { font-size: 12px; line-height: var(--brief-line); font-weight: 600; color: var(--wb-ink); }
+.diane-todo-port .task-entry .task-finish .finish-brief-draft {
+  min-height: var(--brief-row); padding: var(--brief-inset) 6px; margin-right: -6px;
+  font-size: 11px; line-height: var(--brief-line); color: var(--wb-ink); white-space: nowrap;
+}
+.diane-todo-port .task-entry .task-finish .finish-brief-draft[aria-disabled="true"] { color: var(--wb-muted); cursor: progress; }
+.diane-todo-port .task-entry .task-finish > .finish-brief-error { margin: 0; font-size: 11px; line-height: var(--brief-line); color: var(--wb-muted); overflow-wrap: anywhere; }
+
+/* Inputs: checkbox centred on the first text line, remove at the row's end. */
+.diane-todo-port .task-entry .brief-inputs { list-style: none; margin: 0; padding: 0; display: grid; }
+.diane-todo-port .task-entry .brief-inputs > li,
+.diane-todo-port .task-entry .brief-input-new {
+  display: grid; grid-template-columns: var(--brief-line) minmax(0, 1fr) var(--brief-row);
+  column-gap: 6px; align-items: start; min-height: var(--brief-row);
+}
+/* The text, not the checkbox, gives each item (and so the row) its baseline. */
+.diane-todo-port .task-entry .task-finish :is(.brief-inputs > li, .brief-input-new) > :is(.brief-input-text, .brief-input-edit) { align-self: baseline; }
+.diane-todo-port .task-entry .brief-input-new { grid-template-columns: var(--brief-line) minmax(0, 1fr); }
+.diane-todo-port .task-entry .brief-check { display: flex; align-items: center; justify-content: center; height: var(--brief-row); }
+.diane-todo-port .task-entry .brief-check input {
+  width: 14px; height: 14px; margin: 0; flex: none; accent-color: var(--wb-accent); cursor: pointer;
+}
+.diane-todo-port .task-entry .brief-check input:disabled { cursor: default; }
+.diane-todo-port .task-entry .task-finish .brief-input-text {
+  display: block; box-sizing: border-box; min-width: 0; min-height: var(--brief-row); padding: var(--brief-inset) 0; margin: 0;
+  border: 0; border-radius: 0; background: transparent; color: var(--wb-ink);
+  font: inherit; font-size: 12px; line-height: var(--brief-line); text-align: left; overflow-wrap: anywhere; cursor: text;
+}
+.diane-todo-port .task-entry .brief-inputs > li.done .brief-input-text { color: var(--wb-muted); text-decoration: line-through; text-decoration-color: var(--wb-line); }
+.diane-todo-port .task-entry .task-finish .brief-input-edit {
+  box-sizing: border-box; width: 100%; height: var(--brief-row); padding: 0 6px; margin: 0;
+  border: 1px solid var(--wb-line); border-radius: var(--wb-radius-control, 6px); background: var(--wb-paper); color: var(--wb-ink);
+  font: inherit; font-size: 12px; line-height: var(--brief-line);
+}
+.diane-todo-port .task-entry .task-finish .brief-remove {
+  width: var(--brief-row); height: var(--brief-row); min-height: 0; padding: 0; margin: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--wb-muted); font-size: 14px; line-height: 1; opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+.diane-todo-port .task-entry .brief-inputs > li:hover .brief-remove,
+.diane-todo-port .task-entry .brief-inputs > li:focus-within .brief-remove { opacity: 1; }
+@media (hover: none) { .diane-todo-port .task-entry .task-finish .brief-remove { opacity: 1; } }
+/* "Add input" keeps the text column of the items above it. */
+.diane-todo-port .task-entry .task-finish .brief-add.after-list { padding-left: calc(var(--brief-line) + 6px); }
+
+/* Depends on: chips and the picker share one height, so they sit on one baseline. */
+.diane-todo-port .task-entry .brief-depends { display: flex; flex-wrap: wrap; align-items: center; gap: var(--wb-space-1, 4px); min-height: var(--brief-row); }
+.diane-todo-port .task-entry .brief-chip {
+  display: inline-flex; align-items: center; gap: 5px; box-sizing: border-box; max-width: 100%;
+  height: var(--brief-row); padding: 0 2px 0 8px;
+  border: 1px solid var(--wb-line); border-radius: 999px; background: var(--wb-paper);
+  font-size: 11px; line-height: var(--brief-line); color: var(--wb-ink);
+}
+.diane-todo-port .task-entry .brief-chip.done { color: var(--wb-muted); }
+.diane-todo-port .task-entry .brief-chip-mark {
+  flex: none; box-sizing: border-box; width: 8px; height: 8px; border-radius: 50%;
+  border: 1.5px solid currentColor;
+}
+.diane-todo-port .task-entry .brief-chip.done .brief-chip-mark { border-color: var(--wb-muted); background: var(--wb-muted); }
+.diane-todo-port .task-entry .brief-chip-text { align-self: baseline; min-width: 0; line-height: calc(var(--brief-row) - 2px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.diane-todo-port .task-entry .task-finish .brief-chip > button {
+  flex: none; width: 20px; height: 20px; min-height: 0; padding: 0; margin: 0; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--wb-muted); font-size: 13px; line-height: 1;
+}
+.diane-todo-port .task-entry .brief-chip-add {
+  position: relative; display: inline-flex; align-items: center; box-sizing: border-box; height: var(--brief-row); padding: 0 10px;
+  border: 1px dashed var(--wb-line); border-radius: 999px; color: var(--wb-muted);
+  font-size: 11px; line-height: var(--brief-line); white-space: nowrap;
+}
+.diane-todo-port .task-entry .brief-chip-add:hover { color: var(--wb-ink); border-color: var(--wb-muted); }
+.diane-todo-port .task-entry .brief-chip-add:focus-within { outline: 2px solid var(--wb-accent); outline-offset: 2px; }
+.diane-todo-port .task-entry .task-finish .brief-chip-add > select {
+  position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0;
+  opacity: 0; cursor: pointer; font: inherit; font-size: 12px;
+}
+
+/* Ready check line shown beside Run when Shiprite could not load the task. */
+.diane-todo-port .todo-ready-line { display: block; margin-top: var(--wb-space-1, 4px); }
+
+@container todo-port (max-width: 380px) {
+  .diane-todo-port .task-entry .task-finish { column-gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .diane-todo-port .task-entry .task-finish .brief-remove { transition: none; }
+}

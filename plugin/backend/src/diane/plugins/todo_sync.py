@@ -7,12 +7,13 @@ ordinary owner-scoped plugin records, edited by every product surface.
 from __future__ import annotations
 
 import copy
+import json
 import hashlib
 from datetime import date
 from typing import Callable
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import JSONResponse
-from .todo_sync_protocol import KEY, ID, Mutation, validate_payload, project_record, legacy_payload
+from .todo_sync_protocol import BRIEF_HOST_MISSING, KEY, ID, Mutation, briefs_stored, validate_payload, project_record, legacy_payload
 from .service import editable, fingerprint, now
 from .models import PluginError
 from .imports import _mapped, mapped_todo_task
@@ -22,6 +23,10 @@ META = 'standalone-sync:'
 NAMESPACE = 'standalone-sync-source'
 CLOCK = 'standalone-sync-clock'
 MAX_CHANGES = 180  # canonical record + outbox writes remain below Firestore's 500 limit
+
+
+def has_brief(tasks):
+    return isinstance(tasks,list) and any(isinstance(task,dict) and (isinstance(task.get('finish'),dict) and 'brief' in task['finish'] or has_brief(task.get('subtasks'))) for task in tasks)
 
 
 def wire_id(record):
@@ -93,7 +98,7 @@ class CanonicalTodoSync:
                 ext = record['extensions']
                 item = {'id': raw, 'text': record.get('text', ''), 'status': record['status'] or 'todo', 'subtasks': []}
                 finish = {}
-                for source, target in {'outcome':'doneWhen','due_date':'by','original_due_date':'originalBy','deadline_changes':'deadlineChanges','review_ready':'reviewReady'}.items():
+                for source, target in {'outcome':'doneWhen','due_date':'by','original_due_date':'originalBy','deadline_changes':'deadlineChanges','review_ready':'reviewReady','brief':'brief'}.items():
                     if source in ext and ext[source] is not None:
                         finish[target] = copy.deepcopy(ext[source])
                 shape = (meta.get('shapes') or {}).get(raw, {})
@@ -221,12 +226,12 @@ class CanonicalTodoSync:
                     canonical = old['record_id'] if old else mapped_todo_task(source_id,item['id'],day)
                     content = editable(old) if old else {'schema_version':1,'title':'','text':'','status':'todo','tags':[],'relationships':[],'attachments':[],'extensions':{'source':{'app':'todo-sticky','namespace':source_id,'id':item['id']}}}
                     ext = content['extensions']; ext.update(date=day, order=order)
-                    for source in ('outcome','due_date','original_due_date','deadline_changes','review_ready','goal_id','goal_step_id'):
+                    for source in ('outcome','due_date','original_due_date','deadline_changes','review_ready','brief','goal_id','goal_step_id'):
                         ext.pop(source,None)
                     finish = item.get('finish')
                     if finish is not None:
                         shape = {'finishPresent':True, 'emptyDates':[]}
-                        for original,target in {'doneWhen':'outcome','by':'due_date','originalBy':'original_due_date','deadlineChanges':'deadline_changes','reviewReady':'review_ready'}.items():
+                        for original,target in {'doneWhen':'outcome','by':'due_date','originalBy':'original_due_date','deadlineChanges':'deadline_changes','reviewReady':'review_ready','brief':'brief'}.items():
                             if original in finish:
                                 if original in ('by','originalBy') and finish[original]=='':shape['emptyDates'].append(original)
                                 else:ext[target]=copy.deepcopy(finish[original])
@@ -295,6 +300,8 @@ class CanonicalTodoSync:
         self._authorize(write=True)
         if isinstance(mutation,dict):mutation=Mutation.model_validate(mutation)
         validate_payload(key,mutation)
+        if key.startswith('day:') and not mutation.deleted and not briefs_stored(self.plugins.registry) and has_brief((mutation.payload or {}).get('tasks')):
+            raise HTTPException(422,BRIEF_HOST_MISSING)
         request_hash=fingerprint({'key':key,**mutation.model_dump()},max_bytes=700000)
         receipt_key='standalone-write:'+hashlib.sha256((key+':'+mutation.mutationId).encode()).hexdigest()
         def write(state):
@@ -428,15 +435,18 @@ def build_sync_router(plugins, auth, companion_service, *, before_write: Callabl
     owner=plugin_owner_dependency(auth,companion_service)
     adapter=CanonicalTodoSync(plugins)
     @router.get('/v1/health')
-    def health():return {'ok':True,'canonical':True,'contract':'todo/1'}
+    def health():return {'ok':True,'canonical':True,'contract':'todo/1','briefs':briefs_stored(plugins.registry)}
     @router.get('/v1/sync')
     def records(after:str='',pageSize:int=Query(default=200,ge=1,le=250),schemaVersion:int=Query(default=1,ge=1,le=2),ifGeneration:str|None=Query(default=None,pattern=r'^[a-f0-9]{64}$'),account=Depends(owner)):
-        return JSONResponse(adapter.records(account,after,pageSize,schemaVersion,ifGeneration),headers={'Cache-Control':'no-store','Pragma':'no-cache','X-Content-Type-Options':'nosniff'})
+        # `briefs`: whether this host stores `finish.brief`; clients treat a missing field as false.
+        return JSONResponse({**adapter.records(account,after,pageSize,schemaVersion,ifGeneration),'briefs':briefs_stored(plugins.registry)},headers={'Cache-Control':'no-store','Pragma':'no-cache','X-Content-Type-Options':'nosniff'})
     @router.put('/v1/sync/{key}')
     def mutate(key:str,body:Mutation,account=Depends(owner)):
         if before_write:before_write(account,key,body)
         result=adapter.mutate(account,key,body)
-        if not isinstance(result,JSONResponse):result=JSONResponse(result)
+        briefs=briefs_stored(plugins.registry)
+        if isinstance(result,JSONResponse):result=JSONResponse({**json.loads(result.body),'briefs':briefs},status_code=result.status_code)
+        else:result=JSONResponse({**result,'briefs':briefs})
         result.headers['Cache-Control']='no-store';result.headers['Pragma']='no-cache';result.headers['X-Content-Type-Options']='nosniff'
         return result
     return router

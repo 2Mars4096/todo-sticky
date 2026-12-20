@@ -1,5 +1,6 @@
 // Shared, deterministic three-way reconciliation. No network or UI dependencies.
 import { canonical, mergeSyncPayload, type MergeResult } from './syncMerge'
+import { validBrief } from './briefModel'
 export { canonical, mergeSyncPayload } from './syncMerge'
 export type { MergeChoices, MergeIssue } from './syncMerge'
 export type SyncPayload = Record<string, unknown> | null
@@ -163,6 +164,7 @@ function validPayload(key: string, payload: any): boolean {
         if (finish.doneWhen !== undefined && (typeof finish.doneWhen !== 'string' || finish.doneWhen.length > 5000)) return false
         for (const name of ['by', 'originalBy']) if (finish[name] !== undefined && finish[name] !== '' && !validDate(finish[name])) return false
         if (finish.reviewReady !== undefined && typeof finish.reviewReady !== 'boolean') return false
+        if (finish.brief !== undefined && !validBrief(finish.brief)) return false
         if (finish.deadlineChanges !== undefined && (!Array.isArray(finish.deadlineChanges) || !finish.deadlineChanges.every((change: any) => change && (change.from === null || validDate(change.from)) && (change.to === null || validDate(change.to)) && typeof change.at === 'string'))) return false
       }
       return tasks(item.subtasks, depth + 1)

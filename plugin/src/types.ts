@@ -1,9 +1,29 @@
+/** An input the task needs before it can run. Keys a client does not know are kept. */
+export interface BriefInput {
+  id: string
+  text: string
+  done: boolean
+  [key: string]: unknown
+}
+
+/** Optional execution brief; "done when" stays in `FinishPromise.doneWhen`. */
+export interface TaskBrief {
+  outcome?: string
+  deliverable?: string
+  inputs?: BriefInput[]
+  dependsOn?: string[]
+  [key: string]: unknown
+}
+
 export interface FinishPromise {
+  brief?: TaskBrief
   doneWhen?: string
   by?: string
   originalBy?: string
   deadlineChanges?: { from: string | null; to: string | null; at: string }[]
   reviewReady?: boolean
+  /** Fields written by newer clients survive every rebuild of `finish`. */
+  [key: string]: unknown
 }
 
 export interface Task {

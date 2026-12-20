@@ -62,7 +62,7 @@ return {
  updateTaskApi:(request:Parameters<typeof mutation>[1])=>persist(mutation('update',request)),
  deleteTaskApi:(request:Parameters<typeof mutation>[1])=>persist(mutation('delete',request)),
  async getTasks(dateStr:string){
-  const day=await compat<{tasks:AggregatedTask[];filePath:string;weekStart:string;revision:string}>('get_tasks',{dateStr},scope);
+  const day=await compat<{tasks:AggregatedTask[];filePath:string;weekStart:string;revision:string;briefs?:boolean}>('get_tasks',{dateStr},scope);
   return day;
  },
  saveTasks:({dateStr,tasks,expectedRevision}:{filePath:string;dateStr:string;tasks:Task[];expectedRevision:string})=>persist(saveDay(dateStr,tasks,expectedRevision)),
@@ -75,7 +75,7 @@ return {
   return result;
  },
  listWeeklyFiles:async()=>(await extract({all:true})).dates.map(d=>d.filePath),
- llmBreakdown:(input:{taskText:string;existingSubtasks:string[];suggestFinish?:boolean},sources?:SuggestionSource[])=>compat<{finishSuggestion?:string;subtasks:{text:string;estimatedMinutes?:number;machineTask?:boolean}[]}>('ai',{action:'breakdown',input,...(sources?.length?{sources}:{}),intent_id:crypto.randomUUID()},scope),
+ llmBreakdown:(input:{taskText:string;existingSubtasks:string[];suggestFinish?:boolean;suggestBrief?:boolean;currentBrief?:Record<string,unknown>},sources?:SuggestionSource[])=>compat<{finishSuggestion?:string;brief?:unknown;subtasks:{text:string;estimatedMinutes?:number;machineTask?:boolean}[]}>('ai',{action:'breakdown',input,...(sources?.length?{sources}:{}),intent_id:crypto.randomUUID()},scope),
  llmSchedule:async(input:{tasks:AggregatedTask[];machines:AppSettings['machines'];dateStr:string;availableStart:string;availableEnd:string})=>compat<unknown>('ai',{action:'schedule',input,sources:await taskSources(input.tasks),intent_id:crypto.randomUUID()},scope),
  llmProjectPlan:async(input:unknown)=>{
   const goal=(input as {goal?:{id:string;text:string;plan?:unknown[]}})?.goal;

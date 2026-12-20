@@ -16,6 +16,7 @@ import {createTodoApi,suggestionSource} from './api';
 import {StepProposalContext} from './TaskStepProposal';
 import {proposedSteps,type StepProposal} from './stepProposal';
 import {TaskWorkflowContext} from './TaskWorkflowStatus';
+import {TaskBriefContext,useBriefDrafts} from './TaskBrief';
 import {useTaskWorkflowStatuses} from './hooks/useTaskWorkflowStatuses';
 import {useTasks} from './hooks/useTasks';
 import {useTaskPreparation} from './hooks/useTaskPreparation';
@@ -82,7 +83,9 @@ function TodoBody({active,scope,documentHost,documentEditor,documentReview}:Prop
  const recommend=async()=>{setShowAlbums(true);await perform(async()=>{setBusy('albums');try{const value=await api.llmRecommendAlbums({tasks:tasks.tasks.filter(t=>!['done','stopped'].includes(t.status)).map(t=>({text:t.text,finish:t.finish,steps:t.todaySubtasks.map(s=>s.text)}))});if(alive.current)setAlbums(value);}finally{if(alive.current)setBusy('');}});};
  useTaskPreparation({active,enabled,loading:tasks.loading,scope,taskKey:planningTaskKey(tasks.tasks),flush:tasks.flushPendingSave});
  const handoff=useMemo(()=>({scope,active,enabled,flush:tasks.flushPendingSave,selection,taskKey:planningTaskKey(tasks.tasks)}),[scope,active,enabled,tasks.flushPendingSave,selection,tasks.tasks]);
- return <TodoPortContext.Provider value={handoff}><StepProposalContext.Provider value={{proposal:stepProposal,stale:proposalStale,busy:applyingSteps,edit:(index,text)=>setStepProposal(value=>value?{...value,steps:value.steps.map((step,i)=>i===index?text:step)}:null),remove:index=>setStepProposal(value=>value?{...value,steps:value.steps.filter((_,i)=>i!==index)}:null),apply:applySteps,dismiss:()=>setStepProposal(null)}}><TaskWorkflowContext.Provider value={workflowStatuses}><div className="diane-todo-port" aria-label={ui("Dockit plugin")}><div className="app-shell is-compact">
+ // Brief drafts run per task beside other work; their results fill only empty fields.
+ const brief=useBriefDrafts({api,tasks:tasks.tasks,date:calendar.dateStr,flush:tasks.flushPendingSave,update:tasks.updateBrief,apply:tasks.applyBriefDraft});
+ return <TodoPortContext.Provider value={handoff}><StepProposalContext.Provider value={{proposal:stepProposal,stale:proposalStale,busy:applyingSteps,edit:(index,text)=>setStepProposal(value=>value?{...value,steps:value.steps.map((step,i)=>i===index?text:step)}:null),remove:index=>setStepProposal(value=>value?{...value,steps:value.steps.filter((_,i)=>i!==index)}:null),apply:applySteps,dismiss:()=>setStepProposal(null)}}><TaskWorkflowContext.Provider value={workflowStatuses}><TaskBriefContext.Provider value={tasks.briefs?brief:null}><div className="diane-todo-port" aria-label={ui("Dockit plugin")}><div className="app-shell is-compact">
   <GoalsSidebar saving={!enabled} onDiscardDraft={()=>void goals.discardPending().catch(e=>setError(String(e)))} collapsed={goals.sidebarCollapsed} targets={goals.targets} recurring={goals.recurring} routines={goals.routines} storageError={goals.storageError} onRetrySave={goals.retrySave} onToggleCollapse={goals.toggleSidebar} onAddGoal={goals.addGoal} onUpdateGoal={goals.updateGoal} onDeleteGoal={goals.deleteGoal} onToggleGoal={goals.toggleGoal} onOpenProject={openProject}/>
   {!goals.sidebarCollapsed&&<button className="sidebar-backdrop" aria-label={ui("Close goals")} onClick={()=>goals.setSidebarCollapsed(true)}/>}
   <div className="sticky-container">
@@ -101,5 +104,5 @@ function TodoBody({active,scope,documentHost,documentEditor,documentReview}:Prop
    {planning&&<ScheduleView date={calendar.dateStr} tasks={tasks.tasks} tasksLoading={tasks.loading} machines={preferences.machines} onApply={(blocks:PlannedBlock[],day,key)=>{tasks.applySchedule(blocks,day,key);setPlanning(false);}} onClose={()=>setPlanning(false)}/>}
    <div className="todo-port-data"><TodoSettings backups={<BackupTools embedded scope={scope} flush={tasks.flushPendingSave} onChanged={async()=>{await tasks.load();await goals.reload();}} onOpenProject={openProject} onPreferences={value=>{setPreferences(value);storageForAccount(scope).setItem('todo-sticky-planning-preferences-v1',JSON.stringify(value.planningPreferences));}}/>} machines={<PlanningSettings embedded scope={scope} value={preferences} onSaved={setPreferences}/>}/></div>
   </div>
- </div></div></TaskWorkflowContext.Provider></StepProposalContext.Provider></TodoPortContext.Provider>;
+ </div></div></TaskBriefContext.Provider></TaskWorkflowContext.Provider></StepProposalContext.Provider></TodoPortContext.Provider>;
 }

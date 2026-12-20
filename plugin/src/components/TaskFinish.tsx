@@ -5,6 +5,10 @@ import { useEffect, useRef, useState } from 'react'
 import { differenceInCalendarDays, isValid, parseISO } from 'date-fns'
 import { createTodoApi } from '../api'
 import type { FinishPromise, Task } from '../types'
+import { BriefDependsRow, BriefHeader, BriefInputsRow, BriefTextRow, useTaskBrief } from '../TaskBrief'
+
+// The shared "Done when…" catalog label, shown without its trailing ellipsis as a field label.
+const doneWhenLabel = () => ui("Done when…").replace(/\s*(…|\.\.\.)$/, '')
 
 function formatDeadlineDate(date: Date) {
   return new Intl.DateTimeFormat(hostFormatLanguage(), { weekday: 'short', month: 'short', day: 'numeric' }).format(date)
@@ -36,13 +40,14 @@ export function DeadlineBadge({ by, closed, onClick }: { by: string; closed: boo
     : <button type="button" className={`deadline-badge ${label.tone}`} title={ui("Edit deadline: {0}", [by])} onClick={onClick}>{text}</button>
 }
 
-export function TaskFinish({ taskText, finish, selected, dateOpen, setDateOpen, status, onUpdate, onReview, settleLayout = update => update() }: {
-  taskText: string; finish?: FinishPromise; selected: boolean; dateOpen: boolean; setDateOpen: (open: boolean) => void; status: Task['status']
+export function TaskFinish({ taskId, recordId, taskText, finish, selected, dateOpen, setDateOpen, status, onUpdate, onReview, settleLayout = update => update() }: {
+  taskId?: string; recordId?: string; taskText: string; finish?: FinishPromise; selected: boolean; dateOpen: boolean; setDateOpen: (open: boolean) => void; status: Task['status']
   onUpdate: (patch: Partial<FinishPromise>) => void
   onReview: (decision: 'complete' | 'revise' | 'stop') => void
   settleLayout?: (update: () => void) => void
 }) {
   const api=useMemo(()=>createTodoApi(pluginScope()),[])
+  const briefContext = useTaskBrief()
   const closed = status === 'done' || status === 'stopped'
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
@@ -126,15 +131,41 @@ export function TaskFinish({ taskText, finish, selected, dateOpen, setDateOpen, 
   }
   useEffect(() => { if (!selected || closed) setDateOpen(false) }, [selected, closed, setDateOpen])
   const changes = (finish?.deadlineChanges ?? []).filter(change => change.from !== null)
+  // The brief is part of the opened task only; collapsed rows get nothing new.
+  const showBrief = Boolean(briefContext && taskId && selected)
 
   return <div className="task-finish">
+    {(finish?.by || (selected && !closed)) && <div className="finish-field">
+      <span className="finish-field-label">{ui("Due")}</span>
+      <div className="finish-field-value" ref={dateTriggerRef}>
+        {dateOpen && selected && !closed ? <div className="due-edit" role="group" aria-label={ui("Edit due date")}
+          onKeyDown={event => {
+            if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeDate(true) }
+          }}>
+          <input autoFocus type="date" aria-label={ui("Due date")} value={dateDraft} onChange={event => setDateDraft(event.target.value)}
+            onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); saveDate() } }} />
+          <div className="due-edit-actions">
+            <button type="button" className="primary" onClick={saveDate}>{ui("Save date")}</button>
+            <button type="button" onClick={() => closeDate(true)}>{ui("Cancel")}</button>
+            {dateDraft && <button type="button" onClick={() => setDateDraft('')}>{ui("Clear date")}</button>}
+          </div>
+          {changes.length > 0 && <details className="deadline-history"><summary>{ui("Deadline history")}</summary>
+            <small>{ui("Original due date: {0}. Changes: {1}.", [finish?.originalBy, changes.length])}</small>
+          </details>}
+        </div> : finish?.by ? <DeadlineBadge by={finish.by} closed={closed} onClick={openDate} />
+          : <button type="button" className="due-empty" onClick={openDate}>{ui("Add due date")}</button>}
+      </div>
+    </div>}
+    {showBrief && <BriefHeader taskId={taskId!} finish={finish} closed={closed} />}
+    {showBrief && <BriefTextRow taskId={taskId!} finish={finish} closed={closed} field="outcome" />}
+    {showBrief && <BriefTextRow taskId={taskId!} finish={finish} closed={closed} field="deliverable" />}
     {((selected && (finish?.doneWhen || !closed)) || editing) && <div className="finish-field">
-      <span className="finish-field-label">{ui("Outcome")}</span>
+      <span className="finish-field-label">{doneWhenLabel()}</span>
       <div className="finish-field-value">
         {editing ? <div className="outcome-editor" onBlur={event => {
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) saveOutcome()
         }}>
-          <textarea ref={textareaRef} autoFocus aria-label={ui("Outcome")} value={draft} maxLength={500} rows={2}
+          <textarea ref={textareaRef} autoFocus aria-label={doneWhenLabel()} value={draft} maxLength={500} rows={2}
             placeholder={ui("What would be enough?")}
             onChange={event => setDraft(event.target.value)}
             onKeyDown={event => {
@@ -160,32 +191,13 @@ export function TaskFinish({ taskText, finish, selected, dateOpen, setDateOpen, 
         </div> : closed
           ? <span className="outcome-value">{finish?.doneWhen}</span>
           : <button ref={outcomeTriggerRef} type="button" className={`outcome-value${finish?.doneWhen ? '' : ' optional'}`}
-              aria-label={finish?.doneWhen ? ui("Edit outcome") : ui("Add outcome")} onClick={() => startEdit()}>
-              {finish?.doneWhen || ui("Add outcome (optional)")}
+              aria-label={finish?.doneWhen ? ui("Edit {0}", [doneWhenLabel()]) : undefined} onClick={() => startEdit()}>
+              {finish?.doneWhen || ui("Add when it's done")}
             </button>}
       </div>
     </div>}
-    {(finish?.by || (selected && !closed)) && <div className="finish-field">
-      <span className="finish-field-label">{ui("Due")}</span>
-      <div className="finish-field-value" ref={dateTriggerRef}>
-        {dateOpen && selected && !closed ? <div className="due-edit" role="group" aria-label={ui("Edit due date")}
-          onKeyDown={event => {
-            if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeDate(true) }
-          }}>
-          <input autoFocus type="date" aria-label={ui("Due date")} value={dateDraft} onChange={event => setDateDraft(event.target.value)}
-            onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); saveDate() } }} />
-          <div className="due-edit-actions">
-            <button type="button" className="primary" onClick={saveDate}>{ui("Save date")}</button>
-            <button type="button" onClick={() => closeDate(true)}>{ui("Cancel")}</button>
-            {dateDraft && <button type="button" onClick={() => setDateDraft('')}>{ui("Clear date")}</button>}
-          </div>
-          {changes.length > 0 && <details className="deadline-history"><summary>{ui("Deadline history")}</summary>
-            <small>{ui("Original due date: {0}. Changes: {1}.", [finish?.originalBy, changes.length])}</small>
-          </details>}
-        </div> : finish?.by ? <DeadlineBadge by={finish.by} closed={closed} onClick={openDate} />
-          : <button type="button" className="due-empty" onClick={openDate}>{ui("Add due date")}</button>}
-      </div>
-    </div>}
+    {showBrief && <BriefInputsRow taskId={taskId!} finish={finish} closed={closed} />}
+    {showBrief && <BriefDependsRow taskId={taskId!} recordId={recordId ?? taskId!} finish={finish} closed={closed} />}
     {finish?.reviewReady && !closed && !editing && (selected ? <div className="finish-review" role="group" aria-label={ui("Review finish promise")}>
       <span>{ui("Outcome achieved?")}</span>
       <button type="button" className="primary" onClick={() => onReview('complete')}>{ui("Complete")}</button>

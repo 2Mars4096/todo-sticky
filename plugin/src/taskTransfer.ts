@@ -1,4 +1,5 @@
 import type { FinishPromise } from './types'
+import { briefLines } from './briefModel'
 
 export interface TransferTask {
   finish?: FinishPromise
@@ -16,6 +17,7 @@ export function formatAgentPrompt(task: TransferTask) {
     '',
     'Objective',
     task.text.trim(),
+    ...briefLines(task.finish),
     ...(task.finish?.doneWhen ? [`Done when: ${task.finish.doneWhen}`] : []),
     ...(task.finish?.by ? [`Committed deadline: ${task.finish.by}`] : []),
     '',

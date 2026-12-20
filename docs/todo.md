@@ -2,6 +2,8 @@
 
 - [ ] From proposal to finished run: prove one live Shiprite run, group the inbox by project, add a task brief with a computed readiness check, then batch run and review. [Plan 32](plans/32-proposal-to-run.md)
   - [x] Inbox by project on web/Mac and the Shiprite plugin (1-1, 1-2); phone is its own piece.
+  - [x] Shiprite plugin: task brief, Draft brief and ready line.
+  - [ ] Shiprite: accept `brief` in the task extension schema, then deploy it with the plugin backend; optionally show the brief in the agent prompt.
 
 - [x] On the shared pipedreams service, sign-in says "Continue with pipedreams" with the one-account line on web, Mac and phone; separate Google services keep their own button.
 

@@ -317,3 +317,17 @@ it('keeps a compact status row while the shared task panel owns workspace and se
  expect(host.textContent).toContain('Running');expect([...panel.querySelectorAll('button')].some(b=>b.textContent==='Stop run')).toBe(true);
  }finally{await act(async()=>root.render(null));panel.remove();}
 });
+
+it('shows the brief ready line as advice without changing when Run is enabled', async () => {
+  await render(task(), { compact: true, briefed: true, advice: '1 inputs still open' });
+  expect(host.querySelector('.todo-execution-state')!.textContent).toBe('1 inputs still open');
+  expect(button('Run').disabled).toBe(false);
+  await click('Run');
+  expect(client.pluginApi.run).toHaveBeenCalledOnce();
+});
+
+it('keeps the existing Run row for a task without a brief', async () => {
+  await render(task(), { compact: true });
+  expect(host.querySelector('.todo-execution-state')!.textContent).toBe('Ready');
+  expect(button('Run').disabled).toBe(false);
+});
