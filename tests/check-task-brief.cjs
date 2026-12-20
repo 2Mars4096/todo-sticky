@@ -88,6 +88,14 @@ const { seedBridge, launch, testUrl, screenshot }=require('./helpers/browser-fix
   await p.waitForFunction(()=>__review.sections[__review.today].find(t=>t.id==='release').finish.brief.dependsOn?.length===1);
   await task.locator('.brief-ready-line').getByText('Waiting on Book a dentist appointment',{exact:true}).waitFor();
   await screenshot(p,'brief-waiting');
+  // Every row of the opened task, the project menu included, starts its label and value on the same edges.
+  const edges=await task.locator('.finish-field').evaluateAll(rows=>rows.filter(row=>row.offsetParent).map(row=>{
+    const label=row.querySelector('.finish-field-label'), value=row.querySelector('.finish-field-value');
+    return {label:Math.round(label.getBoundingClientRect().left), value:Math.round(value.getBoundingClientRect().left), project:row.classList.contains('task-project')};
+  }));
+  assert.ok(edges.some(edge=>edge.project),'The project menu uses the field grid');
+  assert.equal(new Set(edges.map(edge=>edge.label)).size,1,`Labels share one edge: ${JSON.stringify(edges)}`);
+  assert.equal(new Set(edges.map(edge=>edge.value)).size,1,`Values share one edge: ${JSON.stringify(edges)}`);
   // Advisory: Start still enables while the brief waits, and the same line shows beside it.
   await task.locator('.diane-action').first().click();
   const startWaiting=p.locator('.diane-details').getByRole('button',{name:'Start',exact:true});

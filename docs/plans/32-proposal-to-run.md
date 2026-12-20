@@ -1,6 +1,6 @@
 # 32: From proposal to finished run
 
-**Status:** in-progress
+**Status:** in-progress (1 and 2 built on every client and merged; hosts not deployed; 0 and 3 open)
 **Goal:** A meeting follow-up can go from the inbox to a finished, reviewed Shiprite run without leaving Dockit, and the brief stays useful when Shiprite is absent.
 
 Roadmap item "Dockit — 25%": project-grouped inbox, bulk approve/dismiss, executable specs, deliverables and acceptance criteria, dependencies and missing inputs, readiness, batch dispatch, progress and review. This plan merges them into four milestones and orders them by risk.
@@ -31,19 +31,13 @@ Roadmap item "Dockit — 25%": project-grouped inbox, bulk approve/dismiss, exec
     - [x] Web/Mac (project row Add and Skip with Undo) and the plugin (Add {n} to today, dismiss per meeting).
     - [x] iPhone and Android (project header Add and Skip with Undo).
   - [ ] 1-3. Name the proposal sources the inbox will take (meetings now; others only when decided) so grouping does not assume meetings.
-- [ ] 2. Brief and readiness (one feature)
-  - [ ] 2-1. A task can carry a brief: outcome, deliverable, "done when", needed inputs, depends-on tasks. All optional, stored with the task, synced on every client.
-    - [x] Phone (iPhone, Android): Brief section in the task editor; unknown `finish` keys kept through parse, edit, carry, Markdown, backup and sync.
-  - [ ] 2-2. AI drafts the brief from the task, its steps and its meeting evidence; the user edits; edits win over late drafts (same rule as [6](6-diane-handoff.md#2026-11-10--original-app-setup-and-session-handoff)).
-    - [x] Phone: "Draft brief" runs from the store, fills only empty fields, "Brief drafted · Undo".
-  - [ ] 2-3. Readiness is computed, not set: destination known, deliverable and "done when" filled, no open input, dependencies finished. Show the first missing item in place of a silent grey button.
-    - [x] Phone: Assign in Shiprite is disabled with the first missing item under it.
-  - [ ] 2-4. Works with Shiprite off: the brief and its checklist still show; only Run is unavailable.
-    - [x] Phone: signed out, the brief and its line still show.
-  - [ ] 2-5. The dispatch snapshot includes the brief.
-    - [x] Phone: the assignment body gains `brief`; id and receipt unchanged.
-  - [x] 2-p. Shiprite plugin: Brief section in the opened task, Draft brief through the step-suggestion request, an advisory ready line for tasks with a brief (Run unchanged), brief stored as `extensions.brief` by the plugin backend. Needs the paired Shiprite host change before it shows (see Notes).
-  - [x] Web/Mac: 2-1 to 2-5 (synced notebooks only on hosts that report `briefs: true`; ready line advisory).
+- [x] 2. Brief and readiness (one feature), built on web/Mac, the Shiprite plugin, iPhone and Android (#13, #14, #15)
+  - [x] 2-1. A task can carry a brief: outcome, deliverable, "done when", needed inputs, depends-on tasks. All optional, stored with the task, synced on every client; every client keeps `finish` keys it does not know.
+  - [x] 2-2. "Draft brief" fills only empty fields, typed text wins, "Brief drafted · Undo"; one draft per task, nothing waits on it.
+  - [x] 2-3. Readiness is computed: destination, deliverable, done when, inputs, dependencies. Advisory only (see Decisions).
+  - [x] 2-4. Signed out or local-only, the brief and its line work; on a synced notebook they show only when the host reports `briefs: true`.
+  - [x] 2-5. The local dispatch snapshot and the workspace assignment body carry `brief` as an added field; ids and receipts unchanged. Shiprite's agent prompt shows it ([dear-diane#60](https://github.com/2Mars4096/dear-diane/pull/60)).
+  - [ ] 2-6. Deploy before release, in this order: Shiprite with the `brief` task schema, the legacy Google sync backend (`backend/app.py`), meeting-summary's review `project` field; then release clients. A host without the schema refuses a day carrying a brief (422 "Update Shiprite to save task briefs").
 - [ ] 3. Run and review in batches (after 0)
   - [ ] 3-1. Select several ready tasks and run them; tasks that are not ready are listed with their first missing item and skipped.
   - [ ] 3-2. Dependencies set the order; a dependent task waits until its prerequisite is approved or finished.
@@ -65,7 +59,10 @@ Roadmap item "Dockit — 25%": project-grouped inbox, bulk approve/dismiss, exec
 - 2026-12-20, owner: build 1 and 2 now on every client, one parallel branch and PR per piece; no live run yet (0 stays open).
 - Project label: the todo review list from meeting-summary adds `project` to each review (the meeting's `extensions.project`, spaces collapsed, `""` when none). Clients group by it ignoring case, the same rule the push already uses, and fall back to one group per meeting when the field is missing (older host).
 - Brief storage: `finish.brief = { outcome?, deliverable?, inputs?: [{ id, text, done }], dependsOn?: [taskId] }`, with "done when" kept in the existing `finish.doneWhen`. The native markdown layer already stores `finish` as opaque JSON, so it needs no change. Every client must keep `finish` keys it does not know, so an older or newer brief survives an edit elsewhere.
-- Ready check, in this order: destination chosen, deliverable, done when, every input done, every dependency finished. The first missing item is shown in words where Run or Assign sits.
+- Ready check, in this order: destination chosen, deliverable, done when, every input done, every dependency finished.
+- 2026-12-20, revised: the ready check is advice, not a gate. Run and Assign enable exactly as before; the first missing item shows only for a task that has a brief. Blocking every task without a deliverable broke today's workflow (see bugs.md).
+- Brief limits (all clients and hosts): outcome and deliverable ≤5000 characters; ≤200 inputs, each with a non-empty id ≤128, text ≤5000 and boolean `done`; ≤200 dependency ids ≤128; keys a client does not know are kept inside the brief and its inputs.
+- Host capability: the sync host reports top-level `briefs` on `GET /v1/sync` (also notModified), `PUT /v1/sync/{key}` replies and `GET /v1/health`; missing means false. The plugin reads it from `get_tasks`.
 
 ## Open questions
 - Is "25%" progress so far or a share of effort?

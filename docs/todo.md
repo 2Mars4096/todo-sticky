@@ -1,12 +1,10 @@
 # Todo
 
-- [ ] From proposal to finished run: prove one live Shiprite run, group the inbox by project, add a task brief with a computed readiness check, then batch run and review. [Plan 32](plans/32-proposal-to-run.md)
-  - [x] Inbox by project on web/Mac and the Shiprite plugin (1-1, 1-2); phone is its own piece.
-  - [x] Shiprite plugin: task brief, Draft brief and ready line.
-  - [ ] Shiprite: accept `brief` in the task extension schema, then deploy it with the plugin backend; optionally show the brief in the agent prompt.
-  - [x] Phone: task brief, Draft brief and the ready check in Assign in Shiprite. [Plan 32](plans/32-proposal-to-run.md#tasks)
-  - [x] Task brief and advisory ready line on web/Mac (2-1 to 2-5).
-  - [ ] Deploy `backend/app.py` (brief validation and `briefs: true`) before web/Mac users of the Google service can keep briefs in sync.
+- [ ] From proposal to finished run. [Plan 32](plans/32-proposal-to-run.md)
+  - [x] Inbox by project on web/Mac, the Shiprite plugin, iPhone and Android (1-1, 1-2).
+  - [x] Task brief, Draft brief and the advisory ready line on every client (2-1 to 2-5); Shiprite accepts and prompts with the brief (dear-diane#60).
+  - [ ] Deploy, in order: Shiprite (brief schema), `backend/app.py` (brief validation, `briefs: true`), meeting-summary (review `project`); then release clients. (2-6)
+  - [ ] Prove one live run (0), then batch run and review (3).
 
 - [x] On the shared pipedreams service, sign-in says "Continue with pipedreams" with the one-account line on web, Mac and phone; separate Google services keep their own button.
 

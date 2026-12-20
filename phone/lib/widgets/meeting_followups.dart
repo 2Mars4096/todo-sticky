@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -1336,43 +1337,59 @@ class _MeetingGroup extends StatelessWidget {
     final stamp = DateTime.tryParse(review['reviewed_at']?.toString() ?? '');
     final actions = model.actionsOf(review);
     final skipped = model.skipsOf(review);
+    // "Add all" centres on the title's first line, not on title and date together, with its
+    // 48 px target kept and the title where it sits without the button.
+    final addAll = waiting.length >= 2;
+    final titleLine = MediaQuery.textScalerOf(context).scale(16) * 1.375;
+    final titleTop = addAll ? math.max(0.0, (48 - titleLine) / 2) : 0.0;
+    final buttonTop = addAll ? math.max(0.0, (titleLine - 48) / 2) : 0.0;
     final body = Padding(
-      padding: const EdgeInsets.only(top: 14, bottom: 6),
+      padding: EdgeInsets.only(top: 14 - titleTop, bottom: 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      review['title'] as String? ?? '',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: ink,
-                      ),
-                    ),
-                    if (stamp != null)
+                child: Padding(
+                  padding: EdgeInsets.only(top: titleTop),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        tr(context, "Reviewed {0}", [
-                          DateFormat.yMMMd().format(stamp.toLocal()),
-                        ]),
-                        style: const TextStyle(fontSize: 13, color: mutedInk),
+                        review['title'] as String? ?? '',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          height: 1.375,
+                          fontWeight: FontWeight.w600,
+                          color: ink,
+                        ),
                       ),
-                  ],
+                      if (stamp != null)
+                        Text(
+                          tr(context, "Reviewed {0}", [
+                            DateFormat.yMMMd().format(stamp.toLocal()),
+                          ]),
+                          style: const TextStyle(fontSize: 13, color: mutedInk),
+                        ),
+                    ],
+                  ),
                 ),
               ),
-              if (waiting.length >= 2)
-                TextButton(
-                  // The label ends on the Add buttons' edge below it.
-                  style: TextButton.styleFrom(
-                    padding: const EdgeInsets.only(left: 12, right: 4),
+              if (addAll)
+                Padding(
+                  padding: EdgeInsets.only(top: buttonTop),
+                  child: TextButton(
+                    // The label ends on the Add buttons' edge below it.
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.only(left: 12, right: 4),
+                      minimumSize: const Size(0, 48),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    onPressed: () => model.add(review, waiting),
+                    child: Text(tr(context, "Add all")),
                   ),
-                  onPressed: () => model.add(review, waiting),
-                  child: Text(tr(context, "Add all")),
                 ),
             ],
           ),

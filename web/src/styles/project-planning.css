@@ -32,6 +32,8 @@
 .project-remove p,.project-recovery p { margin:4px 0; font-size:12px; }
 .goals-sidebar .goal-plan-entry { border:0; background:transparent; font:inherit; color:var(--text-secondary); font-size:11px; min-width:26px; min-height:26px; padding:3px; }
 .task-project { display:flex; align-items:center; gap:6px; margin:3px 0; }
+/* Same 12px text as the finish block, so the 6em label column has the same width. */
+.task-project.finish-field { display:grid; align-items:center; margin:0; font-size:12px; line-height:1.5; color:#6b5b3d; }
 .task-project select { font:inherit; font-size:11px; color:var(--text-secondary); background:transparent; border:1px solid var(--sticky-border); border-radius:3px; min-height:26px; max-width:100%; }
 /* The last known Shiprite status; opens the assignment. */
 .task-assignment { align-self:flex-start; margin:3px 0; padding:2px 8px; min-height:24px; font:inherit; font-size:11px; color:var(--text-secondary); background:transparent; border:1px solid var(--sticky-border); border-radius:999px; cursor:pointer; }

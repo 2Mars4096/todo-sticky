@@ -241,6 +241,26 @@ void main() {
     expect(find.textContaining('follow-up'), findsNothing);
   });
 
+  testWidgets('Add all centres on the title line, not on title and date', (
+    tester,
+  ) async {
+    final server = FakeMeetings();
+    await pump(tester, server);
+    await openSheet(tester, '4 follow-ups from 2 meetings');
+    final label = tester.getRect(find.text('Add all'));
+    final title = tester.getRect(find.text('Planning'));
+    // Title lines are 22 px; the label centres on the first one.
+    expect(label.center.dy, closeTo(title.top + 11, 0.5));
+    // The title sits where a meeting without Add all puts it.
+    final retro = tester.getRect(find.text('Retro'));
+    final planningGroup = tester.getRect(find.text('Planning'));
+    expect(planningGroup.height, retro.height);
+    expect(
+      tester.getSize(find.widgetWithText(TextButton, 'Add all')).height,
+      greaterThanOrEqualTo(48),
+    );
+  });
+
   testWidgets('Add all sends at most 40 suggestions per request', (
     tester,
   ) async {
