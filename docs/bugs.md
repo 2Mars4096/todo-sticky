@@ -1,5 +1,9 @@
 # Bugs And Failed Approaches
 
+## 2026-12-20 — Meeting follow-ups by project
+- One panel-wide "opened by pointer" flag for the project rows restarted the fade-in on every other open project when it switched on (a CSS animation starts when its rule begins to apply). The flag names the one project last toggled by pointer.
+- The plugin's `.meeting-commit` used `--wb-bg`, which Shiprite does not set, so the bar fell back to the light note colour in a dark host. It uses `--wb-paper` first.
+
 ## 2026-12-12 — Speed and smoothness review
 - Flutter holds every single tap for `kDoubleTapTimeout` when a widget sets both `onTap` and `onDoubleTap`; phone task rows felt 300 ms late. Time the second tap by hand instead.
 - Do not time that second tap with `SchedulerBinding.currentSystemFrameTimeStamp`: after an idle stretch it is the last frame's time, so a real double tap can look seconds apart. A `Timer(kDoubleTapTimeout)` window is accurate on devices and follows fake time in widget tests.

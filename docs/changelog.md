@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-20 — Meeting follow-ups by project on web, Mac and the plugin
+
+- [feature] Web/Mac: the meeting follow-up panel gathers meetings of one project under a row with the project name, its open count, a chevron and the suggestion row's Skip and Add. Add sends one request per meeting (chunks of 40, same request ids and receipts); Skip hides all of the project's waiting suggestions with one Undo, and each meeting then clears as before. Projects match ignoring case and repeated spaces, as the host's push does, and show the name written on the newest review. Meetings without a project (older host or `""`) follow the projects in their usual order. Open and closed projects stay so through refreshes and older pages. [Plan 32](plans/32-proposal-to-run.md)
+- [feature] Shiprite plugin: the same grouping as a row with the project's count, chevron and dismiss; inside, "Add {n} to today" adds every open suggestion (one request per meeting) and the date line shows once per run of same-day meetings.
+- [ux] Web/Mac panel rows sit on whole pixels (20 px lines, the step glyph at 5,4 px, Add all centred on the title line); the plugin list uses 20 px lines and border-box rows. Pointer toggles turn the chevron over 150 ms and fade the meetings in by opacity and transform; keys and reduced motion act at once.
+- [test] `tests/meeting-projects.cjs` (grouping, saved copy keeps `project`), new browser checks for projects at 340, 460 and 800 px (columns, whole pixels, Add, Skip with Undo, closed state through a sync), and two plugin tests. No new interface strings; context reviews re-recorded for the reused ones.
+
 ## 2026-12-20 — Plan for proposal-to-run
 
 - [docs] Plan 32 turns the eight-item Dockit roadmap (proposal inbox to batch dispatch and review) into four milestones: one live Shiprite run first, a project-grouped inbox, a task brief with computed readiness, then batch runs. Records what already exists on each client and the open decisions. No code changed. [Plan 32](plans/32-proposal-to-run.md)

@@ -290,3 +290,8 @@ The task disclosure points right when closed and down when open. Pointer and tou
 ## Phone motion and material (2026-11-28)
 
 Motion confirms a state change: a task written (fresh-ink wash, light haptic), finished (ink strike across each rendered line, check settles), undone (receipt pill), or a day turned (short directional slide). Durations 120–280 ms with ease-out-quart or ease-out-expo; no bounce. Reduced motion makes every change instant. The Paper material carries a faint fibre grain; frosted and liquid materials stay flat. The date stamp (month over day) is the notebook's anchor; amber fills it only for today. Icons use the rounded Material family, outlined when idle and filled when selected. See [plan 27](docs/plans/27-phone-release-polish.md).
+
+
+## Meeting follow-ups by project (2026-12-20)
+
+A project row carries its name (semibold, one line with ellipsis), the open count, the disclosure chevron and the same Skip and Add as a suggestion, in the suggestions' button column. Its meetings start at the suggestion text column. Project rows and meeting titles share the panel's left edge; meetings without a project follow the projects. Rows sit on whole pixels. Projects open by default; pointer toggles turn the chevron and fade the meetings in, keys show the result at once.

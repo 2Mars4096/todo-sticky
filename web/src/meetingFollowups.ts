@@ -2,7 +2,8 @@
 // The copy holds the server's review list, cached previews, local skips and changes not yet sent.
 import type { MynitExcerpt } from './mynitSource'
 
-export type Review = { sequence?: number; cleared?: boolean; skipped?: number[]; meeting_id: string; analysis_id: string; title: string; indices: number[]; count: number; reviewed_at: string }
+/** `project` is the meeting's project, spaces collapsed; "" or missing (an older host) when it has none. */
+export type Review = { sequence?: number; cleared?: boolean; skipped?: number[]; project?: string; meeting_id: string; analysis_id: string; title: string; indices: number[]; count: number; reviewed_at: string }
 export type Action = { text: string; todo_text?: string; owner?: string; due_date?: string; evidence: MynitExcerpt[]; pushed: boolean }
 export type Preview = { todo_indices?: number[]; analysis_id: string; analysis_fingerprint: string; transcript_revision: number; actions: Action[] }
 export type SavedPreview = Preview & { fetchedAt: number }
@@ -65,7 +66,8 @@ export function readCopy(owner: string): { copy: Copy; found: boolean } {
         head: isInt(value.head) ? value.head : null,
         before: isInt(value.before) ? value.before : null,
         depth: isInt(value.depth) && value.depth > 0 ? value.depth : 1,
-        reviews: Array.isArray(value.reviews) ? value.reviews.filter((r: unknown) => isObject(r) && text(r.meeting_id) && text(r.analysis_id) && Array.isArray(r.indices)) : [],
+        reviews: Array.isArray(value.reviews) ? value.reviews.filter((r: unknown) => isObject(r) && text(r.meeting_id) && text(r.analysis_id) && Array.isArray(r.indices))
+          .map((r: Review) => r.project === undefined || text(r.project) ? r : { ...r, project: undefined }) : [],
         previews,
         skipped: readSkips(value.skipped),
         pending: Array.isArray(value.pending) ? value.pending.map(readOp).filter((op: Op | undefined): op is Op => !!op) : [],
@@ -84,6 +86,31 @@ export function readCopy(owner: string): { copy: Copy; found: boolean } {
     }
   } catch { /* The earlier skips stay where they are until storage works. */ }
   return { copy, found }
+}
+
+/** Projects match as the host's push does: case and repeated spaces ignored. "" means no project. */
+export const projectKey = (project: unknown) => typeof project === 'string' ? project.replace(/\s+/g, ' ').trim().toLowerCase() : ''
+
+export type ProjectGroup<T> = { key: string; label: string; items: T[] }
+/**
+ * Reviews of one project gather in a group placed where its most recent review is, labelled as written there.
+ * Reviews without a project stay on their own, after the groups, in the order given.
+ */
+export function groupByProject<T>(items: T[], reviewOf: (item: T) => Review): { groups: ProjectGroup<T>[]; loose: T[] } {
+  const groups = new Map<string, ProjectGroup<T> & { latest: Review }>(), loose: T[] = []
+  const newer = (a: Review, b: Review) => (a.sequence ?? -Infinity) !== (b.sequence ?? -Infinity)
+    ? (a.sequence ?? -Infinity) > (b.sequence ?? -Infinity) : (Date.parse(a.reviewed_at) || 0) > (Date.parse(b.reviewed_at) || 0)
+  for (const item of items) {
+    const review = reviewOf(item), key = projectKey(review.project)
+    if (!key) { loose.push(item); continue }
+    const group = groups.get(key)
+    if (!group) groups.set(key, { key, label: review.project!.replace(/\s+/g, ' ').trim(), items: [item], latest: review })
+    else {
+      group.items.push(item)
+      if (newer(review, group.latest)) { group.latest = review; group.label = review.project!.replace(/\s+/g, ' ').trim() }
+    }
+  }
+  return { groups: [...groups.values()].map(({ key, label, items }) => ({ key, label, items })), loose }
 }
 
 /** Suggestions hidden for a review: skipped here, or on another device unless brought back here since. */

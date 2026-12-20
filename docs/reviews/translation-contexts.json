@@ -1388,7 +1388,7 @@
       "consumers": {
         "phone/lib/widgets/meeting_followups.dart": "3a75a2012cf760012120b2687bfd29a125a8f255293c0cc8e3dcc9c2d8cb9650",
         "plugin/src/MeetingMonitor.tsx": "ef8a45600fc529ace4baf8e998ea8b7e0c2823220a33deb96ebaa76bd6633f07",
-        "web/src/components/MeetingMonitor.tsx": "20550bb335838fd2d936872aaf1d4c636c40137a0954476519fddf7bff94c6e1"
+        "web/src/components/MeetingMonitor.tsx": "358eac8e4cf2beb46d144135ca499f692e93184d3a4240309ea48633e79a506d"
       },
       "translations": {
         "zh-Hans": "2ae05e4403a3722dfcafccfcaa92f00be5eab3902a307b318b9b900305b97bd5",
@@ -1439,7 +1439,8 @@
     "Add {0} to today": {
       "meaning": "Inspected short control/status vocabulary in the linked consumers. Preserve action versus completed/pending state, goal/project/task distinction and numbered arguments. Focus uses journey metaphors; music albums are audio albums, machine means a worker computer, API key is a credential, and authored task text stays verbatim.",
       "consumers": {
-        "plugin/src/MeetingMonitor.tsx": "ef8a45600fc529ace4baf8e998ea8b7e0c2823220a33deb96ebaa76bd6633f07"
+        "plugin/src/MeetingMonitor.tsx": "e2c0cbc1cff13e995336f7a5e1b1fb6bc3dbe671b677891d18841c9b2d2c3331",
+        "web/src/components/MeetingMonitor.tsx": "58dd36a78d533184bff758067a85ec8ea7a5f3575fa6fc559171156aa530420c"
       },
       "translations": {
         "zh-Hans": "988148beafff49c6aa5dc35519da54293d6ad73d61d36d54afbe10a5eddd9417",
@@ -1456,7 +1457,7 @@
     "Add “{0}” to today": {
       "meaning": "Accessible name of the add button; {0} is the authored suggestion.",
       "consumers": {
-        "web/src/components/MeetingMonitor.tsx": "ce07e855f1aa244bbdb33f0f416e2da889c2c641cf27b70d259d5913b7f14ae9"
+        "web/src/components/MeetingMonitor.tsx": "38b4b8e9bdac214fbfd9c82201ca5b4e5916ff121b07303fd41fbe88c22e90fb"
       },
       "translations": {
         "zh-Hans": "08f03feaf04b65c2cacb277798955953184250f16f310cd772a9b705ae43d3f3",
@@ -1508,7 +1509,7 @@
     "Adding…": {
       "meaning": "Inspected short control/status vocabulary in the linked consumers. Preserve action versus completed/pending state, goal/project/task distinction and numbered arguments. Focus uses journey metaphors; music albums are audio albums, machine means a worker computer, API key is a credential, and authored task text stays verbatim.",
       "consumers": {
-        "plugin/src/MeetingMonitor.tsx": "ef8a45600fc529ace4baf8e998ea8b7e0c2823220a33deb96ebaa76bd6633f07"
+        "plugin/src/MeetingMonitor.tsx": "e2c0cbc1cff13e995336f7a5e1b1fb6bc3dbe671b677891d18841c9b2d2c3331"
       },
       "translations": {
         "zh-Hans": "f470193bcdb643f5723ba671c0e5c445a0292079b08386fd0f809bccb0509e08",
@@ -2915,8 +2916,8 @@
       "meaning": "Reviewed chooser, progress, navigation and settings text in the listed consumers. Selection chooses existing data; Close dismisses a panel without ending its work; counts, dates, filenames and external service names retain their meaning. Pending progress differs from completed state.",
       "consumers": {
         "phone/lib/widgets/meeting_followups.dart": "15500acb021b1a49656ad68df6efbe039efdeb3d775d92a9da68c87596e5f52d",
-        "plugin/src/MeetingMonitor.tsx": "33fd84a723a4dc1445e06706dd8d0bf310138fa9f3ecddf53266c49f5d84fa7d",
-        "web/src/components/MeetingMonitor.tsx": "e247655eca85120536d289f02e23c1c03c0e62f214363046a02a61f880d04aed"
+        "plugin/src/MeetingMonitor.tsx": "5af7a9d5b86098cc109778b2035c82a50ac47071954db76fb37b99c76acba6cd",
+        "web/src/components/MeetingMonitor.tsx": "ec0c4fba490a1a85190411286dd744fb12244e34029fea5aa4fb4f4765f1284e"
       },
       "translations": {
         "zh-Hans": "2a515fc46aa450626733a51cdbf18b3f7fefe3ca6084f5f00735fa3748765c23",
@@ -3715,7 +3716,7 @@
     "Cleared": {
       "meaning": "Reviewed chooser, progress, navigation and settings text in the listed consumers. Selection chooses existing data; Close dismisses a panel without ending its work; counts, dates, filenames and external service names retain their meaning. Pending progress differs from completed state.",
       "consumers": {
-        "plugin/src/MeetingMonitor.tsx": "7bfffa4c5c0b07c7ded11f5a6fe58f83fb1c9729d52b15a6afa3eae84592ef7d"
+        "plugin/src/MeetingMonitor.tsx": "9566ad9bc96988d815f36dbf66c8c3525017e3e051c5c0b15c268fa4a584b88e"
       },
       "translations": {
         "zh-Hans": "2672bad412477f9399ef8aea641a166525cb18e5f8a428749adac43b1e95f7b8",
@@ -5811,9 +5812,9 @@
       }
     },
     "Dismiss follow-ups: {0}": {
-      "meaning": "Clear meeting follow-up suggestions for the named meeting. The argument is the original meeting title, not a translated field or count. Does not close existing tasks.",
+      "meaning": "Clear meeting follow-up suggestions for the named meeting, or for every meeting of the named project. The argument is the original meeting title or project name, not a translated field or count. Does not close existing tasks.",
       "consumers": {
-        "plugin/src/MeetingMonitor.tsx": "b39e626b82b0fd15e89f3940b4efa55e8afcddba1544e36a028826ce2c63313b"
+        "plugin/src/MeetingMonitor.tsx": "b881d987e7cfa14cbc0c1b89f0c9221e98a017efe47a33602030a1065a65cbf9"
       },
       "translations": {
         "zh-Hans": "87e96653ddf532ab3d350a618fcf3b0e02c45583d8fa00f0d1943d659faa5f31",
@@ -9569,8 +9570,8 @@
       "meaning": "MeetingMonitor fetches earlier meeting-analysis review records, not product ratings or casual comments.",
       "consumers": {
         "phone/lib/widgets/meeting_followups.dart": "ecde908f959ae81d4b3204db6bfbbbfdff5341b52a86d4e93d4d4c8dd8785021",
-        "plugin/src/MeetingMonitor.tsx": "db25ab17e876abfe50d7a1e4dfd24b3e6e3ae4306b4a81fcac435cecb21954c6",
-        "web/src/components/MeetingMonitor.tsx": "c7ad4a88eadb31502a1b9c7a43e9d1d20bb8ffb16e69e1f80fe1cb37e5b0254e"
+        "plugin/src/MeetingMonitor.tsx": "20a9cf7b16c54cc3505536a091c0f193d7f5f7b48e6ea02f1de11b7d2ed6c9e3",
+        "web/src/components/MeetingMonitor.tsx": "fa49e041548a6b6253b5138e691c572c69916fa9c059797be3d3673da52a4ab1"
       },
       "translations": {
         "zh-Hans": "069bc46492e33bd11ee6103bb5b0cdf9f95eb8fe356d8e247913326dda997529",
@@ -9622,7 +9623,7 @@
     "Loading suggestions…": {
       "meaning": "Reviewed native/provider, loading, validation, retention and task-movement copy against source consumers. Invalid reports malformed data, not unverified data; Keep preserves selected records; API/model names describe software credentials/models. Local means this device, and moving dates does not alter task deadlines.",
       "consumers": {
-        "plugin/src/MeetingMonitor.tsx": "678b723d6d76c0007e5fa7cb37462b85ca27e77727560464f0e7305c807ec106",
+        "plugin/src/MeetingMonitor.tsx": "9a4150a959f8f21b04ea3a53b7090113c62add99584712b6293d8590a0447668",
         "web/src/components/MeetingMonitor.tsx": "65e135af4fdbbfaff72ca0070c032410c1e0a98100d06009bf2208441d4e13a7"
       },
       "translations": {
@@ -10066,7 +10067,7 @@
     "Meeting analysis changed. Refresh the review list.": {
       "meaning": "Reviewed integration setup, sync guards and goal persistence. Optional Shiprite handoff does not gate task-list use. Focus history is timer-session data, not meeting feedback. Preserve numeric upper/lower bounds, recovery notices and sign-in-origin safeguards; code paths and URLs are literals.",
       "consumers": {
-        "plugin/src/MeetingMonitor.tsx": "1d2a55908f18c47da85de0418eb502e1d655ec643d57b0e385b1017650135513",
+        "plugin/src/MeetingMonitor.tsx": "a9059941a48f77ba61e957ea8f7796498afdfbd2cdcd1df122b33f30826c7729",
         "web/src/components/MeetingMonitor.tsx": "9a2439f1fb9b406a4bb508b709c158e75c7bb179046743185b53ee320a39a66b"
       },
       "translations": {
@@ -10085,7 +10086,7 @@
       "meaning": "Reviewed native/provider, loading, validation, retention and task-movement copy against source consumers. Invalid reports malformed data, not unverified data; Keep preserves selected records; API/model names describe software credentials/models. Local means this device, and moving dates does not alter task deadlines.",
       "consumers": {
         "phone/lib/widgets/meeting_followups.dart": "5c1dbd981e54542cb6560a9957d1e658ca4e0a54a87faff3addda586e433063c",
-        "plugin/src/MeetingMonitor.tsx": "f7d6e84d97282d0b7c4846dd20f1953f6fd67fb7e78e755a21f9a97aac092b4f",
+        "plugin/src/MeetingMonitor.tsx": "ce795eb209356e02787a1444a6e24ff52ab440e45cb8018e014c9e8585219567",
         "web/src/components/MeetingMonitor.tsx": "436604633d663f06e57892b7c58b29b99cf858cc62550d774fb3c61afd23728e"
       },
       "translations": {
@@ -11117,7 +11118,7 @@
     "No current meeting reviews on this page.": {
       "meaning": "Reviewed integration setup, sync guards and goal persistence. Optional Shiprite handoff does not gate task-list use. Focus history is timer-session data, not meeting feedback. Preserve numeric upper/lower bounds, recovery notices and sign-in-origin safeguards; code paths and URLs are literals.",
       "consumers": {
-        "plugin/src/MeetingMonitor.tsx": "00940a6768b0a14b6773e02565aaa79b4c4de60308a1691003146b1844149557"
+        "plugin/src/MeetingMonitor.tsx": "8233a7f2a5a9644a8efd202606dce7086ee524d7bfebb1c3c19f01fb50ed60b1"
       },
       "translations": {
         "zh-Hans": "43208645a00098ae30f55815cc8344f14719c4f79031835f46304752e9f05ca0",
@@ -11588,8 +11589,8 @@
       "meaning": "Reviewed navigation, empty states, provenance and planning labels in the linked consumers. Open is an action; status receipts indicate completed actions. Session refers to focus history, source refers to meeting evidence, and numbered parameters retain the original task/title/date/count meaning.",
       "consumers": {
         "phone/lib/widgets/meeting_followups.dart": "0fe4ee70a9eb61e905f62b0007841ae428e2710cfaabb7f890695938f5d75072",
-        "plugin/src/MeetingMonitor.tsx": "db25ab17e876abfe50d7a1e4dfd24b3e6e3ae4306b4a81fcac435cecb21954c6",
-        "web/src/components/MeetingMonitor.tsx": "c7ad4a88eadb31502a1b9c7a43e9d1d20bb8ffb16e69e1f80fe1cb37e5b0254e"
+        "plugin/src/MeetingMonitor.tsx": "20a9cf7b16c54cc3505536a091c0f193d7f5f7b48e6ea02f1de11b7d2ed6c9e3",
+        "web/src/components/MeetingMonitor.tsx": "fa49e041548a6b6253b5138e691c572c69916fa9c059797be3d3673da52a4ab1"
       },
       "translations": {
         "zh-Hans": "f454ef0f016ead2893606ef017a2552d259c885ba66b7bc5889fd33ca28fc0b0",
@@ -14023,7 +14024,7 @@
       "meaning": "Reviewed proposal, recovery, review and execution controls at their source boundaries. Review commands do not claim review completion; refresh/reload fetches current content rather than cleaning or restoring backups. Routine is recurring work, and execution run is a software job.",
       "consumers": {
         "phone/lib/widgets/meeting_followups.dart": "8ee1f6679682f376ccbaf4ca49268a4e0b38e58115b9148ebc89841f8c7ce86e",
-        "plugin/src/MeetingMonitor.tsx": "07a2fe0eb1763cddc49ab40524cb03bbf09d6d2f466196f5cce27c7f685c4385",
+        "plugin/src/MeetingMonitor.tsx": "d038cfeb8f234ab8c83bb1731ad7835884af912125a9467ebbce752669049193",
         "plugin/src/TodoDocument.tsx": "02518c0993983c56a098a5b1b488d4815a7914d7eba52aaa7fd269c30f2d9db2",
         "web/src/components/DevToolsPanel.tsx": "20ba378c9086cc1d5f014c5b43e57458ce6da3a3e0918038e2e2967e1f46fe7f"
       },
@@ -14821,7 +14822,7 @@
       "consumers": {
         "phone/lib/app.dart": "ac123cd2f81a18aadfc4bfe48b1688b2448a5518cf7ae102558d2586c81c1fb8",
         "phone/lib/widgets/meeting_followups.dart": "2a25c6e3bac22c41d56e9273f33f719f51f1fbfc32b2da2e2a5a3190c88fb2c2",
-        "plugin/src/MeetingMonitor.tsx": "82e83de1d2c00d4f34bc901a3b510f94822169db7be1297ebca3ff78b3fc595e",
+        "plugin/src/MeetingMonitor.tsx": "3cbb2e3b486deee9c101a75e3b933c23e1430268ee80e74415f4edcaa97a8642",
         "plugin/src/TaskDianeAction.tsx": "822798d0e3aa0304ac03df3c33959db86c9c65a85d45a52a1f7b382b83808a06",
         "plugin/src/components/ArchivePage.tsx": "0ad04853d50bac03defd747627d41e5e75e04c43c637ec836739c74de70493c7",
         "plugin/src/components/GoalsSidebar.tsx": "537e1a131b51eb509eaff80ae81131b850c67e3ba83769c8034a50dd85e30cb0",
@@ -15288,7 +15289,7 @@
     "Reviewed": {
       "meaning": "Reviewed proposal, recovery, review and execution controls at their source boundaries. Review commands do not claim review completion; refresh/reload fetches current content rather than cleaning or restoring backups. Routine is recurring work, and execution run is a software job.",
       "consumers": {
-        "plugin/src/MeetingMonitor.tsx": "2615238138dab3c3d6f28e4fe8f23618740d63347c84543e51206533ff5d9534"
+        "plugin/src/MeetingMonitor.tsx": "39559b26997cfa1e34a6fe4cb9c520781a6ac9c63fdb74f0cdf2f940857561b7"
       },
       "translations": {
         "zh-Hans": "4a07cefafe268eca622431bf8f3af842caadc4b8ce4fdc9198473bc02ce2b502",
@@ -15306,7 +15307,7 @@
       "meaning": "Reviewed proposal, recovery, review and execution controls at their source boundaries. Review commands do not claim review completion; refresh/reload fetches current content rather than cleaning or restoring backups. Routine is recurring work, and execution run is a software job.",
       "consumers": {
         "phone/lib/widgets/meeting_followups.dart": "e4be7dc93babef6373fe8bd53a75871b58476d18df3e2609871f620e9fdf3a48",
-        "web/src/components/MeetingMonitor.tsx": "e9eb6a77c13554930e5cb39a1551fb28aa5f170a73c1586180aaff4afd2df8d3"
+        "web/src/components/MeetingMonitor.tsx": "080797c2112418fbff4a9dcfe45c735c53061a1ed583a1ab8cdc2fc868fd5f37"
       },
       "translations": {
         "zh-Hans": "22c36d401fa1081589b50b53016aa7bee54c7619be026584f0773cc10557f08c",
@@ -15323,7 +15324,7 @@
     "Reviewed · no follow-ups": {
       "meaning": "Reviewed proposal, recovery, review and execution controls at their source boundaries. Review commands do not claim review completion; refresh/reload fetches current content rather than cleaning or restoring backups. Routine is recurring work, and execution run is a software job.",
       "consumers": {
-        "plugin/src/MeetingMonitor.tsx": "7bfffa4c5c0b07c7ded11f5a6fe58f83fb1c9729d52b15a6afa3eae84592ef7d"
+        "plugin/src/MeetingMonitor.tsx": "9566ad9bc96988d815f36dbf66c8c3525017e3e051c5c0b15c268fa4a584b88e"
       },
       "translations": {
         "zh-Hans": "c9dc1aa3212dc881426232618f098b6e5ce31d0aab1995a8fbe51d98f7f90833",
@@ -17416,10 +17417,10 @@
       }
     },
     "Skip": {
-      "meaning": "Leaves a meeting suggestion out without adding it; reversible with Undo. Not deletion of the meeting. {0} is the authored suggestion.",
+      "meaning": "Leaves a meeting suggestion (or, on a project row, all of that project's waiting suggestions) out without adding it; reversible with Undo. Not deletion of the meeting.",
       "consumers": {
         "phone/lib/widgets/meeting_followups.dart": "d767397357de5cfef36c9378365c8eaf5cd3355d05fbb3d9f6ab688609b8e9a7",
-        "web/src/components/MeetingMonitor.tsx": "09633aec59d062db7ef2476d9a7be4b6af02617e1173eaaa71a125a0b1da67fc"
+        "web/src/components/MeetingMonitor.tsx": "4b9ecd1f304ee796d497b1d90872d58fa22c51995903dfbe6a76337bc13716f5"
       },
       "translations": {
         "zh-Hans": "fc50a99caae0cddc10e0d3f953c48b08c35f1139fcefcc83f01a81bf92124aa1",
@@ -17523,9 +17524,9 @@
       }
     },
     "Skip “{0}”": {
-      "meaning": "Leaves a meeting suggestion out without adding it; reversible with Undo. Not deletion of the meeting. {0} is the authored suggestion.",
+      "meaning": "Leaves a meeting suggestion out without adding it; reversible with Undo. Not deletion of the meeting. {0} is the authored suggestion, or a project name when the row skips every waiting suggestion of that project's meetings at once (same Undo).",
       "consumers": {
-        "web/src/components/MeetingMonitor.tsx": "c752b608a2a20a3d63e2832aa127e447340dd2412c34860d79536a1beef96ca8"
+        "web/src/components/MeetingMonitor.tsx": "1ebe3b2ad3473384884a1791a0fc46d2b4ffb4eaba2de710874fc6a56c24fc55"
       },
       "translations": {
         "zh-Hans": "464a347c58d33164cda713018e00e66b379d00caa2466fb8d63bbfe5e1ae54c1",
@@ -24260,7 +24261,7 @@
       "meaning": "Today line summarising meeting suggestions waiting for a decision. Follow-up is a work item from a meeting, never a medical or sales follow-up. Both counts are numbers.",
       "consumers": {
         "phone/lib/widgets/meeting_followups.dart": "7c6374c377a75ca914253034348125741d6557034cc9eee517d7cab3cb73ad63",
-        "web/src/components/MeetingMonitor.tsx": "f51fefff71a5578dc762218f4d5d1dab3a425ea74ad8e31e8ccc158f69ffdb9c"
+        "web/src/components/MeetingMonitor.tsx": "76d2d764ea2a4e335712fd8d315d4ea65fafc0f94d413f12dfdbf9ae40898d61"
       },
       "translations": {
         "zh-Hans": "da868078f43baf408f3d3fe73e7e21c40981056bdc3a8d4b169765bcffee503b",
@@ -24278,7 +24279,7 @@
       "meaning": "Today line summarising meeting suggestions waiting for a decision. Follow-up is a work item from a meeting, never a medical or sales follow-up. Both counts are numbers.",
       "consumers": {
         "phone/lib/widgets/meeting_followups.dart": "1de29d38477a68e75960df50eb22d0c67a7a6392f0edf4822ef4d85faa993341",
-        "web/src/components/MeetingMonitor.tsx": "f51fefff71a5578dc762218f4d5d1dab3a425ea74ad8e31e8ccc158f69ffdb9c"
+        "web/src/components/MeetingMonitor.tsx": "76d2d764ea2a4e335712fd8d315d4ea65fafc0f94d413f12dfdbf9ae40898d61"
       },
       "translations": {
         "zh-Hans": "7b6dd639ebd2c3412e0231cc0b33bd49a822adf7907212872f7624618a402896",
@@ -24662,7 +24663,7 @@
     "{0} suggested": {
       "meaning": "Meeting-follow-up suggestion count. Neutral count label works for zero, singular and plural without changing the data.",
       "consumers": {
-        "plugin/src/MeetingMonitor.tsx": "f7d6e84d97282d0b7c4846dd20f1953f6fd67fb7e78e755a21f9a97aac092b4f"
+        "plugin/src/MeetingMonitor.tsx": "d30d8870e0b1eea50d534a9a7cfae9e597bb7b0432293f70bc36fb3b0443622c"
       },
       "translations": {
         "zh-Hans": "4d760bc4b65a2233a946591b61478a6da35c6ba39f4febf1c49e28985e35dba1",
@@ -25320,7 +25321,7 @@
     "phone/lib/widgets/tree_drag.dart": "f3523aac65bb8409d1289d04f8842f19428303589e054759bbd68f134f13d37e",
     "phone/lib/widgets/workspace_assignments.dart": "11198ee398bcc180bc95738aa492e29e5c0dde1eb37ea922f2fdf612e8dbcb99",
     "plugin/src/BackupTools.tsx": "f7d924c16351d7ad936931a093167205709bc757f7a4c2e35ff0c1d0781f6abc",
-    "plugin/src/MeetingMonitor.tsx": "28e5167f2a082b58467220906dc52504f4a77448e151f1ab1c7995ca1109e50f",
+    "plugin/src/MeetingMonitor.tsx": "91a2c0c407c33d06b3bce08d47abb67bd68af494a22f46188cac3f1bf4407a77",
     "plugin/src/PlanningSettings.tsx": "95eb95c73131b0359d739fb183da5cad9087b163f9fbefd3e73486ad201b4e37",
     "plugin/src/TaskDianeAction.tsx": "df7dcf08ed7feb6361d742ce44c8da1b38df0d42e9adff2556837142b9bb18cc",
     "plugin/src/TaskEditor.tsx": "cb01835f33875fc1fbe584f0284715ba65af277dc0943e7b2405d6384b9e7667",
@@ -25355,7 +25356,7 @@
     "plugin/src/hooks/useTasks.ts": "79378ff7fbda7eb99d5551294fb1911637cbfd29ee2b1d9de11ebb897a4f0048",
     "plugin/src/index.ts": "e710264d7664ada929be710598a8fb484b19fdd10aa8174577a5a4e8ed02c3a6",
     "plugin/src/interfaceLocale.ts": "e543a58bd018f0245ea730583289f3a375a60ea7d5e87f6fe0b478c72b63530f",
-    "plugin/src/meeting-monitor.css": "a717241e814811d77e3ce3205c9ee9f1a8297eb6eea5b04e25ba69efecb91bc5",
+    "plugin/src/meeting-monitor.css": "2a632391b537187dca6df9ad75b739c92e8d034b283c9379e43819727ef42d5d",
     "plugin/src/paneLayout.css": "c990aaf6449f44e23e6a49e7bf4206cb9e5ae9c3094ff7ce54de13116fbb51cb",
     "plugin/src/port.css": "c9a1fc3dd28192b90662ed1b5dc8421e4ff2228a400690bd3918c4fff07f6990",
     "plugin/src/projectPlanning.ts": "c4702bd443cbca81063f8e3e4283ffd461499e0828ea4520ecc35506b754b780",
@@ -25421,7 +25422,7 @@
     "web/src/components/DianeAction.tsx": "011891e84669d44cec6f421e5fecfd9517b6f3f1604a79cd158e404c7c1a205b",
     "web/src/components/GoalsSidebar.tsx": "91050ac87d001ad6914407f85bf29b64d1cac1f0ffdd2e8b5dbdc2bb99d536e4",
     "web/src/components/InterfaceLanguage.tsx": "34f8c2495e2c87dfc3edc8d6182d487d7dd78559553937ac4104d015cc1a92df",
-    "web/src/components/MeetingMonitor.tsx": "04dcc11e87d4d25fcd9f2bb1a1ea1103e9a3d9809a28d9d086a68e4aa59f31da",
+    "web/src/components/MeetingMonitor.tsx": "233ecec805352b67bfe044e0f1b7ef4fa0d115cf9101a74ac2f30234e36c0908",
     "web/src/components/MermaidDiagram.tsx": "e5b558d6397fe5f8ba5fc4eba1a9941616b1b017ea0ed572003198c7cf99a83d",
     "web/src/components/MiniCalendar.tsx": "dad1730a48824878707bcbb8bbb6271d765a20aec7f537bc0293ca5f873a8359",
     "web/src/components/MissionControlSidebar.tsx": "e256b41d81277ef232aca416f5cd0d2cbbd9fccebde9630a6158ad0d06b09298",
@@ -25442,7 +25443,7 @@
     "web/src/components/TrackingStationOverlay.tsx": "6676c343cdc7424d01098be99e088afbf7f94ef6e507a4e621b6c57da8c6910a",
     "web/src/components/WindowResizeHandles.tsx": "20008004ffd453de002079847ed609f3bf5847fdf7e1b850cf2ce42ee7ac432d",
     "web/src/components/WorkspaceAssignments.tsx": "6595cefc8f697c97a93394e0b8c9c3944b7e640c250f26cbc80d7c6dfadd2e81",
-    "web/src/components/meeting-monitor.css": "8330531f4d360b795e21976d6760bede42c63938a55b0351039171c9d7ea8138",
+    "web/src/components/meeting-monitor.css": "5146b93b6406a35d33755841e0b4989ce9cce74dbe3ee7c9c234eb5cf55a51aa",
     "web/src/diane.ts": "072789d96e40d29009f372bd65a6a8f3a8c378f60805bae414bae3267cf99f84",
     "web/src/dianePreparation.ts": "0c964b15fafe52c4ad092abf2bb4e96eb12f6da6943c6686f441e59e4bd4fea8",
     "web/src/dianeWorkspace.ts": "aa9aee8a22a67682416e7fb7a2abc94a1f29905eed0e60e4001c74f3b1cb8981",
@@ -25457,7 +25458,7 @@
     "web/src/interfaceLocale.ts": "11cc6c3c3e179eb0e5d862fea6d55b1fd3ec65663d59bd138ad687186b6595e9",
     "web/src/llmProviders.ts": "d57941a60de70ba4c46e694ea04a2fcedc805ddc4dfd58f064d30285bbdb50f8",
     "web/src/main.tsx": "f2bdf1b80417af2d20db059552a45216ae6248f50af8029c97cbcdcbb78c2cd3",
-    "web/src/meetingFollowups.ts": "4a51650997d811823d8847efa05c45400d05870e38a729f2127c61455bfd891b",
+    "web/src/meetingFollowups.ts": "05f3e893857ee192cd3fc2e1a84c917e2a83b501e6b098b142a2f37f141efd2d",
     "web/src/mermaidBlocks.ts": "272f54e06e3359acca8cd567efa952dce14a642df312b48e4d3745c28794b00c",
     "web/src/mynitSource.ts": "2dd7deb8a4df49609ff29304d9f79008317164385610ad43e8746b8d1c41d625",
     "web/src/noteMaterial.ts": "246095030a5f19a229d730baa3cb87f0f805aa2ddb708b03b9abf57b3e3fe3cf",
