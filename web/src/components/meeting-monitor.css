@@ -11,7 +11,7 @@
   display: flex; align-items: center; gap: 8px; flex: none;
   width: calc(100% - 12px); min-height: 32px; margin: -4px 6px 6px; padding: 4px 6px;
   border: 0; border-radius: 4px; background: transparent; color: var(--meeting-action);
-  font: inherit; font-size: 12px; line-height: 1.4; text-align: start; cursor: pointer;
+  font: inherit; font-size: 12px; line-height: 16px; text-align: start; cursor: pointer;
 }
 .meeting-line > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .meeting-line .meeting-line-icon { width: 14px; height: 14px; flex: none; }
@@ -25,7 +25,7 @@
   position: absolute; top: 0; right: 0; bottom: 0; width: min(420px, 100vw);
   display: flex; flex-direction: column; min-height: 0;
   background: var(--sticky-bg); color: var(--meeting-ink); border-left: 1px solid var(--sticky-border);
-  box-shadow: -14px 0 30px rgba(20, 14, 8, .22); font-size: 13px; line-height: 1.5;
+  box-shadow: -14px 0 30px rgba(20, 14, 8, .22); font-size: 13px; line-height: 20px;
 }
 .meeting-panel:focus { outline: none; }
 @media (max-width: 639px) { .meeting-panel { width: 100vw; border-left: 0; } }
@@ -47,7 +47,7 @@
 .meeting-panel button {
   display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex: none;
   border: 0; border-radius: 4px; background: transparent; color: var(--meeting-action);
-  font: inherit; font-size: 12px; line-height: 1.4; cursor: pointer;
+  font: inherit; font-size: 12px; line-height: 16px; cursor: pointer;
 }
 .meeting-panel button:hover:enabled { background: var(--meeting-hover); color: var(--meeting-ink); }
 .meeting-panel button:disabled { opacity: .55; cursor: default; }
@@ -66,17 +66,43 @@
 .meeting-panel .meeting-confirm-primary { border: 1px solid var(--sticky-border); background: var(--sticky-bg-dark); color: var(--meeting-ink); font-weight: 600; padding-inline: 10px; }
 
 .meeting-group { padding: 12px 0 6px; }
-.meeting-group + .meeting-group { border-top: 1px solid var(--sticky-border); }
+.meeting-group + .meeting-group, .meeting-project + .meeting-project, .meeting-project + .meeting-group { border-top: 1px solid var(--sticky-border); }
 .meeting-group-header { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 2px; }
 .meeting-group-title { flex: 1; min-width: 0; }
-.meeting-group-title h3 { font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
-.meeting-group-title .meeting-quiet { display: block; font-size: 11px; }
-.meeting-group-header .meeting-text-button { margin-right: -6px; }
+.meeting-group-title :is(h3, h4) { font-size: 13px; line-height: 20px; overflow-wrap: anywhere; }
+.meeting-group-title .meeting-quiet { display: block; font-size: 11px; line-height: 16px; }
+/* Centred on the title's first line, as the suggestion buttons are on theirs. */
+.meeting-group-header .meeting-text-button { margin: -4px -6px 0 0; }
+
+/* A project: one row with its name, open count and the suggestion row's Skip and Add, then its meetings.
+   The row's text starts where meeting titles do and its buttons sit in the suggestions' button column;
+   the meetings start at the suggestion text column (24px glyph + 3px gap). */
+.meeting-project { padding-top: 8px; }
+.meeting-project.is-collapsed { padding-bottom: 8px; }
+.meeting-project-header { display: flex; align-items: center; gap: 8px; }
+.meeting-project-title { flex: 1; min-width: 0; font-size: 13px; line-height: 20px; }
+.meeting-panel .meeting-project-toggle {
+  justify-content: flex-start; gap: 8px; width: calc(100% + 6px); min-height: 28px; margin-left: -6px; padding: 4px 6px;
+  color: var(--meeting-ink); font-size: 13px; line-height: 20px; font-weight: 600; text-align: start;
+}
+.meeting-project-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meeting-project-count { flex: none; color: var(--meeting-quiet); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.meeting-panel .meeting-project-chevron { flex: none; width: 14px; height: 14px; color: var(--meeting-quiet); }
+.meeting-project-toggle[aria-expanded="true"] .meeting-project-chevron { transform: rotate(90deg); }
+.meeting-project-actions { display: flex; gap: 2px; margin-right: -6px; }
+.meeting-project-meetings { padding-left: 27px; }
+.meeting-project-meetings > .meeting-group:first-child { padding-top: 6px; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Pointer only, as the task disclosure: the turn can reverse mid-way, and keys show the end state at once. */
+  .meeting-project[data-pointer-disclosure] .meeting-project-chevron { transition: transform 150ms cubic-bezier(.23, 1, .32, 1); }
+  .meeting-project[data-pointer-disclosure] .meeting-project-meetings { animation: meeting-reveal 160ms cubic-bezier(.23, 1, .32, 1); }
+}
+@keyframes meeting-reveal { from { opacity: 0; transform: translateY(-4px); } }
 
 /* Suggestions read like steps that are not yet in the notebook. */
 .meeting-suggestions { list-style: none; padding: 0; }
 .meeting-suggestion { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; column-gap: 3px; align-items: start; padding: 4px 0; }
-.meeting-step-glyph { justify-self: center; width: 13px; height: 13px; margin-top: 3.25px; fill: none; stroke: #84723f; stroke-width: 1.5; opacity: .45; }
+.meeting-step-glyph { justify-self: start; width: 13px; height: 13px; margin: 4px 0 0 5px; fill: none; stroke: #84723f; stroke-width: 1.5; opacity: .45; }
 .meeting-suggestion.is-added .meeting-step-glyph { opacity: 1; }
 .meeting-suggestion.is-added .meeting-step-glyph rect { fill: #577546; stroke: #577546; }
 .meeting-suggestion.is-added .meeting-step-glyph path { stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -87,7 +113,7 @@
 .meeting-panel .meeting-quote { width: auto; height: 24px; gap: 3px; padding: 0 6px 0 4px; margin-left: -4px; color: var(--meeting-action); font: inherit; }
 .meeting-panel .meeting-quote[aria-expanded="true"] { background: var(--meeting-hover); color: var(--meeting-ink); }
 .meeting-suggestion-meta > span + .meeting-quote { margin-left: -4px; }
-.meeting-evidence { margin: 2px 0 4px; padding-left: 8px; border-left: 2px solid #aa955e; font-size: 12px; color: #66583b; }
+.meeting-evidence { margin: 2px 0 4px; padding-left: 8px; border-left: 2px solid #aa955e; font-size: 12px; line-height: 18px; color: #66583b; }
 .meeting-suggestion-detail { margin: 0 0 4px; }
 .meeting-suggestion-actions { display: flex; gap: 2px; margin-top: -4px; margin-right: -6px; }
 .meeting-panel .meeting-add { color: var(--meeting-ink); }

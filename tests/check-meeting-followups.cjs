@@ -393,6 +393,104 @@ async function shot(page, name) {
       pass('clicking the scrim closes the panel')
       await context.close()
     }
+    // Projects (plan 32): meetings of one project under one row ignoring case and spaces, meetings without one after;
+    // the row's Add sends one request per meeting and its Skip hides them all with one Undo; open state survives a sync.
+    {
+      const { page, context, errors } = await start(browser, 'projects', 800, 900)
+      await line(page).waitFor()
+      await previewsLoaded(page, 6)
+      assert.equal((await line(page).innerText()).trim(), '8 follow-ups from 6 meetings')
+      await line(page).click()
+      await dialog(page).waitFor()
+      await settled(page)
+      const toggles = dialog(page).locator('.meeting-project-toggle')
+      assert.deepEqual(await toggles.evaluateAll(list => list.map(b => [b.querySelector('.meeting-project-name').textContent, b.querySelector('.meeting-project-count').textContent])),
+        [['Apollo Launch', '3'], ['华东区域市场拓展与渠道合作伙伴关系深化项目第三阶段执行与复盘', '1'], ['Customer onboarding experience redesign for enterprise accounts in North America', '2']])
+      assert.deepEqual(await dialog(page).locator('.meeting-project').first().locator('h4').allInnerTexts(), ['Launch planning', 'Design review'])
+      assert.deepEqual(await dialog(page).locator('.meeting-panel-body > .meeting-group h3').allInnerTexts(), ['Retro', 'Standup'],
+        'meetings without a project (missing or "") follow the groups in list order')
+      // Long names keep to one line and leave the count, chevron and buttons where they are.
+      for (const name of await dialog(page).locator('.meeting-project-name').all())
+        assert.ok(await name.evaluate(el => el.scrollWidth > el.clientWidth ? el.getBoundingClientRect().height === 20 : true))
+      const right = await dialog(page).locator('.meeting-project-actions button:last-child').evaluateAll(list => list.map(b => b.getBoundingClientRect().right))
+      const rowRight = await dialog(page).locator('.meeting-suggestion-actions button:last-child').evaluateAll(list => list.map(b => b.getBoundingClientRect().right))
+      assert.equal(new Set([...right, ...rowRight]).size, 1, 'project and suggestion buttons share one column')
+      await shot(page, 'web-meeting-projects-800')
+
+      // Close a project, then a sync and a reload of the list leave it closed.
+      await toggles.first().click()
+      assert.equal(await toggles.first().getAttribute('aria-expanded'), 'false')
+      assert.ok(await toggles.first().evaluate(b => document.getElementById(b.getAttribute('aria-controls')).hidden))
+      const before = await refreshed(page)
+      await page.evaluate(() => window.dispatchEvent(new Event('online')))
+      await page.waitForFunction(n => window.__meetings.calls.filter(c => c.path.endsWith('/todo-reviews/refresh') && c.done).length > n, before)
+      assert.equal(await toggles.first().getAttribute('aria-expanded'), 'false')
+      await toggles.first().press('Enter')
+      assert.equal(await toggles.first().getAttribute('aria-expanded'), 'true')
+
+      // Add on the project row: one request per meeting, each with its own id; both meetings then clear.
+      await dialog(page).getByRole('button', { name: 'Add 3 to today' }).click()
+      await page.waitForFunction(() => window.__meetings.calls.filter(c => c.path.endsWith('/todo-reviews/clear') && c.done).length >= 2)
+      const sent = await pushes(page)
+      assert.deepEqual(sent.map(call => [call.path.split('/').at(-2), call.body.actions.map(a => a.index)]), [['p1', [0, 1]], ['p3', [0]]])
+      assert.notEqual(sent[0].body.request_id, sent[1].body.request_id)
+      assert.deepEqual((await clears(page)).sort((a, b) => b.through - a.through), [{ through: 19, meeting_id: 'p1' }, { through: 17, meeting_id: 'p3' }])
+      await dialog(page).getByText('Apollo Launch').waitFor({ state: 'detached' })
+      assert.equal((await line(page).innerText()).trim(), '5 follow-ups from 4 meetings')
+
+      // Skip on the project row hides all its suggestions; Undo brings them back in one step.
+      const onboarding = dialog(page).locator('.meeting-project').filter({ hasText: 'Customer onboarding experience' })
+      await onboarding.getByRole('button', { name: /^Skip “Customer onboarding/ }).click()
+      const status = dialog(page).getByRole('status').filter({ hasText: 'Skipped' })
+      await status.waitFor()
+      await onboarding.waitFor({ state: 'detached' })
+      assert.ok(await focusInside(page), 'focus stays in the panel after the project leaves')
+      await status.getByRole('button', { name: 'Undo' }).click()
+      await dialog(page).getByText('Ask legal about the data terms').waitFor()
+      assert.equal((await line(page).innerText()).trim(), '5 follow-ups from 4 meetings')
+      await page.waitForFunction(() => window.__meetings.calls.filter(c => c.path.endsWith('/todo-reviews/skip') && c.done).length >= 2)
+      assert.deepEqual((await calls(page)).filter(c => c.path.endsWith('/todo-reviews/skip')).map(c => [c.body.meeting_id, c.body.skip, c.body.restore]),
+        [['p5', [0, 1], []], ['p5', [], [0, 1]]])
+      assert.deepEqual(errors, [])
+      pass('projects group meetings, add one request per meeting, skip with one Undo, and stay closed through a sync')
+      await context.close()
+    }
+
+    // Grid: at 340 and 460 px the project row, its meetings and suggestions keep their columns and whole-pixel rows.
+    for (const width of [340, 460]) {
+      const { page, context, errors } = await start(browser, 'projects', width, 900)
+      await line(page).waitFor()
+      await previewsLoaded(page, 6)
+      await line(page).click()
+      await dialog(page).waitFor()
+      await settled(page)
+      await noOverflow(page, width)
+      const grid = await dialog(page).evaluate(panel => {
+        const box = el => el.getBoundingClientRect()
+        const body = box(panel.querySelector('.meeting-panel-body'))
+        const left = selector => [...panel.querySelectorAll(selector)].map(el => box(el).left - body.left)
+        const tops = [...panel.querySelectorAll('.meeting-project-toggle, .meeting-group-title :is(h3,h4), .meeting-suggestion-text, .meeting-step-glyph, .meeting-icon-button')].map(el => box(el).top)
+        const centre = el => box(el).top + box(el).height / 2
+        return {
+          names: left('.meeting-project-name'), looseTitles: left('.meeting-panel-body > .meeting-group h3'), nestedTitles: left('.meeting-project h4'),
+          nestedText: left('.meeting-project .meeting-suggestion-text'), looseText: left('.meeting-panel-body > .meeting-group .meeting-suggestion-text'),
+          fractional: tops.filter(top => Math.abs(top - Math.round(top)) > .01).length,
+          chevronOffsets: [...panel.querySelectorAll('.meeting-project-toggle')].map(b => Math.abs(centre(b.querySelector('.meeting-project-chevron')) - centre(b.querySelector('.meeting-project-name')))),
+          wrapped: [...panel.querySelectorAll('.meeting-project-name')].filter(el => box(el).height !== 20).length,
+        }
+      })
+      const padding = 16
+      assert.ok([...grid.names, ...grid.looseTitles].every(x => x === padding), 'project names and meeting titles share the left edge')
+      assert.ok([...grid.nestedTitles, ...grid.looseText].every(x => x === padding + 27), 'nested meetings start at the suggestion text column')
+      assert.ok(grid.nestedText.every(x => x === padding + 54))
+      assert.equal(grid.fractional, 0, 'rows sit on whole pixels')
+      assert.ok(grid.chevronOffsets.every(d => d < .5), 'chevrons are centred on the name')
+      assert.equal(grid.wrapped, 0, 'long project names stay on one line')
+      await shot(page, `web-meeting-projects-${width}`)
+      assert.deepEqual(errors, [])
+      pass(`at ${width}px projects, meetings and suggestions keep their columns`)
+      await context.close()
+    }
     console.log('\nMeeting follow-ups check passed')
   } finally {
     await browser.close()

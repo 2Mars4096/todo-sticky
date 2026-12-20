@@ -14,8 +14,9 @@ const scenario = new URLSearchParams(location.search).get('scenario') || 'two'
 const stamp = '2026-12-01T15:00:00Z'
 const action = (text: string, extra: Partial<Action> = {}): Action =>
   ({ text, evidence: [{ quote: `We agreed: ${text.toLowerCase()}.`, segment_id: 's1', start_ms: 61000 }], pushed: false, ...extra })
-const meeting = (meeting_id: string, sequence: number, title: string, actions: Action[], count = actions.length): Meeting =>
-  ({ review: { sequence, meeting_id, analysis_id: meeting_id + '-a1', title, indices: actions.map((_, i) => i), count, reviewed_at: stamp }, actions })
+const meeting = (meeting_id: string, sequence: number, title: string, actions: Action[], count = actions.length, extra: Record<string, unknown> = {}): Meeting =>
+  ({ review: { sequence, meeting_id, analysis_id: meeting_id + '-a1', title, indices: actions.map((_, i) => i), count, reviewed_at: stamp, ...extra }, actions })
+const inProject = (project: string | undefined, reviewed_at = stamp) => project === undefined ? { reviewed_at } : { project, reviewed_at }
 const scenarios: Record<string, () => Meeting[]> = {
   two: () => [
     meeting('m1', 5, 'Launch planning', [
@@ -31,6 +32,19 @@ const scenarios: Record<string, () => Meeting[]> = {
     meeting('m4', 6, 'Retro', [action('Fix the flaky test', { pushed: true }), action('Write the notes', { pushed: true })]),
   ],
   many: () => [meeting('m5', 9, 'Quarterly planning', Array.from({ length: 45 }, (_, i) => action(`Follow-up ${i + 1}`)))],
+  // The host's project label: one group per project ignoring case and repeated spaces, labelled as on the newest review.
+  // Meetings without one (older host) or with "" stay on their own after the groups.
+  projects: () => [
+    meeting('p1', 19, 'Launch planning', [action('Send the revised budget to Priya', { owner: 'You', due_date: '2026-12-04' }), action('Book the venue walkthrough')],
+      2, inProject('Apollo  Launch', '2026-12-03T15:00:00Z')),
+    meeting('p2', 18, 'Retro', [action('Fix the flaky test')], 1, inProject(undefined, '2026-12-03T09:00:00Z')),
+    meeting('p3', 17, 'Design review', [action('Share the updated mockups')], 1, inProject('apollo launch', '2026-12-02T15:00:00Z')),
+    meeting('p4', 16, '季度规划会议', [action('整理第三季度渠道合作伙伴的反馈并发给市场团队')], 1,
+      inProject('华东区域市场拓展与渠道合作伙伴关系深化项目第三阶段执行与复盘', '2026-12-02T10:00:00Z')),
+    meeting('p5', 15, 'Customer onboarding sync', [action('Write the onboarding checklist'), action('Ask legal about the data terms')], 2,
+      inProject('Customer onboarding experience redesign for enterprise accounts in North America', '2026-12-01T15:00:00Z')),
+    meeting('p6', 14, 'Standup', [action('Share the release notes')], 1, inProject('', '2026-12-01T09:00:00Z')),
+  ],
 }
 
 // The fake server keeps its state for the tab, so a reload sees earlier adds and clears.

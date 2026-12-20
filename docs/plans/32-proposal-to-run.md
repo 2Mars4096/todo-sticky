@@ -1,6 +1,6 @@
 # 32: From proposal to finished run
 
-**Status:** not-started
+**Status:** in-progress
 **Goal:** A meeting follow-up can go from the inbox to a finished, reviewed Shiprite run without leaving Dockit, and the brief stays useful when Shiprite is absent.
 
 Roadmap item "Dockit — 25%": project-grouped inbox, bulk approve/dismiss, executable specs, deliverables and acceptance criteria, dependencies and missing inputs, readiness, batch dispatch, progress and review. This plan merges them into four milestones and orders them by risk.
@@ -25,7 +25,9 @@ Roadmap item "Dockit — 25%": project-grouped inbox, bulk approve/dismiss, exec
   - [ ] 0-4. Decide whether the local session path and the hosted assignment path stay separate or converge.
 - [ ] 1. Inbox by project
   - [ ] 1-1. Group pending follow-ups by project across meetings; each item keeps its meeting, date and transcript evidence.
+    - [x] Web/Mac and the Shiprite plugin.
   - [ ] 1-2. Bulk accept and skip work per project group as well as per meeting.
+    - [x] Web/Mac (project row Add and Skip with Undo) and the plugin (Add {n} to today, dismiss per meeting).
   - [ ] 1-3. Name the proposal sources the inbox will take (meetings now; others only when decided) so grouping does not assume meetings.
 - [ ] 2. Brief and readiness (one feature)
   - [ ] 2-1. A task can carry a brief: outcome, deliverable, "done when", needed inputs, depends-on tasks. All optional, stored with the task, synced on every client.
@@ -63,4 +65,4 @@ Roadmap item "Dockit — 25%": project-grouped inbox, bulk approve/dismiss, exec
 - Concurrent-run limit and cost ceiling for a batch.
 
 ## Notes
-- (filled in during execution)
+- 2026-12-20, web/Mac and plugin: projects come first, each where its newest meeting is; meetings without a project follow in list order. Web keeps per-meeting clearing automatic, so a project's Skip is a reversible skip of its waiting suggestions (Undo), not a confirmed clear; the plugin dismisses a project with one request per meeting, as its per-meeting trash does (no confirmation). No new strings.

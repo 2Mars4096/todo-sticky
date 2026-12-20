@@ -1,7 +1,7 @@
 import { formatLanguage, ui } from '../interfaceLocale'
 import { SourcePassage } from './MynitCitation';
 import { useDialogFocus } from '../hooks/useDialogFocus';
-import { readCopy, saveCopy, skipsOf, type Action, type AddBody, type Copy, type Op, type Preview, type Review, type SavedPreview } from '../meetingFollowups';
+import { groupByProject, readCopy, saveCopy, skipsOf, type Action, type AddBody, type Copy, type Op, type Preview, type ProjectGroup, type Review, type SavedPreview } from '../meetingFollowups';
 import './meeting-monitor.css';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
@@ -12,6 +12,8 @@ type Page = { head?: number; reviews: Review[]; before: number | null };
 type Receipt = { source_revision: number; records: { record_type: string; record_id: string }[] };
 type Group = { review: Review; key: string; preview?: Preview; shown: number[]; waiting: number[]; complete: boolean };
 type Mark = { meeting_id?: string; through: number };
+/** Suggestions skipped by one tap: a single row, or every waiting row of a project. */
+type Skipped = { key: string; indices: number[] }[];
 const root = '/api/plugins/todo/meeting-monitor';
 const pushPath = (meeting: string) => root + '/meetings/' + encodeURIComponent(meeting) + '/todo-push';
 const reviewKey = (r: Review) => r.meeting_id + '/' + r.analysis_id;
@@ -132,12 +134,16 @@ export function MeetingMonitor({request, onAdded, owner}: {request: ReviewReques
   const syncing = useRef(false), again = useRef(false);
   const finishTimers = useRef(new Map<string, number>());
 
-  const [undo, setUndo] = useState<{key: string; index: number}>();
+  const [undo, setUndo] = useState<Skipped>();
   const undoTimer = useRef<number>();
   const [open, setOpen] = useState(false);
   const [confirmAll, setConfirmAll] = useState(false);
   const [skipAllError, setSkipAllError] = useState('');
   const [evidence, setEvidence] = useState<string>();
+  // Projects are open unless closed here; the choice is kept by name through refreshes and older pages.
+  const [closedProjects, setClosedProjects] = useState<ReadonlySet<string>>(() => new Set());
+  // The project last opened or closed by pointer turns its chevron and fades its meetings in; keys act at once.
+  const [pointerProject, setPointerProject] = useState<string>();
   const closeRef = useRef<HTMLButtonElement>(null);
   const id = useId();
 
@@ -326,7 +332,7 @@ export function MeetingMonitor({request, onAdded, owner}: {request: ReviewReques
     const due = new Map<string, {review: Review; delay: number}>();
     for (const review of listed) {
       const key = reviewKey(review);
-      if (review.sequence === undefined || key in clearErrors || undo?.key === key || pendingAdds.has(key) ||
+      if (review.sequence === undefined || key in clearErrors || undo?.some(item => item.key === key) || pendingAdds.has(key) ||
           clearBlocked.current.get(key) === review.sequence) continue;
       const {preview, shown, complete} = describe(review, copy.previews[key], skipsOf(copy, review));
       // A just-added row keeps its check for a moment before the meeting leaves.
@@ -385,29 +391,39 @@ export function MeetingMonitor({request, onAdded, owner}: {request: ReviewReques
     void flush();
   }
 
-  /** Records a skip (or its Undo) here at once and queues it, so the account's other devices hide it too. */
-  function sendSkip(key: string, index: number, skipped: boolean) {
-    const [meeting_id, analysis_id] = [key.slice(0, key.lastIndexOf('/')), key.slice(key.lastIndexOf('/') + 1)];
-    update(current => ({...current, pending: [...current.pending,
-      {kind: 'skip', key, meeting_id, analysis_id, skip: skipped ? [index] : [], restore: skipped ? [] : [index]}]}));
+  /** Records skips (or their Undo) here at once and queues one change per meeting, so the account's other devices hide them too. */
+  function sendSkips(items: Skipped, skipped: boolean) {
+    update(current => ({...current, pending: [...current.pending, ...items.map(({key, indices}): Op => {
+      const [meeting_id, analysis_id] = [key.slice(0, key.lastIndexOf('/')), key.slice(key.lastIndexOf('/') + 1)];
+      return {kind: 'skip', key, meeting_id, analysis_id, skip: skipped ? indices : [], restore: skipped ? [] : indices};
+    })]}));
     void flush();
   }
-  function skip(key: string, index: number) {
-    update(current => ({...current, skipped: {...current.skipped, [key]: [...new Set([...(current.skipped[key] ?? []), index])]}}));
-    sendSkip(key, index, true);
+  function skip(items: Skipped) {
+    items = items.filter(item => item.indices.length);
+    if (!items.length) return;
+    update(current => {
+      const skipped = {...current.skipped};
+      for (const {key, indices} of items) skipped[key] = [...new Set([...(skipped[key] ?? []), ...indices])];
+      return {...current, skipped};
+    });
+    sendSkips(items, true);
     window.clearTimeout(undoTimer.current);
-    setUndo({key, index});
+    setUndo(items);
     undoTimer.current = window.setTimeout(() => setUndo(undefined), UNDO_MS);
   }
   function undoSkip() {
     if (!undo) return;
-    const {key, index} = undo;
     window.clearTimeout(undoTimer.current);
     update(current => {
-      const rest = (current.skipped[key] ?? []).filter(i => i !== index);
-      return {...current, skipped: rest.length ? {...current.skipped, [key]: rest} : omit(current.skipped, key)};
+      let skipped = current.skipped;
+      for (const {key, indices} of undo) {
+        const rest = (skipped[key] ?? []).filter(i => !indices.includes(i));
+        skipped = rest.length ? {...skipped, [key]: rest} : omit(skipped, key);
+      }
+      return {...current, skipped};
     });
-    sendSkip(key, index, false);
+    sendSkips(undo, false);
     setUndo(undefined);
   }
   useEffect(() => () => window.clearTimeout(undoTimer.current), []);
@@ -426,7 +442,7 @@ export function MeetingMonitor({request, onAdded, owner}: {request: ReviewReques
     void sync();
   }
 
-  const close = useCallback(() => { setOpen(false); setConfirmAll(false); setSkipAllError(''); }, []);
+  const close = useCallback(() => { setOpen(false); setConfirmAll(false); setSkipAllError(''); setPointerProject(undefined); }, []);
   // Nothing left to decide: the panel closes and the line disappears, once a clear being sent has been answered.
   useEffect(() => { if (open && hasCopy && !groups.length && !flushing) close(); });
   function onPanelKey(event: KeyboardEvent) {
@@ -438,14 +454,15 @@ export function MeetingMonitor({request, onAdded, owner}: {request: ReviewReques
   const lineText = total === 1 ? ui("1 follow-up from 1 meeting")
     : meetings === 1 ? ui("{0} follow-ups from 1 meeting", [total]) : ui("{0} follow-ups from {1} meetings", [total, meetings]);
 
-  function renderGroup(group: Group) {
+  function renderGroup(group: Group, nested = false) {
     const {review, key, preview, shown, waiting} = group;
+    const Heading = nested ? 'h4' : 'h3';
     const headingId = id + key;
     const adding = pendingAdds.get(key);
     return <section key={key} className="meeting-group" aria-labelledby={headingId}>
       <div className="meeting-group-header">
         <div className="meeting-group-title">
-          <h3 id={headingId}>{review.title}</h3>
+          <Heading id={headingId}>{review.title}</Heading>
           {review.reviewed_at && <span className="meeting-quiet">{ui("Reviewed {0}", [dayLabel(review.reviewed_at)])}</span>}
         </div>
         {waiting.length >= 2 && <button type="button" className="meeting-text-button"
@@ -481,7 +498,7 @@ export function MeetingMonitor({request, onAdded, owner}: {request: ReviewReques
           </div>
           {!action.pushed && <div className="meeting-suggestion-actions">
             <button type="button" className="meeting-icon-button" title={ui("Skip")}
-              aria-label={ui("Skip “{0}”", [text])} onClick={() => skip(key, index)}><Icon d={CLOSE_ICON}/></button>
+              aria-label={ui("Skip “{0}”", [text])} onClick={() => skip([{key, indices: [index]}])}><Icon d={CLOSE_ICON}/></button>
             <button type="button" className="meeting-icon-button meeting-add" title={ui("Add to today")}
               aria-label={ui("Add “{0}” to today", [text])} onClick={() => add(group, [index])}><Icon d={ADD_ICON}/></button>
           </div>}
@@ -489,6 +506,45 @@ export function MeetingMonitor({request, onAdded, owner}: {request: ReviewReques
       })}</ul>}
     </section>;
   }
+
+  /**
+   * A project's meetings sit under one row with its open count and the same Skip and Add as a suggestion, for all of them.
+   * Add sends one change per meeting, as Add all does; Skip hides them with one Undo, and each meeting then clears as usual.
+   */
+  function renderProject(project: ProjectGroup<Group>, position: number) {
+    const known = project.items.filter(g => g.preview && g.waiting.length);
+    const waiting = known.reduce((n, g) => n + g.waiting.length, 0);
+    const expanded = !closedProjects.has(project.key);
+    const listId = id + 'project' + position;
+    return <section key={'project/' + project.key} className={'meeting-project' + (expanded ? '' : ' is-collapsed')} aria-labelledby={listId + 'title'}
+      data-pointer-disclosure={pointerProject === project.key || undefined}>
+      <div className="meeting-project-header">
+        <h3 className="meeting-project-title">
+          <button type="button" id={listId + 'title'} className="meeting-project-toggle" aria-expanded={expanded} aria-controls={listId}
+            onClick={event => {
+              setPointerProject(event.detail > 0 ? project.key : undefined);
+              setClosedProjects(current => {
+                const next = new Set(current);
+                if (!next.delete(project.key)) next.add(project.key);
+                return next;
+              });
+            }}>
+            <span className="meeting-project-name">{project.label}</span>
+            {!!waiting && <span className="meeting-project-count">{waiting}</span>}
+            <Icon d={CHEVRON_ICON} className="task-action-icon meeting-project-chevron"/>
+          </button>
+        </h3>
+        {!!waiting && <div className="meeting-project-actions">
+          <button type="button" className="meeting-icon-button" title={ui("Skip")} aria-label={ui("Skip “{0}”", [project.label])}
+            onClick={() => skip(known.map(g => ({key: g.key, indices: g.waiting})))}><Icon d={CLOSE_ICON}/></button>
+          <button type="button" className="meeting-icon-button meeting-add" title={ui("Add {0} to today", [waiting])}
+            onClick={() => { for (const g of known) add(g, g.waiting); }}><Icon d={ADD_ICON}/></button>
+        </div>}
+      </div>
+      <div id={listId} className="meeting-project-meetings" hidden={!expanded}>{project.items.map(group => renderGroup(group, true))}</div>
+    </section>;
+  }
+  const projects = groupByProject(groups, group => group.review);
 
   return <>
     {total > 0 && <button type="button" className="meeting-line" aria-haspopup="dialog" aria-expanded={open}
@@ -520,7 +576,8 @@ export function MeetingMonitor({request, onAdded, owner}: {request: ReviewReques
           <button type="button" className="meeting-text-button" onClick={() => { setError(''); void sync(); }}>{ui("Retry")}</button></p>}
         {skipAllError && <p className="meeting-error" role="alert">{skipAllError}</p>}
         {!error && !hasCopy && <p className="meeting-quiet meeting-note" role="status">{ui("Checking meetings…")}</p>}
-        {groups.map(renderGroup)}
+        {projects.groups.map(renderProject)}
+        {projects.loose.map(group => renderGroup(group))}
         {!!copy.before && <button type="button" className="meeting-text-button meeting-older" disabled={loadingOlder}
           onClick={loadOlder}>{loadingOlder ? ui("Loading older reviews…") : ui("Older reviews")}</button>}
       </div>
