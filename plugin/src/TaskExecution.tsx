@@ -7,11 +7,11 @@ import { describeError, newId, pluginApi, pluginScope, type PluginRecord, type P
 import { recordsChanged } from '@diane/plugin-sdk/records';
 import { activeWorkflow, executionProject, previousSessions, readProjectChoice, reviewableWorkflow, runRequestId, saveProjectChoice, sessionHref, unfinishedTask, workflowLabel, type ProjectChoice } from './taskExecutionState';
 
-type Props = { task: PluginRecord; active: boolean; enabled: boolean; saving?: boolean; compact?: boolean; controlsTarget?: HTMLElement | null; onConfigure?: () => void };
+type Props = { task: PluginRecord; active: boolean; enabled: boolean; saving?: boolean; compact?: boolean; controlsTarget?: HTMLElement | null; onConfigure?: () => void; advice?: string; briefed?: boolean };
 const projectSignature = (projects: Project[]) => JSON.stringify(projects.map(project => [project.id, project.name, project.root]).sort((a, b) => a[0].localeCompare(b[0])));
 
 /** Product-owned controls over the existing host workflow and result-version APIs. */
-export function TaskExecution({ task, active, enabled, saving = false, compact = false, controlsTarget, onConfigure }: Props) {
+export function TaskExecution({ task, active, enabled, saving = false, compact = false, controlsTarget, onConfigure, advice, briefed = false }: Props) {
   const host = useManagedPluginHost();
   const scope = task._scope || pluginScope();
   const version = `${scope}:${task.record_id}:${task.revision}`;
@@ -136,13 +136,15 @@ export function TaskExecution({ task, active, enabled, saving = false, compact =
   }
   const project = executionProject(task, projects, choice, preparation);
   const fingerprint = choice === undefined && project ? preparation?.fingerprint : undefined;
+  // The brief's ready line is advice only: Run enables exactly as without a brief.
   const canRun = enabled && unfinishedTask(task) && Boolean(project) && !loading && !busy && !saving;
+  const chooseLabel = briefed ? ui("Choose a destination") : 'Choose workspace';
   const terminal = Boolean(workflow && ['accepted', 'stopped', 'failed'].includes(workflow.state));
   const canRunAgain = terminal && unfinishedTask(task);
-  const preparationLabel = choice !== undefined ? project ? '' : choice.project_id ? 'Project unavailable' : 'Choose workspace'
+  const preparationLabel = choice !== undefined ? project ? '' : choice.project_id ? 'Project unavailable' : chooseLabel
     : project ? '' : !preparation || preparation.state === 'pending' ? 'Preparing…'
       : preparation.state === 'stale' || preparation.state === 'ready' && preparation.task_revision !== task.revision ? 'Updating context…'
-        : preparation.state === 'unavailable' ? 'Preparation unavailable' : 'Choose workspace';
+        : preparation.state === 'unavailable' ? 'Preparation unavailable' : chooseLabel;
   const chooseProject = (value: string) => {
     const item = projects.find(candidate => candidate.id === value);
     const next = value === '__automatic__' ? undefined : { project_id: item?.id || '', root: item?.root || '' };
@@ -207,7 +209,7 @@ export function TaskExecution({ task, active, enabled, saving = false, compact =
   return <div className="todo-execution" aria-label={ui("Shiprite task execution")} aria-busy={busy || loading || saving}>
     <div className="todo-execution-row">
       {compact ? <button type="button" className="todo-diane-label" onClick={onConfigure} title={ui("Shiprite workspace and actions")}>{ui("Shiprite")}</button> : projectControl}
-      <span className="todo-execution-state" role="status">{saving ? ui("Saving…") : loading ? ui("Loading…") : reviewConflict ? ui("Task changed") : workflow ? workflowLabel(workflow.state) : compact && project ? ui("Ready") : preparationLabel}</span>
+      <span className="todo-execution-state" role="status">{saving ? ui("Saving…") : loading ? ui("Loading…") : reviewConflict ? ui("Task changed") : workflow ? [workflowLabel(workflow.state), canRunAgain && project ? advice : ''].filter(Boolean).join(' · ') : project ? advice || (compact ? ui("Ready") : '') : preparationLabel}</span>
       {(!workflow || canRunAgain) && unfinishedTask(task) && <button type="button" className="todo-execution-primary" disabled={!canRun} onClick={run}>{workflow ? ui("Run again") : ui("Run")}</button>}
       {reviewableWorkflow(workflow) ? <button ref={reviewTrigger} type="button" className="todo-execution-primary" disabled={loading || saving} aria-expanded={detailsOpen} aria-controls={detailsId} onClick={showDetails}>{ui("Review")}</button> : workflow && open(workflow)}
       {compact ? controlsTarget && createPortal(<><label className="task-diane-workspace">{ui("Shiprite workspace")}{projectControl}</label>{extraControls}</>,controlsTarget) :       <details className="todo-execution-options" ref={options} onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); options.current!.open = false; options.current?.querySelector('summary')?.focus(); } }}>

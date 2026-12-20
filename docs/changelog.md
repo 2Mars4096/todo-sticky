@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-20 — Task brief in the Shiprite plugin
+
+- [feature] Plugin: an opened task shows a Brief section under Due: Outcome, Deliverable, Done when, an Inputs checklist (add, tick, edit, remove from the keyboard) and Depends on chips picked from open tasks. Collapsed rows are unchanged. Stored as `finish.brief`; unknown `finish` and brief keys survive every plugin path. [Plan 32](plans/32-proposal-to-run.md)
+- [feature] Plugin: Draft brief fills only empty fields through the step-suggestion request, keeps text typed while it runs, and lands as "Brief drafted · Undo". Errors stay on the brief.
+- [ux] Plugin: a task with a brief shows one quiet line in the Run row naming its first missing item (destination, deliverable, done when, open inputs, unfinished dependency); the line hides when ready. It is advice: Run enables exactly as before, and a task without a brief shows no line. The done-when field is labelled "Done when", since the brief has its own Outcome.
+- [backend] Plugin backend: `finish.brief` maps to `extensions.brief` in the compat adapter and canonical sync, with shape checks. `briefs: true|false` (true only when the Shiprite task schema accepts `brief`) is reported on `get_tasks` and top-level on `GET /v1/health`, `GET /v1/sync` and `PUT /v1/sync/{key}`. Until Shiprite adds `brief` to its task schema, a brief is refused with "Update Shiprite to save task briefs" and the plugin hides the brief.
+- [i18n] Eleven new strings in all nine catalogs; generated labels re-synced; context reviews and the source inventory re-recorded.
+- [test] Brief round trip, unknown-key preservation (carry-forward, step Undo, sync merge, copy prompt), ready-check order, fill-empty-only drafts with Undo, keyboard checklist and picker, and a mocked draft request; backend tests for both host versions. Visual harness at `plugin/dev/preview`.
+
 ## 2026-12-20 — Phone inbox by project
 
 - [feature] iPhone and Android: meeting follow-ups are grouped by project. Reviews whose `project` matches ignoring case and repeated spaces share one header, labelled as written on the newest review, with the project's open count and the project's Skip and Add buttons in the same columns as each suggestion's. Add sends one request per meeting (40 suggestions per request, new request IDs, as Add all does). Skip, as on web, skips the project's waiting suggestions in one step with one Undo (one synced skip request per meeting); finished meetings clear themselves after the Undo window. The sheet's Skip all keeps its question. Meetings keep everything they had (Add, Skip with Undo, Add all, transcript, self-clearing). Reviews from an older host (no `project`) or with `""` stay on their own after the groups, below a rule, with no "No project" header. The saved offline copy keeps `project`. [Plan 32](plans/32-proposal-to-run.md)

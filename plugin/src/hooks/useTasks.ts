@@ -2,7 +2,7 @@ import { ui } from '../interfaceLocale'
 import { useMemo } from 'react'
 import { pluginScope } from '@diane/plugin-sdk/client'
 import { useState, useCallback, useRef, useEffect } from 'react'
-import type { AggregatedTask, ExtractedTaskDate, Task, FinishPromise } from '../types'
+import type { AggregatedTask, ExtractedTaskDate, Task, FinishPromise, TaskBrief } from '../types'
 import { createTodoApi, waitForPendingWrites } from '../api'
 import { resolveTaskCarryForwardTarget } from '../taskCarryForward'
 
@@ -11,6 +11,7 @@ import { applyPlanWithUndo, deleteWithUndo, restoreTaskChange, type TaskUndo } f
 import { assignTaskProject } from '../projectPlanning'
 import { planningTaskKey, type PlannedBlock } from '../taskPlanning'
 import { applyStepsWithUndo } from '../stepProposal'
+import { applyBriefDraftWithUndo, patchBrief, type BriefDraft, type BriefDraftField } from '../briefModel'
 
 // A stalled archive must not leave the entire task surface waiting forever.
 function readWithTimeout<T>(request: Promise<T>, milliseconds = 8000): Promise<T> {
@@ -109,6 +110,7 @@ export function useTasks(dateStr: string, isCurrentDay = false) {
     setTaskState(next)
   }, [])
   const [filePath, setFilePath] = useState<string | null>(null)
+  const [briefs, setBriefs] = useState(false)
   const [loading, setLoading] = useState(false)
   const [loadError, setLoadError] = useState<'cloud-only' | 'failed' | null>(null)
   const [rolloverLoading, setRolloverLoading] = useState(false)
@@ -271,6 +273,8 @@ export function useTasks(dateStr: string, isCurrentDay = false) {
       editAuthority.current = { date: dateStr, revision: result.revision }
       filePathRef.current = result.filePath || null
       setFilePath(result.filePath || null)
+      // An older Shiprite cannot store a brief; it would refuse the whole day save.
+      setBriefs(result.briefs === true)
       setTasks(result.tasks)
       loadingRef.current = false
       setLoading(false)
@@ -429,6 +433,35 @@ export function useTasks(dateStr: string, isCurrentDay = false) {
       persist(next)
       return next
     })
+  }, [persist])
+
+  // Brief fields save one at a time on the latest task, so concurrent edits compose.
+  const updateBrief = useCallback((taskId: string, patch: Partial<TaskBrief>) => {
+    setTasks(prev => {
+      const target = prev.find(task => task.id === taskId)
+      if (!target) return prev
+      const finish = patchBrief(target.finish, patch)
+      if (JSON.stringify(finish ?? null) === JSON.stringify(target.finish ?? null)) return prev
+      const next = prev.map(task => task.id === taskId ? { ...task, finish } : task)
+      persist(next)
+      return next
+    })
+  }, [persist])
+
+  // A late draft fills only fields that are still empty, as one Undo step.
+  const applyBriefDraft = useCallback((taskId: string, draft: BriefDraft, expectedDate: string, skip?: ReadonlySet<BriefDraftField>) => {
+    let filled: BriefDraftField[] = []
+    if (loadingRef.current || expectedDate !== loadedDateRef.current) return filled
+    setTasks(prev => {
+      if (loadingRef.current || expectedDate !== loadedDateRef.current) return prev
+      const change = applyBriefDraftWithUndo(prev, expectedDate, taskId, draft, newId, skip)
+      if (!change) return prev
+      filled = change.filled
+      setUndo(change.undo)
+      persist(change.tasks)
+      return change.tasks
+    })
+    return filled
   }, [persist])
 
   const reviewTask = useCallback((taskId: string, decision: 'complete' | 'revise' | 'stop') => {
@@ -646,8 +679,8 @@ export function useTasks(dateStr: string, isCurrentDay = false) {
   return {
     flushPendingSave,
     saveError, saving, retrySave, undo, undoLastAction, dismissUndo: () => setUndo(null), moving,
-    tasks, loading, loadError, rolloverLoading, rolloverError, load, dataDate: loadedDateRef.current,
-    assignProject, ensureRoutineTask, updateFinish, reviewTask, addTask, addTaskBundle, toggleStatus, deleteTask, carryForward, carryForwardTarget,
+    tasks, briefs, loading, loadError, rolloverLoading, rolloverError, load, dataDate: loadedDateRef.current,
+    assignProject, ensureRoutineTask, updateFinish, updateBrief, applyBriefDraft, reviewTask, addTask, addTaskBundle, toggleStatus, deleteTask, carryForward, carryForwardTarget,
     addSubtask, moveToToday, reorderTasks, reorderSubtasks, updateTaskText, addAISubtasks, applySchedule,
     addDebugTask, addDebugTaskPack, clearAllTasks,
   }

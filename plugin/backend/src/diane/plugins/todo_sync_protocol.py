@@ -46,6 +46,34 @@ def iso_date(value: Any) -> None:
     except (ValueError, TypeError):
         fail("Invalid date")
 
+def briefs_stored(registry: Any) -> bool:
+    """Whether this Shiprite host's task schema can hold `extensions.brief` (added with plan 32)."""
+    return any(key[:2] == ("todo", "task") and "brief" in (schema.get("properties") or {})
+               for key, schema in getattr(registry, "schemas", {}).items())
+
+
+BRIEF_HOST_MISSING = "Update Shiprite to save task briefs"
+
+
+def brief_problem(value: Any) -> str | None:
+    """Shared task-brief shape. Keys a client does not know are kept, not rejected."""
+    if not isinstance(value, dict):
+        return "Invalid task brief"
+    for name in ("outcome", "deliverable"):
+        if name in value and (not isinstance(value[name], str) or len(value[name]) > 5000):
+            return "Invalid task brief text"
+    inputs = value.get("inputs", [])
+    if not isinstance(inputs, list) or len(inputs) > 200:
+        return "Invalid task brief inputs"
+    for item in inputs:
+        if (not isinstance(item, dict) or not isinstance(item.get("id"), str) or not 0 < len(item["id"]) <= 128
+                or not isinstance(item.get("text"), str) or len(item["text"]) > 5000 or not isinstance(item.get("done"), bool)):
+            return "Invalid task brief input"
+    depends = value.get("dependsOn", [])
+    if not isinstance(depends, list) or len(depends) > 200 or any(not isinstance(item, str) or not 0 < len(item) <= 128 for item in depends):
+        return "Invalid task dependencies"
+    return None
+
 def validate_payload(key: str, mutation: Mutation) -> None:
     if not KEY.fullmatch(key):
         fail("Invalid record key")
@@ -86,7 +114,9 @@ def validate_payload(key: str, mutation: Mutation) -> None:
                     fail("Goal links require payload schema version 2")
                 finish = item.get("finish")
                 if finish is not None:
-                    fields(finish, {"doneWhen", "by", "originalBy", "deadlineChanges", "reviewReady"}, set())
+                    fields(finish, {"doneWhen", "by", "originalBy", "deadlineChanges", "reviewReady", "brief"}, set())
+                    if "brief" in finish and (problem := brief_problem(finish["brief"])):
+                        fail(problem)
                     if "doneWhen" in finish:
                         if not isinstance(finish["doneWhen"], str) or len(finish["doneWhen"]) > 5000:
                             fail("Invalid outcome text")

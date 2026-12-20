@@ -15,6 +15,7 @@ from .models import PluginError
 from .service import fingerprint, now, editable
 from .registry import identifier
 from .todo_actions import TodoActionService, parent_id
+from .todo_sync_protocol import BRIEF_HOST_MISSING, brief_problem, briefs_stored
 
 
 class Command(BaseModel):
@@ -37,7 +38,7 @@ def task_from_record(record):
     ext = record['extensions']
     finish = {target: copy.deepcopy(ext[source]) for source, target in {
         'outcome': 'doneWhen', 'due_date': 'by', 'original_due_date': 'originalBy',
-        'deadline_changes': 'deadlineChanges', 'review_ready': 'reviewReady',
+        'deadline_changes': 'deadlineChanges', 'review_ready': 'reviewReady', 'brief': 'brief',
     }.items() if source in ext}
     return {'id': record['record_id'], 'text': record['text'] or record['title'],
             'status': record['status'] or 'todo', 'subtasks': [],
@@ -138,7 +139,8 @@ class TodoCompatService:
                     if lineage(active[root['id']])==lineage(current):
                         other.extend([{**child,'sourceDate':older} for child in root['subtasks']])
             tasks.append({**{k:v for k,v in item.items() if k!='subtasks'},'todaySubtasks':item['subtasks'],'otherSubtasks':other})
-        return {**snapshot,'tasks':tasks}
+        # Clients offer the brief only when this host can store it.
+        return {**snapshot,'tasks':tasks,'briefs':briefs_stored(self.plugins.registry)}
 
     def push_task(self,owner,payload,request_id):
         digest=fingerprint(payload);receipt_key='todo-port-push:'+request_id
@@ -238,9 +240,14 @@ class TodoCompatService:
                 if original and origin_id != task['id'] and not ext.get('source'):
                     ext['source'] = {'app':'todo-sticky','id':origin_id}
                 finish=task.get('finish') or {}
-                if not isinstance(finish,dict) or set(finish)-{'doneWhen','by','originalBy','deadlineChanges','reviewReady'}:
+                if not isinstance(finish,dict) or set(finish)-{'doneWhen','by','originalBy','deadlineChanges','reviewReady','brief'}:
                     raise PluginError(422,'Unsupported outcome fields')
-                for a,b in {'doneWhen':'outcome','by':'due_date','originalBy':'original_due_date','deadlineChanges':'deadline_changes','reviewReady':'review_ready'}.items():
+                if 'brief' in finish and not briefs_stored(self.plugins.registry):
+                    raise PluginError(422,BRIEF_HOST_MISSING)
+                if 'brief' in finish and (problem:=brief_problem(finish['brief'])):
+                    raise PluginError(422,problem)
+                # The brief travels in the record, so a dispatch snapshot carries it as an added field.
+                for a,b in {'doneWhen':'outcome','by':'due_date','originalBy':'original_due_date','deadlineChanges':'deadline_changes','reviewReady':'review_ready','brief':'brief'}.items():
                     if a in finish and finish[a] is not None:ext[b]=copy.deepcopy(finish[a])
                     else:ext.pop(b,None)
                 for a,b in [('goalId','goal_id'),('goalStepId','goal_step_id')]:
@@ -351,7 +358,8 @@ class TodoCompatService:
             return None
         replay=self.repository.transact(owner,'todo',reserve)
         if replay is not None:return replay
-        schema=AI_SCHEMAS['project_steps' if action=='project' and source.get('mode')=='steps' else action]
+        brief=action=='breakdown' and source.get('suggestBrief') is True
+        schema=AI_SCHEMAS['project_steps' if action=='project' and source.get('mode')=='steps' else 'breakdown_brief' if brief else action]
         usage={};agent_execution=None
         try:
             result=self.provider('todo_'+action,{'task_request':source,**context.payload()},schema)
@@ -469,6 +477,8 @@ def prepare_backup(value):
 
 AI_SCHEMAS={
  'breakdown':{'type':'object','required':['subtasks'],'properties':{'finishSuggestion':{'type':'string'},'subtasks':{'type':'array','maxItems':8,'items':{'type':'object','required':['text'],'properties':{'text':{'type':'string'},'estimatedMinutes':{'type':'integer','minimum':1},'machineTask':{'type':'boolean'}},'additionalProperties':False}}},'additionalProperties':False},
+ # Brief drafts reuse the step-suggestion action and its declared capability; only the reply gains an optional brief.
+ 'breakdown_brief':{'type':'object','required':['subtasks'],'properties':{'finishSuggestion':{'type':'string','maxLength':500},'brief':{'type':'object','properties':{'outcome':{'type':'string','maxLength':500},'deliverable':{'type':'string','maxLength':500},'inputs':{'type':'array','maxItems':8,'items':{'type':'string','maxLength':300}}},'additionalProperties':False},'subtasks':{'type':'array','maxItems':8,'items':{'type':'object','required':['text'],'properties':{'text':{'type':'string'},'estimatedMinutes':{'type':'integer','minimum':1},'machineTask':{'type':'boolean'}},'additionalProperties':False}}},'additionalProperties':False},
  'schedule':{'type':'object','required':['plan','schedule'],'properties':{'plan':{'type':'string'},'schedule':{'type':'array','maxItems':100,'items':{'type':'object','required':['taskId','parentTask','time','endTime','action','assignedTo'],'properties':{name:{'type':'string'} for name in ('taskId','parentTask','time','endTime','action','assignedTo')},'additionalProperties':False}}},'additionalProperties':False},
  'project_steps':{'type':'object','required':['steps'],'properties':{'steps':{'type':'array','minItems':1,'maxItems':30,'items':{'type':'string','minLength':1,'maxLength':5000}}},'additionalProperties':False},
  'project':{'type':'object','required':['actions'],'properties':{'actions':{'type':'array','maxItems':30,'items':{'type':'object','required':['text','date','minutes'],'properties':{'text':{'type':'string'},'date':{'type':'string'},'minutes':{'type':'integer'},'stepId':{'type':'string'}},'additionalProperties':False}}},'additionalProperties':False},
