@@ -12,6 +12,31 @@ async function drag(page, source, target, cancel = false) {
   if (cancel) await page.keyboard.press('Escape')
   await page.mouse.up()
 }
+// The empty-Today zone is the list's first child, a few pixels below the list's
+// top edge. Aim at its middle and release only once the app shows it as the
+// target, so a miss reports where the pointer was instead of timing out later.
+async function dragToTodayZone(page, source) {
+  await source.scrollIntoViewIfNeeded()
+  const from = await source.boundingBox()
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
+  await page.mouse.down()
+  await page.evaluate(() => new Promise(requestAnimationFrame))
+  const zone = page.locator('.today-drop-zone')
+  await zone.scrollIntoViewIfNeeded()
+  const to = await zone.boundingBox()
+  const x = to.x + Math.min(15, to.width / 2), y = to.y + to.height / 2
+  await page.mouse.move(x, y, { steps: 16 })
+  const targeted = await page.locator('.today-drop-zone.is-target').waitFor({ timeout: 5000 }).then(() => true, () => false)
+  if (!targeted) {
+    const state = await page.evaluate(() => {
+      const box = selector => { const r = document.querySelector(selector)?.getBoundingClientRect(); return r && [Math.round(r.top), Math.round(r.bottom)] }
+      return { dragging: Boolean(document.querySelector('.task-item.dragging')), zone: box('.today-drop-zone'), list: box('.task-list'), earlier: box('.carried-toggle'), scroll: document.querySelector('.task-list')?.scrollTop }
+    })
+    await page.mouse.up()
+    throw new Error(`Today zone never became the drop target; pointer at ${Math.round(x)},${Math.round(y)}: ${JSON.stringify(state)}`)
+  }
+  await page.mouse.up()
+}
 ;(async () => {
   const browser = await launch()
   try {
@@ -82,7 +107,10 @@ async function drag(page, source, target, cancel = false) {
         localStorage.setItem('todo-sticky-test-fixture-v1',JSON.stringify({sections:s.sections,settings:s.settings}))
       })
       await page.reload()
-      await drag(page,handle('Clarify the project landing page promise'),page.locator('.today-drop-zone'))
+      // Reduced motion must not turn untransitioned properties into one-frame transitions:
+      // the list's padding change used to move the grip after it was measured.
+      assert.equal(await page.locator('.task-list').evaluate(list => getComputedStyle(list).transitionDuration), '0s')
+      await dragToTodayZone(page,handle('Clarify the project landing page promise'))
       await page.waitForFunction(() => window.__review.sections[window.__review.today][0]?.id==='landing')
       assert.equal(await page.locator('.today-drop-zone').count(),0)
       await page.reload()
