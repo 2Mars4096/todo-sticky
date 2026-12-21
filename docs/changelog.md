@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-21 — Reduced motion no longer delays layout by a frame
+
+- [fix] Web/Mac and the Shiprite plugin: the reduced-motion rule now sets `transition-duration: 0s` instead of `0.01ms`. The tiny duration made every element transition every property, so layout changes landed one frame late and a click in that frame could hit where a control used to be. Transitions that exist are still instant under reduced motion.
+- [test] `check-materials-and-promotion` was flaky for that reason (a grip measured in the stale frame; the press hit the row, so the drop did nothing). It now asserts the list has no transition under reduced motion, aims the empty-Today drop at the zone's middle and releases only once the zone shows it is the target, failing at once with the pointer and layout if not. Before the fix the old drag missed 5 of 100 and 2 of 60 runs in parallel; after it, 0 of 100, and the updated check passed 40 of 40. All 26 browser checks, `npm test`, `tsc`, plugin tests (91) and build pass.
+
 ## 2026-12-20 — Phone rows read the task once with VoiceOver and TalkBack
 
 - [a11y] iPhone and Android: a task row read its name twice plus a drag hint ("Reorder Book the room, Book the room, Drag to reorder"), because the grip's label and tooltip merged into the row's single screen-reader item. The row now reads the task (and its done-when line) once and keeps Move up, Move down and the level actions. The visible drag tooltip is unchanged; web, which labels a separate grip button, is unchanged.

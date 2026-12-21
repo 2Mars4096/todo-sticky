@@ -1,5 +1,11 @@
 # Bugs And Failed Approaches
 
+## 2026-12-21 — Reduced motion made every layout change a frame late
+- The global reduced-motion rule set `transition-duration: 0.01ms` on every element. `transition-property` defaults to `all`, so that turned every style change, layout included, into a transition that paints one stale frame. Under reduced motion the task list's padding (30 px empty, 6 px with rows) changed a frame after its rows appeared, moving every row 24 px.
+- That made `check-materials-and-promotion` flaky (about 1 in 20 runs locally, 1 in 40 on CI): the check measured a grip in that frame, the press landed on the row instead, no drag started and the "drop" did nothing. A real click in that frame would also hit the wrong place.
+- Fixed with `transition-duration: 0s` in web and the plugin: existing transitions are still instant, and nothing else becomes one. Do not reintroduce a tiny non-zero duration in a global reduced-motion rule. Nothing waits for CSS `transitionend`; the brief's motion uses WAAPI and checks reduced motion itself.
+- Not the cause, ruled out on the way: CPU load and CPU throttling alone, Vite reloads, a second day load, routines, the startup reveal, deferred row selection.
+
 ## 2026-12-20 — Phone rows read the task twice
 - A task row is one screen-reader item: Flutter merges the grip's `Semantics` (no `container`) and the title text into the row's node. A `label` on the grip ("Reorder {0}") therefore read the name twice, and the grip's `Tooltip` added "Drag to reorder". The grip now adds only its move actions and its tooltip is `excludeFromSemantics`; `test/row_semantics_test.dart` guards it. Do not name the task on a control whose semantics merge into the row.
 
