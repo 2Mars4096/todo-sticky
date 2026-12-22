@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:sticky_todo/app.dart';
+import 'package:sticky_todo/interface_locale.dart';
 import 'package:sticky_todo/models/models.dart';
 import 'package:sticky_todo/screens/account_screen.dart';
 import 'package:sticky_todo/services/cloud_sync.dart';
@@ -241,6 +242,21 @@ void main() {
     account.refresh();
     await tester.pump();
     expect(find.text('Continue with pipedreams'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the language can be chosen before signing in', (tester) async {
+    final account = await makeAccount([]);
+    addTearDown(() {
+      account.dispose();
+      account.store.dispose();
+    });
+    await tester.pumpWidget(MaterialApp(home: AccountScreen(account: account)));
+    await tester.tap(find.byType(InterfaceLanguageButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('日本語'));
+    await tester.pumpAndSettle();
+    expect(account.store.preferences.interfaceLanguage, 'ja');
     await tester.pumpWidget(const SizedBox());
   });
 
