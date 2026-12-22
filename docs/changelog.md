@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-22 — Android 3.0.10 (2057) and the Mac app
+
+- [fix] The phone's account title shrinks to fit beside the new language globe; it was cut to "pipedreams acc…" at 411 dp.
+- [infra] Android 3.0.10 (2057): ARM64 release APK of `main` at `0d836c3` plus the title fix, Flutter 3.47.8, `SYNC_SERVER_URL=https://dear-diane-202610-api.web.app` and `DIANE_SHARED_CUTOVER=true`. Original release certificate (`1940ced6…`), 16 KB aligned, SHA-256 `010d7f8c29263f006c00b85301529ad7861fd1e1d94779deb2950ce1c93f3fcd`; copied to the pipedreams folder as `Dockit.apk`, with 3.0.9 (2056) kept in its `output/client-release-20261222/`. Besides the sign-in language it carries the task brief and meeting follow-ups grouped by project, which the web does not have yet.
+- [infra] Mac 3.0.0 replaces 2.1.22 in `/Applications` on the owner's Mac. The signing keychain's login item is missing, so this was built with `APPLE_SIGNING_IDENTITY=-` (ad-hoc, as 2.1.22 was) and `STICKY_SHARED_CUTOVER=1 VITE_SYNC_SERVER_URL=https://dear-diane-202610-api.web.app`. No updater package: that needs `TAURI_SIGNING_PRIVATE_KEY`. The old app, its settings and web storage are in `~/Library/Application Support/Dockit Install Backups/3.0.0-20261222`.
+- [test] 287 phone tests pass (11 skipped). On an Android 15 emulator 3.0.10 installed over 3.0.9, opened, and showed the language menu signed out. The Mac app opened and every note file was unchanged; its screens were not reviewed. Signing in was not tried on either.
+
 ## 2026-12-22 — Choose the language while signing in
 
 - [ui] Web/Mac and phone: the signed-out account screen has the language control beside its title. It uses the existing display-language setting. The globe lines up with the sign-in button's edge.
