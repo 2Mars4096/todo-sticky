@@ -451,10 +451,16 @@ class _AccountScreenState extends State<AccountScreen> {
               },
             ),
           ],
-          title: Text(
-            account.server == dianeSharedOrigin
-                ? tr(context, "pipedreams account")
-                : tr(context, "Account & sync"),
+          titleSpacing: 0,
+          // Shrink rather than cut the title beside the two buttons.
+          title: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              account.server == dianeSharedOrigin
+                  ? tr(context, "pipedreams account")
+                  : tr(context, "Account & sync"),
+            ),
           ),
         ),
         body: Align(
