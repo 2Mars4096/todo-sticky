@@ -719,7 +719,7 @@
     "Account": {
       "meaning": "Account/authentication and ownership-boundary message. Account means signed-in user identity (never clothing, banking or a task assignee). Sign in is authentication, not new registration; pending, cancelled and completed states remain distinct. Date sync applies the dated task list, not the whole notebook or an individual file. Proper names pipedreams, Google, OpenRouter and Shiprite stay literal. Source consumers identify the exact guard/action.",
       "consumers": {
-        "web/src/components/AccountPanel.tsx": "2cd24f48406b92467eb4a47c98f1883ae143248c72f9e1b19888fe2e7b3dc55e",
+        "web/src/components/AccountPanel.tsx": "61a2c73b039ab8e6d888e1eb214c3920781d355535a58c3e6dd64bb1aaade59d",
         "web/src/components/SettingsPanel.tsx": "e246587fd8676ebe55171f1dc67f429e06b9644ac46b1902e485599dc0593acc"
       },
       "translations": {
@@ -17278,7 +17278,7 @@
       "meaning": "Account/authentication and ownership-boundary message. Account means signed-in user identity (never clothing, banking or a task assignee). Sign in is authentication, not new registration; pending, cancelled and completed states remain distinct. Date sync applies the dated task list, not the whole notebook or an individual file. Proper names pipedreams, Google, OpenRouter and Shiprite stay literal. Source consumers identify the exact guard/action.",
       "consumers": {
         "phone/lib/screens/account_screen.dart": "0bb8b5a99226dd18a51fa0716bdc9ec34348fcc57924a6b5768c6514cd1f3cfc",
-        "web/src/components/AccountPanel.tsx": "a66b9d15378e0603ecf7b2af39fdddce66d5f2b03a18796c852f210386889334"
+        "web/src/components/AccountPanel.tsx": "f7e06c99ed6811c4fd3f443b561ad6fc7faae1da8d82bf96beb2a2f05b1f94ba"
       },
       "translations": {
         "zh-Hans": "3ab8cc15939f3b5c56d8e0a811acebba7200fdc7a1b8a4450eed2954f6e91255",
@@ -18585,7 +18585,7 @@
     "Switch pipedreams app": {
       "meaning": "Reviewed sync, task metadata, validators and timer controls in their consumers. Distinguish enabled, ready, requested, busy and completed states. Nested tasks are a hierarchy, time budgets are minutes, and authored names/IDs remain unchanged.",
       "consumers": {
-        "phone/lib/screens/account_screen.dart": "2047ee2927edebe73afd532dc96a5eb489860db01c126a16bc71b8431e4f7deb"
+        "phone/lib/screens/account_screen.dart": "7db670172ed6ac40c663f1ecfe5af5487a23cab537f718bef743f02f3453abe5"
       },
       "translations": {
         "zh-Hans": "9da11c94bc178dfe7dfd9b48f7715f6bcf9d41ea94b7507b66e8c76f132dce3a",
@@ -23896,7 +23896,7 @@
       "consumers": {
         "phone/lib/screens/account_screen.dart": "f59eb4e649dc57053598db6a6e0d5a1ebce79c771d8720e6825ea5d610edfebe",
         "phone/lib/screens/settings_screen.dart": "7533c17228535b0b3d00309f7a5324b78da06685ebfc9caf794bd332c0fbe57e",
-        "web/src/components/AccountPanel.tsx": "2cd24f48406b92467eb4a47c98f1883ae143248c72f9e1b19888fe2e7b3dc55e",
+        "web/src/components/AccountPanel.tsx": "61a2c73b039ab8e6d888e1eb214c3920781d355535a58c3e6dd64bb1aaade59d",
         "web/src/llmProviders.ts": "119245e574eb7bf31a57d9dd4f808e978f0c38ee0dfe79e9726cfffe421312be"
       },
       "translations": {
@@ -25522,7 +25522,7 @@
     "phone/lib/models/models.dart": "39a10e45d37282c7ad8f3387a730658070bb542e406b49593bc9d8718838cffc",
     "phone/lib/models/project_plan.dart": "ca7d6de07883b9e3e245fcd11faf91d2d62f68941c49e57e10c2567d20de3850",
     "phone/lib/models/workflow.dart": "fff61fbd9895c3e75e3325f0a0b65116ac9acedf3c9ed69566eb98975437d85b",
-    "phone/lib/screens/account_screen.dart": "cad35aa6a1ac4310284e62ba089c990315e15344ce1e18bb3c3efb928cc900a1",
+    "phone/lib/screens/account_screen.dart": "3a733881cb904de1312de5146a7b90f1a168263fec3cc8d0c5975a5b15ad8f19",
     "phone/lib/screens/albums_screen.dart": "202014d8069128db3b5cef92be05ddb3c800c0b650c7b3d27173b5cf1497be30",
     "phone/lib/screens/archive_screen.dart": "eaaeb324355920a6f45054e899d01d96e35468a9c7c24e648831c47c1df66da2",
     "phone/lib/screens/focus_screen.dart": "ed7c1ccd61acd07d03e04af1deced26b995f17dde88ad1befe814e0279806469",
@@ -25651,7 +25651,7 @@
     "web/src/clipboard.ts": "c380b3d46cad58a20873c457eb0c4a23bcfd2b9afd9b9195840f6c58de4d54e4",
     "web/src/cloudAccount.ts": "9cef7ef9d13c511be56316c3a45f6f6676f17a293235de1d46157acad704538f",
     "web/src/cloudSync.ts": "aa78f935deacfcd44633cecd7a98280114e535e610002d0aa21f97d9b2be5faf",
-    "web/src/components/AccountPanel.tsx": "508d87c9231b3085a1e46b36ba13e95f8f8465738668759940b5e25e137e8a6d",
+    "web/src/components/AccountPanel.tsx": "ec56b003761de9e23f7fc9d69b10133d137c2e552c2bccb0715073e29603c629",
     "web/src/components/AddTask.tsx": "9b6b1807cefbaf77151023f819c1e8a4a4a458d1ebbe19d22cc02ad17c73ddeb",
     "web/src/components/AlbumRecommendations.tsx": "8f7fd308477c76fc0e9ab957db68f375f21a7c32277febb52b9334efa1c2764a",
     "web/src/components/AppErrorBoundary.tsx": "d76ae54dfa707d5abeca24985fd1e1137deb2c4918672a285394b372ccfe2619",

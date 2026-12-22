@@ -413,6 +413,14 @@ class _AccountScreenState extends State<AccountScreen> {
       return Scaffold(
         appBar: AppBar(
           actions: [
+            if (account.session == null)
+              InterfaceLanguageButton(
+                choice: account.store.preferences.interfaceLanguage,
+                onChanged: (tag) {
+                  account.store.preferences.interfaceLanguage = tag;
+                  account.store.changed();
+                },
+              ),
             PopupMenuButton<String>(
               tooltip: tr(context, "Switch pipedreams app"),
               icon: const Icon(Icons.apps_outlined),

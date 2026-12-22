@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-22 — Choose the language while signing in
+
+- [ui] Web/Mac and phone: the signed-out account screen has the language control beside its title. It uses the existing display-language setting. The globe lines up with the sign-in button's edge.
+- [infra] Published `https://dockit.pipedreams.work/app/` from the live commit `26fad98` plus only this change, so the task brief and grouped meeting follow-ups on main stay unreleased. Hosting version `560d3755777ac1f1`, was `46db05ba596809bb`; roll back by releasing that version. Landing page unchanged. The Mac and phone changes are in source only.
+- [test] 40 Node suites and the phone account-screen tests pass. On the live page the choice changes the text and survives a reload at 1280 and 390 px.
+
 ## 2026-12-21 — Reduced motion no longer delays layout by a frame
 
 - [fix] Web/Mac and the Shiprite plugin: the reduced-motion rule now sets `transition-duration: 0s` instead of `0.01ms`. The tiny duration made every element transition every property, so layout changes landed one frame late and a click in that frame could hit where a control used to be. Transitions that exist are still instant under reduced motion.

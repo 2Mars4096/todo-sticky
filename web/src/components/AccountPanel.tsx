@@ -8,6 +8,7 @@ import '../styles/cloud-account.css'
 import { SyncProgressView } from './SyncProgressView'
 import { ConflictReview } from './ConflictReview'
 import { SuiteLink } from './SuiteLink'
+import { InterfaceLanguage } from './InterfaceLanguage'
 
 export type CloudAccount = ReturnType<typeof useCloudSync>
 export function AccountPanel({ account, flush = waitForPendingWrites }: { account: CloudAccount; flush?: () => Promise<void> }) {
@@ -29,6 +30,7 @@ export function AccountPanel({ account, flush = waitForPendingWrites }: { accoun
     <header className="cloud-account-heading">
       <div><h3 id="account-heading">{identity?.displayName || (shared ? ui("pipedreams account") : ui("Account"))}</h3>{identity?.email && <p className="cloud-email">{identity.email}</p>}</div>
       {account.user && <button type="button" className="cloud-quiet" disabled={account.busy} onClick={() => { void account.logout() }}>{ui("Sign out")}</button>}
+      {!identity && <InterfaceLanguage/>}
     </header>
     {account.user ? <>
       <div className="cloud-sync-controls">

@@ -95,7 +95,12 @@
   display: grid; gap: 14px; width: min(100%, 23rem); align-content: start;
   margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent;
 }
-.cloud-signin .cloud-account-heading { padding: 0; }
+.cloud-signin .cloud-account-heading { padding: 0; align-items: center; }
+/* The globe itself, not its larger touch target, meets the button's edge below.
+   Settings labels are stacked blocks; this one stays an icon. */
+.settings-panel .cloud-signin .interface-language { display: inline-grid; flex: none; margin: 0 -7px 0 0; }
+.settings-panel .cloud-signin .interface-language select { margin: 0; padding: 0; }
+@media (pointer: coarse) { .settings-panel .cloud-signin .interface-language { margin-inline-end: -13px; } }
 .settings-panel .cloud-signin .cloud-account-heading h3 { margin: 0; font-size: 20px; line-height: 1.25; }
 .cloud-signin .cloud-login-actions { display: grid; gap: 10px; margin: 0; }
 .settings-panel.settings-refined .cloud-signin .cloud-login-actions button,
