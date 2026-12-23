@@ -5835,7 +5835,7 @@
     "Dismiss undo": {
       "meaning": "Dismiss only the undo notification; do not invoke Undo or cancel an already performed action.",
       "consumers": {
-        "plugin/src/TodoPort.tsx": "7e6336586d1f7acfb926123686952510a42e30b964117101f8abad1432014686",
+        "plugin/src/TodoPort.tsx": "7ace4692cf3d3e4a5a0115a8be4d9b01f5965290a746e883bc835ce8bc3e4afb",
         "plugin/src/components/GoalsSidebar.tsx": "2f0ed6024a2e5ed0a1d19da310de82f22a2b7259586ca340aebf8092a674d90c",
         "web/src/App.tsx": "ebb4010dd2809dab98d5016a2dd0669593a62c8be916e80e453491b1963ebc54",
         "web/src/components/GoalsSidebar.tsx": "2f0ed6024a2e5ed0a1d19da310de82f22a2b7259586ca340aebf8092a674d90c"
@@ -22159,7 +22159,7 @@
         "phone/lib/widgets/meeting_followups.dart": "de9ff6817265a2e5f9e316d6cbe41e8fcd886f1414df4eaa1ada738f3bfaecc7",
         "phone/lib/widgets/store_undo.dart": "fac61637b99a862c276b12928d24a1c4a1801b98fd83083ae97be7245434c863",
         "phone/lib/widgets/task_brief.dart": "2788f81d0a80b2f8aeb6cb92b9eeddae667447a4260f4d8870e114c01e409b6c",
-        "plugin/src/TodoPort.tsx": "7e6336586d1f7acfb926123686952510a42e30b964117101f8abad1432014686",
+        "plugin/src/TodoPort.tsx": "7ace4692cf3d3e4a5a0115a8be4d9b01f5965290a746e883bc835ce8bc3e4afb",
         "plugin/src/components/GoalsSidebar.tsx": "e5ee90f07831c903a6235b328c5b36dca7218a6e52cbfe22eea6299ae2c4fe54",
         "web/src/App.tsx": "98d166cd99f50adc55f65d0ba2a5ef429821d4be2949b3c0f4070f5518f3e0c6",
         "web/src/components/GoalsSidebar.tsx": "e5ee90f07831c903a6235b328c5b36dca7218a6e52cbfe22eea6299ae2c4fe54",
@@ -25575,7 +25575,7 @@
     "plugin/src/TaskStepProposal.tsx": "64999d66600208d8a531508c3eab3d4899e1fa466aa08db1a91755928553cf99",
     "plugin/src/TaskWorkflowStatus.tsx": "43f6ae00ca214098908ef1be4625fbc610ab30d7213372dbe3b8bc9ce57fdfda",
     "plugin/src/TodoDocument.tsx": "8f0c7e29590e0b788585f7b96740f6fe0df06cc72bcdd9bfb0b0b97d29b9fccd",
-    "plugin/src/TodoPort.tsx": "4c493ed8e08393337c60ec509a44f2635b2533af4012e8e671f26817b0831cb9",
+    "plugin/src/TodoPort.tsx": "5ade9fbda50c4a6b299e7dcd1f0c27bd5305d03577ab020403a6e769691e4c9b",
     "plugin/src/TodoPortContext.tsx": "426f3056c12dc7d2e3b17cc52f66f75d952140fe80c9500327366ad21077afce",
     "plugin/src/TodoSettings.tsx": "bf34d44f3add9bfe595751f90281f18d53abd88d48cadb82ef2f93ca615f7b14",
     "plugin/src/aiErrors.ts": "ab186b97a6a87f769c0b842b1c26bce0dbcd71046d7a3341d5d6bb8eb9d47714",
@@ -25595,7 +25595,7 @@
     "plugin/src/components/ScheduleView.tsx": "c9141ea11fa5893ee02ef9ba30eee715916ecf465453cda84adfbe688e90929a",
     "plugin/src/components/TaskFinish.tsx": "537a320fd0f29924f150616b8517e8e2f86c0b642022b1e124e08f8ccd530b4b",
     "plugin/src/components/TaskItem.tsx": "a5c800cac398214b0a973c9f1b4fa0efd0a6ee294a4c2c73f2bc662f4f040e15",
-    "plugin/src/components/TaskList.tsx": "5b87f173ba5be95558c4e6d561578fd7e0dae86bc5495e3e6e0d0fd4f2e00594",
+    "plugin/src/components/TaskList.tsx": "8f8e604fd11773aa0e4a5fc8d53200fff5960b01732292a6e8efb6d77be125bf",
     "plugin/src/hooks/useCalendar.ts": "082cc7dc9f29a18ce1430acc3e6b577651a2cce407c6cd760631e7a858760fb2",
     "plugin/src/hooks/useDialogFocus.ts": "820bd16336a743ab2b9cbcf30217d3596bf02967285e488ff060f2de652c1ac3",
     "plugin/src/hooks/useGoals.ts": "798128a81ea54d099133bd7a0a5ea5fe52222a7a48e6dce13a975301e56dd9b2",
