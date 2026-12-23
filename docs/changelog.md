@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-23 — Shiprite plugin 0.1.29
+
+- [infra] Plugin 0.1.29 carries the album history, plus the follow-ups grouped by project and smoothness fixes merged since 0.1.28. The backend part stays 0.1.6, so the task brief is hidden until its server release. Archive SHA-256 `cc94d9bdadb961adac5dc246fd7db7f8b2d48fc42532d70496cb809b8d25c90b` from `fe525dc`, pinned in Shiprite.
+- [infra] Installed on the owner's Mac in the Shiprite app, built from the version installed on December 22 plus this package only. The Shiprite web workspace does not include Dockit. The installed app has not been opened yet.
+- [fix] Shiprite's build rejected an unused `onAddTask` prop in the plugin's task list; removed. The plugin's type check now has the same unused rules (`noUnusedLocals`, `noUnusedParameters`).
+- [test] 91 plugin tests, the translation release checks and Shiprite's own type check pass. In Shiprite's full-app review page, exclusions, paging and a reload work with stand-in data.
+
 ## 2026-12-23 — Android 3.0.11 (2058)
 
 - [infra] Android 3.0.11 (2058) carries the album history: ARM64 release APK of `c499ec1` (merged as `66fdf4a`) plus the version bump, Flutter 3.47.8, `SYNC_SERVER_URL=https://dear-diane-202610-api.web.app` and `DIANE_SHARED_CUTOVER=true`. Original release certificate (`1940ced6…`), 16 KB aligned, same permissions as 3.0.10, SHA-256 `acb148a2382e8cbc96bcedec9669a1c4a28eda67f805a7d02f265458775a6cee`; copied to the pipedreams folder as `Dockit.apk`, with 3.0.10 (2057) kept in its `output/client-release-20261223/`.

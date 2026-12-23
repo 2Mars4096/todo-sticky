@@ -33,7 +33,6 @@ interface Props {
   onCopyTask: (text: string, subtasks: Task[], finish?: FinishPromise) => void
   onTextChange: (taskId: string, text: string, subtaskId?: string) => void
   onAddSubtask: (taskId: string, text: string) => void
-  onAddTask: (text: string) => void
   onMoveToToday?: (taskId: string, targetId?: string, position?: ReorderPosition) => void
   onReorderTask: (sourceId: string, targetId: string, position: ReorderPosition) => void
   onReorderSubtask: (taskId: string, sourceId: string, targetId: string, position: ReorderPosition) => void
@@ -46,7 +45,7 @@ export function TaskList({
   projects=[], onOpenProject, onAssignProject,
   tasks, loading, loadError, rolloverError, rolloverLoading, isCurrentDay, moveTargetLabel,
   onToggle, onDelete, onPush, onCopyTask, onTextChange, onUpdateFinish, onReview,
-  onAddSubtask, onAddTask, onMoveToToday, onReorderTask, onReorderSubtask,
+  onAddSubtask, onMoveToToday, onReorderTask, onReorderSubtask,
   onAIBreakdown, onGoToday, onRetryLoad,
 }: Props) {
   const scopedStorage=useMemo(()=>storageForAccount(pluginScope()),[])
