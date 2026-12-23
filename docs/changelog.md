@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-23 — Android 3.0.11 (2058)
+
+- [infra] Android 3.0.11 (2058) carries the album history: ARM64 release APK of `c499ec1` (merged as `66fdf4a`) plus the version bump, Flutter 3.47.8, `SYNC_SERVER_URL=https://dear-diane-202610-api.web.app` and `DIANE_SHARED_CUTOVER=true`. Original release certificate (`1940ced6…`), 16 KB aligned, same permissions as 3.0.10, SHA-256 `acb148a2382e8cbc96bcedec9669a1c4a28eda67f805a7d02f265458775a6cee`; copied to the pipedreams folder as `Dockit.apk`, with 3.0.10 (2057) kept in its `output/client-release-20261223/`.
+- [test] On an Android 15 emulator it installed over 3.0.10 and kept a task; the Music screen opened, and asking for albums signed out showed the setup message. Signing in, a real batch and paging were not tried on a device.
+
 ## 2026-12-23 — Regenerated albums are new, and earlier ones stay
 
 - [feat] Web/Mac, phone and the Shiprite plugin: Regenerate excludes every album already suggested, and the request says so outright. Before, web and Mac remembered 12 albums until a reload, the phone until the Music screen closed, and the plugin none. Deluxe or remastered editions count as repeats. If a reply holds nothing new, the app asks once more.
