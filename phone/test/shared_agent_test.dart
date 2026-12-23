@@ -178,7 +178,7 @@ void main() {
           return {
             'albums': [
               {
-                'title': requests.length < 3 ? 'First album' : 'Second album',
+                'title': requests.length < 4 ? 'First album' : 'Second album',
                 'artist': 'Artist',
                 'fit': 'Sparse piano',
                 'bestFor': 'Quiet focus',
@@ -214,6 +214,38 @@ void main() {
         {'artist': 'Artist', 'title': 'First album'},
       ]);
       expect(requests[2]['excludeAlbums'], requests[1]['excludeAlbums']);
+      // The repeat was asked for once more before the error showed.
+      expect(requests, hasLength(4));
+      expect(requests[3]['excludeAlbums'], requests[1]['excludeAlbums']);
+      expect(requests[0]['curation'], isNot(contains('already been given')));
+      expect(
+        requests[3]['curation'],
+        contains(
+          'already been given every album listed in excludeAlbums (1 so far)',
+        ),
+      );
+
+      // Earlier batches are one tap or swipe away.
+      expect(find.text('2/2'), findsOneWidget);
+      await tester.tap(find.byTooltip('Previous albums'));
+      await tester.pumpAndSettle();
+      expect(find.text('First album'), findsOneWidget);
+      expect(find.text('1/2'), findsOneWidget);
+      await tester.fling(find.text('First album'), const Offset(-300, 0), 900);
+      await tester.pumpAndSettle();
+      expect(find.text('Second album'), findsOneWidget);
+
+      // Reopening the screen shows the latest batch without another request.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(platform: platform),
+          home: AlbumsScreen(store: store, ai: ai),
+        ),
+      );
+      expect(find.text('Second album'), findsOneWidget);
+      expect(find.text('2/2'), findsOneWidget);
+      expect(requests, hasLength(4));
     });
   }
 

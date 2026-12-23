@@ -16,6 +16,8 @@ export function hostLanguage():string {
   return tagFor((typeof document!=='undefined'?document.documentElement.lang:'') || (typeof navigator!=='undefined'?navigator.language:'en'));
 }
 export const hostFormatLanguage=()=>hostLanguage()==='yue'?'zh-HK':hostLanguage();
+/** The app's name for the same helper, used by components shared with it. */
+export const formatLanguage=hostFormatLanguage;
 export function subscribeLanguage(callback:()=>void) {
   if(typeof window==='undefined') return ()=>{};
   const observer=new MutationObserver(callback);

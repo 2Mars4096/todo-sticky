@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-23 — Regenerated albums are new, and earlier ones stay
+
+- [feat] Web/Mac, phone and the Shiprite plugin: Regenerate excludes every album already suggested, and the request says so outright. Before, web and Mac remembered 12 albums until a reload, the phone until the Music screen closed, and the plugin none. Deluxe or remastered editions count as repeats. If a reply holds nothing new, the app asks once more.
+- [feat] Every batch is saved on the device with its time and tasks. ‹ 2/3 › in the album panel (arrow keys too), or a swipe on the phone, goes back through them, also while more are being found.
+- [ux] Opening the panel shows the day's latest batch instead of asking again. Ticking off or adding a task no longer discards the albums. The footer names the batch's time and task instead of the provider.
+- [test] New `album-history` Node suite, `check-album-history` browser check and `album_history_test.dart`. All 41 Node suites, 91 plugin tests and 290 phone tests pass. Not released, and not tried with a real model.
+
 ## 2026-12-22 — Android 3.0.10 (2057) and the Mac app
 
 - [fix] The phone's account title shrinks to fit beside the new language globe; it was cut to "pipedreams acc…" at 411 dp.

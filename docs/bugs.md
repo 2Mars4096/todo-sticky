@@ -1,5 +1,9 @@
 # Bugs And Failed Approaches
 
+## 2026-12-23 — Album suggestions forgot what they had suggested
+- The exclusion list held 12 albums in memory, so a reload, a fourth batch or leaving the phone's Music screen let old picks return, and any change to the task list threw away the visible batch. The Shiprite plugin sent no exclusions. Fixed with a saved history that feeds both the request and the panel.
+- The shared server has no album prompt; its general rule treats request fields as data. The exclusion must be in the client's `curation` text, and the client filter is what guarantees it.
+
 ## 2026-12-21 — Reduced motion made every layout change a frame late
 - The global reduced-motion rule set `transition-duration: 0.01ms` on every element. `transition-property` defaults to `all`, so that turned every style change, layout included, into a transition that paints one stale frame. Under reduced motion the task list's padding (30 px empty, 6 px with rows) changed a frame after its rows appeared, moving every row 24 px.
 - That made `check-materials-and-promotion` flaky (about 1 in 20 runs locally, 1 in 40 on CI): the check measured a grip in that frame, the press landed on the row instead, no drag started and the "drop" did nothing. A real click in that frame would also hit the wrong place.

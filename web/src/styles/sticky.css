@@ -4029,7 +4029,7 @@ select:focus-visible {
 
 .album-recommendations-header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding: 11px 12px 9px;
@@ -4040,6 +4040,39 @@ select:focus-visible {
   font-size: 13px;
   font-weight: 700;
   line-height: 1.25;
+}
+
+.album-pages {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 24px;
+}
+
+.album-pages button {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.album-pages button:hover:not([aria-disabled="true"]) {
+  background: rgba(61, 53, 32, 0.07);
+}
+
+.album-pages button[aria-disabled="true"] {
+  opacity: 0.35;
+  cursor: default;
 }
 
 .album-recommendations-close {
@@ -4163,6 +4196,13 @@ select:focus-visible {
   border-top: 1px solid rgba(232, 217, 160, 0.86);
   color: var(--text-muted);
   font-size: 9px;
+}
+
+.album-context {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .album-recommendations-footer button {

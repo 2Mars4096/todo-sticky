@@ -21,12 +21,12 @@ const api=load('src/api.ts',{'./notebookCommand':{invoke:async(name,args)=>{call
  const result = await api.llmRecommendAlbums(albumInput)
  assert.deepEqual(Array.from(result.albums),[fresh])
  assert.equal(shared.at(-1)[0],'albums')
- assert.equal(shared.at(-1)[1].excludeAlbums,albumInput.excludeAlbums)
+ assert.deepEqual(JSON.parse(JSON.stringify(shared.at(-1)[1].excludeAlbums)),albumInput.excludeAlbums)
  assert.match(shared.at(-1)[1].curation,/four distinct artists/)
  provider='openai'
  assert.deepEqual(Array.from((await api.llmRecommendAlbums(albumInput)).albums),[fresh])
  assert.equal(calls.at(-1).name,'llm_recommend_albums')
- assert.equal(calls.at(-1).args.excludeAlbums,albumInput.excludeAlbums)
+ assert.deepEqual(JSON.parse(JSON.stringify(calls.at(-1).args.excludeAlbums)),albumInput.excludeAlbums)
  albumResult = {albums:[repeated]}
  await assert.rejects(api.llmRecommendAlbums(albumInput),/no album recommendations/)
  console.log('Shared agent: explicit direct provider stays direct; shared mode uses original typed action/input through the account bridge without native fallback')

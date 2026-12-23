@@ -41,6 +41,8 @@ An independent device build restored Flutter 3.47.8’s iOS engine and resolved 
 - [x] Ask for distinct artists and musical approaches suited to unfinished work.
 - [x] Remember up to 12 recent album identities and filter repeated picks before replacing the visible list.
 - [x] Keep the last successful list and retry control available on provider errors.
+- [x] Save every batch on the device with its time, day and tasks; exclude all of them, not the last 12, and page back through them in the same panel (2026-12-23). Opening the panel shows the day's latest batch without another request, and finishing a task no longer discards it.
+- [x] Give the Shiprite plugin the same exclusions and history; it had none.
 - [ ] Verify consecutive batches with the live pipedreams provider and in installed releases.
 
 | Client | Build check | Workflow check |
