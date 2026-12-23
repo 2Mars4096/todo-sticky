@@ -48,7 +48,8 @@
 - [x] Diversify work album picks and keep the previous list on retry failures. [Album recommendations](plans/23-dockit-transfer.md#work-album-recommendations)
 - [x] Correct the Chinese music labels, reinstall Mac and simulator clients, export the signed APK, and deploy the web notebook. [Release verification](plans/23-dockit-transfer.md#album-language-and-client-release)
 - [x] Never repeat an album already suggested, and page back through earlier batches, on web, Mac, phone and the plugin. [Album recommendations](plans/23-dockit-transfer.md#work-album-recommendations)
-- [ ] Release the album history on web, Mac, Android, iPhone and in Shiprite's plugin.
+- [x] Release the album history on the web and the owner's Mac.
+- [ ] Release the album history on Android, iPhone and in Shiprite's plugin.
 - [ ] Compare successive live album batches during user acceptance. [Verification](plans/23-dockit-transfer.md#work-album-recommendations)
 
 - [x] Prune completed native build intermediates and retired local packaging output. [Release checks](plans/5-build-artifact-cleanup.md#local-build-output)
