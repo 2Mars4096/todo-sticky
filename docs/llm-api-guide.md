@@ -214,9 +214,9 @@ These commands belong to the interactive desktop app and are not part of the det
 
 - `llmBreakdown({ taskText, existingSubtasks })` → native `llm_breakdown`
 - `llmSchedule({ tasks, machines, dateStr, availableStart, availableEnd })` → native `llm_schedule`
-- `llmRecommendAlbums({ tasks, excludeAlbums? })` → shared `albums` or native `llm_recommend_albums`. Use `{ title, artist }` entries for recent picks.
+- `llmRecommendAlbums({ tasks, excludeAlbums? })` → shared `albums` or native `llm_recommend_albums`. Pass every `{ title, artist }` already suggested, oldest first.
 
-Album requests include the visible date's unfinished task text, status, and open current-day steps. The response uses `summary` plus up to four `albums` containing `title`, `artist`, optional `year`, `fit`, and `bestFor`. `summary` describes the working atmosphere, `fit` describes the sound and listening suitability, and `bestFor` is a short mood or energy cue. The client filters repeated album identities and duplicate artists in a set. Regeneration sends up to 12 album titles and artists kept in memory for the current web or Mac app session, or phone Music screen visit.
+Album requests include the visible date's unfinished task text, status, and open current-day steps. The response uses `summary` plus up to four `albums` containing `title`, `artist`, optional `year`, `fit`, and `bestFor`. `summary` describes the working atmosphere, `fit` describes the sound and listening suitability, and `bestFor` is a short mood or energy cue. The client filters repeated album identities and duplicate artists in a set. Regeneration sends the newest 120 albums from the history saved on the device. The client adds a `curation` instruction naming `excludeAlbums` as already given, treats other editions of an album as repeats, and sends the request once more if nothing new came back. The server adds no album instructions of its own.
 
 #### Day-plan proposals
 

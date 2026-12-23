@@ -10,12 +10,14 @@ import '../models/models.dart';
 import '../models/goal_progress.dart';
 import '../models/workflow.dart';
 import '../models/project_plan.dart';
+import '../services/album_history.dart';
 import '../services/persistence.dart';
 import '../services/sync_merge.dart' show canonicalJson;
 
 class StickyStore extends ChangeNotifier {
   final StatePersistence persistence;
   final CredentialStore credentials;
+  late final albumHistory = AlbumHistory(persistence);
   Map<String, List<Task>> days = {};
   Goals goals = Goals();
   Map<String, RoutineSchedule> routineSchedules = {};

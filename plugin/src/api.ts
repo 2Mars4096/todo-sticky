@@ -4,6 +4,7 @@ import { requestJson } from '@diane/plugin-sdk/http';
 import { connectionScope, pluginScope, pluginApi, type PluginRecord, type Workflow } from '@diane/plugin-sdk/client';
 import { subscribeToPluginChanges, PLUGIN_RECORD_CHANGE_KEY } from '@diane/plugin-sdk/records';
 import { canonical } from './cloudSync';
+import { requestNewAlbums, type AlbumIdentity } from './albumCuration';
 import type { PlanningPreferences } from './PlanningSettings';
 import type { AggregatedTask, Task, ExtractedTaskDate, TaskMutationResult, AppSettings, AlbumRecommendationResult } from './types';
 const pendingWrites = new Set<Promise<unknown>>();
@@ -95,7 +96,11 @@ return {
   for(const [id,workflow] of Object.entries(result.workflows))if(!ids.includes(id)||workflow&&(workflow.task_id!==id||typeof workflow.state!=='string'))throw Error(ui("Shiprite returned mismatched task status."));
   return result.workflows;
  },
- llmRecommendAlbums:(input:{tasks:unknown[]})=>compat<AlbumRecommendationResult>('ai',{action:'albums',input,intent_id:crypto.randomUUID()},scope),
+ llmRecommendAlbums:async({tasks,excludeAlbums}:{tasks:unknown[];excludeAlbums:AlbumIdentity[]})=>{
+  const result=await requestNewAlbums(request=>compat<AlbumRecommendationResult>('ai',{action:'albums',input:{tasks,...request},intent_id:crypto.randomUUID()},scope),excludeAlbums);
+  if(!result.albums.length)throw Error(ui("The AI provider returned no album recommendations"));
+  return result;
+ },
  onFileChanged(cb:()=>void){return subscribeToPluginChanges('todo',cb,scope);},
  taskRecord:(id:string)=>compat<PluginRecord>('record',{id},scope),
  goalRecords:()=>compat<{items:PluginRecord[]}>('goals',{},scope),

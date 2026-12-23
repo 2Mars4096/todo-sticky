@@ -74,7 +74,7 @@ On Mac, only the helper inside Sticky Todo’s Contents/Helpers is launched. It 
 
 OpenRouter requests use the signed-in Diane account, including legacy provider profiles and custom endpoints pointing to openrouter.ai. Missing sign-in or account setup blocks the request.
 
-Album recommendations use the existing provider transports. React and Flutter carry only recent artist/title pairs as exclusions and filter unusable entries and repeated identities before replacing the visible batch. React holds up to 12 pairs in the app session. Flutter keeps the same limit for the current Music screen visit.
+Album recommendations use the existing provider transports. Every client sends the newest 120 artist/title pairs from its saved album history as `excludeAlbums`, says in `curation` that they were already given, and filters replies against the whole history; editions of one album count as the same album. A reply with nothing new is requested once more. `albumCuration.ts` and `AlbumRecommendations.tsx` are identical in web and plugin; the phone's equivalent is `services/album_history.dart`.
 
 ## Project steps from meetings
 
@@ -192,7 +192,7 @@ See [folder guide](folder-guide.md) for hidden directories, script purposes and 
 - [ ] `src/hooks/useCalendar.ts`: keeps selected-date navigation separate from a live local-today key; refreshes at local midnight, within one minute of clock changes while timers run, and on focus/visibility/page restoration, with effect cleanup and automatic advance when the selected date was Today.
 
 - [ ] `src/App.tsx`: coordinates the 760px compact breakpoint, named compact Goals/Focus entries, active-session timer, overlay-panel dismissal, persistent top composer, optional setup, save/Undo feedback, plan preview and task-context handoff for album recommendations. The provider selector appears only in wide layouts.
-- [ ] `src/components/AlbumRecommendations.tsx`: presents the configured AI provider's four-album work soundtrack in a dismissible paper-toned sheet above the action bar, with loading, regenerate, Escape, and compact-layout states.
+- [ ] `src/components/AlbumRecommendations.tsx`: presents the configured AI provider's four-album work soundtrack in a dismissible paper-toned sheet above the action bar, with paging through earlier batches, loading, regenerate, Escape, and compact-layout states.
 - [ ] `src/components/WindowResizeHandles.tsx`: maps generous edge/corner pointer zones to Tauri native resize dragging for the frameless window.
 - [ ] `src/components/AddTask.tsx` and `src/components/TaskList.tsx`: keep task capture at the top, expose hierarchy-aware copy and task/subtask Focus handoff, provide a date-aware empty state, collapse Earlier tasks with a persisted preference, and scope drag-reordering to top-level tasks within a source date or subtasks within one parent.
 - [ ] `src/taskTransfer.ts` and `src/clipboard.ts`: generate local execution-agent prompts and write them through the official Tauri clipboard plugin; ordinary text copy/paste stays with the native focused-field behavior.
@@ -281,7 +281,7 @@ See [folder guide](folder-guide.md) for hidden directories, script purposes and 
 - Treat Codex as a local execution provider, not an OpenAI-compatible endpoint: reuse `codex login`, never request or copy its credential, and keep the executable path in the existing provider profile's endpoint slot for backward-compatible settings persistence.
 - Isolate every Codex generation in a new empty temporary directory with an ephemeral session, ignored user configuration and execution rules, a read-only sandbox, approval policy `never`, closed stdin, no web-search flag, and a hard timeout; delete the temporary directory after completion.
 - Album selection infers attention and atmosphere needs from tasks, then selects by audible musical qualities; explanations and mood labels avoid task-word matching.
-- Keep album recommendations ephemeral and task-adjacent: send only the visible date's task text, status, and current-day steps, then show the result above the action bar without creating another persisted workspace.
+- Keep album recommendations task-adjacent: send only the visible date's task text, status, and current-day steps plus the albums already suggested, and page through earlier batches in the same panel. The history (60 batches) stays on the device and does not sync: `localStorage` per notebook folder on web and Mac, per account in the plugin, and `album-history.json` beside the phone notebook.
 - Keep Cargo `default-run` and Tauri `mainBinaryName` pinned to `todo-sticky`; this package also produces `sticky-todo-api`, and the desktop bundler must never infer or rename the CLI as the application executable.
 
 ## Star Focus V1 Integration
@@ -333,7 +333,7 @@ See [folder guide](folder-guide.md) for hidden directories, script purposes and 
 - Local development now has a dev-only debug tray for seeding tasks, clearing the current day, reloading task state, and slowing/fast-forwarding the Star Focus mission track.
 - The latest data-home recovery pass keeps macOS task and app-state paths anchored to the signed-in account even when an installer or launcher overrides `HOME`.
 - Task handoff keeps deterministic local execution-prompt export, while ordinary clipboard use follows native Command-C and Command-V behavior without visible controls.
-- The latest ready-shell utility adds task-aware album recommendations through the existing configured AI provider while keeping results ephemeral and visually attached to the action bar.
+- The latest ready-shell utility adds task-aware album recommendations through the existing configured AI provider while keeping results visually attached to the action bar.
 
 ## Quality Checks
 

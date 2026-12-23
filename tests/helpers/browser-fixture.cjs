@@ -115,6 +115,12 @@ function seedBridge({ firstRun = false } = {}) {
         await new Promise(r=>setTimeout(r,state.suggestionDelayMs));
         return {finishSuggestion:'The appointment is confirmed and added to my calendar.',subtasks:[{text:'Confirm the smallest useful result',estimatedMinutes:15},{text:'Show the result to one person',estimatedMinutes:15}]};
       }
+      if(cmd==='llm_recommend_albums'){
+        state.albumRequests=(state.albumRequests||0)+1;const n=state.albumRequests;
+        await new Promise(r=>setTimeout(r,state.albumDelayMs??120));
+        if(state.albumError)throw Error(state.albumError);
+        return {summary:'Quiet',albums:[1,2,3,4].map(i=>({title:`Album ${n}-${i}`,artist:`Artist ${n}-${i}`,year:2000+i,fit:'Sparse piano over soft tape hiss',bestFor:'Quiet immersion'}))};
+      }
       if(cmd==='llm_schedule'){
         if(args.streamId&&state.listeners?.['llm-stream']&&state.streamSchedule){
           callbacks.get(state.listeners['llm-stream'])?.({event:'llm-stream',id:0,payload:{id:args.streamId,text:'{"plan":"Drafting","schedule":[{"taskId":"figures","action":"Plot the main result","time":"09:00","endTime":"09:30","assignedTo":"human"},{"taskId":"fig'}});

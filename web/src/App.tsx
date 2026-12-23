@@ -29,7 +29,7 @@ import { stepPath } from './taskNesting'
 import { DianeProvider } from './components/DianeAction'
 import { AddTask } from './components/AddTask'
 import { AlbumRecommendations } from './components/AlbumRecommendations'
-import { rememberAlbums, type AlbumIdentity } from './albumCuration'
+import { readAlbumHistory, saveAlbumBatch, shownAlbums, type AlbumBatch } from './albumCuration'
 import { aiErrorMessage } from './aiErrors'
 import { DevToolsPanel } from './components/DevToolsPanel'
 import { GoalsSidebar } from './components/GoalsSidebar'
@@ -58,7 +58,6 @@ import {
   settingsForProvider,
 } from './llmProviders'
 import type {
-  AlbumRecommendationResult,
   AppSettings,
   Provider,
   Task,
@@ -112,10 +111,8 @@ export default function App() {
   const [aiSettings, setAiSettings] = useState<AppSettings | null>(null)
   const [providerSwitching, setProviderSwitching] = useState(false)
   const [showAlbumRecommendations, setShowAlbumRecommendations] = useState(false)
-  const [albumRecommendations, setAlbumRecommendations] = useState<AlbumRecommendationResult | null>(null)
-  const [albumRecommendationTaskKey, setAlbumRecommendationTaskKey] = useState<string | null>(null)
+  const [albumHistory, setAlbumHistory] = useState<AlbumBatch[]>([])
   const [albumError, setAlbumError] = useState<string | null>(null)
-  const recentAlbums = useRef<AlbumIdentity[]>([])
   const [appNotice, setAppNotice] = useState<AppNotice | null>(null)
   const [windowWidth, setWindowWidth] = useState(() => (
     typeof window === 'undefined' ? 1024 : window.innerWidth
@@ -220,9 +217,12 @@ export default function App() {
     steps: task.todaySubtasks.filter(step => step.status !== 'done' && step.status !== 'stopped')
       .map(step => ({ text: step.text, status: step.status })),
   })), [tasks.tasks])
-  const albumTaskKey = useMemo(() => JSON.stringify([calendar.dateStr, albumTaskContext]), [calendar.dateStr, albumTaskContext])
-  const currentAlbumTaskKey = useRef(albumTaskKey)
-  currentAlbumTaskKey.current = albumTaskKey
+  // Every batch stays with its notebook on this device, so past picks can be reread and never repeat.
+  const albumHistoryKey = `todo-sticky-albums-v1:${aiSettings?.kbPath ?? ''}`
+  const currentAlbumHistoryKey = useRef(albumHistoryKey)
+  currentAlbumHistoryKey.current = albumHistoryKey
+  useEffect(() => setAlbumHistory(readAlbumHistory(localStorage, albumHistoryKey)), [albumHistoryKey])
+  const canFindAlbums = albumTaskContext.length > 0 && !aiLoading && !tasks.loading
 
   const presentNotice = useCallback((notice: AppNotice) => {
     if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current)
@@ -477,18 +477,8 @@ export default function App() {
   useEffect(() => {
     setShowPlanner(false)
     setShowAlbumRecommendations(false)
-    setAlbumRecommendations(null)
-    setAlbumRecommendationTaskKey(null)
     setAlbumError(null)
   }, [calendar.dateStr])
-
-  useEffect(() => {
-    if (!albumRecommendationTaskKey || albumRecommendationTaskKey === albumTaskKey) return
-    setShowAlbumRecommendations(false)
-    setAlbumRecommendations(null)
-    setAlbumRecommendationTaskKey(null)
-    setAlbumError(null)
-  }, [albumRecommendationTaskKey, albumTaskKey])
 
   useEffect(() => {
     if (!isCompactWindow || (goals.sidebarCollapsed && starFocus.sidebarCollapsed)) return undefined
@@ -634,14 +624,15 @@ export default function App() {
     try {
       const result = await api.llmRecommendAlbums({
         tasks: albumTaskContext,
-        excludeAlbums: recentAlbums.current,
+        excludeAlbums: shownAlbums(albumHistory),
       })
-      if (currentAlbumTaskKey.current !== albumTaskKey) return
-      recentAlbums.current = rememberAlbums(recentAlbums.current, result.albums)
-      setAlbumRecommendations(result)
-      setAlbumRecommendationTaskKey(albumTaskKey)
+      // Kept even if the day or its tasks changed meanwhile: each batch names the work it was made for.
+      const next = saveAlbumBatch(localStorage, albumHistoryKey, albumHistory, {
+        ...result, id: crypto.randomUUID(), at: new Date().toISOString(), date: calendar.dateStr,
+        tasks: albumTaskContext.map(task => task.text),
+      })
+      if (currentAlbumHistoryKey.current === albumHistoryKey) setAlbumHistory(next)
     } catch (error) {
-      if (currentAlbumTaskKey.current !== albumTaskKey) return
       const fallback = ui("Check the AI provider in Settings, then try again.")
       const detail = aiErrorMessage(error, fallback)
       setAlbumError(detail.startsWith('API error:') ? fallback : detail)
@@ -649,7 +640,7 @@ export default function App() {
       aiOperationRef.current = false
       setAiLoading(null)
     }
-  }, [albumTaskContext, albumTaskKey])
+  }, [albumTaskContext, albumHistory, albumHistoryKey, calendar.dateStr])
 
   const handleFocusTask = useCallback((taskId: string, taskText: string) => {
     starFocus.selectTask(taskId, taskText)
@@ -904,14 +895,12 @@ export default function App() {
 
         {showAlbumRecommendations && (
           <AlbumRecommendations
-            result={albumRecommendationTaskKey === albumTaskKey ? albumRecommendations : null}
+            history={albumHistory}
+            date={calendar.dateStr}
             loading={aiLoading === 'albums'}
             error={albumError}
-            providerLabel={aiSettings
-              ? PROVIDER_PRESETS[aiSettings.provider].shortLabel
-              : 'AI'}
             onClose={() => setShowAlbumRecommendations(false)}
-            onRegenerate={albumTaskContext.length && !aiLoading && !tasks.loading ? handleAlbumRecommendations : undefined}
+            onRegenerate={canFindAlbums ? handleAlbumRecommendations : undefined}
           />
         )}
 
@@ -955,13 +944,13 @@ export default function App() {
             onClick={() => {
               if (showAlbumRecommendations) {
                 setShowAlbumRecommendations(false)
-              } else if (albumRecommendations && albumRecommendationTaskKey === albumTaskKey) {
+              } else if (!canFindAlbums || albumHistory.some(batch => batch.date === calendar.dateStr)) {
                 setShowAlbumRecommendations(true)
               } else {
                 handleAlbumRecommendations()
               }
             }}
-            disabled={!!aiLoading || tasks.loading || !albumTaskContext.length}
+            disabled={!canFindAlbums && !albumHistory.length && aiLoading !== 'albums'}
             aria-expanded={showAlbumRecommendations}
             title={albumTaskContext.length
               ? ui("Recommend albums for the current tasks")
