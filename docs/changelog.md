@@ -3,7 +3,8 @@
 ## 2026-12-26 — Escape closes the Shiprite panel
 
 - [fix] Web/Mac: Escape closes the Shiprite panel and returns focus to its button after Open in Shiprite, Stop or Reconnect. Those buttons are disabled while they work, which sent focus to the page. [Cause](bugs.md#2026-12-26--shiprite-panel-focus)
-- [test] `check-diane-ui` presses Escape with focus lost to the page; it failed before the fix. Not released or installed.
+- [test] `check-diane-ui` presses Escape with focus lost to the page; it failed before the fix.
+- [infra] Mac: `d27fd4c` built through `scripts/release/tauri-build.js` with the 23 December settings (ad-hoc signature, no updater package) replaces that build in `/Applications` on the owner's Mac, still numbered 3.0.0. Executable SHA-256 `f9c5b7fd…`. Dockit was restarted: the interface finished loading, and notes and settings files are unchanged. Its screens were not reviewed. The old app, notes, settings and web storage are in `~/Library/Application Support/Dockit Install Backups/3.0.0-20261226`. Web is not published.
 
 ## 2026-12-26 — Two-level folder structure
 
