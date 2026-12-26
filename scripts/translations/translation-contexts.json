@@ -3409,7 +3409,7 @@
       "meaning": "Reviewed chooser, progress, navigation and settings text in the listed consumers. Selection chooses existing data; Close dismisses a panel without ending its work; counts, dates, filenames and external service names retain their meaning. Pending progress differs from completed state.",
       "consumers": {
         "plugin/src/TaskExecution.tsx": "9b1a4bcc40380053973260fe00c4a480a714b6104bb3a6f9ed0162fa552f6908",
-        "web/src/components/DianeAction.tsx": "c12ca6c7b2929adc1c2e0c9608e1cc052a78a0bbe533a2320b178b027076336c"
+        "web/src/components/DianeAction.tsx": "0e1881d0e22e2c2847b9e48ee402ef323be8e75c74912a56458ee22e01cad789"
       },
       "translations": {
         "zh-Hans": "c6b2b6e8c8d956769bd1ea58ab2169933370c9bce2f0736f84cddef3191064dc",
@@ -6941,7 +6941,7 @@
     "Enable the local Shiprite connection in Settings → Integrations": {
       "meaning": "Reviewed integration setup, sync guards and goal persistence. Optional Shiprite handoff does not gate task-list use. Focus history is timer-session data, not meeting feedback. Preserve numeric upper/lower bounds, recovery notices and sign-in-origin safeguards; code paths and URLs are literals.",
       "consumers": {
-        "web/src/components/DianeAction.tsx": "1f86f937eae1785aa928264e25b6ca3437bd53e688d1b76c1ffe11c622b05982"
+        "web/src/components/DianeAction.tsx": "6bfd865f7e04abc9350ac6a7c1c2e74e007ca6b824ab3528cb0c6eaa6c64ae07"
       },
       "translations": {
         "zh-Hans": "4b010d3dc576ef9c3b3f03e2c6f953592bb446f364b2bfddb21448a5349ea7dd",
@@ -13458,7 +13458,7 @@
     "Push to Shiprite · Local Shiprite is not connected": {
       "meaning": "Reviewed project lifecycle, AI preview and recovery notices. Completed/stopped states are distinct, proposals are not applied automatically, pending preparation does not justify resending, and preserved local files/edits must not be described as lost or overwritten.",
       "consumers": {
-        "web/src/components/DianeAction.tsx": "5556d88cbc0f68f73406b7ec45f6fe0adaf5935c5ec0e1c9e51036df05d265b3"
+        "web/src/components/DianeAction.tsx": "687453f6351dca5cd69e57382cfc5aee0f9efd98de5ab584306a961285f3655e"
       },
       "translations": {
         "zh-Hans": "e3285d145e529523d69941fc7dd3b17fbd02178f9c95f2f28bc195f457c64e1c",
@@ -13475,7 +13475,7 @@
     "Push to Shiprite · {0}": {
       "meaning": "Reviewed proposal, recovery, review and execution controls at their source boundaries. Review commands do not claim review completion; refresh/reload fetches current content rather than cleaning or restoring backups. Routine is recurring work, and execution run is a software job.",
       "consumers": {
-        "web/src/components/DianeAction.tsx": "5556d88cbc0f68f73406b7ec45f6fe0adaf5935c5ec0e1c9e51036df05d265b3"
+        "web/src/components/DianeAction.tsx": "687453f6351dca5cd69e57382cfc5aee0f9efd98de5ab584306a961285f3655e"
       },
       "translations": {
         "zh-Hans": "32b4b952498122fbc471efcbf176bf62dac78d3fd1ee13ad0777151fad4fa657",
@@ -24941,7 +24941,7 @@
     "{0}. Open details for {1}": {
       "meaning": "Reviewed remaining compact counters, source/task links and embedded-client labels. Counts preserve completed/total roles; raw titles, paths, product names and technical IDs stay intact. Placeholder values are inserted once and are never retranslated.",
       "consumers": {
-        "web/src/components/DianeAction.tsx": "5556d88cbc0f68f73406b7ec45f6fe0adaf5935c5ec0e1c9e51036df05d265b3"
+        "web/src/components/DianeAction.tsx": "687453f6351dca5cd69e57382cfc5aee0f9efd98de5ab584306a961285f3655e"
       },
       "translations": {
         "zh-Hans": "3ca79fa810d18ba4d82c115e8a5b35a5d5d365a71f7a799cbd8f58bcb569c0e3",
@@ -25669,7 +25669,7 @@
     "web/src/components/DateHeader.tsx": "93280e2f81aa9e98f72e6572f23e911a5501042b5313ab26a0d9ad054df79b81",
     "web/src/components/DeleteAction.tsx": "94f00af103f5cc26cc1888d17a60c5c1d19a21480caffdb0f1ef4fa1f88a51a6",
     "web/src/components/DevToolsPanel.tsx": "8271c58726bf6b83209f6af8a145df65b48d14a6957f1ce969cd6899bf6a6592",
-    "web/src/components/DianeAction.tsx": "66531dd2deb0e393479ee3974d1c7261e0409999c95eaf3b636397c590f7b214",
+    "web/src/components/DianeAction.tsx": "bfb7cd9519eff14699b375dba3e5e4882b737dd013294c3b0772c49d52a4dd29",
     "web/src/components/GoalsSidebar.tsx": "91050ac87d001ad6914407f85bf29b64d1cac1f0ffdd2e8b5dbdc2bb99d536e4",
     "web/src/components/InterfaceLanguage.tsx": "34f8c2495e2c87dfc3edc8d6182d487d7dd78559553937ac4104d015cc1a92df",
     "web/src/components/MeetingMonitor.tsx": "233ecec805352b67bfe044e0f1b7ef4fa0d115cf9101a74ac2f30234e36c0908",
