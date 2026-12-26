@@ -86,3 +86,20 @@
 - [x] Inventory 786 tracked files, preserve independently released frontend and backend packages, and remove six ignored bytecode files with their source present. Retain historical synthetic review evidence and checksums, the linked worktree, original notebook data, signing configuration and local deliverables. [Operations](../backend-operations.md)
 
 The merged source passed 33 Node suites, 19 standalone backend tests, 26 shared backend tests and 75 plugin tests, including production packaging. Flutter 3.47.8 formatted and analyzed cleanly. Its widget suite passed 161 tests with one existing skip. The web production build and TypeScript check passed. Both legacy project identifiers were rejected before deployment.
+
+## December 26 worktree consolidation
+
+- [x] Confirm all ten linked worktrees had no uncommitted changes and no commits missing from `origin/main`, including `8aee543` from `today-first-planning`.
+- [x] Copy their review evidence into the main `output/` folder and compare all 249 files byte for byte. The December 23 signed Android APK matches the copy in the pipedreams folder.
+- [x] Remove the seven worktrees inside this folder and three under `/Volumes/data/codex-tmp`. Branches and stashes are unchanged.
+
+## December 26 two-level structure
+
+- [x] Split `tests/` into `unit/` and `browser/`. Dropped two wrappers that only reran `check-task-interactions`, and added `plugin-preparation` to `npm test`.
+- [x] Group scripts into `release/` and `translations/`; the two translation baselines moved there from `docs/reviews/`.
+- [x] Move `demo/` to `assets/demo/`. Keep only source artwork in `assets/brand/`: 37 exports or copies removed.
+- [x] Merge 69 finished plans into nine `docs/history/` files with their full text, and remap links and anchors.
+- [x] Remove 18 uncited Plan 28 screenshots, the root `src` symlink and the empty `release/` folder.
+- Plan 25 evidence and `scripts/interface-review/` stay by the owner's decision.
+- [x] Combine `check_diane_ui.py` and `workspace-ui.mjs` into `check-diane-ui`, which CI runs. The first was already failing on `main` because it expected status names from before translation.
+- [x] Build the Mac app through `scripts/release/tauri-build.js`: 3.0.0, ARM64, ad-hoc signature. It is in ignored `output/clients/mac-3.0.0-two-level/` and was not opened or installed.

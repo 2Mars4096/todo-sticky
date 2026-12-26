@@ -118,8 +118,8 @@ jobs:
           path: release-artifacts
       - name: Prepare and validate updater manifest
         run: |
-          node scripts/prepare-update-release.cjs release-artifacts release-upload
-          node scripts/validate-update-manifest.cjs release-upload/latest.json
+          node scripts/release/prepare-update-release.cjs release-artifacts release-upload
+          node scripts/release/validate-update-manifest.cjs release-upload/latest.json
       - name: Publish complete release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -132,7 +132,7 @@ jobs:
           fi
           gh release upload "$RELEASE_TAG" release-upload/* --clobber
           gh release view "$RELEASE_TAG" --json tagName,isDraft,assets > uploaded-assets.json
-          node scripts/validate-release-assets.cjs release-upload/latest.json uploaded-assets.json
+          node scripts/release/validate-release-assets.cjs release-upload/latest.json uploaded-assets.json
           gh release edit "$RELEASE_TAG" --draft=false --latest
           gh release view "$RELEASE_TAG" --json tagName,isDraft,assets > published-assets.json
-          node scripts/validate-release-assets.cjs release-upload/latest.json published-assets.json
+          node scripts/release/validate-release-assets.cjs release-upload/latest.json published-assets.json

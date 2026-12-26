@@ -36,7 +36,7 @@ jobs:
           nohup npx vite --host 127.0.0.1 --port 5173 --strictPort > vite.log 2>&1 &
           for _ in $(seq 1 60); do curl -sf "$TODO_TEST_URL" > /dev/null && exit 0; sleep 1; done
           cat vite.log; exit 1
-      # Each check is a self-contained Playwright script with synthetic data (tests/check-*.cjs).
+      # Each check is a self-contained Playwright script with synthetic data (tests/browser/check-*.cjs).
       - run: npm run test:browser
       - if: failure()
         uses: actions/upload-artifact@v4

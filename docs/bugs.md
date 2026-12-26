@@ -1,5 +1,8 @@
 # Bugs And Failed Approaches
 
+## 2026-12-26 — Shiprite panel focus
+- Open: in the web/Mac Shiprite panel, Open in Shiprite, Stop and Reconnect are disabled while they work. The browser then drops focus to the page, so Escape no longer closes the panel. Clicking outside or × still does. `check-diane-ui` focuses a button again before pressing Escape; remove that when this is fixed.
+
 ## 2026-12-23 — Album suggestions forgot what they had suggested
 - The exclusion list held 12 albums in memory, so a reload, a fourth batch or leaving the phone's Music screen let old picks return, and any change to the task list threw away the visible batch. The Shiprite plugin sent no exclusions. Fixed with a saved history that feeds both the request and the panel.
 - The shared server has no album prompt; its general rule treats request fields as data. The exclusion must be in the client's `curation` text, and the client filter is what guarantees it.
@@ -39,7 +42,7 @@
 ## 2026-12-12 — Browser checks
 - Fixed: the boot script in `web/index.html` called `showFailure` on every window `error` and unhandled rejection, even after `render-complete`, so a benign "ResizeObserver loop" notice replaced the running notebook. It now ignores that notice and only records errors after start; the failure screen is for a start that did not finish. `check-startup` covers it.
 - Playwright's `waitForFunction` does not await a promise-returning predicate: the promise itself is truthy, so the wait passed at once. Poll async page reads with `page.evaluate` instead.
-- Vite serves only `web/`; `tests/*.html` pages need `openHarness` (route plus `/@fs`), not `page.goto`.
+- Vite serves only `web/`; `tests/browser/*.html` pages need `openHarness` (route plus `/@fs`), not `page.goto`.
 - An `openrouter` fixture provider sends AI calls to the signed-in shared agent, never to the bridge; fixtures use `openai`.
 - Headless Chromium has no WebGL unless launched with `--enable-unsafe-swiftshader`. With it, Focus frames slow the page enough that Playwright's stability checks time out in other checks, so only `check-focus-refinements` asks for it.
 - Routine runs of `check-meeting-followups` used to overwrite the tracked images in `docs/reviews/28-notebook-polish`; screenshots now need `MEETING_SCREENSHOTS` or `TODO_TEST_OUTPUT`.
@@ -57,7 +60,7 @@
 - The drawer's edge swipe (20 dp) took sideways drags from top-level task grips, so neither the grip drag nor the row swipe started. The edge swipe is off; the menu button opens the drawer.
 - Android's system back gesture (25–30 dp on the emulator) took a pure sideways start from a top-level grip and left the app. Fixed in 3.0.6: top-level grips start 12 dp in (`backSwipeClearance`), so the grip dots sit at about 25–35 dp; the progress ring moved with them.
 - Flutter `DragTarget.onMove` must read the finger from `details.offset` (rows use `pointerDragAnchorStrategy`); a drag object kept on the grip's closure went stale when the tile rebuilt mid-drag and dropped one row too high.
-- Browser checks: `check-task-reorder.cjs` loads `/tests/finish-ui.html`, but Vite's root is `web/`, so it gets the app; `check-task-interactions`, `check-workflow-improvements` and `check-materials-and-promotion` fail at the same points on a clean HEAD; `check-step-capture.cjs` failed once in six runs after an IndexedDB reload. None are in `npm test`. (Resolved 2026-12-12 in [plan 30](plans/30-browser-checks.md), except the ResizeObserver regression.) Run browser checks with `locale: 'en-US'`; under the Chinese system locale they time out on English labels.
+- Browser checks: `check-task-reorder.cjs` loads `/tests/finish-ui.html`, but Vite's root is `web/`, so it gets the app; `check-task-interactions`, `check-workflow-improvements` and `check-materials-and-promotion` fail at the same points on a clean HEAD; `check-step-capture.cjs` failed once in six runs after an IndexedDB reload. None are in `npm test`. (Resolved 2026-12-12 in [plan 30](history/releases-and-upkeep.md#30-browser-checks-in-ci), except the ResizeObserver regression.) Run browser checks with `locale: 'en-US'`; under the Chinese system locale they time out on English labels.
 - Pressing and holding a grip showed its tooltip and the long press won the gesture arena, so the drag never started. Fixed in 3.0.7 with `TooltipTriggerMode.manual` on both grips (mouse hover still shows it).
 
 ## 2026-12-01 — Phone lag came from whole-notebook work per tap
@@ -134,7 +137,7 @@ A browser ICU build fell back from Cantonese dates to the device's unrelated Fre
 
 ## 2026-11-21 — Keyboard disclosure still turned
 
-The earlier control displayed the steps immediately but animated its icon for keyboard activation. Test Enter and Space on the actual focused control. Verify both the final angle and zero transition duration on the first rendered update. The separate all-task-interactions browser fixture stopped at the pre-existing mock AI suggestion before reaching the disclosure. The focused `tests/check-disclosure-motion.cjs` runs the real keyboard and touch sequence using the same synthetic notebook.
+The earlier control displayed the steps immediately but animated its icon for keyboard activation. Test Enter and Space on the actual focused control. Verify both the final angle and zero transition duration on the first rendered update. The separate all-task-interactions browser fixture stopped at the pre-existing mock AI suggestion before reaching the disclosure. The focused `tests/browser/check-disclosure-motion.cjs` runs the real keyboard and touch sequence using the same synthetic notebook.
 
 ## 2026-11-21 — Calendar reopened the wrong month
 
@@ -150,7 +153,7 @@ The child shell cannot bind the Gradle or adb listener sockets. The locally buil
 
 ## 2026-11-20 — Transfer verification environment
 
-The available Flutter 3.41.9 bundles Dart 3.11.5 and cannot resolve the locked Android client. The project requires Flutter 3.47 or newer with Dart 3.13 or newer. This checkout has no iOS runner. The review sandbox also denied loopback server binding and Chromium startup. Production-module tests and an offline DOM fixture covered the web build. [Transfer verification](plans/23-dockit-transfer-review.md)
+The available Flutter 3.41.9 bundles Dart 3.11.5 and cannot resolve the locked Android client. The project requires Flutter 3.47 or newer with Dart 3.13 or newer. This checkout has no iOS runner. The review sandbox also denied loopback server binding and Chromium startup. Production-module tests and an offline DOM fixture covered the web build. [Transfer verification](history/shiprite-and-plugin.md#23-dockit-transfer-naming-review)
 
 ## 2026-11-17 — Local signing identity discovery
 
@@ -350,7 +353,7 @@ A temporary phone-only copy cannot run sync_merge_test.dart without the reposito
 ## 2026-10-24: Remote Diane companion protocol boundary
 
 - Dear Diane has bearer-authenticated remote APIs, but `src/diane/server/routers/sticky_todo.py` at revision `2581669` applies `Depends(local_only)` to every companion route. Non-local client/URL hosts receive 403 independently of bearer validity. A phone URL/token setting or relay deployment does not by itself make this protocol remotely supported.
-- Generic `/api/v2/agent-runs` calls require separate project/execution inputs and do not expose the companion's saved defaults and immutable request receipts. Do not silently substitute that workflow or weaken the access guard. Android retains Copy agent prompt; [7-1](plans/7-1-diane-remote-feasibility.md) records the required remote companion work. The simplified desktop task row currently omits dispatch controls as documented in the desktop README.
+- Generic `/api/v2/agent-runs` calls require separate project/execution inputs and do not expose the companion's saved defaults and immutable request receipts. Do not silently substitute that workflow or weaken the access guard. Android retains Copy agent prompt; [7-1](history/phone.md#7-1-dear-diane-remote-companion-feasibility) records the required remote companion work. The simplified desktop task row currently omits dispatch controls as documented in the desktop README.
 
 ## 2026-10-24: Android build and phone validation
 

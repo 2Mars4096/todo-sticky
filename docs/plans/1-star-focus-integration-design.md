@@ -44,4 +44,4 @@
 - The right sidebar should support four clear states:
   empty, task-selected, active-session, and mission-complete summary.
 - The first implementation slice should add a static/styled Mission Control shell and local state before chasing animation polish or deeper persistence.
-- The expected first implementation plan is [1-1-star-focus-mission-control-shell](1-1-star-focus-mission-control-shell.md).
+- The expected first implementation plan is [1-1-star-focus-mission-control-shell](../history/star-focus-and-music.md#1-1-star-focus-implementation-history).

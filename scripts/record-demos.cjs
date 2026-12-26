@@ -71,9 +71,9 @@ function demoSeed({ version }) {
    }
    await p.screenshot({ path: path.join(out, `${name}-final.png`) });
    assert.deepEqual(errors, []); const video = p.video(); await context.close(); const raw = await video.path();
-   const mp4 = path.resolve('demo', `${name}.mp4`);
+   const mp4 = path.resolve('assets/demo', `${name}.mp4`);
    let r = spawnSync('ffmpeg', ['-y','-hide_banner','-loglevel','error','-i',raw,'-vf','fps=15','-c:v','libx264','-pix_fmt','yuv420p','-movflags','+faststart',mp4], { stdio: 'inherit' }); if(r.status) throw Error('MP4 encoding failed');
-   r = spawnSync('ffmpeg', ['-y','-hide_banner','-loglevel','error','-i',mp4,'-filter_complex','fps=10,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=3','-loop','0',path.resolve('demo',`${name}.gif`)], { stdio: 'inherit' }); if(r.status) throw Error('GIF encoding failed');
+   r = spawnSync('ffmpeg', ['-y','-hide_banner','-loglevel','error','-i',mp4,'-filter_complex','fps=10,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=3','-loop','0',path.resolve('assets/demo',`${name}.gif`)], { stdio: 'inherit' }); if(r.status) throw Error('GIF encoding failed');
    console.log(`Recorded ${name}`);
   }
  } finally { await browser.close(); }

@@ -102,43 +102,43 @@ Recorded from the **2.1.12 source UI** using fictional tasks in an isolated brow
 
 Add a task, request suggested steps, then move unfinished work to tomorrow and navigate to that day. These are the original demo scenarios, refreshed for the current controls.
 
-<img src="demo/demo.gif" width="600" alt="Add picnic supplies, break a fictional postcard task into steps, and move library books to tomorrow">
+<img src="assets/demo/demo.gif" width="600" alt="Add picnic supplies, break a fictional postcard task into steps, and move library books to tomorrow">
 
-[Watch the MP4](demo/demo.mp4)
+[Watch the MP4](assets/demo/demo.mp4)
 
 ### Preview a day plan
 
 Set available hours, generate a proposal, review its blocks, and apply it. **Undo** restores the previous tasks.
 
-<img src="demo/planning.gif" width="600" alt="Review a sample morning plan before applying it, then undo the change">
+<img src="assets/demo/planning.gif" width="600" alt="Review a sample morning plan before applying it, then undo the change">
 
-[Watch the MP4](demo/planning.mp4)
+[Watch the MP4](assets/demo/planning.mp4)
 
 ### Define an outcome and due date
 
 Record what finished means and save a due date. Both remain visible when you select another task.
 
-<img src="demo/outcomes.gif" width="600" alt="Set a print-ready postcard outcome and save its due date">
+<img src="assets/demo/outcomes.gif" width="600" alt="Set a print-ready postcard outcome and save its due date">
 
-[Watch the MP4](demo/outcomes.mp4)
+[Watch the MP4](assets/demo/outcomes.mp4)
 
 ### Focus on one task
 
 Start a Star Focus session, pause and resume, then finish the session and return to your tasks. Finishing a session does not complete the task for you.
 
-<img src="demo/focus.gif" width="600" alt="Start, pause, resume and finish a Star Focus session for the fictional postcard task">
+<img src="assets/demo/focus.gif" width="600" alt="Start, pause, resume and finish a Star Focus session for the fictional postcard task">
 
-[Watch the MP4](demo/focus.mp4)
+[Watch the MP4](assets/demo/focus.mp4)
 
 ### Keep goals and settings close
 
 Add a long-term goal and a manually reset routine, then browse the compact Settings sections.
 
-<img src="demo/goals-settings.gif" width="600" alt="Add a drawing-club goal and desk-tidying routine, then browse Settings">
+<img src="assets/demo/goals-settings.gif" width="600" alt="Add a drawing-club goal and desk-tidying routine, then browse Settings">
 
-[Watch the MP4](demo/goals-settings.mp4)
+[Watch the MP4](assets/demo/goals-settings.mp4)
 
-See [demo/README.md](demo/README.md) to reproduce the recordings safely.
+See [assets/demo/README.md](assets/demo/README.md) to reproduce the recordings safely.
 
 ## Note materials and earlier tasks
 
@@ -238,7 +238,7 @@ In development builds, a `Dev` button appears in the bottom action bar so you ca
 
 Run `npm test` for the Node regressions and `npx tsc --noEmit` for TypeScript checking. Browser checks use synthetic task/settings data and mocked native services, without accessing an installed app, user archives, credentials, or live AI.
 
-The browser checks in `tests/check-*.cjs` need the Vite dev server, because several load harness pages from `tests/`. Install Chromium once with `npx playwright install chromium`, start `npx vite --host 127.0.0.1 --port 5173 --strictPort`, then in another terminal:
+The browser checks in `tests/browser/check-*.cjs` need the Vite dev server, because several load harness pages from `tests/browser/`. Install Chromium once with `npx playwright install chromium`, start `npx vite --host 127.0.0.1 --port 5173 --strictPort`, then in another terminal:
 
 ```bash
 npm run test:browser
@@ -319,7 +319,7 @@ For an isolated native development launch:
 STICKY_TODO_DEV_DATA_DIR=/private/tmp/sticky-todo-diane-data npm run tauri -- dev --config src-tauri/tauri.diane-dev.conf.json
 ```
 
-Browser controls can be checked without native data or an agent: serve the repository-root `tests/diane-ui.html` fixture with Vite, then run `node tests/workspace-ui.mjs`. `PLAYWRIGHT_MODULE` and `TODO_TEST_URL` override the Playwright module and fixture origin. The test covers setup/review, single dispatch, connection loss/recovery and independent task capture.
+The browser check `check-diane-ui` covers these controls without native data or an agent: run states, setup, single dispatch, connection loss and recovery, and task editing without Shiprite. It runs with the other [browser checks](#tests).
 
 Settings uses one navigation row (Storage, AI, Integrations, Updates) and a stable viewport-bounded dialog height. Longer sections scroll internally while the header and Save/Cancel controls stay in place.
 
@@ -372,7 +372,7 @@ Linked Diane tasks show Queued, Running, Needs input or Finished · Review besid
 
 ## Icon handoff
 
-The selected pipedreams artwork and platform-sized inputs are staged in [Dockit icon handoff](assets/brand/pipedreams-ink/HANDOFF.md). It records integration locations and the remaining notification, masking, build and device checks.
+The selected pipedreams artwork is in [Dockit icon handoff](assets/brand/pipedreams-ink/HANDOFF.md). It records integration locations and the remaining notification, masking, build and device checks.
 
 ## Linked tasks
 
@@ -382,8 +382,8 @@ Expand a synced task to inspect its Mynit quotation and open the timestamped pas
 
 See the [per-platform verification record](docs/plans/25-interface-element-review.md) for the signed Android release APKs, separate Preview APK, iPhone Simulator app and unsigned iPhone device app/IPA. The production Android release preserves the original package/signing identity. The unsigned iPhone device export requires provisioning and signing before installation.
 
-Personal notebooks work without an account or shared workspace. Account puts Sync and recovery first; open **Assign in Shiprite** only when assigning work. A single local task is selected for you, while a shared destination always requires your choice. [Personal-use checks](docs/plans/26-1-personal-notebook.md)
+Personal notebooks work without an account or shared workspace. Account puts Sync and recovery first; open **Assign in Shiprite** only when assigning work. A single local task is selected for you, while a shared destination always requires your choice. [Personal-use checks](docs/history/interface-and-workflow.md#26-1-personal-notebook-first)
 
 ### Translation changes
 
-Run `npm run check:translations` before submitting interface-copy changes. Edit shared catalogs in `phone/assets/interface`, then regenerate derived clients with `python3 scripts/sync-interface.py`. [Context review and remaining acceptance](docs/plans/24-interface-languages.md#contextual-follow-up--2026-11-26).
+Run `npm run check:translations` before submitting interface-copy changes. Edit shared catalogs in `phone/assets/interface`, then regenerate derived clients with `python3 scripts/translations/sync-interface.py`. [Context review and remaining acceptance](docs/plans/24-interface-languages.md#contextual-follow-up--2026-11-26).

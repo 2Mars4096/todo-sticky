@@ -16,7 +16,7 @@
 - [ ] Stream step suggestions and plans as they are written (needs streaming in the AI bridge and shared agent).
 - [ ] Exercise plan 31 by touch on a phone and in the Mac app (Undo receipts, tab state, folding rows, keyboard header).
 
-- [x] Repair the 24 browser checks and run them in CI, and stop stray errors after start from replacing the notebook. [Plan 30](plans/30-browser-checks.md)
+- [x] Repair the 24 browser checks and run them in CI, and stop stray errors after start from replacing the notebook. [Plan 30](history/releases-and-upkeep.md#30-browser-checks-in-ci)
 - [ ] Stop the boot error screen from replacing a running notebook on a benign ResizeObserver notice, then confirm `npm run test:browser` passes 24/24. [Bug](bugs.md#2026-12-12--browser-checks)
 
 - [x] Release review: fix the four P0 cross-device bugs, add completion Undo on web and Mac, light the Focus scene, and bring the phone's ink-and-paper notebook to web and Mac. [Plan 29](plans/29-release-review-december.md)
@@ -31,9 +31,9 @@
 - [x] Fix routine resurrection, date-independent Shiprite assignment status, schema-error load fallback and routine id length before public release. [Plan 29](plans/29-release-review-december.md#fixed)
 - [ ] Exercise the upgraded phone build by touch on simulator and physical devices. [Verification](plans/27-phone-release-polish.md#verification-2026-11-28-branch-dockitfinal-release-polish)
 
-- [x] Consolidate the Dockit transfer, embedded editor and selected-day planning branches. [Planning](plans/4-50-today-first-planning.md) · [Editor](plans/22-plugin-continuous-editing.md)
+- [x] Consolidate the Dockit transfer, embedded editor and selected-day planning branches. [Planning](history/planning-and-goals.md#4-50-today-first-planning) · [Editor](history/shiprite-and-plugin.md#22-plugin-continuous-editing-and-task-details)
 
-- [x] Make personal Sync primary and simplify optional assignment choices without changing data scope. [Personal notebook review](plans/26-1-personal-notebook.md)
+- [x] Make personal Sync primary and simplify optional assignment choices without changing data scope. [Personal notebook review](history/interface-and-workflow.md#26-1-personal-notebook-first)
 
 - [x] Improve final-review nested action panels and phone import/grip behavior. [Review and release gates](plans/26-final-release-review.md)
 - [ ] Complete production identity/sync/handoffs and exact signed-device acceptance before public release. [P0 roadmap](plans/26-final-release-review.md#p0--before-public-release)
@@ -52,7 +52,7 @@
 - [ ] Release the album history on iPhone.
 - [ ] Compare successive live album batches during user acceptance. [Verification](plans/23-dockit-transfer.md#work-album-recommendations)
 
-- [x] Prune completed native build intermediates and retired local packaging output. [Release checks](plans/5-build-artifact-cleanup.md#local-build-output)
+- [x] Prune completed native build intermediates and retired local packaging output. [Release checks](history/releases-and-upkeep.md#local-build-output)
 
 - [x] Make shared sign-in and account management separate, equally sized actions on all client platforms and retain standalone setup. [Geometry and release evidence](plans/23-dockit-transfer.md#signed-out-account-layout)
 
@@ -106,8 +106,8 @@
 - [x] Build and verify the Dockit web client, Mac release bundle and Android preview APK. Exercise both phone layouts and the web assignment form with fixtures. See [client verification](plans/23-dockit-transfer.md).
 - [ ] Verify a signed iPhone install, the isolated native Mac window and authenticated service delivery on each client. See [remaining acceptance](plans/23-dockit-transfer.md).
 
-- [x] Review Dockit transfer labels and destinations. Web and Mac builds verified — [transfer review](plans/23-dockit-transfer-review.md).
-- [ ] Verify the Android build and workflows with the pinned Flutter SDK, and verify iPhone when its runner is available — [phone verification](plans/23-dockit-transfer-review.md#verification).
+- [x] Review Dockit transfer labels and destinations. Web and Mac builds verified — [transfer review](history/shiprite-and-plugin.md#23-dockit-transfer-naming-review).
+- [ ] Verify the Android build and workflows with the pinned Flutter SDK, and verify iPhone when its runner is available — [phone verification](history/shiprite-and-plugin.md#verification-1).
 
 - [x] Remove obsolete local installers and plugin packages with verified Trash recovery copies — [Plan 9](plans/9-folder-cleanup.md).
 
@@ -123,34 +123,34 @@
 
 - [x] Audit repository scaffolding, remove Finder metadata, consolidate cleanup history and repair the roadmap link — [Plan 9](plans/9-folder-cleanup.md).
 
-- [x] One-tap removal of meeting follow-ups on Mac and Android — [Plan 21](plans/21-meeting-monitor.md).
+- [x] One-tap removal of meeting follow-ups on Mac and Android — [Plan 21](history/shiprite-and-plugin.md#21-meeting-follow-ups-in-todo).
 
 - [x] OpenRouter requests use the signed-in Diane account, including legacy provider profiles and custom endpoints pointing to openrouter.ai. Missing sign-in or account setup blocks the request.
 
-- [x] Deliver Android meeting follow-ups in the original-signer latest APK — [Plan 21](plans/21-meeting-monitor.md).
+- [x] Deliver Android meeting follow-ups in the original-signer latest APK — [Plan 21](history/shiprite-and-plugin.md#21-meeting-follow-ups-in-todo).
 
-- [x] Reduce repeated meeting actions and verify batch selection — [Plan 21](plans/21-meeting-monitor.md).
+- [x] Reduce repeated meeting actions and verify batch selection — [Plan 21](history/shiprite-and-plugin.md#21-meeting-follow-ups-in-todo).
 
-- [x] Support account-wide and per-meeting dismissal in [the meeting monitor](plans/21-meeting-monitor.md).
+- [x] Support account-wide and per-meeting dismissal in [the meeting monitor](history/shiprite-and-plugin.md#21-meeting-follow-ups-in-todo).
 
-- [x] Restyle and verify the meeting follow-up list — [Plan 21](plans/21-meeting-monitor.md).
+- [x] Restyle and verify the meeting follow-up list — [Plan 21](history/shiprite-and-plugin.md#21-meeting-follow-ups-in-todo).
 
-- [x] Group accepted meeting follow-ups into project steps. See [meeting monitor](plans/21-meeting-monitor.md).
+- [x] Group accepted meeting follow-ups into project steps. See [meeting monitor](history/shiprite-and-plugin.md#21-meeting-follow-ups-in-todo).
 
 - [x] Route signed-in OpenRouter profiles through the Diane account provider on phone and standalone desktop. See Plan 17-1.
 
-- [x] [Meeting follow-ups in Todo](plans/21-meeting-monitor.md) — shared backend live and standalone Mac app reinstalled. Embedded Diane client delivery remains separate.
+- [x] [Meeting follow-ups in Todo](history/shiprite-and-plugin.md#21-meeting-follow-ups-in-todo) — shared backend live and standalone Mac app reinstalled. Embedded Diane client delivery remains separate.
 
 - [x] Installed Todo UI0.1.19 in Diane0.1.9; signature, exact ASAR and backend health pass. All13,461 stored JSON records unchanged. Rollback: `/Applications/.Diane-previous-e266f838-9fa0-4092-bb7c-86287186a9e4.app`.70 product tests, host SDK and360/800px browser checks pass.
 
 - [x] Installed Todo UI0.1.17 in Diane0.1.9; exact ASAR/signature and backend health verified. Task/chat records unchanged; one preparation cache record updated at startup. Rollback: `/Applications/.Diane-previous-84cc4c40-39bf-4599-a183-97c570084876.app`. Product66 and host5 tests pass.
 
-- [x] [20-document-like-plugin-editing](plans/20-document-like-plugin-editing.md) — single-click task/step editing, cursor placement, Save/Cancel and stable controls; 56 tests and narrow/wide browser checks pass.
+- [x] [20-document-like-plugin-editing](history/shiprite-and-plugin.md#20-document-like-plugin-editing) — single-click task/step editing, cursor placement, Save/Cancel and stable controls; 56 tests and narrow/wide browser checks pass.
 - [x] Package/integrate plan20 into Todo UI0.1.16 and reinstall Diane; signature, exact app bytes, health and retained records verified.
 
 - [x] November 13: rebuild/reinstall and reopen standalone Mac app; 56 task files/settings preserved, signature and runtime backend verified — [17-1](plans/17-1-canonical-sync.md).
 
-- [x] Clean Actions build artifacts and prevent retained CI outputs; see [5-build-artifact-cleanup.md](plans/5-build-artifact-cleanup.md).
+- [x] Clean Actions build artifacts and prevent retained CI outputs; see [5-build-artifact-cleanup.md](history/releases-and-upkeep.md#5-build-artifact-cleanup).
 
 - [x] Package cohesive embedded UI0.1.10 and deliver through the verified Diane reinstall; standalone app unchanged.
 
@@ -163,7 +163,7 @@
 
 - [ ] Contextual task refinement and visible execution — [19-contextual-task-refinement](plans/19-contextual-task-refinement.md). Source/product gates pass; matching host integration and installed acceptance remain separate.
 
-- [x] Hosted result recovery and visible Run again — [18-hosted-task-execution](plans/18-hosted-task-execution.md#result-recovery--november-10). UI 0.1.8 uses the coordinated host workflow-only discard contract; installed-app acceptance remains separate.
+- [x] Hosted result recovery and visible Run again — [18-hosted-task-execution](history/shiprite-and-plugin.md#result-recovery--november-10). UI 0.1.8 uses the coordinated host workflow-only discard contract; installed-app acceptance remains separate.
 
 - [x] Compact Diane setup/result header spacing using cohesive-ui; rendered checks pass and Mac reinstalled — [6](plans/6-diane-handoff.md).
 
@@ -171,9 +171,9 @@
 
 - [x] Keep Diane setup visible and replace Review with direct Start; browser verified and Mac reinstalled — [6](plans/6-diane-handoff.md).
 
-- [x] Push merged CLI/MCP main and reinstall the signed Mac bundle, preserving task data/settings; installed MCP smoke passes — [4-10-2](plans/4-10-agent-task-api.md#4-10-2-push-and-local-mac-delivery).
+- [x] Push merged CLI/MCP main and reinstall the signed Mac bundle, preserving task data/settings; installed MCP smoke passes — [4-10-2](history/shiprite-and-plugin.md#4-10-2-push-and-local-mac-delivery).
 
-- [x] Local app CLI/MCP task access merged into `main` — [4-10-1](plans/4-10-agent-task-api.md#4-10-1-local-application-mcp-access).
+- [x] Local app CLI/MCP task access merged into `main` — [4-10-1](history/shiprite-and-plugin.md#4-10-1-local-application-mcp-access).
 
 - [x] Reinstall shared-backend Mac app and repair live cold-instance login exchange; commit in focused batches — [17-1](plans/17-1-canonical-sync.md). Fresh user sign-in acceptance remains pending.
 
@@ -192,7 +192,7 @@
 
 - [x] Repository-wide consolidation — 120 fewer tracked files, merged history and corrected phone CI; Node/Rust/Flutter checks pass — [9-folder-cleanup](plans/9-folder-cleanup.md).
 
-- [x] [18-hosted-task-execution](plans/18-hosted-task-execution.md) — product-owned Run/Open/Review, compact project binding and bounded saved-session retrieval; 34 tests, strict types/build/package/host-contract checks pass. Standalone apps unchanged; host integration/live acceptance tracked separately.
+- [x] [18-hosted-task-execution](history/shiprite-and-plugin.md#18-hosted-task-execution-controls) — product-owned Run/Open/Review, compact project binding and bounded saved-session retrieval; 34 tests, strict types/build/package/host-contract checks pass. Standalone apps unchanged; host integration/live acceptance tracked separately.
 
 - [x] Plugin0.1.6 editable capability lists and aligned direct machine controls and quiet preparation refresh — [17-1](plans/17-1-canonical-sync.md).
 
@@ -202,92 +202,95 @@
 
 - [ ] Independent app releases and shared Diane services — [plan](plans/17-diane-shared-apps.md).
 
-- [x] [16-4-phone-sync-shortcut](plans/16-sync-efficiency.md#16-4-phone-sync-shortcut) — phone cloud control syncs directly with result feedback; Account remains in Settings. All 127 phone tests pass; original-key APK +19 delivered.
+- [x] [16-4-phone-sync-shortcut](history/accounts-and-sync.md#16-4-phone-sync-shortcut) — phone cloud control syncs directly with result feedback; Account remains in Settings. All 127 phone tests pass; original-key APK +19 delivered.
 
-- [x] [4-54-text-emphasis-consistency](plans/4-54-text-emphasis-consistency.md) — shared plain-content/semibold-heading rules, clear read-only backups, final Mac reinstall and original-key APK +18 delivered.
+- [x] [4-54-text-emphasis-consistency](history/interface-and-workflow.md#4-54-consistent-text-emphasis) — shared plain-content/semibold-heading rules, clear read-only backups, final Mac reinstall and original-key APK +18 delivered.
 
-- [x] [16-3-false-local-change-detection](plans/16-sync-efficiency.md#16-3-false-local-change-detection) — reproduced and fixed the absent-date mismatch; both clients quietly retry genuine changes and preserve write guards. Mac/APK delivery complete.
+- [x] [16-3-false-local-change-detection](history/accounts-and-sync.md#16-3-false-local-change-detection) — reproduced and fixed the absent-date mismatch; both clients quietly retry genuine changes and preserve write guards. Mac/APK delivery complete.
 
-- [x] [4-53-footer-control-shape](plans/4-53-footer-control-shape.md) — native bezel removed; consistent rounded rectangles/focus verified in WebKit/Chrome and installed on Mac.
+- [x] [4-53-footer-control-shape](history/interface-and-workflow.md#4-53-consistent-footer-control-shape) — native bezel removed; consistent rounded rectangles/focus verified in WebKit/Chrome and installed on Mac.
 
-- [x] [16-2-smart-merge-and-stable-review](plans/16-sync-efficiency.md#16-2-smart-merge-and-stable-review) — independent edits merge, genuine conflicts have individual choices and background review is stable; Mac 2.1.16 installed and original-key APK +16 delivered.
-- [x] [4-52-publish-2-1-16](plans/4-19-github-in-app-updates.md#4-52-publish-2-1-16) — committed/pushed and published as latest; hosted desktop/Android checks, public updater signatures and both universal Mac binaries verify.
+- [x] [16-2-smart-merge-and-stable-review](history/accounts-and-sync.md#16-2-smart-merge-and-stable-review) — independent edits merge, genuine conflicts have individual choices and background review is stable; Mac 2.1.16 installed and original-key APK +16 delivered.
+- [x] [4-52-publish-2-1-16](history/releases-and-upkeep.md#4-52-publish-2-1-16) — committed/pushed and published as latest; hosted desktop/Android checks, public updater signatures and both universal Mac binaries verify.
 
-- [x] [16-1-automatic-sync-frequency](plans/16-sync-efficiency.md#16-1-automatic-sync-frequency) — 15-second sync changes installed on Mac with data preserved; all 102 phone tests pass and original-key production APK +15 is delivered.
+- [x] [16-1-automatic-sync-frequency](history/accounts-and-sync.md#16-1-automatic-sync-frequency) — 15-second sync changes installed on Mac with data preserved; all 102 phone tests pass and original-key production APK +15 is delivered.
 
-- [x] [15-4-project-editing-review](plans/15-project-goals-and-multiday-planning.md#15-4-project-editing-review) — consistent Save/Cancel editing, inline scheduled text/work-date revision, draft protection and direct review return; tested and reinstalled with data preserved.
+- [x] [15-4-project-editing-review](history/planning-and-goals.md#15-4-project-editing-review) — consistent Save/Cancel editing, inline scheduled text/work-date revision, draft protection and direct review return; tested and reinstalled with data preserved.
 
-- [x] [16-sync-efficiency](plans/16-sync-efficiency.md) — sync efficiency verified; Android +14 delivered and Mac installed with the project-parity build.
+- [x] [16-sync-efficiency](history/accounts-and-sync.md#16-sync-efficiency-and-interaction) — sync efficiency verified; Android +14 delivered and Mac installed with the project-parity build.
 
-- [x] [15-2-minimal-copy-pass](plans/15-project-goals-and-multiday-planning.md#15-2-minimal-copy-pass) — three small clarity changes; 97 tests and normal/enlarged screenshots pass; same-key APK +13 delivered.
+- [x] [15-2-minimal-copy-pass](history/planning-and-goals.md#15-2-minimal-copy-pass) — three small clarity changes; 97 tests and normal/enlarged screenshots pass; same-key APK +13 delivered.
 
-- [x] [14-1-compact-phone-grip](plans/14-task-control-spacing.md#14-1-compact-phone-grip) — tighter leading inset and aligned controls verified; original-key APK +11 rebuilt.
+- [x] [14-1-compact-phone-grip](history/tasks-and-steps.md#14-1-compact-phone-grip) — tighter leading inset and aligned controls verified; original-key APK +11 rebuilt.
 
-- [x] [15-project-goals-and-multiday-planning](plans/15-project-goals-and-multiday-planning.md) — Android project planning delivered; Mac parity installed with descriptions/steps, assignment, dated links and editable multi-day proposals.
-  - [x] [15-3-mac-project-planning](plans/15-project-goals-and-multiday-planning.md#15-3-mac-project-planning) — project descriptions/steps, planning and attribution installed on Mac, verified and pushed in coherent batches.
-- [x] [14-task-control-spacing](plans/14-task-control-spacing.md) — consistent visible gaps and first-line/nested alignment verified; Mac installed with data preserved, signed Android +10 rebuilt.
+- [x] [15-project-goals-and-multiday-planning](history/planning-and-goals.md#15-project-goals-and-multi-day-planning) — Android project planning delivered; Mac parity installed with descriptions/steps, assignment, dated links and editable multi-day proposals.
+  - [x] [15-3-mac-project-planning](history/planning-and-goals.md#15-3-mac-project-planning) — project descriptions/steps, planning and attribution installed on Mac, verified and pushed in coherent batches.
+- [x] [14-task-control-spacing](history/tasks-and-steps.md#14-consistent-task-control-spacing) — consistent visible gaps and first-line/nested alignment verified; Mac installed with data preserved, signed Android +10 rebuilt.
 
-- [x] [13-goal-planning-and-mobile-drag](plans/13-goal-planning-and-mobile-drag.md) — goal workflows and dragging delivered; schema-2 backend deployed, Mac rebuilt/installed, original-key production Android +9 delivered.
-  - [x] [13-1-production-deployment](plans/13-goal-planning-and-mobile-drag.md#13-1-production-deployment) — live capability/auth checks pass; Mac data preserved; Android same-key emulator update verified.
+- [x] [13-goal-planning-and-mobile-drag](history/planning-and-goals.md#13-goal-planning-and-mobile-drag) — goal workflows and dragging delivered; schema-2 backend deployed, Mac rebuilt/installed, original-key production Android +9 delivered.
+  - [x] [13-1-production-deployment](history/planning-and-goals.md#13-1-production-deployment) — live capability/auth checks pass; Mac data preserved; Android same-key emulator update verified.
 
-- [x] [12-paragraph-friendly-tasks](plans/12-paragraph-friendly-tasks.md) — paragraph capture/editing/storage and Mac/phone UI review complete; Mac reinstalled with data preserved, signed Android +8 delivered (no phone attached).
+- [x] [12-paragraph-friendly-tasks](history/tasks-and-steps.md#12-paragraph-friendly-tasks) — paragraph capture/editing/storage and Mac/phone UI review complete; Mac reinstalled with data preserved, signed Android +8 delivered (no phone attached).
 
-- [x] [11-batched-publication](plans/11-batched-publication.md) — five coherent source batches pushed to origin/main and remote verified; generated/private artifacts excluded.
+- [x] [11-batched-publication](history/releases-and-upkeep.md#11-batched-source-publication) — five coherent source batches pushed to origin/main and remote verified; generated/private artifacts excluded.
 
 ## User workflow refinement
 
-- [x] [10-3-goals-material](plans/10-user-workflow-improvements.md#10-3-goals-material) — Goals/Routines now honor the selected material in compact and wide layouts; all three materials verified and Mac reinstalled with data/settings preserved.
+- [x] [10-3-goals-material](history/interface-and-workflow.md#10-3-goals-material) — Goals/Routines now honor the selected material in compact and wide layouts; all three materials verified and Mac reinstalled with data/settings preserved.
 
-- [x] [10-2-review-install-and-android](plans/10-user-workflow-improvements.md#10-2-review-install-and-android) — second review and Android parity complete; Mac installed with 56 task files/settings unchanged; signed APK +7 delivered and emulator update verified.
+- [x] [10-2-review-install-and-android](history/interface-and-workflow.md#10-2-review-install-and-android) — second review and Android parity complete; Mac installed with 56 task files/settings unchanged; signed APK +7 delivered and emulator update verified.
 
-- [x] [10-user-workflow-improvements](plans/10-user-workflow-improvements.md) — desktop/Android workflows implemented, reviewed and locally delivered. Schedules remain device-local; physical-device/user studies and optional shared schedule definitions are follow-on work. Goal linking was subsequently activated in plan 13; completion redesign remains deferred.
-  - [x] [10-1-desktop-workflow](plans/10-user-workflow-improvements.md#10-1-desktop-workflow) — backlog cue, Search, constrained Plan, safe recurrence, Progress, focus review and compact sync status; automated and browser checks pass.
+- [x] [10-user-workflow-improvements](history/interface-and-workflow.md#10-user-workflow-improvements) — desktop/Android workflows implemented, reviewed and locally delivered. Schedules remain device-local; physical-device/user studies and optional shared schedule definitions are follow-on work. Goal linking was subsequently activated in plan 13; completion redesign remains deferred.
+  - [x] [10-1-desktop-workflow](history/interface-and-workflow.md#10-1-desktop-workflow) — backlog cue, Search, constrained Plan, safe recurrence, Progress, focus review and compact sync status; automated and browser checks pass.
 
-- [x] [7-4-phone-task-controls](plans/7-4-phone-task-controls.md) — visible drag grips, icon-only task actions and horizontal more menu; signed Android +6.
+- [x] [7-4-phone-task-controls](history/phone.md#7-4-phone-task-controls) — visible drag grips, icon-only task actions and horizontal more menu; signed Android +6.
 
-- [x] [8-7-account-conflict-workspace](plans/8-7-account-conflict-workspace.md) — refine Account controls and add concise conflict/recovery review, preserving both copies and guarding stale choices.
+- [x] [8-7-account-conflict-workspace](history/accounts-and-sync.md#8-7-account-controls-and-conflict-workspace) — refine Account controls and add concise conflict/recovery review, preserving both copies and guarding stale choices.
 
-- [x] [8-6-sync-progress](plans/8-6-sync-progress.md) — show desktop/phone sync progress, fix blank historical checklist rejection, reinstall and rebuild.
+- [x] [8-6-sync-progress](history/accounts-and-sync.md#8-6-sync-progress-and-historical-checklist-compatibility) — show desktop/phone sync progress, fix blank historical checklist rejection, reinstall and rebuild.
 
-- [x] [8-5-single-step-google-signin](plans/8-5-single-step-google-signin.md) — compare working reference flows, remove the second confirmation and stale-tab state, and deploy the verified hosted fix.
+- [x] [8-5-single-step-google-signin](history/accounts-and-sync.md#8-5-complete-google-sign-in-without-a-second-confirmation) — compare working reference flows, remove the second confirmation and stale-tab state, and deploy the verified hosted fix.
 
-- [x] [8-4-browser-return-handoff](plans/8-4-browser-return-handoff.md) — deploy confirmation-gated return, reinstall Mac, and deliver Android +4; existing-window/activity return verified on both.
+- [x] [8-4-browser-return-handoff](history/accounts-and-sync.md#8-4-browser-return-after-account-confirmation) — deploy confirmation-gated return, reinstall Mac, and deliver Android +4; existing-window/activity return verified on both.
 
-- [x] [8-3-backend-connected-macos-install](plans/8-3-backend-connected-macos-install.md) — installed and launched desktop with live sync URL prefilled; 56 task files/settings unchanged.
+- [x] [8-3-backend-connected-macos-install](history/accounts-and-sync.md#8-3-backend-connected-macos-install) — installed and launched desktop with live sync URL prefilled; 56 task files/settings unchanged.
 
-- [x] [7-3-concise-mobile-copy](plans/7-3-concise-mobile-copy.md) — remove repetitive Android descriptions; deliver verified 19.36 MB +3 APK with the same update-compatible release key.
+- [x] [7-3-concise-mobile-copy](history/phone.md#7-3-concise-android-copy) — remove repetitive Android descriptions; deliver verified 19.36 MB +3 APK with the same update-compatible release key.
+
+- [x] Two-level folder structure for tests, scripts, plans and assets. [Plan 9](plans/9-folder-cleanup.md#december-26-two-level-structure)
+- [ ] Keep Escape working in the Shiprite panel after Open in Shiprite, Stop or Reconnect. [Cause](bugs.md#2026-12-26--shiprite-panel-focus)
 
 - [x] [9-folder-cleanup](plans/9-folder-cleanup.md) — remove disposable caches; preserve unmerged work/data and document hidden folders and scripts.
 
-- [x] [7-2-small-release-apk](plans/7-2-small-release-apk.md) — deliver verified 19.36 MB ARM64 release at `release/todo-sticky.apk`, with live sync URL prefilled.
+- [x] [7-2-small-release-apk](history/phone.md#7-2-smaller-android-release-apk) — deliver verified 19.36 MB ARM64 release at `release/todo-sticky.apk`, with live sync URL prefilled.
 
-- [x] [8-2-cloud-deployment](plans/8-2-cloud-deployment.md) — new billing linked; Singapore backend deployed; 14 backend tests and 27 live synthetic checks pass. User Google sign-in/two-device acceptance remains in plan 8.
+- [x] [8-2-cloud-deployment](history/accounts-and-sync.md#8-2-google-cloud-account-sync-deployment) — new billing linked; Singapore backend deployed; 14 backend tests and 27 live synthetic checks pass. User Google sign-in/two-device acceptance remains in plan 8.
 
-- [x] [8-1-local-install-and-apk](plans/8-1-local-install-and-apk.md) — integrate account sync, reinstall macOS and deliver the matching Android review APK at `release/todo-sticky.apk`.
+- [x] [8-1-local-install-and-apk](history/phone.md#8-1-local-account-sync-install-and-android-delivery) — integrate account sync, reinstall macOS and deliver the matching Android review APK at `release/todo-sticky.apk`.
 
 ## Optional accounts and sync
 
 - [ ] [8-google-account-sync](plans/8-google-account-sync.md) — implementation integrated into local main; macOS installed and Android APK delivered. Cloud Run backend is deployed and verified with synthetic accounts; real Google sign-in and physical two-device acceptance remain pending.
 
 - [x] [7-flutter-android](plans/7-flutter-android.md) — native Android workflow, 22 tests, phone visual review and verified ARM64 debug APK complete on the feature branch; physical-device/provider acceptance remains explicit follow-up.
-- [x] [7-1-diane-remote-feasibility](plans/7-1-diane-remote-feasibility.md) — verify the companion API rejects remote hosts independently of bearer auth; retain prompt copy and document the backend protocol work needed for live phone handoff.
+- [x] [7-1-diane-remote-feasibility](history/phone.md#7-1-dear-diane-remote-companion-feasibility) — verify the companion API rejects remote hosts independently of bearer auth; retain prompt copy and document the backend protocol work needed for live phone handoff.
 - [x] Correct Android CI SDK package selection to remove the retired `tools` default; hosted rerun follows publication.
 
-- [x] [4-50-planning-diagnostics](plans/4-50-planning-diagnostics.md) — preserve native planning errors, clarify saved provider settings, and harden response handling; frontend, browser and 30 native tests pass.
+- [x] [4-50-planning-diagnostics](history/planning-and-goals.md#4-50-planning-diagnostics-and-provider-responses) — preserve native planning errors, clarify saved provider settings, and harden response handling; frontend, browser and 30 native tests pass.
 
-- [x] [4-51-review-reliability](plans/4-51-review-reliability.md) — preserve edits during moves, retain unreadable goals, clean up native listeners, reopen moved-step parents, and retain outcome-editor focus; all 14 Node suites and 33 native tests pass.
+- [x] [4-51-review-reliability](history/interface-and-workflow.md#4-51-review-reliability-fixes) — preserve edits during moves, retain unreadable goals, clean up native listeners, reopen moved-step parents, and retain outcome-editor focus; all 14 Node suites and 33 native tests pass.
 
-- [x] [4-49-publish-2-1-15](plans/4-19-github-in-app-updates.md#4-49-publish-2-1-15) — approved changes merged, merged branches/worktrees pruned, and signed 2.1.15 published and verified; demo work restored.
+- [x] [4-49-publish-2-1-15](history/releases-and-upkeep.md#4-49-publish-2-1-15) — approved changes merged, merged branches/worktrees pruned, and signed 2.1.15 published and verified; demo work restored.
 
-- [x] [4-48-earlier-tasks-and-materials](plans/4-48-earlier-tasks-and-materials.md) — approved earlier-to-Today drag and optional glass materials integrated into main; release tracked in 4-49.
+- [x] [4-48-earlier-tasks-and-materials](history/tasks-and-steps.md#4-48-earlier-tasks-and-note-materials) — approved earlier-to-Today drag and optional glass materials integrated into main; release tracked in 4-49.
 
-- [x] [4-47-equal-task-spacing-and-release-2-1-14](plans/4-19-github-in-app-updates.md#4-47-equal-task-spacing-and-release-2-1-14) — equalize visible control gaps and publish the final spacing refinement.
+- [x] [4-47-equal-task-spacing-and-release-2-1-14](history/releases-and-upkeep.md#4-47-equal-task-spacing-and-release-2-1-14) — equalize visible control gaps and publish the final spacing refinement.
 
-- [x] [4-46-checkbox-and-release-2-1-13](plans/4-19-github-in-app-updates.md#4-46-checkbox-and-release-2-1-13) — align visible checkboxes with title text and publish the final updated release.
+- [x] [4-46-checkbox-and-release-2-1-13](history/releases-and-upkeep.md#4-46-checkbox-and-release-2-1-13) — align visible checkboxes with title text and publish the final updated release.
 
-- [x] [4-45-readme-demos](plans/4-45-readme-demos.md) — refresh README and five scenario GIFs/MP4s using isolated fictional tasks; add reproducible recording instructions.
+- [x] [4-45-readme-demos](history/releases-and-upkeep.md#4-45-readme-and-demo-refresh) — refresh README and five scenario GIFs/MP4s using isolated fictional tasks; add reproducible recording instructions.
 
-- [x] [4-45-publish-2-1-12](plans/4-19-github-in-app-updates.md#4-45-publish-2-1-12) — publish UI refinements as the latest signed update.
+- [x] [4-45-publish-2-1-12](history/releases-and-upkeep.md#4-45-publish-2-1-12) — publish UI refinements as the latest signed update.
 
 - [x] Integrate reviewed UI refinements into local main and remove feature/build worktrees → [4-44](plans/4-44-ui-interaction-refinement.md).
 
@@ -303,37 +306,37 @@
 
 - [ ] [4-44-ui-interaction-refinement](plans/4-44-ui-interaction-refinement.md) — integrated into main and installed on macOS; automated checks pass. Broader platform/native interaction and real-person usability acceptance remain.
 
-- [x] [4-42-compact-goals](plans/4-42-compact-goals.md) — compact inline long-term/recurring entry and editing.
-- [x] [4-43-publish-2-1-11](plans/4-19-github-in-app-updates.md#4-43-publish-2-1-11) — merge, install, push and publish the verified refinements.
+- [x] [4-42-compact-goals](history/planning-and-goals.md#4-42-compact-goals) — compact inline long-term/recurring entry and editing.
+- [x] [4-43-publish-2-1-11](history/releases-and-upkeep.md#4-43-publish-2-1-11) — merge, install, push and publish the verified refinements.
 
-- [x] Outcome editor edge refinement → [4-41-2](plans/4-41-finish-promises.md#4-41-2-outcome-due-presentation).
+- [x] Outcome editor edge refinement → [4-41-2](history/tasks-and-steps.md#4-41-2-outcome-due-presentation).
 
-- [x] [4-41-2-outcome-due-presentation](plans/4-41-finish-promises.md#4-41-2-outcome-due-presentation) — consistent metadata rows, selection/edit separation, and local reinstall.
+- [x] [4-41-2-outcome-due-presentation](history/tasks-and-steps.md#4-41-2-outcome-due-presentation) — consistent metadata rows, selection/edit separation, and local reinstall.
 
-- [x] [4-41-1-finish-ghost-suggestions](plans/4-41-finish-promises.md#4-41-1-finish-ghost-suggestions) — simplify finish/deadline editing, switch local OpenRouter to DeepSeek V4.1 Flash, and reinstall.
+- [x] [4-41-1-finish-ghost-suggestions](history/tasks-and-steps.md#4-41-1-finish-ghost-suggestions) — simplify finish/deadline editing, switch local OpenRouter to DeepSeek V4.1 Flash, and reinstall.
 
-- [x] [4-41-finish-promises](plans/4-41-finish-promises.md) — implemented and locally installed the finish/deadline workflow; user review pending on the separate feature branch.
+- [x] [4-41-finish-promises](history/tasks-and-steps.md#4-41-finish-promises) — implemented and locally installed the finish/deadline workflow; user review pending on the separate feature branch.
 
-- [x] [4-40-reliability-fixes](plans/4-40-reliability-fixes.md) — fix reproduced Star Focus errors; native drag acceptance remains pending.
+- [x] [4-40-reliability-fixes](history/desktop-shell.md#4-40-reliability-fixes) — fix reproduced Star Focus errors; native drag acceptance remains pending.
 
 Deferred ideas (not implementation commitments): [AI-tool integration cart](idea-cart.md). Current design discussion focuses on task presentation and bounded breakdown.
 
-- [x] [4-39-local-install-step-entry](plans/4-39-local-install-step-entry.md) — build and install the step-entry change locally.
+- [x] [4-39-local-install-step-entry](history/desktop-shell.md#4-39-local-install-of-step-entry-change) — build and install the step-entry change locally.
 
-- [x] [4-38-remove-step-plus](plans/4-38-remove-step-plus.md) — remove the step-entry plus button, preserving input alignment and Enter submission.
+- [x] [4-38-remove-step-plus](history/tasks-and-steps.md#4-38-remove-step-plus) — remove the step-entry plus button, preserving input alignment and Enter submission.
 
-- [x] [4-37-backlog-cleanup](plans/4-37-backlog-cleanup.md) — mark previous tasks done, preserving current/future work and a backup.
+- [x] [4-37-backlog-cleanup](history/desktop-shell.md#4-37-backlog-cleanup) — mark previous tasks done, preserving current/future work and a backup.
 
-- [x] [4-36-publish-2-1-10](plans/4-19-github-in-app-updates.md#4-36-publish-2-1-10) — publish the fast-loading correction.
-- [x] [4-35-fast-task-loading](plans/4-35-fast-task-loading.md) — show Today before history, deduplicate repeated archive sections by calendar ownership, and batch carried rows.
+- [x] [4-36-publish-2-1-10](history/releases-and-upkeep.md#4-36-publish-2-1-10) — publish the fast-loading correction.
+- [x] [4-35-fast-task-loading](history/desktop-shell.md#4-35-fast-task-loading) — show Today before history, deduplicate repeated archive sections by calendar ownership, and batch carried rows.
 
-- [x] [4-34-publish-2-1-9](plans/4-19-github-in-app-updates.md#4-34-publish-2-1-9) — publish completion cascade and cumulative daily rollover.
+- [x] [4-34-publish-2-1-9](history/releases-and-upkeep.md#4-34-publish-2-1-9) — publish completion cascade and cumulative daily rollover.
 
-- [x] [4-33-completion-and-cumulative-rollover](plans/4-33-completion-and-cumulative-rollover.md) — cascade parent completion and show unfinished past work under an aligned collapsible bar on Today. Published in v2.1.9.
+- [x] [4-33-completion-and-cumulative-rollover](history/tasks-and-steps.md#4-33-completion-and-cumulative-rollover) — cascade parent completion and show unfinished past work under an aligned collapsible bar on Today. Published in v2.1.9.
 
-- [x] [4-32-publish-2-1-8](plans/4-19-github-in-app-updates.md#4-32-publish-2-1-8) — publish the optional local Diane connection setting.
+- [x] [4-32-publish-2-1-8](history/releases-and-upkeep.md#4-32-publish-2-1-8) — publish the optional local Diane connection setting.
 
-- [x] [4-31-publish-2-1-7](plans/4-19-github-in-app-updates.md#4-31-publish-2-1-7) — publish standalone-safe Todo with optional Diane integration.
+- [x] [4-31-publish-2-1-7](history/releases-and-upkeep.md#4-31-publish-2-1-7) — publish standalone-safe Todo with optional Diane integration.
 
 - [x] [3-4-diane-credential-fallback](plans/3-kimi-moonshot-default-provider.md#3-4-diane-credential-fallback) — use Diane file-backed keys by default, then Todo’s own keys; preserve .env and Keychain. Source implemented; installed-app acceptance pending.
 
@@ -361,12 +364,12 @@ Deferred ideas (not implementation commitments): [AI-tool integration cart](idea
 
 ## Phase 2 - Star Focus implementation
 
-- [x] [1-1 implementation history](plans/1-1-star-focus-mission-control-shell.md) — session lifecycle, native persistence, archive controls, compact/expanded views and SVG/WebGL solar-route rendering. Completed slices 1-1 through 1-44 are consolidated here.
+- [x] [1-1 implementation history](history/star-focus-and-music.md#1-1-star-focus-implementation-history) — session lifecycle, native persistence, archive controls, compact/expanded views and SVG/WebGL solar-route rendering. Completed slices 1-1 through 1-44 are consolidated here.
 
 ## Phase 3 - Developer Tools
 
-- [x] [2-dev-mode-task-debug-panel](plans/2-dev-mode-task-debug-panel.md) - Add a development-only panel for seeding, clearing, and reloading tasks during local debugging.
-  - [x] [2-1-dev-mode-star-focus-time-scale](plans/2-dev-mode-task-debug-panel.md#2-1-dev-mode-star-focus-time-scale) - Add dev-only Star Focus mission time-speed controls for inspecting track progress.
+- [x] [2-dev-mode-task-debug-panel](history/desktop-shell.md#2-dev-mode-task-debug-panel) - Add a development-only panel for seeding, clearing, and reloading tasks during local debugging.
+  - [x] [2-1-dev-mode-star-focus-time-scale](history/desktop-shell.md#2-1-dev-mode-star-focus-time-scale) - Add dev-only Star Focus mission time-speed controls for inspecting track progress.
 
 ## Phase 4 - AI Provider Defaults
 
@@ -377,53 +380,53 @@ Deferred ideas (not implementation commitments): [AI-tool integration cart](idea
 
 ## Phase 5 - Ready-To-Use Frontend
 
-- [x] [4-ready-shell-and-ux-path-pass](plans/4-ready-shell-and-ux-path-pass.md) - Optimize the default layout, frameless-window resizing, and shortest paths through core workflows.
-  - [x] [4-1-top-right-launch-placement](plans/4-1-top-right-launch-placement.md) - Open the installed app visibly in a predictable top-right launch position.
-  - [x] [4-2-smart-task-carry-forward](plans/4-2-smart-task-carry-forward.md) - Carry past tasks to today and current/future tasks to their next day; show a single-line move confirmation.
-  - [x] [4-3-goals-rail-and-data-path-clarity](plans/4-3-goals-rail-and-data-path-clarity.md) - Align collapsed Goals metrics and clarify empty non-current dates.
-  - [x] [4-4-stable-data-home-recovery](plans/4-4-stable-data-home-recovery.md) - Keep macOS task and app-state paths stable when a launcher overrides `HOME`.
-  - [x] [4-5-task-copy-paste-and-agent-handoff](plans/4-5-task-copy-paste-and-agent-handoff.md) - Copy or paste task structures and export individual items as execution-ready agent prompts.
-  - [x] [4-6-blank-launch-recovery](plans/4-6-blank-launch-recovery.md) - Prevent silent white-window launches and diagnose the installed frontend boot failure without touching task data.
-  - [x] [4-7-cloud-archive-availability-state](plans/4-7-cloud-archive-availability-state.md) - Replace indefinite task loading with a recoverable cloud-only archive state.
-  - [x] [4-8-stable-date-header-layout](plans/4-8-stable-date-header-layout.md) - Keep date navigation arrows fixed and the date label truly centered.
+- [x] [4-ready-shell-and-ux-path-pass](history/desktop-shell.md#4-ready-shell-and-ux-path-pass) - Optimize the default layout, frameless-window resizing, and shortest paths through core workflows.
+  - [x] [4-1-top-right-launch-placement](history/desktop-shell.md#4-1-top-right-launch-placement) - Open the installed app visibly in a predictable top-right launch position.
+  - [x] [4-2-smart-task-carry-forward](history/tasks-and-steps.md#4-2-smart-task-carry-forward) - Carry past tasks to today and current/future tasks to their next day; show a single-line move confirmation.
+  - [x] [4-3-goals-rail-and-data-path-clarity](history/planning-and-goals.md#4-3-goals-rail-and-data-path-clarity) - Align collapsed Goals metrics and clarify empty non-current dates.
+  - [x] [4-4-stable-data-home-recovery](history/desktop-shell.md#4-4-stable-data-home-recovery) - Keep macOS task and app-state paths stable when a launcher overrides `HOME`.
+  - [x] [4-5-task-copy-paste-and-agent-handoff](history/tasks-and-steps.md#4-5-task-copy-paste-and-agent-handoff) - Copy or paste task structures and export individual items as execution-ready agent prompts.
+  - [x] [4-6-blank-launch-recovery](history/desktop-shell.md#4-6-blank-launch-recovery) - Prevent silent white-window launches and diagnose the installed frontend boot failure without touching task data.
+  - [x] [4-7-cloud-archive-availability-state](history/desktop-shell.md#4-7-cloud-archive-availability-state) - Replace indefinite task loading with a recoverable cloud-only archive state.
+  - [x] [4-8-stable-date-header-layout](history/desktop-shell.md#4-8-stable-date-header-layout) - Keep date navigation arrows fixed and the date label truly centered.
   - [ ] [4-9-data-history-recovery-and-merge](plans/4-9-data-history-recovery-and-merge.md) - Recover prior task and app history into the configured local knowledge-base store.
-  - [x] [4-10-agent-task-api](plans/4-10-agent-task-api.md) - Expose task extraction and safe CRUD as a JSON API for reusable agent skills.
-  - [x] [4-11-task-step-action-clarity](plans/4-11-task-step-action-clarity.md) - Distinguish manual step entry from AI task breakdown in every task row.
-  - [x] [4-12-task-aware-album-recommendations](plans/4-12-task-aware-album-recommendations.md) - Generate an ephemeral work soundtrack from the current task list without expanding the sticky-note layout.
+  - [x] [4-10-agent-task-api](history/shiprite-and-plugin.md#4-10-agent-task-api) - Expose task extraction and safe CRUD as a JSON API for reusable agent skills.
+  - [x] [4-11-task-step-action-clarity](history/tasks-and-steps.md#4-11-task-step-action-clarity) - Distinguish manual step entry from AI task breakdown in every task row.
+  - [x] [4-12-task-aware-album-recommendations](history/star-focus-and-music.md#4-12-task-aware-album-recommendations) - Generate an ephemeral work soundtrack from the current task list without expanding the sticky-note layout.
     - [x] Recommend by working atmosphere and musical qualities, with listening-mood labels.
     - [x] Simplify the album sheet to one heading followed directly by the album list.
-  - [x] [4-13-native-copy-paste-shortcuts](plans/4-13-native-copy-paste-shortcuts.md) - Replace visible clipboard controls with standard Command-C and Command-V behavior.
-  - [x] [4-14-task-and-subtask-reordering](plans/4-14-task-and-subtask-reordering.md) - Drag tasks into a new order or rearrange current-day subtasks within their parent task.
-  - [x] [4-15-task-action-icons-and-structured-step-flow](plans/4-15-task-action-icons-and-structured-step-flow.md) - Unify task action icons and preserve parent context when copying, focusing, or carrying steps forward.
-  - [x] [4-16-inline-task-action-flow](plans/4-16-inline-task-action-flow.md) - Pack the action group after the final task-text line and pin it to the right edge without reserving a wasteful full-width row.
+  - [x] [4-13-native-copy-paste-shortcuts](history/tasks-and-steps.md#4-13-native-copy-and-paste-shortcuts) - Replace visible clipboard controls with standard Command-C and Command-V behavior.
+  - [x] [4-14-task-and-subtask-reordering](history/tasks-and-steps.md#4-14-task-and-subtask-reordering) - Drag tasks into a new order or rearrange current-day subtasks within their parent task.
+  - [x] [4-15-task-action-icons-and-structured-step-flow](history/tasks-and-steps.md#4-15-task-action-icons-and-structured-step-flow) - Unify task action icons and preserve parent context when copying, focusing, or carrying steps forward.
+  - [x] [4-16-inline-task-action-flow](history/tasks-and-steps.md#4-16-inline-task-action-flow) - Pack the action group after the final task-text line and pin it to the right edge without reserving a wasteful full-width row.
     - [x] Extend task/subtask editing through the empty space up to the action buttons.
-  - [x] [4-17-automatic-parent-completion](plans/4-17-automatic-parent-completion.md) - Complete the parent when its last unfinished current-day subtask is marked done.
+  - [x] [4-17-automatic-parent-completion](history/tasks-and-steps.md#4-17-automatic-parent-completion) - Complete the parent when its last unfinished current-day subtask is marked done.
 
-  - [x] [4-18-live-today-refresh](plans/4-18-live-today-refresh.md) - Refresh the Today marker at midnight and when the app resumes.
+  - [x] [4-18-live-today-refresh](history/tasks-and-steps.md#4-18-live-today-refresh) - Refresh the Today marker at midnight and when the app resumes.
 
-  - [x] [4-19-github-in-app-updates](plans/4-19-github-in-app-updates.md) - Updater installed; v2.1.0 published with verified downloads and signatures on all platforms.
+  - [x] [4-19-github-in-app-updates](history/releases-and-upkeep.md#4-19-github-in-app-updates) - Updater installed; v2.1.0 published with verified downloads and signatures on all platforms.
 
-  - [x] [4-20-visible-step-input-and-tray-shortcuts](plans/4-20-visible-step-input-and-tray-shortcuts.md) - Keep step capture visible and show tray shortcuts.
+  - [x] [4-20-visible-step-input-and-tray-shortcuts](history/tasks-and-steps.md#4-20-visible-step-input-and-tray-shortcuts) - Keep step capture visible and show tray shortcuts.
     - [x] Match the step-input background to the note using a transparent fill and thin border.
 
-  - [x] [4-21-pointer-task-reordering](plans/4-21-pointer-task-reordering.md) - Replace HTML dragging with captured pointer gestures and explicit handle focus.
+  - [x] [4-21-pointer-task-reordering](history/tasks-and-steps.md#4-21-pointer-task-reordering) - Replace HTML dragging with captured pointer gestures and explicit handle focus.
 
-  - [x] [4-22-publish-2-1-1](plans/4-19-github-in-app-updates.md#4-22-publish-2-1-1) - Publish and verify the signed patch release.
+  - [x] [4-22-publish-2-1-1](history/releases-and-upkeep.md#4-22-publish-2-1-1) - Publish and verify the signed patch release.
 
-  - [x] [4-23-publish-2-1-2](plans/4-19-github-in-app-updates.md#4-23-publish-2-1-2) - Publish the integrated input-background patch.
+  - [x] [4-23-publish-2-1-2](history/releases-and-upkeep.md#4-23-publish-2-1-2) - Publish the integrated input-background patch.
 
-  - [x] [4-24-automatic-update-indicators](plans/4-24-automatic-update-indicators.md) - Check for updates quietly every 15 minutes and show Settings/action dots.
-  - [x] [4-25-hover-step-entry](plans/4-25-hover-step-entry.md) - Reveal idle step entry on hover, focus, or plus activation.
+  - [x] [4-24-automatic-update-indicators](history/releases-and-upkeep.md#4-24-automatic-update-indicators) - Check for updates quietly every 15 minutes and show Settings/action dots.
+  - [x] [4-25-hover-step-entry](history/tasks-and-steps.md#4-25-hover-step-entry) - Reveal idle step entry on hover, focus, or plus activation.
 
-  - [x] [4-26-publish-2-1-3](plans/4-19-github-in-app-updates.md#4-26-publish-2-1-3) - Publish update indicators and hover step entry.
+  - [x] [4-26-publish-2-1-3](history/releases-and-upkeep.md#4-26-publish-2-1-3) - Publish update indicators and hover step entry.
 
-- [x] [4-27-inline-top-level-task-entry](plans/4-27-inline-top-level-task-entry.md) - Add a hover-revealed root-aligned task box below the list, without a plus button.
+- [x] [4-27-inline-top-level-task-entry](history/tasks-and-steps.md#4-27-inline-top-level-task-entry) - Add a hover-revealed root-aligned task box below the list, without a plus button.
 
-- [x] [4-28-publish-2-1-4](plans/4-19-github-in-app-updates.md#4-28-publish-2-1-4) - Publish hover-revealed top-level task entry.
+- [x] [4-28-publish-2-1-4](history/releases-and-upkeep.md#4-28-publish-2-1-4) - Publish hover-revealed top-level task entry.
 
-- [x] [4-29-publish-2-1-5](plans/4-19-github-in-app-updates.md#4-29-publish-2-1-5) - Publish root-aligned entry without a plus button.
+- [x] [4-29-publish-2-1-5](history/releases-and-upkeep.md#4-29-publish-2-1-5) - Publish root-aligned entry without a plus button.
 
-- [x] [4-30-publish-2-1-6](plans/4-19-github-in-app-updates.md#4-30-publish-2-1-6) - Publish 15-minute automatic update checks.
+- [x] [4-30-publish-2-1-6](history/releases-and-upkeep.md#4-30-publish-2-1-6) - Publish 15-minute automatic update checks.
 
 ## Maintenance
 
@@ -431,10 +434,10 @@ Deferred ideas (not implementation commitments): [AI-tool integration cart](idea
 
 - [x] Configure the installed app’s OpenRouter profile for `deepseek/deepseek-v4.1-flash` and verify a minimal API response.
 
-- [x] [5-build-artifact-cleanup](plans/5-build-artifact-cleanup.md) - Remove debug/release build output and recover approximately 8.7 GiB.
+- [x] [5-build-artifact-cleanup](history/releases-and-upkeep.md#5-build-artifact-cleanup) - Remove debug/release build output and recover approximately 8.7 GiB.
 
 ## Backlog
-- [ ] Coordinate native desktop/cloud/CLI writers with shared locking before promising concurrent external mutations; current MCP usage requires paused desktop editing — [4-10](plans/4-10-agent-task-api.md).
+- [ ] Coordinate native desktop/cloud/CLI writers with shared locking before promising concurrent external mutations; current MCP usage requires paused desktop editing — [4-10](history/shiprite-and-plugin.md#4-10-agent-task-api).
 
 - [ ] Revisit whether Star Focus archive retention needs a wider preset range or a dedicated settings-panel home beyond the first local-only `6` / `12` / `24` control pass.
 - [ ] Add a lightweight undo path for task deletion without introducing a confirmation modal.

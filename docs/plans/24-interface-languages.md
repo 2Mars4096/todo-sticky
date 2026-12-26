@@ -18,10 +18,10 @@ The available choices are English, Simplified Chinese, Traditional Chinese, Cant
 
 ## Rebuild
 
-1. From the product root, run `node scripts/audit-interface.cjs`, then `python3 scripts/sync-interface.py` to verify the source inventory and generate Flutter, sign-in and package lookups.
+1. From the product root, run `node scripts/translations/audit-interface.cjs`, then `python3 scripts/translations/sync-interface.py` to verify the source inventory and generate Flutter, sign-in and package lookups.
 2. Run `npm test`, `npm run build:frontend` and the normal Mac and Flutter client builds. English uses the source messages. The nine locale files each contain every source key.
 3. In `plugin/`, run `npm run typecheck`, `npm run build`, `npm test -- --run` and `npm pack --offline --ignore-scripts`. Versioned producer inputs are in the product tree and work without the original staging folder. The tarball contains both `dist/index.js` / `dist/index.css` and source exports.
-4. When copy changes, run `node scripts/audit-interface.cjs --update-inventory`, update each translated catalog and rerun the checks above.
+4. When copy changes, run `node scripts/translations/audit-interface.cjs --update-inventory`, update each translated catalog and rerun the checks above.
 
 The 0.1.19 baseline tarball SHA-256 is `c7dbf208c3088c60b63518824b0d1d6bc4cfe278dd359eae16d81488d5549bd0`. The reviewed 0.1.21 local tarball SHA-256 is `dddf7e7599b996312950761dc1a4ef33ecffef11b096e4d863b32b40fdf4ce1c`.
 
@@ -44,13 +44,13 @@ All 33 Node suites, 75 embedded tests and 153 Flutter tests passed; one existing
 - [x] Build a fresh local embedded producer archive and source-hash receipt in `output/contextual-translations-20261126/producer-dockit-v1/` for Shiprite integration.
 - [ ] Finish host integration verification and installed Mac/iPhone/Android acceptance for this exact source revision. Source-context review and browser fixtures do not establish physical-device or native-speaker acceptance.
 
-`docs/reviews/translation-contexts.json` records every reviewed meaning, source-consumer hash and translation hash. Each review is tied to the lines around every use of its message and to its nine translations, so a change there invalidates it and unrelated edits in the same file do not. After examining all consumers, record only that key with `python3 scripts/check-translation-contexts.py --record-reviewed 'KEY'`. Inventory generation never approves a translation.
+`scripts/translations/translation-contexts.json` records every reviewed meaning, source-consumer hash and translation hash. Each review is tied to the lines around every use of its message and to its nine translations, so a change there invalidates it and unrelated edits in the same file do not. After examining all consumers, record only that key with `python3 scripts/translations/check-translation-contexts.py --record-reviewed 'KEY'`. Inventory generation never approves a translation.
 
 `npm test` and the Translation coverage workflow run `npm run check:translations`. Before a release, run `npm run check:translations:release` on the exact revision: it also requires a review for every message, an unchanged production source inventory (`--record-sources` after inspecting raw text) and a current Dart analyzer snapshot.
 
-Edit only `phone/assets/interface/*.json`; regenerate with `python3 scripts/sync-interface.py`. `--check` verifies Flutter, sign-in and embedded byte parity. Distinct meanings require distinct source phrases. Arbitrary OS/provider diagnostics and authored content are preserved, not blindly translated.
+Edit only `phone/assets/interface/*.json`; regenerate with `python3 scripts/translations/sync-interface.py`. `--check` verifies Flutter, sign-in and embedded byte parity. Distinct meanings require distinct source phrases. Arbitrary OS/provider diagnostics and authored content are preserved, not blindly translated.
 
-The Dart snapshot is `docs/reviews/dart-translation-ast.json`. Run `scripts/extract-dart-translations.dart` using the matching Flutter SDK's analyzer package configuration with `--root=phone/lib --callee=ui,tr,_report --argument-index=tr:1 --exclude=interface_labels.dart`. Review the resulting literal, dynamic and raw candidates before updating the snapshot and file hashes; `scripts/check-dart-translation-ast.py` checks freshness in ordinary Node/Python CI. The working SDK here is Flutter 3.47.8 (Dart 3.13); the older PATH SDK cannot consume this checkout's package configuration.
+The Dart snapshot is `scripts/translations/dart-translation-ast.json`. Run `scripts/translations/extract-dart-translations.dart` using the matching Flutter SDK's analyzer package configuration with `--root=phone/lib --callee=ui,tr,_report --argument-index=tr:1 --exclude=interface_labels.dart`. Review the resulting literal, dynamic and raw candidates before updating the snapshot and file hashes; `scripts/translations/check-dart-translation-ast.py` checks freshness in ordinary Node/Python CI. The working SDK here is Flutter 3.47.8 (Dart 3.13); the older PATH SDK cannot consume this checkout's package configuration.
 
 Evidence lives under `output/contextual-translations-20261126/`: `browser-final`, `layout-final`, `dart-ast.json` and the producer receipt. Historical checks above describe earlier revisions, not this branch's installed-client status.
 

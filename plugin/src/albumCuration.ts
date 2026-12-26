@@ -1,4 +1,4 @@
-// Kept identical in web/src and plugin/src (tests/album-history.cjs compares them).
+// Kept identical in web/src and plugin/src (tests/unit/album-history.cjs compares them).
 import type { AlbumRecommendation, AlbumRecommendationResult } from './types'
 
 export type AlbumIdentity = Pick<AlbumRecommendation, 'artist' | 'title'>

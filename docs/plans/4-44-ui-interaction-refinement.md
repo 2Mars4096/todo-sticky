@@ -1,6 +1,6 @@
 # 4-44: UI And Interaction Refinement
 
-**Parent:** [4-ready-shell-and-ux-path-pass](4-ready-shell-and-ux-path-pass.md)
+**Parent:** [4-ready-shell-and-ux-path-pass](../history/desktop-shell.md#4-ready-shell-and-ux-path-pass)
 **Status:** in-progress
 **Goal:** Make the working note readable at its minimum size, deliberate to edit, recoverable to save, and clear about planning and completion.
 

@@ -83,7 +83,7 @@ These are local task operations, not the whole UI command set: goals, dates/move
 
 **Concurrency boundary:** pause desktop editing and serialize external writers while mutating. Existing native persistence checks revisions before writing but has no cross-process lock/transaction; simultaneous desktop/CLI/MCP writes can still race. MCP serializes its own requests only. The desktop's existing file watcher observes saved changes; cloud propagation remains the app's normal sync workflow and requires the app. Test integrations against a disposable `--kb-path` first.
 
-Verification: `python3 tests/mcp-smoke.py /absolute/path/to/sticky-todo-api` exercises both transports against a temporary notebook. The Rust suite covers protocol framing, read-only enforcement, invalid inputs, nested data preservation and stale writes. Protocol reference: [MCP tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools).
+Verification: `python3 tests/unit/mcp-smoke.py /absolute/path/to/sticky-todo-api` exercises both transports against a temporary notebook. The Rust suite covers protocol framing, read-only enforcement, invalid inputs, nested data preservation and stale writes. Protocol reference: [MCP tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools).
 
 ## Safe Agent Workflow
 
@@ -199,7 +199,7 @@ Use the returned revision for the next mutation in the same weekly file.
 
 ## Tauri Bridge
 
-The frontend bridge in `src/api.ts` exposes the same operations:
+The frontend bridge in `web/src/api.ts` exposes the same operations:
 
 - `extractTaskApi(request)` → native `task_api_extract`
 - `createTaskApi(request)` → native `task_api_create`

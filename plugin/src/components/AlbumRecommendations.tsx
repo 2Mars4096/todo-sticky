@@ -1,4 +1,4 @@
-// Kept identical in web/src and plugin/src (tests/album-history.cjs compares them).
+// Kept identical in web/src and plugin/src (tests/unit/album-history.cjs compares them).
 import { useEffect, useRef, useState } from 'react'
 import { formatLanguage, ui } from '../interfaceLocale'
 import type { AlbumBatch } from '../albumCuration'

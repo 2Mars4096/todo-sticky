@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-26 — Two-level folder structure
+
+- [infra] Tests are in `tests/unit` and `tests/browser`, scripts in `scripts/release` and `scripts/translations`, and README recordings in `assets/demo`. npm commands are unchanged. [Plan 9](plans/9-folder-cleanup.md#december-26-two-level-structure)
+- [docs] 69 finished plans moved, with their full text, into nine topic files in `docs/history/`; `docs/plans/` keeps 23. Links and anchors follow. Commands inside older entries keep their original paths.
+- [infra] Removed 37 exported icon copies, 18 uncited screenshots, two duplicate test wrappers and the root `src` symlink. Ten finished worktrees were also removed after their evidence was copied to `output/`.
+- [test] New `check-diane-ui` replaces two Shiprite checks that no runner used, one of them already failing. 42 Node suites, all 26 browser checks, 91 plugin tests, 290 phone tests, 20 backend tests, the strict translation checks, the type check and the web build pass. The Mac app 3.0.0 builds from the new script path (ad-hoc signature); its bundled CLI passes the MCP smoke test. It was not opened or installed, and no tagged release was run.
+
 ## 2026-12-23 — Shiprite plugin 0.1.29
 
 - [infra] Plugin 0.1.29 carries the album history, plus the follow-ups grouped by project and smoothness fixes merged since 0.1.28. The backend part stays 0.1.6, so the task brief is hidden until its server release. Archive SHA-256 `cc94d9bdadb961adac5dc246fd7db7f8b2d48fc42532d70496cb809b8d25c90b` from `fe525dc`, pinned in Shiprite.
@@ -147,7 +154,7 @@
 
 ## 2026-12-12 — Browser checks repaired and in CI
 
-- [infra] The 24 Playwright checks in `tests/check-*.cjs` match the current interface: translated status names, collapsed Earlier tasks, paragraph fields, row actions after selection, the six-section Settings grid and the Progress summary. Harness pages load through `openHarness`, and the fixture uses a native AI provider and plans every open task by default. [Plan 30](plans/30-browser-checks.md)
+- [infra] The 24 Playwright checks in `tests/check-*.cjs` match the current interface: translated status names, collapsed Earlier tasks, paragraph fields, row actions after selection, the six-section Settings grid and the Progress summary. Harness pages load through `openHarness`, and the fixture uses a native AI provider and plans every open task by default. [Plan 30](history/releases-and-upkeep.md#30-browser-checks-in-ci)
 - [infra] `npm run test:browser` runs them all; the new **Browser checks** workflow type-checks, builds and runs them on Ubuntu with Node 22 for every pull request and push to main.
 - [fix] `check-step-capture` now waits for the browser notebook's save before reloading; it previously reloaded early and failed now and then.
 - [fix] After the notebook has drawn, a stray page error or unhandled rejection is recorded but no longer replaces the app with "Dockit could not start". Resizing the window, opening Goals in a wide window or enlarging text could trigger it through a harmless ResizeObserver notice, which is now ignored.
@@ -246,11 +253,11 @@ Fixed four phone data risks: a failed load could be overwritten, over-long or de
 
 ## 2026-11-27 — Branch consolidation and selected-day planning
 
-Integrated the Dockit transfer review, restored the embedded editor’s canonical document adapter and tests, and ported selected-day planning to the current web and Mac notebook. Apply requires time for every unfinished selected-day task before adding earlier work to the same resource. [Planning and verification](plans/4-50-today-first-planning.md)
+Integrated the Dockit transfer review, restored the embedded editor’s canonical document adapter and tests, and ported selected-day planning to the current web and Mac notebook. Apply requires time for every unfinished selected-day task before adding earlier work to the same resource. [Planning and verification](history/planning-and-goals.md#4-50-today-first-planning)
 
 ## 2026-11-26 — Personal notebook first
 
-Account now puts personal Sync and recovery before optional Shiprite assignments. Empty shared-context selectors are hidden, a sole local task is implicit, and shared destinations remain explicitly chosen. Preserved task-specific entry and invalid-context recovery. [Review and checks](plans/26-1-personal-notebook.md)
+Account now puts personal Sync and recovery before optional Shiprite assignments. Empty shared-context selectors are hidden, a sole local task is implicit, and shared destinations remain explicitly chosen. Preserved task-specific entry and invalid-context recovery. [Review and checks](history/interface-and-workflow.md#26-1-personal-notebook-first)
 
 ## 2026-11-26 — Complete contextual catalog and source-bound upgrade checks
 
@@ -286,7 +293,7 @@ Albums uses open work to request four distinct artists and different sounds. Reg
 
 ## 2026-11-23 — Local build output cleanup
 
-Removed 7.23 GB of Cargo and Flutter intermediates and the superseded, unsigned-updater output for the old local Sticky Todo bundle. The install guide now points to the current phone exports. [Cleanup record](plans/5-build-artifact-cleanup.md#local-build-output)
+Removed 7.23 GB of Cargo and Flutter intermediates and the superseded, unsigned-updater output for the old local Sticky Todo bundle. The install guide now points to the current phone exports. [Cleanup record](history/releases-and-upkeep.md#local-build-output)
 
 ## 2026-11-23 — Account action layout
 
@@ -418,7 +425,7 @@ Wired the approved Ink mark into the web client, sign-in page, Shiprite plugin, 
 
 ## 2026-11-20 — Dockit transfer naming review
 
-Corrected pipedreams account labels, Dockit sign-in and backend messages, Shiprite handoff instructions and the Mac capture-helper lookup. Current platform checks and build limits are recorded in the [transfer review](plans/23-dockit-transfer-review.md).
+Corrected pipedreams account labels, Dockit sign-in and backend messages, Shiprite handoff instructions and the Mac capture-helper lookup. Current platform checks and build limits are recorded in the [transfer review](history/shiprite-and-plugin.md#23-dockit-transfer-naming-review).
 
 ## 2026-11-20 — Pipe Dreams platform requirements
 
@@ -691,7 +698,7 @@ Validation: YAML parsing and structural comparison confirm that only upload step
 - [workflow] Replace the selected-task handoff stack with a compact project/action row: Run stays in Todo, Open uses the saved session/project, and Review exposes exact-version Accept & complete / Request changes. Keep automatic preparation, explicit local project correction and idempotent retries; retrieve bounded previous-attempt sessions from existing host history.
 - [reliability] Preserve review drafts across task-record refreshes, wait for canonical task saves, keep save failures retryable, fence account/task changes, and coalesce active-run status requests. Stale displayed results require Review latest. Stop run stops execution without implicitly stopping or accepting the Todo task.
 - [validation] Clean independent install, strict types, 8 suites/34 tests, production build, actual-dist render without global React/network, package/import/peer gates and real Diane SDK export checking pass. The backend wheel rebuild retains exact original module bytes. No live execution, installed-app or production-browser acceptance is claimed.
-- [scope] Shared project binding, complete historical workflow retrieval and whole-run Git isolation/diff/checks/merge remain host work. No simulated Merge control or new approval flow is added. See [plan 18](plans/18-hosted-task-execution.md) for verification and acceptance limits.
+- [scope] Shared project binding, complete historical workflow retrieval and whole-run Git isolation/diff/checks/merge remain host work. No simulated Merge control or new approval flow is added. See [plan 18](history/shiprite-and-plugin.md#18-hosted-task-execution-controls) for verification and acceptance limits.
 
 ## 2026-11-10
 - [fix] Backend0.1.3 preserves canonical goal relationships on standalone reassignment and refuses invalid/cross-date task graphs instead of returning a destructive empty snapshot.
@@ -714,106 +721,106 @@ Validation: YAML parsing and structural comparison confirm that only upload step
 ## 2026-11-08 — Phone cloud button syncs directly
 
 - [mobile] Replace cloud-to-Account navigation with the existing manual sync command, a compact busy indicator and brief controller-result feedback. Keep configuration/conflict details in Settings and preserve draft/save/offline guards; no implicit account enablement.
-- [verification] All 127 phone tests and analysis pass, including route preservation, direct requests, busy/off states and deferred feedback. Original-key APK delivery tracked in [16-4](plans/16-sync-efficiency.md#16-4-phone-sync-shortcut).
+- [verification] All 127 phone tests and analysis pass, including route preservation, direct requests, busy/off states and deferred feedback. Original-key APK delivery tracked in [16-4](history/accounts-and-sync.md#16-4-phone-sync-shortcut).
 - [delivery] Signed production 2.1.16+19 / 2019 delivered at `release/todo-sticky.apk` (19.88 MB), with matching original certificate, v2 signature, ZIP integrity, 16 KB alignment and service origin verified. Prior +18 APK retained.
 
 ## 2026-11-08 — Install final sync, typography and recovery clarification
 
 - [desktop] Install the final combined Mac build with sync-read/retry fixes, one footer shape, shared typography and read-only recovery labels. Signature/bundle hashes and launch verify; all 56 task-folder files/native config unchanged, with a verified rollback copy.
-- [android] Deliver original-key 2.1.16+18 / 2018 at `release/todo-sticky.apk` (19.88 MB). V2 signature, package/version, ZIP integrity, 16 KB alignment and service URL verify. Final checks: 26 Node suites, TypeScript, 41 native tests, 124 phone tests/analysis and visual previews. [Receipt](plans/4-54-text-emphasis-consistency.md).
+- [android] Deliver original-key 2.1.16+18 / 2018 at `release/todo-sticky.apk` (19.88 MB). V2 signature, package/version, ZIP integrity, 16 KB alignment and service URL verify. Final checks: 26 Node suites, TypeScript, 41 native tests, 124 phone tests/analysis and visual previews. [Receipt](history/interface-and-workflow.md#4-54-consistent-text-emphasis).
 
 ## 2026-11-08 — Simplify typography and distinguish recovery backups
 
 - [design] Apply shared regular-content and semibold-heading/emphasis roles on Mac and Android. Remove first-line/length-based bolding and inferred project titles; show full project text as plain content. Shared Flutter styles retain resolved fonts across body and list tiles.
 - [recovery] Clearly label saved originals as read-only recovery backups, with Mac/Cloud before-sync titles and no apply controls. Only pending conflicts present individual choices.
-- [verification] Existing project workflows and compact/wide/enlarged browser checks pass; WebKit/Chrome task/project typography and real-font phone previews reviewed. Final combined delivery is tracked in [4-54](plans/4-54-text-emphasis-consistency.md).
+- [verification] Existing project workflows and compact/wide/enlarged browser checks pass; WebKit/Chrome task/project typography and real-font phone previews reviewed. Final combined delivery is tracked in [4-54](history/interface-and-workflow.md#4-54-consistent-text-emphasis).
 
 ## 2026-11-08 — Correct false sync edit detection and footer shape
 
 - [sync] Reproduce the reported missing-date mismatch without edits. Align canonical targeted reads with history for absent, empty and duplicate sections while preserving default task-API behavior. Both clients preserve genuine concurrent local work and retry neutrally, with one prompt retry before normal polling.
 - [ui] Remove native button appearance from the footer so Goals and neighboring controls share one 4px rounded rectangle. Keep visible keyboard focus; WebKit/Chrome compact checks pass.
-- [verification] 41 native tests, 26 Node suites, TypeScript and 124 Flutter tests/analysis pass. Mac reinstall and original-key Android +17 delivery are tracked in [16-3](plans/16-sync-efficiency.md#16-3-false-local-change-detection) and [4-53](plans/4-53-footer-control-shape.md).
+- [verification] 41 native tests, 26 Node suites, TypeScript and 124 Flutter tests/analysis pass. Mac reinstall and original-key Android +17 delivery are tracked in [16-3](history/accounts-and-sync.md#16-3-false-local-change-detection) and [4-53](history/interface-and-workflow.md#4-53-consistent-footer-control-shape).
 
 ## 2026-11-08 — Publish and verify 2.1.16
 
 - [release] Publish [v2.1.16](https://github.com/2Mars4096/todo-sticky/releases/tag/v2.1.16) as latest with 14 assets. macOS universal, Windows, Linux and publication workflow `42438376556` succeed; both Android CI runs succeed.
-- [verification] Validate public manifest coverage for all four desktop targets, download all three unique update packages and verify their trusted-key signatures and trusted comments. Published Mac GUI/task-helper binaries both contain ARM64/Intel slices and pass strict bundle-signature checks. Source, tag and delivery records are pushed; [receipt](plans/4-19-github-in-app-updates.md#4-52-publish-2-1-16).
+- [verification] Validate public manifest coverage for all four desktop targets, download all three unique update packages and verify their trusted-key signatures and trusted comments. Published Mac GUI/task-helper binaries both contain ARM64/Intel slices and pass strict bundle-signature checks. Source, tag and delivery records are pushed; [receipt](history/releases-and-upkeep.md#4-52-publish-2-1-16).
 
 ## 2026-11-08 — Deliver 2.1.16 locally and start public release
 
 - [desktop] Rebuild/sign/install Mac 2.1.16 and verify launch, exact bundle hashes, signature and unchanged task/config files; retain app/task/native/WebKit rollback copies.
 - [android] Deliver original-key 2.1.16+16 / 2016 at `release/todo-sticky.apk` (19.88 MB), with verified v2 signature, package/version, ZIP integrity, 16 KB alignment and service origin.
-- [publication] Commit source as `47d2271`, bump/tag `df8c0c2` and push both to origin/main. Hosted release `42438376556` and Android CI are running; public verification follows in [4-52](plans/4-19-github-in-app-updates.md#4-52-publish-2-1-16).
+- [publication] Commit source as `47d2271`, bump/tag `df8c0c2` and push both to origin/main. Hosted release `42438376556` and Android CI are running; public verification follows in [4-52](history/releases-and-upkeep.md#4-52-publish-2-1-16).
 
 ## 2026-11-08 — Merge independent sync edits and review individual conflicts
 
 - [sync] Merge goals, steps and nested daily tasks by stable ID and acknowledged ancestor. Combine separate additions/fields and safe deletions; retain genuine field, edit-versus-delete and order choices. Each choice preserves unrelated changes. Save exact originals and the combined local record before revision-guarded upload; interrupted retries reuse their mutation identity.
 - [ui] Replace whole-record replacement controls with individual item/field choices on Mac and Android. Background checks stay quiet, text-editor blur alone can schedule an editing retry, and unchanged choices/scroll remain stable. Changed fields invalidate only their own selection; saved-copy identity remains stable as history grows.
-- [release readiness] Preserve an existing owner/folder service URL when upgrading to a public build, and add an official pinned-Git fallback for unavailable Flutter archives in CI. All 25 Node suites, TypeScript, Android analysis/121 tests and compact/wide browser review pass. [Implementation](plans/16-sync-efficiency.md#16-2-smart-merge-and-stable-review); publication tracked in [2.1.16](plans/4-19-github-in-app-updates.md#4-52-publish-2-1-16).
+- [release readiness] Preserve an existing owner/folder service URL when upgrading to a public build, and add an official pinned-Git fallback for unavailable Flutter archives in CI. All 25 Node suites, TypeScript, Android analysis/121 tests and compact/wide browser review pass. [Implementation](history/accounts-and-sync.md#16-2-smart-merge-and-stable-review); publication tracked in [2.1.16](history/releases-and-upkeep.md#4-52-publish-2-1-16).
 
 ## 2026-11-07 — Install automatic-sync Mac build and deliver Android +15
 
 - [desktop] Restore the Rust toolchain, rebuild/sign and reinstall Mac with exact bundle verification and successful launch. All 56 task-folder files and native config remain unchanged; app/task/native/WebKit rollback copies retained. All 23 Node suites and TypeScript pass.
-- [android] Restore official Flutter 3.47.8 / Dart 3.13.7, fix a guarded assertion in the new fake-clock test and pass all 102 tests, analyzer and changed-file formatting. Deliver production +15 / 2015 at `release/todo-sticky.apk` (19.75 MB); original-key v2 signature, package/version, ZIP integrity, 16 KB alignment and service origin verify. Previous APK retained; no phone installation, public release or backend change. Delivery evidence: [16-1](plans/16-sync-efficiency.md#16-1-automatic-sync-frequency).
+- [android] Restore official Flutter 3.47.8 / Dart 3.13.7, fix a guarded assertion in the new fake-clock test and pass all 102 tests, analyzer and changed-file formatting. Deliver production +15 / 2015 at `release/todo-sticky.apk` (19.75 MB); original-key v2 signature, package/version, ZIP integrity, 16 KB alignment and service origin verify. Previous APK retained; no phone installation, public release or backend change. Delivery evidence: [16-1](history/accounts-and-sync.md#16-1-automatic-sync-frequency).
 
 ## 2026-11-07 — More automatic Mac and phone sync
 
 - [sync] Reduce both clients' foreground remote checks from 60 to 15 seconds; retain 900ms saved-change debounce and automatic periodic retries. Mac checks on visibility return as well as focus/online; Android resumes immediately.
 - [fix] Empty focused Mac capture no longer suppresses polling. Active Mac Focus defers only incoming focus history, allowing task/goal sync; ending Focus schedules the deferred history. Preserve draft protection, conflict review, compare-before-write and offline core operation.
-- [validation] All 23 Node suites, TypeScript and frontend production build pass, including synthetic automatic arrivals, draft resume, offline retry, overlap, hidden/paused polling and Focus deferral. Android lifecycle/retry regressions added but cannot run: default Dart 3.11.5 is below required 3.13 and the former temporary Flutter 3.47.8 SDK is missing. No installed-app/backend/public-release changes. [Plan](plans/16-sync-efficiency.md#16-1-automatic-sync-frequency).
+- [validation] All 23 Node suites, TypeScript and frontend production build pass, including synthetic automatic arrivals, draft resume, offline retry, overlap, hidden/paused polling and Focus deferral. Android lifecycle/retry regressions added but cannot run: default Dart 3.11.5 is below required 3.13 and the former temporary Flutter 3.47.8 SDK is missing. No installed-app/backend/public-release changes. [Plan](history/accounts-and-sync.md#16-1-automatic-sync-frequency).
 
 ## 2026-11-02 — Simplify project editing and review
 
 - [ui] Use consistent inline Save/Cancel and Cmd/Ctrl+Enter/Escape for project text and steps. Edit actual scheduled task text/work date in place; provide a compact Project return from full daily-task review. Preserve changed drafts on attempted navigation and restore editor focus.
 - [safety] Capture original edit snapshots; reject newer external changes. Date moves preserve status/deadline/children/goal links, save destination before source cleanup and use existing journal recovery. Pending writes retain one immutable edit until retry/discard.
-- [delivery] 22 Node suites, TypeScript/build and production browser edit/cancel/stale/retry/date/navigation/layout checks pass. Mac rebuilt/reinstalled and launched with all 56 task files/settings unchanged; no backend or Android changes. [15-4](plans/15-project-goals-and-multiday-planning.md#15-4-project-editing-review).
+- [delivery] 22 Node suites, TypeScript/build and production browser edit/cancel/stale/retry/date/navigation/layout checks pass. Mac rebuilt/reinstalled and launched with all 56 task files/settings unchanged; no backend or Android changes. [15-4](history/planning-and-goals.md#15-4-project-editing-review).
 
 ## 2026-11-02 — Mac project editor and phone-created goal details
 
 - [desktop] Open long-term goal titles to view/edit their existing descriptions and steps. Add manual or reviewed AI steps, schedule selected work, open linked tasks, assign existing tasks to projects and filter Progress. Add editable multi-day project proposals with date/budget/weekday validation.
 - [recovery] Preserve the shared goal/task schema; journal cross-file writes, compare before replacing dates and retain backups. Retry skips acknowledged dates; removing a step or discarding remaining writes keeps daily work. Stale/duplicate proposals are rejected before mutation.
 - [ui] Apply self-explanatory-ui with flat lists, direct title entry, concise actions, accessible labels and contextual deletion/recovery consequences. Preserve selected texture and existing paragraph/drag behavior.
-- [delivery] Mac rebuilt, signed, installed and reopened, including pending sync efficiency. Android, sync, Mac and documentation source batches pushed to main and remote verified. All 56 task files/settings unchanged. 22 Node suites, TypeScript, 40 native tests, production browser workflows and existing 100 Android tests pass. [15-3](plans/15-project-goals-and-multiday-planning.md#15-3-mac-project-planning).
+- [delivery] Mac rebuilt, signed, installed and reopened, including pending sync efficiency. Android, sync, Mac and documentation source batches pushed to main and remote verified. All 56 task files/settings unchanged. 22 Node suites, TypeScript, 40 native tests, production browser workflows and existing 100 Android tests pass. [15-3](history/planning-and-goals.md#15-3-mac-project-planning).
 
 ## 2026-11-01 — Faster, quieter client sync
 
 - [performance] Batch unchanged acknowledgements; skip no-op metadata writes. Desktop checks affected dates instead of rescanning the archive per download and refreshes once per batch. Android compares scoped live records rather than cloning the entire notebook per apply.
 - [interaction] Use 900ms edit debounce, resume after editing, allow empty capture focus and count actual changed records. Ordinary editing waits are status messages; conflict/recovery safeguards remain.
-- [validation] 21 Node suites/TypeScript and 100 Flutter tests/analyzer pass, including idle-save counts, targeted-read/reload counts, concurrent edits and existing conflict/schema migration checks. Original-key APK +14 delivered; Mac bundle built, installation awaiting normal app quit. [Delivery](plans/16-sync-efficiency.md).
+- [validation] 21 Node suites/TypeScript and 100 Flutter tests/analyzer pass, including idle-save counts, targeted-read/reload counts, concurrent edits and existing conflict/schema migration checks. Original-key APK +14 delivered; Mac bundle built, installation awaiting normal app quit. [Delivery](history/accounts-and-sync.md#16-sync-efficiency-and-interaction).
 
 ## 2026-11-01 — Minimal project UI clarity pass
 
 - [ui] Rename goal Generate plan to Suggest steps, clarify the daily project budget with minute-valued choices, and remove the repeated proposal instruction in favor of an accessible Edit proposed task icon. Preserve removal, apply/discard, labels, warnings and save recovery.
-- [scope] One self-explanatory-ui pass; no task/planning logic or navigation changes. All 97 tests and normal/enlarged visual review pass; original-key APK +13 rebuilt and verified. [Delivery](plans/15-project-goals-and-multiday-planning.md#15-2-minimal-copy-pass).
+- [scope] One self-explanatory-ui pass; no task/planning logic or navigation changes. All 97 tests and normal/enlarged visual review pass; original-key APK +13 rebuilt and verified. [Delivery](history/planning-and-goals.md#15-2-minimal-copy-pass).
 
 ## 2026-11-01 — Android project attribution and multi-day AI planning
 
 - [features] Add Assign to project in the task menu, linked-work access in Project tasks, and Plan across days with range, daily project budget and weekdays-only controls. Reuse existing goal steps or review/edit/remove AI suggestions before adding them to daily lists.
 - [reliability] Keep generation/discard read-only; reject changed notebooks, invalid dates/budgets, duplicate tasks and already scheduled steps before applying. Save project steps and all dates together; Retry persists the same mutation without duplicating tasks. Keep explicit child-project links when assigning a parent.
-- [delivery] Original-key Android +12 / 2012 delivered at `release/todo-sticky.apk` (19.75 MB). Analyzer/formatting and all 97 tests pass; normal/enlarged screenshots reviewed and emulator update preserves notebook bytes. [Evidence](plans/15-project-goals-and-multiday-planning.md#15-1-android-project-planning). No new database/schema/backend deployment; Mac project editor remains follow-up.
+- [delivery] Original-key Android +12 / 2012 delivered at `release/todo-sticky.apk` (19.75 MB). Analyzer/formatting and all 97 tests pass; normal/enlarged screenshots reviewed and emulator update preserves notebook bytes. [Evidence](history/planning-and-goals.md#15-1-android-project-planning). No new database/schema/backend deployment; Mac project editor remains follow-up.
 
 ## 2026-11-01 — Tighten phone drag controls
 
 - [ui] Reduce space before the visible grip from 44px to 14px and the root text inset from 104px to 66px. Use equal 12px optical gaps, first-line vertical alignment and shared Today/Earlier geometry; preserve nested indentation and drag actions.
-- [validation] Flutter formatting/analyzer and all 86 tests pass; normal/enlarged screenshots and expanded nested rows reviewed. Original-key Android +11 delivery tracked in [14-1](plans/14-task-control-spacing.md#14-1-compact-phone-grip).
+- [validation] Flutter formatting/analyzer and all 86 tests pass; normal/enlarged screenshots and expanded nested rows reviewed. Original-key Android +11 delivery tracked in [14-1](history/tasks-and-steps.md#14-1-compact-phone-grip).
 
 ## 2026-11-01 — Publish local spacing and deployment records
 
 - [repository] Fetch origin/main and confirm it matches ba07999; no incoming changes need merging. Publish the local spacing fix, production deployment evidence and clarified project-goal planning scope in separate source/documentation commits.
-- [delivery] Rebuild the original-key Android +10 APK from the committed source; delivery evidence is tracked in [14](plans/14-task-control-spacing.md). Local outputs, notebooks and signing credentials remain excluded from Git.
+- [delivery] Rebuild the original-key Android +10 APK from the committed source; delivery evidence is tracked in [14](history/tasks-and-steps.md#14-consistent-task-control-spacing). Local outputs, notebooks and signing credentials remain excluded from Git.
 
 ## 2026-11-01 — Consistent task controls and project-goal clarification
 
 - [ui] Preserve equal desktop grip/checkbox/title gaps across paragraph and short titles. Share phone daily/Earlier grip geometry, explicit checkbox size and first-line scaled alignment; expanded actions and nested rows follow the parent title column.
-- [validation] Desktop geometry and screenshots at 340/460/1000px pass; Flutter analyzer/all 86 tests pass, with normal/enlarged screenshots. Mac rebuilt/installed with data preserved; Android +10 packaging tracked in [14](plans/14-task-control-spacing.md).
-- [direction] Record the user's clarified project-based long-term goals, attribution of existing work, schedulable project steps and multi-day AI planning in [15](plans/15-project-goals-and-multiday-planning.md). This is the next scope, not part of the spacing build.
+- [validation] Desktop geometry and screenshots at 340/460/1000px pass; Flutter analyzer/all 86 tests pass, with normal/enlarged screenshots. Mac rebuilt/installed with data preserved; Android +10 packaging tracked in [14](history/tasks-and-steps.md#14-consistent-task-control-spacing).
+- [direction] Record the user's clarified project-based long-term goals, attribution of existing work, schedulable project steps and multi-day AI planning in [15](history/planning-and-goals.md#15-project-goals-and-multi-day-planning). This is the next scope, not part of the spacing build.
 
 ## 2026-11-01 — Deploy goal-plan sync and rebuild production apps
 
 - [backend] Deploy source ba07999 to Cloud Run revision `sticky-todo-sync-00012-z9w` at 100% traffic. Verify payload schemas 1/2 and goal planning, health, rejected anonymous/invalid tokens and unchanged environment/runtime/scaling settings; no user records accessed.
 - [desktop] Rebuild and install the signed Mac app with goal-metadata compatibility. Launch and exact bundle verification pass; all 56 task files/native settings unchanged, with a verified rollback backup.
 - [android] Build original-key production 2.1.15+9 / 2009 at `release/todo-sticky.apk` (19.62 MB). Signature, package and 16 KB alignment verified; dedicated emulator update preserves notebook bytes. This updates production, unlike the separate preview.
-- [validation] 19 backend tests, 20 Node suites, TypeScript, 40 native tests, Flutter formatting/analyzer and 86 Flutter tests pass; desktop paragraph workflows checked in production assets. Evidence and hashes: [13-1](plans/13-goal-planning-and-mobile-drag.md#13-1-production-deployment).
+- [validation] 19 backend tests, 20 Node suites, TypeScript, 40 native tests, Flutter formatting/analyzer and 86 Flutter tests pass; desktop paragraph workflows checked in production assets. Evidence and hashes: [13-1](history/planning-and-goals.md#13-1-production-deployment).
 
 ## 2026-10-31 — Goal plans and Earlier dragging on Android
 
@@ -822,7 +829,7 @@ Validation: YAML parsing and structural comparison confirm that only upload step
 - [storage] Preserve bounded plan/link metadata in JSON, Markdown, desktop transforms and backend validation. Negotiate payload schema 2 with legacy projections, metadata-preserving legacy edits and safe baseline upgrades. Goal-bearing notebooks pause sync against the existing old service; the compatible backend source is prepared but not deployed.
 - [review] Keep rows flat and actions concise, with tooltips/accessibility names and consequential warnings. Responsive wrapping fixes wide/enlarged text; phone workflow, AI review and simulated keyboard layouts were reviewed at 360 px and 100%/150% text.
 - [validation] Flutter formatting/analyzer clean; 86 Flutter tests pass, plus opt-in real-font goal screenshots. Also pass 20 Node suites, TypeScript, frontend build, 19 backend tests and 16 native module tests. No physical-phone or live-provider acceptance is claimed.
-- [delivery] Publish verified source to main and upload version 2.1.15+9 to Dropbox as a separately installable optimized ARM64 **Sticky Todo Preview** APK (19,622,467 bytes); signature, ZIP and alignment checks pass. The original release key is unavailable here, so the production APK is preserved. Details and remaining backend/production-signing steps: [13](plans/13-goal-planning-and-mobile-drag.md).
+- [delivery] Publish verified source to main and upload version 2.1.15+9 to Dropbox as a separately installable optimized ARM64 **Sticky Todo Preview** APK (19,622,467 bytes); signature, ZIP and alignment checks pass. The original release key is unavailable here, so the production APK is preserved. Details and remaining backend/production-signing steps: [13](history/planning-and-goals.md#13-goal-planning-and-mobile-drag).
 
 ## 2026-10-31 — Paragraph-friendly tasks on Mac and Android
 
@@ -830,36 +837,36 @@ Validation: YAML parsing and structural comparison confirm that only upload step
 - [review] Apply self-explanatory-ui to task capture/editing/actions: remove redundant prompts, shorten phone Edit task wording, preserve accessible names, explicit commit controls and consequential warnings. Verify compact/wide desktop and phone paragraph/editor layouts.
 - [storage] Preserve multiline/comment-containing text in escaped Markdown metadata on both clients; keep nested task identities and finish metadata intact. Native API and all sync validators accept paragraph strings. Deploy sync revision `sticky-todo-sync-00011-jbv` after backend regression checks.
 - [delivery] Final Mac bundle reinstalled and launched with all 56 task files/settings unchanged; installed CLI paragraph round trip passes. Same-key Android +8 APK delivered at `release/todo-sticky.apk`; no physical phone attached.
-- [validation] 19 Node suites, 37 native tests, 16 backend tests, TypeScript, desktop paragraph/action browser checks, and 64 Flutter tests with screenshots pass; Flutter analyzer is clean. Final delivery evidence and acceptance limits: [12](plans/12-paragraph-friendly-tasks.md).
+- [validation] 19 Node suites, 37 native tests, 16 backend tests, TypeScript, desktop paragraph/action browser checks, and 64 Flutter tests with screenshots pass; Flutter analyzer is clean. Final delivery evidence and acceptance limits: [12](history/tasks-and-steps.md#12-paragraph-friendly-tasks).
 
 
 ## 2026-10-31 — Publish reviewed source in batches
 
 - [repository] Commit account/native transport, desktop workflows, Android parity, Goals material and shared documentation in five separate batches, then push origin/main and verify remote HEAD. Ignore local browser sessions and all review/delivery output, preserving artifacts on disk.
-- [validation] 19 Node suites, TypeScript, 15 backend tests, Flutter formatting/analyzer and 60 Flutter tests pass; candidate-source scan finds no credential patterns or large artifacts. Publication receipt: [11](plans/11-batched-publication.md).
+- [validation] 19 Node suites, TypeScript, 15 backend tests, Flutter formatting/analyzer and 60 Flutter tests pass; candidate-source scan finds no credential patterns or large artifacts. Publication receipt: [11](history/releases-and-upkeep.md#11-batched-source-publication).
 
 ## 2026-10-30 — Goals follows the selected note material
 
 - [fix] Share the Frosted/Liquid surface with Goals and Routines, replacing both base and compact fixed-yellow overrides while preserving Paper defaults and the saved preference.
-- [verification] Existing material/promotion browser suite now checks open Goals for all three materials at 340/460/1000px; screenshots reviewed. Production/native builds pass; Mac reinstalled and launched with exact bundle/signature checks and all 56 task files/native settings unchanged. [Details](plans/10-user-workflow-improvements.md#10-3-goals-material).
+- [verification] Existing material/promotion browser suite now checks open Goals for all three materials at 340/460/1000px; screenshots reviewed. Production/native builds pass; Mac reinstalled and launched with exact bundle/signature checks and all 56 task files/native settings unchanged. [Details](history/interface-and-workflow.md#10-3-goals-material).
 
 ## 2026-10-30 — Workflow review, Mac installation and Android +7
 
 - [mobile] Add matching Search/Progress, optional local recurrence, remembered planning setup with time budgets/breaks, original-step fingerprint protection, focus-task review and compact account state. Generated task identities match desktop; routine definitions remain local.
 - [review] Harden desktop routine lookup; fix phone enlarged-text header/confirmation overflow, move Focus controls ahead of graphics and reveal Review task after completion. Stopped tasks no longer inflate completion counts.
 - [delivery] Install and launch the verified Mac bundle with all 56 task files/native settings unchanged. Deliver same-key ARM64 APK `release/todo-sticky.apk`, 2.1.15+7 / 2007, 19.49 MB. Isolated emulator update preserves notebook bytes and exposes new controls.
-- [validation] 19 Node suites/TypeScript/desktop browser workflows and 60 Flutter tests/analyzer pass; production builds/signatures and phone screenshots reviewed. Backup, hashes and acceptance boundaries: [10-2](plans/10-user-workflow-improvements.md#10-2-review-install-and-android). No public release/backend changes.
+- [validation] 19 Node suites/TypeScript/desktop browser workflows and 60 Flutter tests/analyzer pass; production builds/signatures and phone screenshots reviewed. Backup, hashes and acceptance boundaries: [10-2](history/interface-and-workflow.md#10-2-review-install-and-android). No public release/backend changes.
 
 ## 2026-10-30 — Desktop workflow improvements and UI/UX review
 
 - [features] Add original-date task/step Search, a day/week Progress page, quiet Earlier tasks awareness, device-local optional recurrence, inline plan budgets/breaks, remembered planning window/machines, post-focus task review and a compact truthful sync indicator.
 - [recovery] Retain edited/started/legacy plan steps when replanning; validate unavailable time and budgets; acknowledge routine occurrences only after task save, deduplicate retries, and preserve unreadable schedules. History reads remain lazy, bounded and shared while pending.
 - [review] Inspect compact/default/wide screenshots and user flows. Fix hidden plan proposals, duplicate pause controls, internal status labels, invalid date display and footer wrapping. Keep capture, manual completion, independent goals and task ordering intact.
-- [validation] TypeScript/build, 19 Node suites, 36 native tests and four production browser suites pass. See [10-1](plans/10-user-workflow-improvements.md#10-1-desktop-workflow). Desktop source only; Android UI, installed apps, releases and live user data unchanged.
+- [validation] TypeScript/build, 19 Node suites, 36 native tests and four production browser suites pass. See [10-1](history/interface-and-workflow.md#10-1-desktop-workflow). Desktop source only; Android UI, installed apps, releases and live user data unchanged.
 
 ## 2026-10-30 — Functional improvement scope and design safeguards
 
-- [planning] Reconcile all twelve review points with user feedback in [plan 10](plans/10-user-workflow-improvements.md). Reuse task/subtask ordering and applied-plan editing; hold goal linking and completion redesign. Specify quiet backlog awareness, search, optional recurrence, inline planning inputs, clearer dates, post-focus review, Progress and minimal sync status.
+- [planning] Reconcile all twelve review points with user feedback in [plan 10](history/interface-and-workflow.md#10-user-workflow-improvements). Reuse task/subtask ordering and applied-plan editing; hold goal linking and completion redesign. Specify quiet backlog awareness, search, optional recurrence, inline planning inputs, clearer dates, post-focus review, Progress and minimal sync status.
 - [review] Check previous compact-layout, direct-action, copy, startup, date-editor, archive-loading and conflict-recovery fixes. Record truthful dashboard/date metrics and date-level sync indicators as design gates.
 - [scope] Documentation only; no app implementation, deployment, installation or user-data changes. Platform/delivery scope remains open.
 
@@ -867,42 +874,42 @@ Validation: YAML parsing and structural comparison confirm that only upload step
 
 - [mobile] Add a visible six-dot grip for immediate daily task reordering; preserve hidden completed tasks through visible-to-stored index mapping. Focus, Add step, Suggest and Move use icon buttons; horizontal dots reveal editing, copy, status and delete.
 - [validation] Flutter analysis and all 52 tests pass, including drag/reload, filtered reorder, 360px layouts and enlarged text. Optional phone screenshots render successfully and the expanded task layout was visually reviewed. Physical-phone interaction remains unverified.
-- [delivery] Build Android 2.1.15+6 / versionCode 2006 with the existing release key and configured sync service; delivery at `release/todo-sticky.apk`. See [7-4](plans/7-4-phone-task-controls.md).
+- [delivery] Build Android 2.1.15+6 / versionCode 2006 with the existing release key and configured sync service; delivery at `release/todo-sticky.apk`. See [7-4](history/phone.md#7-4-phone-task-controls).
 
 ## 2026-10-30 — Account workspace, conflict recovery and sync progress
 
 - [ui] Replace Account descriptions and prominent export controls with compact identity/sync rows, aligned buttons and visible stage/count/elapsed progress. Add in-place Conflicts & recovery with readable task trees, differences-only filtering, version selection, saved-copy browsing and scoped export.
 - [safety] Preserve both versions on conflict detection, deduplicate copies, and reject choices if the reviewed contents or cloud revision changed. Android uses the same protection; no user conflicts were resolved automatically.
 - [sync] Accept legacy blank checklist titles across the backend and both clients, preserving older notes. Replace Mac frame-only waits with a bounded fallback; error context identifies the stage/date. Deployed backend revision `sticky-todo-sync-00010-62k`; live uploads now succeed.
-- [delivery] Reinstall Mac with all 56 task files/settings unchanged; deliver signed Android +5 at `release/todo-sticky.apk` (19.43 MB, same key). TypeScript, 18 Node suites, 15 backend tests, Flutter analysis/50 tests, browser layout/interaction checks and emulator update pass. [Progress](plans/8-6-sync-progress.md), [workspace](plans/8-7-account-conflict-workspace.md).
+- [delivery] Reinstall Mac with all 56 task files/settings unchanged; deliver signed Android +5 at `release/todo-sticky.apk` (19.43 MB, same key). TypeScript, 18 Node suites, 15 backend tests, Flutter analysis/50 tests, browser layout/interaction checks and emulator update pass. [Progress](history/accounts-and-sync.md#8-6-sync-progress-and-historical-checklist-compatibility), [workspace](history/accounts-and-sync.md#8-7-account-controls-and-conflict-workspace).
 
 ## 2026-10-29 — Finish sign-in directly after Google
 
 - [fix] Match user-review’s immediate post-Google completion: the user’s original sign-in click now submits the protected handoff after account selection, without a second Connect this account gate. Keep explicit account choice and separate sync opt-in; clarify retry/cancellation and prevent duplicate submissions.
 - [fix] Reload fresh app fragments in a reused sign-in tab so an earlier session/challenge cannot remain active. Browser cleanup no longer blocks return.
-- [validation] Reproduce the old zero-handoff/second-button behavior in isolated Chrome, then verify single-click completion and fresh-request reuse locally and on the hosted page using synthetic identity responses. All 16 Node suites pass. Deploy revision `sticky-todo-sync-00009-zz6` and verify exact served source/no-store/auth rejection. No app reinstall or user-data changes. [Record](plans/8-5-single-step-google-signin.md).
+- [validation] Reproduce the old zero-handoff/second-button behavior in isolated Chrome, then verify single-click completion and fresh-request reuse locally and on the hosted page using synthetic identity responses. All 16 Node suites pass. Deploy revision `sticky-todo-sync-00009-zz6` and verify exact served source/no-store/auth rejection. No app reinstall or user-data changes. [Record](history/accounts-and-sync.md#8-5-complete-google-sign-in-without-a-second-confirmation).
 
 ## 2026-10-29 — Return to app after Google confirmation
 
 - [fix] Register a fixed token-free `todo-sticky://account-return` callback on macOS/Android. Successful browser confirmation attempts return and exposes a fallback link; older clients retain manual-switch instructions. Android consumes the protected handoff only after returning to the foreground.
 - [delivery] Deploy web revision `sticky-todo-sync-00008-mr2`, install the verified Mac build with 56 task files/settings unchanged, and replace `release/todo-sticky.apk` with signed 19.36 MB Android +4.
-- [validation] 16 Node suites, 36 native tests, 45 Flutter tests, analysis and 14 backend tests pass. Actual native callbacks retain the same Mac process and Android Account screen; deployed files match source and unauthenticated sync remains denied. [Details](plans/8-4-browser-return-handoff.md).
+- [validation] 16 Node suites, 36 native tests, 45 Flutter tests, analysis and 14 backend tests pass. Actual native callbacks retain the same Mac process and Android Account screen; deployed files match source and unauthenticated sync remains denied. [Details](history/accounts-and-sync.md#8-4-browser-return-after-account-confirmation).
 
 ## 2026-10-29 — Concise Android screen copy
 
 - [ui] Remove repetitive intros, slogans and permanent instruction blocks across Notes, Account, Settings, AI, Machines, Goals/Routines, Focus, Music and Plan. Keep current data, accessible control names, upload consent, conflicts/recovery, replacement warnings and errors.
 - [delivery] Rebuild `release/todo-sticky.apk` as 2.1.15+3 / 2003, still 19.36 MB, with the same release key and prefilled sync URL. Preserve the previous release in ignored local artifacts.
-- [validation] Flutter analysis and all 44 tests pass, including narrow/enlarged-text cases. Review ten Android surfaces and verify in-place update preserves the synthetic notebook. Final package signature passes; [record](plans/7-3-concise-mobile-copy.md).
+- [validation] Flutter analysis and all 44 tests pass, including narrow/enlarged-text cases. Review ten Android surfaces and verify in-place update preserves the synthetic notebook. Final package signature passes; [record](history/phone.md#7-3-concise-android-copy).
 
 ## 2026-10-29 — Backend-connected macOS reinstall
 
 - [delivery] Rebuild and install `/Applications/Sticky Todo.app` with the deployed sync origin prefilled through `VITE_SYNC_SERVER_URL`. Preserve saved overrides, account consent and local data; Google login and folder-sync opt-in remain explicit.
-- [validation] Live public Firebase config, TypeScript and 15 Node suites pass; optimized native build, strict signature, installed bundle hashes and launch verify. Back up app/settings/WebKit/tasks; all 56 task files and native settings unchanged after launch. Details: [8-3](plans/8-3-backend-connected-macos-install.md).
+- [validation] Live public Firebase config, TypeScript and 15 Node suites pass; optimized native build, strict signature, installed bundle hashes and launch verify. Back up app/settings/WebKit/tasks; all 56 task files and native settings unchanged after launch. Details: [8-3](history/accounts-and-sync.md#8-3-backend-connected-macos-install).
 
 ## 2026-10-29 — 19.36 MB Android release APK
 
 - [delivery] Replace `release/todo-sticky.apk` with optimized ARM64 2.1.15+2 (versionCode 2002), reducing the APK from 86.82 MB to 19.36 MB (77.7%). Retain all features and prefill the deployed sync URL. Persistent release signing stays outside Git; prior debug installs require export/reinstall/import because their certificate differs.
-- [validation] Flutter analysis, all 44 tests, APK signature/ABI/debug-content checks, and isolated Android emulator launch/task persistence/account configuration checks pass. Runtime error log is empty; original debug download retained. Details: [7-2](plans/7-2-small-release-apk.md).
+- [validation] Flutter analysis, all 44 tests, APK signature/ABI/debug-content checks, and isolated Android emulator launch/task persistence/account configuration checks pass. Runtime error log is empty; original debug download retained. Details: [7-2](history/phone.md#7-2-smaller-android-release-apk).
 
 ## 2026-10-29 — Safe repository folder cleanup
 
@@ -931,14 +938,14 @@ Validation: YAML parsing and structural comparison confirm that only upload step
 ## 2026-10-28 — Local delivery complete; cloud deferred
 
 - [decision] User chooses to use the installed desktop app and delivered Android APK locally while awaiting a billing-project quota increase. Preserve existing Google Drive Sync billing and all other projects. Backend deployment and live synchronization remain pending; no quota request has been submitted by this agent.
-- [verification] Recheck installed macOS signature and APK presence; record the resumption steps in [8-2](plans/8-2-cloud-deployment.md).
+- [verification] Recheck installed macOS signature and APK presence; record the resumption steps in [8-2](history/accounts-and-sync.md#8-2-google-cloud-account-sync-deployment).
 
 ## 2026-10-28 — Account-sync local integration and installation
 
 - [integration] Fast-forward local main to `57fad2d`, including Google account sync and Flutter Android, while preserving all unrelated demo work. Remote main is unchanged.
 - [android] Retrieve the account-enabled ARM64 review APK from successful CI run `40055668420`; verify GitHub’s artifact digest and the Android signature. Live syncing requires a configured Firebase/Cloud Run service.
-- [install] TypeScript, 15 Node suites, 35 native tests and optimized build pass. Reinstall and launch macOS account-sync build; strict signature/full bundle hashes verify, all 55 task files unchanged. App, WebKit, settings and tasks backed up; [delivery record](plans/8-1-local-install-and-apk.md).
-- [cloud] User authorizes a separate project and Google sign-in. Create `sticky-todo-20261028` and enable Firebase Google sign-in, register its Web app, create Singapore Firestore and deploy deny-all client rules; billing link rejected by Google’s billing-project quota. Await user’s resolution choice in [8-2](plans/8-2-cloud-deployment.md).
+- [install] TypeScript, 15 Node suites, 35 native tests and optimized build pass. Reinstall and launch macOS account-sync build; strict signature/full bundle hashes verify, all 55 task files unchanged. App, WebKit, settings and tasks backed up; [delivery record](history/phone.md#8-1-local-account-sync-install-and-android-delivery).
+- [cloud] User authorizes a separate project and Google sign-in. Create `sticky-todo-20261028` and enable Firebase Google sign-in, register its Web app, create Singapore Firestore and deploy deny-all client rules; billing link rejected by Google’s billing-project quota. Await user’s resolution choice in [8-2](history/accounts-and-sync.md#8-2-google-cloud-account-sync-deployment).
 
 ## 2026-10-24 — Android account integration verified
 
@@ -983,7 +990,7 @@ Validation: YAML parsing and structural comparison confirm that only upload step
 - [fix] Keep new captures and unrelated edits made during a task move. Save the destination before source removal, preserve both versions on a moved-task edit conflict, drain moves before navigation, and retry failed source cleanup without redispatching.
 - [fix] Preserve unreadable goal data in a separate exact recovery copy before writing normalized state. Surface recovery and save failures; never overwrite a store that could not be read.
 - [fix] Clean up native file-change listeners that register after disposal, contain registration errors, reopen closed parents when unfinished moved steps arrive, and retain focus in the outcome editor during suggestion requests.
-- [validation] All 13 Node suites, full TypeScript, production build and production task-interaction browser regression pass. The added native tests await integration, tracked in [4-51](plans/4-51-review-reliability.md).
+- [validation] All 13 Node suites, full TypeScript, production build and production task-interaction browser regression pass. The added native tests await integration, tracked in [4-51](history/interface-and-workflow.md#4-51-review-reliability-fixes).
 
 ## 2026-10-23 — Verified release 2.1.15
 

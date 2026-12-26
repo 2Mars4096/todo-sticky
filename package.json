@@ -6,16 +6,16 @@
     "dev": "npx tauri dev",
     "dev:vite": "vite --port 5173 --strictPort",
     "tauri": "npx tauri",
-    "build": "node scripts/tauri-build.js",
+    "build": "node scripts/release/tauri-build.js",
     "build:frontend": "vite build",
     "test": "node scripts/run-tests.cjs",
     "test:browser": "node scripts/run-browser-checks.cjs",
     "task-api": "cargo run --quiet --manifest-path src-tauri/Cargo.toml --bin sticky-todo-api --",
     "release": "npm version patch && git push --follow-tags",
     "preview": "vite preview",
-    "check:translations": "node scripts/audit-interface.cjs && python3 scripts/sync-interface.py --check && python3 scripts/check-translation-contexts.py && python3 tests/translation-contexts.py && node tests/translation-literals.cjs",
+    "check:translations": "node scripts/translations/audit-interface.cjs && python3 scripts/translations/sync-interface.py --check && python3 scripts/translations/check-translation-contexts.py && python3 tests/unit/translation-contexts.py && node tests/unit/translation-literals.cjs",
     "pretest": "npm run check:translations",
-    "check:translations:release": "npm run check:translations && python3 scripts/check-translation-contexts.py --strict && python3 scripts/check-dart-translation-ast.py && python3 tests/dart-translation-ast.py"
+    "check:translations:release": "npm run check:translations && python3 scripts/translations/check-translation-contexts.py --strict && python3 scripts/translations/check-dart-translation-ast.py && python3 tests/unit/dart-translation-ast.py"
   },
   "dependencies": {
     "@tauri-apps/api": "~2.10.1",

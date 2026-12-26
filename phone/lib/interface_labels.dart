@@ -1,4 +1,4 @@
-// Generated from phone/assets/interface by scripts/sync-interface.py.
+// Generated from phone/assets/interface by scripts/translations/sync-interface.py.
 // dart format off
 const interfaceTags = <String>["zh-Hans", "zh-Hant", "yue", "ja", "ko", "fr", "de", "es", "pt"];
 const interfaceRows = <String, List<String>>{
