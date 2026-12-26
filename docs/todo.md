@@ -258,7 +258,7 @@
 - [x] [7-3-concise-mobile-copy](history/phone.md#7-3-concise-android-copy) — remove repetitive Android descriptions; deliver verified 19.36 MB +3 APK with the same update-compatible release key.
 
 - [x] Two-level folder structure for tests, scripts, plans and assets. [Plan 9](plans/9-folder-cleanup.md#december-26-two-level-structure)
-- [ ] Keep Escape working in the Shiprite panel after Open in Shiprite, Stop or Reconnect. [Cause](bugs.md#2026-12-26--shiprite-panel-focus)
+- [x] Keep Escape working in the Shiprite panel after Open in Shiprite, Stop or Reconnect. [Cause](bugs.md#2026-12-26--shiprite-panel-focus)
 
 - [x] [9-folder-cleanup](plans/9-folder-cleanup.md) — remove disposable caches; preserve unmerged work/data and document hidden folders and scripts.
 

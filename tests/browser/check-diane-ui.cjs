@@ -34,17 +34,17 @@ const button = (page, name) => page.getByRole('button', { name, exact: true });
     await button(page, 'Finished · Review. Open details for ready').click();
     await button(page, 'Open in Shiprite').click();
     assert.equal(await count(page, 'open'), 1);
-    // The button is disabled while it works, which drops keyboard focus (docs/bugs.md), so focus it again.
-    await button(page, 'Open in Shiprite').focus();
+    // The button is disabled while it works, which drops focus to the page; Escape must still close.
+    await page.waitForFunction(() => document.activeElement === document.body);
     await page.keyboard.press('Escape');
     await page.locator('.diane-details').waitFor({ state: 'detached' });
+    assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Finished · Review. Open details for ready');
 
     await button(page, 'running').click();
     await button(page, 'Running. Open details for running').click();
     await button(page, 'Stop').click();
     await button(page, 'Stopping…').waitFor();
     assert.equal(await button(page, 'Stopping…').isDisabled(), true);
-    await button(page, 'Open in Shiprite').focus();
     await page.keyboard.press('Escape');
     await page.locator('.diane-details').waitFor({ state: 'detached' });
     await page.evaluate(() => { window.offline = true; });

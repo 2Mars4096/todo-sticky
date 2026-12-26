@@ -223,9 +223,17 @@ export function DianeAction({ id, text, sourceDate, parent = '', steps = [], fin
   useEffect(() => {
     if (!expanded) return
     const dismiss = (event: PointerEvent) => { if (!root.current?.contains(event.target as Node) && !panel.current?.contains(event.target as Node)) setExpanded(false) }
+    // Listen on the document: a button that is disabled while it works drops focus to the page.
+    const escape = (event: KeyboardEvent) => {
+      const target = event.target as Node
+      if (event.key !== 'Escape' || !(target === document.body || root.current?.contains(target) || panel.current?.contains(target))) return
+      setExpanded(false)
+      root.current?.querySelector('button')?.focus()
+    }
     document.addEventListener('pointerdown', dismiss)
+    document.addEventListener('keydown', escape)
     const timer=setTimeout(()=>panel.current?.querySelector<HTMLElement>('select,button')?.focus(),0)
-    return () => {clearTimeout(timer);document.removeEventListener('pointerdown', dismiss)}
+    return () => {clearTimeout(timer);document.removeEventListener('pointerdown', dismiss);document.removeEventListener('keydown', escape)}
   }, [expanded])
   if (!context) return <span className="diane-action-wrap" title={ui("Enable the local Shiprite connection in Settings → Integrations")}>
     <button type="button" className="task-action diane-action" disabled aria-label={ui("Push to Shiprite · Connection disabled")}>
@@ -243,7 +251,7 @@ export function DianeAction({ id, text, sourceDate, parent = '', steps = [], fin
   // Advisory: Start enables exactly as before; a task with a brief also names its first missing item.
   const readiness = briefs && hasBrief(finish) ? briefReadiness(finish, Boolean(project), resolve) : null
   const title = !receipt && !context.connected ? ui("Push to Shiprite · Local Shiprite is not connected") : receipt ? ui("{0}. Open details for {1}", [label, text]) : ui("Push to Shiprite · {0}", [project?.name||ui('Choose workspace')])
-  return <span ref={root} className="diane-action-wrap" title={title} onKeyDown={event => { if (event.key === 'Escape') { setExpanded(false); root.current?.querySelector('button')?.focus() } }}>
+  return <span ref={root} className="diane-action-wrap" title={title}>
     <button type="button" className={`task-action diane-action${receipt ? " diane-linked" : ""}`} title={title} aria-label={title}
       aria-expanded={expanded} aria-haspopup="dialog" disabled={busy || (!receipt && !context.connected) || (!receipt && Boolean(context.storageError))}
       onClick={() => { if (!expanded && !receipt && selectedProject === null && !setupContext) void suggestSetup(); setExpanded(value => !value) }}>

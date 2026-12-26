@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-26 — Escape closes the Shiprite panel
+
+- [fix] Web/Mac: Escape closes the Shiprite panel and returns focus to its button after Open in Shiprite, Stop or Reconnect. Those buttons are disabled while they work, which sent focus to the page. [Cause](bugs.md#2026-12-26--shiprite-panel-focus)
+- [test] `check-diane-ui` presses Escape with focus lost to the page; it failed before the fix. Not released or installed.
+
 ## 2026-12-26 — Two-level folder structure
 
 - [infra] Tests are in `tests/unit` and `tests/browser`, scripts in `scripts/release` and `scripts/translations`, and README recordings in `assets/demo`. npm commands are unchanged. [Plan 9](plans/9-folder-cleanup.md#december-26-two-level-structure)
