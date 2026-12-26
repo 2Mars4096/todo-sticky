@@ -319,7 +319,7 @@ For an isolated native development launch:
 STICKY_TODO_DEV_DATA_DIR=/private/tmp/sticky-todo-diane-data npm run tauri -- dev --config src-tauri/tauri.diane-dev.conf.json
 ```
 
-Browser controls can be checked without native data or an agent: serve the repository root with `npx vite . --host 127.0.0.1 --port 15173 --strictPort`, then run `node tests/browser/workspace-ui.mjs`. `PLAYWRIGHT_MODULE` and `TODO_TEST_URL` override the Playwright module and fixture origin. The test covers setup/review, single dispatch, connection loss/recovery and independent task capture.
+The browser check `check-diane-ui` covers these controls without native data or an agent: run states, setup, single dispatch, connection loss and recovery, and task editing without Shiprite. It runs with the other [browser checks](#tests).
 
 Settings uses one navigation row (Storage, AI, Integrations, Updates) and a stable viewport-bounded dialog height. Longer sections scroll internally while the header and Save/Cancel controls stay in place.
 

@@ -5,7 +5,7 @@
 - [infra] Tests are in `tests/unit` and `tests/browser`, scripts in `scripts/release` and `scripts/translations`, and README recordings in `assets/demo`. npm commands are unchanged. [Plan 9](plans/9-folder-cleanup.md#december-26-two-level-structure)
 - [docs] 69 finished plans moved, with their full text, into nine topic files in `docs/history/`; `docs/plans/` keeps 23. Links and anchors follow. Commands inside older entries keep their original paths.
 - [infra] Removed 37 exported icon copies, 18 uncited screenshots, two duplicate test wrappers and the root `src` symlink. Ten finished worktrees were also removed after their evidence was copied to `output/`.
-- [test] 42 Node suites, all 25 browser checks, 91 plugin tests, 290 phone tests, 20 backend tests, the strict translation checks, the type check and the web build pass. A tagged release and a desktop package build were not run.
+- [test] New `check-diane-ui` replaces two Shiprite checks that no runner used, one of them already failing. 42 Node suites, all 26 browser checks, 91 plugin tests, 290 phone tests, 20 backend tests, the strict translation checks, the type check and the web build pass. The Mac app 3.0.0 builds from the new script path (ad-hoc signature); its bundled CLI passes the MCP smoke test. It was not opened or installed, and no tagged release was run.
 
 ## 2026-12-23 — Shiprite plugin 0.1.29
 

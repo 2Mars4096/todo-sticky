@@ -1,5 +1,8 @@
 # Bugs And Failed Approaches
 
+## 2026-12-26 — Shiprite panel focus
+- Open: in the web/Mac Shiprite panel, Open in Shiprite, Stop and Reconnect are disabled while they work. The browser then drops focus to the page, so Escape no longer closes the panel. Clicking outside or × still does. `check-diane-ui` focuses a button again before pressing Escape; remove that when this is fixed.
+
 ## 2026-12-23 — Album suggestions forgot what they had suggested
 - The exclusion list held 12 albums in memory, so a reload, a fourth batch or leaving the phone's Music screen let old picks return, and any change to the task list threw away the visible batch. The Shiprite plugin sent no exclusions. Fixed with a saved history that feeds both the request and the panel.
 - The shared server has no album prompt; its general rule treats request fields as data. The exclusion must be in the client's `curation` text, and the client filter is what guarantees it.

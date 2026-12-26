@@ -101,4 +101,5 @@ The merged source passed 33 Node suites, 19 standalone backend tests, 26 shared 
 - [x] Merge 69 finished plans into nine `docs/history/` files with their full text, and remap links and anchors.
 - [x] Remove 18 uncited Plan 28 screenshots, the root `src` symlink and the empty `release/` folder.
 - Plan 25 evidence and `scripts/interface-review/` stay by the owner's decision.
-- `tests/browser/check_diane_ui.py` was already failing on `main` (it waits for an edited task's status button). It is in no runner; `workspace-ui.mjs` covers most of the same page and passes.
+- [x] Combine `check_diane_ui.py` and `workspace-ui.mjs` into `check-diane-ui`, which CI runs. The first was already failing on `main` because it expected status names from before translation.
+- [x] Build the Mac app through `scripts/release/tauri-build.js`: 3.0.0, ARM64, ad-hoc signature. It is in ignored `output/clients/mac-3.0.0-two-level/` and was not opened or installed.
