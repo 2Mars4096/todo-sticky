@@ -7,10 +7,8 @@ The owner selected the Ink family for pipedreams by Liberate AI. These files wer
 - source.png is the standalone ImageGen raster derived from the approved suite board. Retain it as the export source.
 - icon-1024.png is an opaque square master sized for platform processing.
 - approved-suite-review.png records the approved relative shapes, colors and optical scale. Standalone generation can introduce small texture and proportion differences; compare against this reference during integration.
-- Web sizes and a manifest fragment live in web/.
-- ios/AppIcon.appiconset includes phone, tablet and marketing sizes with Contents.json.
-- android/res contains legacy launcher sizes. android/play-store-512.png is the store image.
-- macos/AppIcon.iconset and AppIcon.icns provide Mac bundle inputs.
+- AppIcon.icns is the square-source Mac bundle input.
+- Platform-sized exports were removed from this folder on December 26, 2026. Each client keeps its own; export any missing size, including the 512 px Play Store image, from icon-1024.png.
 
 The warm-ivory field fills the square. Apply the platform mask and padding during integration. The Mac ICNS is a square-source conversion and still needs a native masked appearance review.
 
@@ -45,10 +43,7 @@ The Dockit mark belongs to the Ink family for pipedreams by Liberate AI. The app
 ## Source package
 
 - `approved-suite-review.png` records the approved scale and colors across the suite.
-- `web/` contains browser sizes and a manifest fragment.
-- `android/` contains the Play Store image and legacy launcher resources.
-- `ios/AppIcon.appiconset/` contains the phone, tablet and marketing slots.
-- `macos/` contains the square-source ICNS and its input iconset.
+- `AppIcon.icns` is the square-source Mac icon.
 - `checksums.json` records the SHA-256 digests of the files in this source package.
 
 ## Client inputs

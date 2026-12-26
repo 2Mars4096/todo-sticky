@@ -1,6 +1,6 @@
 # 4-9: Data History Recovery And Merge
 
-**Parent:** [4-ready-shell-and-ux-path-pass](4-ready-shell-and-ux-path-pass.md)
+**Parent:** [4-ready-shell-and-ux-path-pass](../history/desktop-shell.md#4-ready-shell-and-ux-path-pass)
 **Status:** in-progress
 **Goal:** Recover prior task archives and app history into the configured local knowledge-base store without losing or duplicating current data.
 

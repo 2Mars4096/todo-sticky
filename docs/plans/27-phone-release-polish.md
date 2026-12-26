@@ -104,13 +104,13 @@ Direction: *the working note, written with ink*. Motion confirms a state change 
 ## Verification (2026-11-28, branch `dockit/final-release-polish`)
 - `flutter test`: 184 tests pass, one optional screenshot test skipped (new `release_safety_test.dart`: 8 tests).
 - `flutter analyze`: no issues (the two older informational lints that failed CI on `main` are fixed).
-- `npm test`: all 34 Node regression suites pass. `scripts/audit-interface.cjs`: no missing, extra, placeholder or suspect entries in nine locales.
+- `npm test`: all 34 Node regression suites pass. `scripts/translations/audit-interface.cjs`: no missing, extra, placeholder or suspect entries in nine locales.
 - Renders at 360 pt, 1.0× and 1.5× text: notes, task actions, editor, goals, routines, search, progress, plan, Focus.
 - iPhone 17 Pro simulator (iOS 26.4): debug build installed and launched in Cantonese; header stamp, grain and empty state render. Touch interaction was not exercised because simulator access was not granted in this session.
 - Android: `flutter build apk --debug --target-platform android-arm64` succeeds. Not installed on an emulator or phone.
 - Not verified: physical devices, haptics on hardware, VoiceOver/TalkBack, production sync, the web and Mac clients (unchanged except corrected catalog entries).
 
 ## Notes
-- The Dropbox checkout has uncommitted translation work on a detached HEAD. This branch was cut from `origin/main` in a separate worktree and also edits `phone/assets/interface/*.json`, `interface_labels.dart` and `task_tile.dart`; expect catalog merge conflicts. Regenerate with `scripts/sync-interface.py` after merging catalogs.
+- The Dropbox checkout has uncommitted translation work on a detached HEAD. This branch was cut from `origin/main` in a separate worktree and also edits `phone/assets/interface/*.json`, `interface_labels.dart` and `task_tile.dart`; expect catalog merge conflicts. Regenerate with `scripts/translations/sync-interface.py` after merging catalogs.
 - Corrected the French, German, Korean and Portuguese **Discard** entries, which read as a sentence or as Delete.
 - Cleanup: the spare iPhone 17 Pro simulator booted for an access request was shut down. The worktree build outputs under `/Volumes/data/codex-tmp/dockit-final-release-polish/phone/build` are kept for review installs.

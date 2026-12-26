@@ -29,6 +29,7 @@ All tracking docs live in `docs/`. Detailed implementation plans live in `docs/p
 |------|---------|--------------|----------------|
 | `docs/todo.md` | High-level task list grouped by phase, linked to plan files | Start of session to pick up work | After completing or discovering tasks |
 | `docs/plans/N-name.md` | Detailed breakdown of a buildable unit | When working on that plan | Check off sub-tasks as you complete them |
+| `docs/history/<topic>.md` | Finished plans, kept in full by topic | When past decisions matter | When a plan has nothing open: move its text here and update links |
 | `docs/changelog.md` | Log of completed work, latest first | Before starting work to avoid redoing it | After every meaningful change |
 | `docs/architecture.md` | Tech stack, directory layout, conventions, patterns | Before writing code | When adding modules, changing structure, or setting new patterns |
 | `docs/bugs.md` | Known issues, failed approaches, workarounds | Before debugging or proposing risky changes | When discovering bugs or failed approaches |

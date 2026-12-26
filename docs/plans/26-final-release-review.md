@@ -78,11 +78,11 @@ Concurrent translation work modified catalogs, archive copy and translation-audi
 
 ## Focus scene verification — exact main follow-up
 
-An isolated checkout of `53201d9184a597e1559d5c8fdbb7622fe40997a2` independently passed all 33 Node suites, the frontend build, TypeScript and 173 Flutter tests, excluding concurrent translation edits. Its production preview then passed the existing `tests/check-focus-refinements.cjs` with English explicitly selected (the unmodified English-name fixture initially timed out under the host’s Chinese locale).
+An isolated checkout of `53201d9184a597e1559d5c8fdbb7622fe40997a2` independently passed all 33 Node suites, the frontend build, TypeScript and 173 Flutter tests, excluding concurrent translation edits. Its production preview then passed the existing `tests/browser/check-focus-refinements.cjs` with English explicitly selected (the unmodified English-name fixture initially timed out under the host’s Chinese locale).
 
 - Real Chromium WebGL draws and shader compilation; Start → Pause → Resume → Finish saves a mission without modifying the task outcome.
 - Actual graphics-context loss switches to the SVG map, keeps controls usable, and Try 3D again restores drawing. Injected construction and shader failures also retain functional sessions.
 - Tab/Shift+Tab containment, Escape and task-focus restoration; renderer stops drawing on close. At 340×440, reduced motion stops idle drawing but camera input redraws; active footer controls remain inside the viewport without overlap.
 - At 390×800 and 1100×800, Above/Level/Below update selected state, Zoom in/out changes/restores the readout, pointer orbit changes rendered pixels, wheel zoom works, Reset restores the default, and closing restores task focus. Both scene screenshots were visually inspected: planets, orbit paths, route and controls render within the map.
 
-Evidence is retained in `/Volumes/data/codex-tmp/dockit-final-main-53201d9/output/playwright/final-focus/`: `focus-refinements.json`, `focus-camera.json`, `focus-camera-390.png`, `focus-camera-1100.png`, session/fallback screenshots and the executed locale-pinned harness copies. This verifies the browser/shared-Mac scene, not native phone graphics, installed WKWebView, real-device GPU performance, or every later multi-leg route/history state.
+Evidence is retained in `output/playwright/final-focus/`: `focus-refinements.json`, `focus-camera.json`, `focus-camera-390.png`, `focus-camera-1100.png`, session/fallback screenshots and the executed locale-pinned harness copies. This verifies the browser/shared-Mac scene, not native phone graphics, installed WKWebView, real-device GPU performance, or every later multi-leg route/history state.

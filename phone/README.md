@@ -86,7 +86,7 @@ Goal plans and linked tasks require the backend's `goalPlanning:true` / payload-
 
 The service URL can be entered in Settings or prefilled with `--dart-define=SYNC_SERVER_URL=https://YOUR_SERVICE_HOST`. A configured Firebase Web app and Cloud Run backend are required. No `google-services.json` or native Android OAuth registration is needed for this browser handoff. See [account setup and deployment](../docs/account-sync.md).
 
-Current verification and delivery evidence is tracked in [goal planning and mobile drag](../docs/plans/13-goal-planning-and-mobile-drag.md). Live Firebase and physical-device acceptance remain separate from local protocol/widget tests.
+Current verification and delivery evidence is tracked in [goal planning and mobile drag](../docs/history/planning-and-goals.md#13-goal-planning-and-mobile-drag). Live Firebase and physical-device acceptance remain separate from local protocol/widget tests.
 
 ## Feature parity and platform boundaries
 
@@ -114,11 +114,11 @@ Current verification and delivery evidence is tracked in [goal planning and mobi
 
 Shiprite supports authenticated remote HTTP access, but its **Dockit companion API is deliberately local-only**. At inspected Dear Diane commit [`2581669`](https://github.com/2Mars4096/dear-diane/tree/2581669e8c8e07670db8fede7eb770a245fc6eef), [`src/diane/server/routers/sticky_todo.py`](https://github.com/2Mars4096/dear-diane/blob/2581669e8c8e07670db8fede7eb770a245fc6eef/src/diane/server/routers/sticky_todo.py) attaches `Depends(local_only)` to `/api/sticky-todo`. That guard requires both the request client and URL hostname to be local and rejects a foreign Origin. It applies to project discovery, dispatch, status and stop. A phone request to a real HTTPS server origin fails that guard; the bearer-key check in [`src/diane/remote/access.py`](https://github.com/2Mars4096/dear-diane/blob/2581669e8c8e07670db8fede7eb770a245fc6eef/src/diane/remote/access.py) does not override it.
 
-Dockit's [`src-tauri/src/diane.rs`](../src-tauri/src/diane.rs) likewise targets the fixed computer loopback address `127.0.0.1:45173`. Its companion protocol preserves the selected Shiprite project and execution profile, and retries an immutable request UUID without starting a second run. On Mac, select a task to open [the Shiprite workspace picker](../README.md#standalone-run-in-shiprite-companion-update-required).
+Dockit's [`src-tauri/src/diane.rs`](../desktop/src-tauri/src/diane.rs) likewise targets the fixed computer loopback address `127.0.0.1:45173`. Its companion protocol preserves the selected Shiprite project and execution profile, and retries an immutable request UUID without starting a second run. On Mac, select a task to open [the Shiprite workspace picker](../README.md#standalone-run-in-shiprite-companion-update-required).
 
 Shiprite's generic `/api/v2/agent-runs` endpoints are remotely usable, including by its own mobile client, but substituting them would require a separate project/profile selection and durable retry contract. They do not expose the Dockit companion's saved defaults and request receipts. Matching the companion workflow on Android therefore requires an explicitly supported authenticated remote companion API in Shiprite, including project/default discovery, idempotent dispatch, status/stop and browser session navigation. Adding a URL and bearer field to Dockit alone would not enable that workflow.
 
-This branch preserves **Copy agent prompt** and independent task/AI use. It does not change Shiprite, weaken its local-only guard, deploy a relay, configure credentials or start an agent run. [Protocol findings and remaining work](../docs/plans/7-1-diane-remote-feasibility.md) record this functional gap explicitly.
+This branch preserves **Copy agent prompt** and independent task/AI use. It does not change Shiprite, weaken its local-only guard, deploy a relay, configure credentials or start an agent run. [Protocol findings and remaining work](../docs/history/phone.md#7-1-dear-diane-remote-companion-feasibility) record this functional gap explicitly.
 
 ## Verification
 
@@ -160,7 +160,7 @@ The current local production release is 2.1.15+11 (versionCode 2011), 19.62 MB, 
 
 ### Production goal-plan delivery — 2026-11-01
 
-The compatible schema-2 backend is live and the original signing key was available for the production build. The historical `../release/todo-sticky.apk` was the normal **Sticky Todo** package, 2.1.15+9 / 2009, 19.62 MB; it updates an existing original-key release in place. The separate Preview APK remains a different app and notebook. Analysis and 86 tests pass; signature/alignment and a dedicated emulator update preserve the previous notebook. [Delivery evidence](../docs/plans/13-goal-planning-and-mobile-drag.md#13-1-production-deployment).
+The compatible schema-2 backend is live and the original signing key was available for the production build. The historical `../release/todo-sticky.apk` was the normal **Sticky Todo** package, 2.1.15+9 / 2009, 19.62 MB; it updates an existing original-key release in place. The separate Preview APK remains a different app and notebook. Analysis and 86 tests pass; signature/alignment and a dedicated emulator update preserve the previous notebook. [Delivery evidence](../docs/history/planning-and-goals.md#13-1-production-deployment).
 
 
 Android +10 aligns the six-dot grip, checkbox and task text with consistent visible gaps while retaining 44px touch targets. Daily and Earlier handles share the same visual; nested steps and expanded controls follow the parent title column. First-line alignment adapts to enlarged text.

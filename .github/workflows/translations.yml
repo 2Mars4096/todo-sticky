@@ -20,5 +20,5 @@ jobs:
           python-version: '3.12'
       - run: npm ci --ignore-scripts
       - run: npm run check:translations
-      - run: node tests/interface-locale.cjs
-      - run: node tests/translation-display.cjs
+      - run: node tests/unit/interface-locale.cjs
+      - run: node tests/unit/translation-display.cjs

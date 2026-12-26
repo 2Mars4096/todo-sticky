@@ -62,4 +62,4 @@
 - 2026-12-13 Android emulator (Pixel 9a image, debug build of this branch): instant row tap, double-tap edit, editor save with Undo, keyboard-aware header, instant completion with a receipt that reappears, folding rows, tab draft kept, goal delete with Undo all checked by touch.
 - A skip in flight during a reload is sent again; repeating a skip or restore is harmless on the host.
 - A host without the skip route answers 404; web and phone keep the skip on the device without an error.
-- Checks: `phone/test/task_row_tap_test.dart` (fails on the previous row code), new skip cases in `phone/test/meeting_followups_test.dart` and `tests/check-meeting-followups.cjs`; `check-today-first-planning` waits 400 ms for the debounced file reload.
+- Checks: `phone/test/task_row_tap_test.dart` (fails on the previous row code), new skip cases in `phone/test/meeting_followups_test.dart` and `tests/browser/check-meeting-followups.cjs`; `check-today-first-planning` waits 400 ms for the debounced file reload.

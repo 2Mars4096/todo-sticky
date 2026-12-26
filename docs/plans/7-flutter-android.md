@@ -15,13 +15,13 @@
 - [x] Verify domain and phone interaction tests; inspect 390×844 screenshots and 360px enlarged text.
 - [x] Complete final analyzer/APK verification and record results.
 - [x] Correct hosted CI SDK bootstrap to explicitly install supported packages instead of v3's removed `tools` default; validate official input syntax and workflow YAML.
-- [x] Verify Dear Diane's remote API against the Todo companion contract and document the concrete local-only restriction in [7-1](7-1-diane-remote-feasibility.md).
+- [x] Verify Dear Diane's remote API against the Todo companion contract and document the concrete local-only restriction in [7-1](../history/phone.md#7-1-dear-diane-remote-companion-feasibility).
 - [ ] Perform physical Android acceptance with the user's provider configuration.
 
 ## Decisions
 - Keep existing desktop code on its own platform; the new app lives under `phone/` and shares its JSON task/finish contracts.
 - Use app-private atomic JSON storage on Android, with desktop-compatible Markdown interchange; Google/Firebase transport belongs to the separate account branch.
-- Android cannot access a computer's local Codex executable. Diane does have a remote API, but its separate Todo companion router explicitly rejects non-local clients/URL hosts regardless of bearer authentication. Preserve Copy agent prompt; a supported remote companion contract requires Dear Diane backend work, tracked by [7-1](7-1-diane-remote-feasibility.md).
+- Android cannot access a computer's local Codex executable. Diane does have a remote API, but its separate Todo companion router explicitly rejects non-local clients/URL hosts regardless of bearer authentication. Preserve Copy agent prompt; a supported remote companion contract requires Dear Diane backend work, tracked by [7-1](../history/phone.md#7-1-dear-diane-remote-companion-feasibility).
 - The native orbital scene supports the same session/route/history workflow while adapting the visual treatment to phones.
 - Build and test with Flutter 3.47.8 / Dart 3.13.7 and JDK 17; Android API 24 minimum.
 

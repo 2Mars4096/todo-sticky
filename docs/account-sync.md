@@ -8,7 +8,7 @@ Historical configuration from 2026. The former project is pending deletion. The 
 
 Service origin: `https://sticky-todo-sync-507920948662.asia-southeast1.run.app`.
 
-On 2026-11-01 the compatible backend was deployed as `sticky-todo-sync-00012-z9w`, advertising payload schemas `[1,2]` and `goalPlanning:true`. The Mac app was rebuilt/reinstalled and original-key Android 2.1.15+9 delivered with this origin prefilled. Existing configuration and consent are preserved. See [deployment and installation verification](plans/13-goal-planning-and-mobile-drag.md#13-1-production-deployment).
+On 2026-11-01 the compatible backend was deployed as `sticky-todo-sync-00012-z9w`, advertising payload schemas `[1,2]` and `goalPlanning:true`. The Mac app was rebuilt/reinstalled and original-key Android 2.1.15+9 delivered with this origin prefilled. Existing configuration and consent are preserved. See [deployment and installation verification](history/planning-and-goals.md#13-1-production-deployment).
 
 These builds connected through desktop **Settings → Account** or Android **Settings → Account & sync**, using **Connect service** and then **Continue with Google**. The deployed service is restricted to the project owner’s Google account through the ignored `backend/env.yaml` allowlist. After confirming the account in your browser, explicitly enable **Sync this task folder** / **Sync this notebook**. Existing local files are not uploaded just by deploying the backend or signing in.
 
@@ -137,7 +137,7 @@ On a client upgrade, an old schema-1 baseline may lack metadata that was already
 npm ci
 npx tsc --noEmit
 npm test
-node tests/cloud-sync.cjs
+node tests/unit/cloud-sync.cjs
 npm run build:frontend
 cargo test --manifest-path src-tauri/Cargo.toml --lib
 python3 -m venv backend/.venv
@@ -186,7 +186,7 @@ Recovery backups are historical originals saved before combining changes, not a 
 
 Clients now debounce saved changes for 900ms. An active nonempty text draft defers sync; empty focused capture does not. Leaving the editor promptly schedules deferred work. Android still syncs only while foregrounded; desktop accounts remain optional and independent of capture.
 
-Both clients poll remote changes every 15 seconds while visible/foregrounded. Mac also checks on visibility return, focus and online events; Android starts a check immediately after a background-to-foreground transition. Failed attempts retry on subsequent polls. Mac syncs tasks/goals during Focus and defers only incoming focus history until the active session finishes. This is periodic reconciliation, not push delivery; network time, drafts, protected operations and conflict review can extend the delay. Each poll retains the existing paginated history download, so more frequent polling increases network requests. These changes are installed on Mac and included in the verified local Android +15 APK; see [16-1](plans/16-sync-efficiency.md#16-1-automatic-sync-frequency).
+Both clients poll remote changes every 15 seconds while visible/foregrounded. Mac also checks on visibility return, focus and online events; Android starts a check immediately after a background-to-foreground transition. Failed attempts retry on subsequent polls. Mac syncs tasks/goals during Focus and defers only incoming focus history until the active session finishes. This is periodic reconciliation, not push delivery; network time, drafts, protected operations and conflict review can extend the delay. Each poll retains the existing paginated history download, so more frequent polling increases network requests. These changes are installed on Mac and included in the verified local Android +15 APK; see [16-1](history/accounts-and-sync.md#16-1-automatic-sync-frequency).
 
 Progress counts changed records and conflicts rather than all equal records. Equal acknowledgements are batched; already-current baselines require no save. Desktop performs one initial archive snapshot, targeted date checks before download application, and one list refresh after a download batch. Native compare-before-write, exact conflict copies and pending mutation IDs retain their original safety ordering. Android compares only the relevant record before incoming changes and avoids per-record whole-notebook saves for idle acknowledgements.
 

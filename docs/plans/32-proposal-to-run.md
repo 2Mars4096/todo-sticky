@@ -9,8 +9,8 @@ Roadmap item "Dockit — 25%": project-grouped inbox, bulk approve/dismiss, exec
 
 | Roadmap item | Already in Dockit |
 |---|---|
-| Project-grouped inbox | Meeting follow-ups grouped by meeting; accepting merges them into one project task with steps ([21](21-meeting-monitor.md#project-steps)). |
-| Bulk approve and dismiss | Multi-select "Add to today", clear one meeting or all, synced skips ([21](21-meeting-monitor.md), [31](31-meeting-followups-and-smoothness.md)). |
+| Project-grouped inbox | Meeting follow-ups grouped by meeting; accepting merges them into one project task with steps ([21](../history/shiprite-and-plugin.md#project-steps)). |
+| Bulk approve and dismiss | Multi-select "Add to today", clear one meeting or all, synced skips ([21](../history/shiprite-and-plugin.md#21-meeting-follow-ups-in-todo), [31](31-meeting-followups-and-smoothness.md)). |
 | Executable spec | Dispatch snapshot (text, parent, current steps, project) and AI-suggested workspace/context on Mac ([6](6-diane-handoff.md)). |
 | Deliverables, acceptance, inputs | None. |
 | Readiness | Run is greyed when the destination is unknown or Shiprite is off; no reason shown. |

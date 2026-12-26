@@ -29,18 +29,18 @@ async function screenshot(page, name) {
   await page.screenshot({ path: path.join(process.env.TODO_TEST_OUTPUT, `${name}.png`) });
 }
 
-// Vite's root is web/, so tests/<name>.html is not served. Supply the page through a route and load
-// its tests/<name>.tsx via /@fs with the React refresh preamble that @vitejs/plugin-react expects.
+// Vite's root is web/, so tests/browser/<name>.html is not served. Supply the page through a route and load
+// its tests/browser/<name>.tsx via /@fs with the React refresh preamble that @vitejs/plugin-react expects.
 async function openHarness(page, name, query = '') {
   const fs = require('node:fs');
   const path = require('node:path');
-  const dir = path.resolve(__dirname, '..');
-  const pathname = `/tests/${name}.html`;
+  const dir = path.resolve(__dirname, '../browser');
+  const pathname = `/tests/browser/${name}.html`;
   const preamble = '<script type="module">import RefreshRuntime from "/@react-refresh";RefreshRuntime.injectIntoGlobalHook(window);'
     + 'window.$RefreshReg$=()=>{};window.$RefreshSig$=()=>t=>t;window.__vite_plugin_react_preamble_installed__=true</script>'
     + '<script type="module" src="/@vite/client"></script>';
   const source = fs.readFileSync(path.join(dir, `${name}.html`), 'utf8');
-  const script = `src="/tests/${name}.tsx"`;
+  const script = `src="/tests/browser/${name}.tsx"`;
   if (!source.includes(script)) throw new Error(`${name}.html must load ${script}`);
   const html = source.replace(script, `src="/@fs${path.join(dir, `${name}.tsx`)}"`).replace(/<head>/i, `<head>${preamble}`);
   await page.route(url => url.pathname === pathname, route => route.fulfill({ contentType: 'text/html', body: html }));
