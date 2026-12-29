@@ -2,8 +2,10 @@ import { ui } from '../interfaceLocale'
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { ParagraphInput } from './ParagraphInput'
 import { ScreenshotTask } from './ScreenshotTask'
+import { Ideas, type IdeasProps } from './Ideas'
 
 interface Props {
+  ideas?: IdeasProps | null
   screenshot?: { context: string; ready: boolean }
   onAdd: (text: string) => void
   prominent?: boolean
@@ -13,6 +15,7 @@ interface Props {
 
 export function AddTask({
   onAdd,
+  ideas,
   prominent = false,
   autoFocus = false,
   disabled = false,
@@ -62,6 +65,8 @@ export function AddTask({
           }
         }}
       />
+      {ideas && <Ideas key={ideas.scope} {...ideas} disabled={disabled}
+        draft={text} clearDraft={saved => setText(current => current.trim() === saved ? '' : current)} />}
       {captureButton}
       <button type="submit" disabled={!canAdd} aria-label={ui("Add task")}>{ui("Add")}</button>
     </form>

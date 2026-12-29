@@ -9,15 +9,46 @@ export interface ProjectAction { id: string; stepId?: string; text: string; date
 export interface DayChange { date: string; before: Task[]; after: Task[] }
 export interface ProjectOperation { folder: string; before: GoalItem; after: GoalItem; days: DayChange[] }
 const validId = (id: string) => /^[A-Za-z0-9_-]{1,128}$/.test(id)
-/** Link only an explicit, unambiguous project prefix. Keep the full input editable. */
-export function captureProject(text: string, goals: GoalItem[]) {
-  const prefix = /^([^:\n：]+)[:：]\s*\S/u.exec(text)
-  if (!prefix) return
-  const key = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase()
-  const name = key(prefix[1])
+const compact = (text: string) => text.trim().replace(/\s+/g, ' ')
+const titleOf = (goal: GoalItem) => compact(goal.text.split('\n', 1)[0])
+
+/** A meeting label must match the entire title, including when another project is closed. */
+export function projectForLabel(label: string, goals: readonly GoalItem[]) {
+  const name = compact(label).toLowerCase()
   if (!name) return
-  const matches = goals.filter(goal => key(goal.text.split('\n', 1)[0]) === name)
+  const matches = goals.filter(goal => titleOf(goal).toLowerCase() === name)
   if (matches.length === 1 && !matches[0].done && validId(matches[0].id)) return matches[0].id
+}
+
+/** A prefix takes precedence. Otherwise prefer missing a link to silently guessing.
+ * Keep in sync with phone/lib/models/project_match.dart via the shared fixture. */
+export function captureProject(text: string, goals: readonly GoalItem[]) {
+  const prefix = /^([^:\n：]+)[:：]\s*\S/u.exec(text)
+  if (prefix) return projectForLabel(prefix[1], goals)
+  if (/[\r\n:：]/.test(text)) return
+  const original = compact(text)
+  const line = original.toLowerCase()
+  let found: string | undefined
+  for (const goal of goals) {
+    const title = titleOf(goal)
+    const name = title.toLowerCase()
+    if (!name || !/\p{L}/u.test(name)) continue
+    for (let at = line.indexOf(name); at >= 0; at = line.indexOf(name, at + name.length)) {
+      const left = line.slice(0, at), right = line.slice(at + name.length)
+      if ((left && !/[ #(\[（【“「,，]$/.test(left)) || (right && !/^[ )\]）】”」,，.!?。！？;；]/.test(right))) continue
+      if (found || goal.done || !validId(goal.id)) return
+      // Even a weak second mention makes the destination ambiguous.
+      const marked = /(?:^| )#$/.test(left) || (left.endsWith('[') && right.startsWith(']')) ||
+        (left.endsWith('【') && right.startsWith('】'))
+      const cue = /(?:^| )(?:for|project) $/.test(left) || /^ project(?: |$|[,.!?])/.test(right)
+      const phrase = name.length >= 5 && /\p{L} \p{L}/u.test(name)
+      const acronym = /^[A-Z]{3,}$/.test(title) && original.slice(at, at + title.length) === title
+      if (!marked && !cue && !phrase && !acronym) return
+      found = goal.id
+      break
+    }
+  }
+  return found
 }
 export const validProjectDate = (date: string) => /^\d{4}-\d{2}-\d{2}$/.test(date) && isValid(parseISO(date))
 export const newProjectId = () => `step_${Array.from(crypto.getRandomValues(new Uint8Array(16)), byte=>byte.toString(16).padStart(2,'0')).join('')}`

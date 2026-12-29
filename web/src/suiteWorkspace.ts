@@ -37,6 +37,15 @@ export function chooseWorkspace(uid: string, id: string) {
 /** Fired when the chosen workspace changes, so task briefs can show whether a destination is set. */
 export const workspaceChanged = 'dockit-workspace-changed'
 
+async function assignmentId(uid: string, workspace: string, date: string, taskId: string, assigneeUid: string) {
+  const identity = JSON.stringify(['dockit-v1', uid, workspace, date, taskId, assigneeUid])
+  const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(identity)))
+  bytes[6] = (bytes[6] & 15) | 128
+  bytes[8] = (bytes[8] & 63) | 128
+  const hex = Array.from(bytes.slice(0,16), n => n.toString(16).padStart(2,'0')).join('')
+  return [hex.slice(0,8), hex.slice(8,12), hex.slice(12,16), hex.slice(16,20), hex.slice(20)].join('-')
+}
+
 export async function taskAssignment(uid: string, workspace: string, date: string, task: Task, assigneeUid: string) {
   if (!idPattern.test(workspace)) throw Error(ui("Choose a workspace."))
   const lines: string[] = [task.text.trim()]
@@ -46,12 +55,7 @@ export async function taskAssignment(uid: string, workspace: string, date: strin
   steps(task.subtasks, '')
   const instructions = lines.join('\n')
   if (!lines[0] || [...instructions].length > 12000 || [...assigneeUid].length > 128) throw Error(ui("Use a task of at most 12,000 characters including its steps, and a valid member UID if you specify a recipient."))
-  const identity = JSON.stringify(['dockit-v1', uid, workspace, date, task.id, assigneeUid])
-  const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(identity)))
-  bytes[6] = (bytes[6] & 15) | 128
-  bytes[8] = (bytes[8] & 63) | 128
-  const hex = Array.from(bytes.slice(0,16), n => n.toString(16).padStart(2,'0')).join('')
-  const id = [hex.slice(0,8), hex.slice(8,12), hex.slice(12,16), hex.slice(16,20), hex.slice(20)].join('-')
+  const id = await assignmentId(uid, workspace, date, task.id, assigneeUid)
   // The brief is an added field; the id and existing fields stay as they were.
   const brief = briefSnapshot(task.finish)
   return {id, path: workspacePath + '/' + workspace + '/shiprite/assignments',
@@ -91,8 +95,64 @@ export function assignedDate(uid: string, workspace: string, taskId: string, ass
 export function saveAssignment(uid: string, taskId: string, row: SavedAssignment) {
   // Keep the newest 500; the assignment itself always stays in Shiprite.
   const rows = Object.entries({...savedAssignments(uid), [taskId]: row}).sort(([,a],[,b]) => a.at < b.at ? 1 : -1).slice(0, 500)
-  try { localStorage.setItem(assignmentsKey(uid), JSON.stringify(Object.fromEntries(rows))); window.dispatchEvent(new Event(assignmentsChanged)) }
+  persistAssignments(uid, Object.fromEntries(rows))
+}
+
+function persistAssignments(uid: string, rows: Record<string, SavedAssignment>) {
+  try { localStorage.setItem(assignmentsKey(uid), JSON.stringify(rows)); window.dispatchEvent(new Event(assignmentsChanged)) }
   catch { /* The receipt stays on screen; only the shortcut on the task row is missing. */ }
+}
+
+/** Discover receipts created on other devices, without requesting any task content.
+ * An incomplete page set cannot prove a task has only one assignment. */
+export async function discoverAssignments(uid: string, workspace: string, get: (path: string) => Promise<any>, isCurrent: () => boolean) {
+  if (!idPattern.test(workspace) || !isCurrent() || selectedWorkspace(uid) !== workspace) return false
+  const candidates = new Map<string, SavedAssignment | null>()
+  const cursors = new Set<string>()
+  const base = workspacePath + '/' + workspace + '/shiprite/assignments/receipts?limit=100'
+  let cursor = ''
+  do {
+    const page = await get(base + (cursor ? '&cursor=' + encodeURIComponent(cursor) : ''))
+    if (!isCurrent() || !Array.isArray(page?.items) || page.truncated || page.items.length > 100) return false
+    for (const row of page.items) {
+      if (row?.workspaceId !== workspace || typeof row.taskId !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(row.taskId)) return false
+      const {taskId, date} = row
+      if (candidates.has(taskId)) {
+        candidates.set(taskId, null)
+        continue
+      }
+      candidates.set(taskId, null)
+      if (typeof date !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(date) || !Number.isFinite(Date.parse(date))
+        || new Date(date).toISOString().slice(0,10) !== date
+        || (row.assigneeUid !== null && (typeof row.assigneeUid !== 'string' || [...row.assigneeUid].length > 128))) continue
+      const assigneeUid = row.assigneeUid ?? ''
+      const id = await assignmentId(uid, workspace, date, taskId, assigneeUid)
+      if (row.id !== id) continue
+      const {state, revision} = assignmentReceipt(row, id, workspace)
+      candidates.set(taskId, {workspace, assigneeUid, date, id, state, revision, at: new Date().toISOString()})
+    }
+    cursor = page.next_cursor ?? ''
+    if (typeof cursor !== 'string' || cursor.length > 256 || cursors.has(cursor)) return false
+    cursors.add(cursor)
+    if (cursor && cursors.size >= 5) return false
+  } while (cursor)
+  if (!isCurrent() || selectedWorkspace(uid) !== workspace) return false
+  // Re-read after all asynchronous work. An explicit reassignment wins over discovery.
+  const saved = new Map(Object.entries(savedAssignments(uid)))
+  let changed = false
+  for (const [taskId, row] of candidates) {
+    if (!row) continue
+    const old = saved.get(taskId)
+    if (old ? old.id !== row.id || old.workspace !== workspace || old.revision > row.revision ||
+      (old.revision === row.revision && old.state !== row.state) : saved.size >= 500) continue
+    saved.set(taskId, row)
+    changed = true
+  }
+  if (changed) persistAssignments(uid, Object.fromEntries(saved))
+  // A previously saved exact link can still be checked even when the list
+  // contains multiple assignments for that task or omitted a legacy row.
+  return [...saved].every(([taskId, row]) => row.workspace !== workspace || row.state === 'approved' ||
+    candidates.get(taskId)?.id === row.id)
 }
 
 export function datedNotebookTask(id: string) {

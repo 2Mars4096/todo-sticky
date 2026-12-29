@@ -426,9 +426,8 @@ class _TaskTileState extends State<TaskTile> {
         .toList();
     // Earlier steps are only shown expanded; collapsed rows skip the
     // notebook-wide search on every rebuild.
-    final assigned = widget.depth == 0
-        ? AssignmentEntry.of(context)?.account.assignmentOf(task.id)
-        : null;
+    final entry = AssignmentEntry.of(context);
+    final assigned = entry?.labelFor(task.id);
     final history = widget.depth == 0 && expanded
         ? widget.store.historicalSteps(widget.date, task)
         : const <DatedTask>[];
@@ -768,13 +767,10 @@ class _TaskTileState extends State<TaskTile> {
                                               Semantics(
                                                 button: true,
                                                 child: InkWell(
-                                                  onTap: () =>
-                                                      AssignmentEntry.of(
-                                                        context,
-                                                      )?.open(
-                                                        widget.date,
-                                                        task.id,
-                                                      ),
+                                                  onTap: () => entry?.followUp(
+                                                    context,
+                                                    task.id,
+                                                  ),
                                                   child: Padding(
                                                     padding:
                                                         const EdgeInsets.symmetric(
@@ -784,12 +780,7 @@ class _TaskTileState extends State<TaskTile> {
                                                       tr(
                                                         context,
                                                         "Shiprite · {0}",
-                                                        [
-                                                          tr(
-                                                            context,
-                                                            assigned.label,
-                                                          ),
-                                                        ],
+                                                        [tr(context, assigned)],
                                                       ),
                                                       style: const TextStyle(
                                                         fontSize: 12,

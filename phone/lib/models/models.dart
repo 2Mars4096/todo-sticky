@@ -581,7 +581,7 @@ class MissionRecord {
     if (focusedMs != null) 'focusedMs': focusedMs,
   };
 
-  // The deployed sync schema accepts only the original mission fields.
+  // Hosts without negotiated focus details accept only these original fields.
   Map<String, dynamic> toSyncJson() => {
     'id': id,
     'taskId': taskId,

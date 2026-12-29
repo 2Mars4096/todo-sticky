@@ -6,7 +6,7 @@ import '../interface_locale.dart';
 import '../services/cloud_sync.dart';
 import 'assignment_entry.dart';
 
-/// Only active, locally confirmed assignments have a shortcut. Shiprite
+/// Only active, confirmed assignments have a shortcut. Shiprite
 /// remains responsible for review, follow-up and permissions.
 class AssignmentActivity extends StatelessWidget {
   const AssignmentActivity({super.key});
@@ -38,6 +38,7 @@ class _ActivityListState extends State<_ActivityList>
   Timer? timer;
   int cursor = 0;
   bool busy = false;
+  bool discover = true;
   final stale = <String>{};
   CloudSyncController get account => widget.account;
 
@@ -80,10 +81,27 @@ class _ActivityListState extends State<_ActivityList>
         WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
       return;
     }
-    final ids = rows.map((r) => r.id).toList();
-    if (ids.isEmpty) return;
     busy = true;
     try {
+      var confirmed = <String>{};
+      if (discover) {
+        try {
+          confirmed = await account.discoverAssignments();
+        } on CloudFailure catch (error) {
+          // Older hosts may parse "receipts" as an assignment UUID.
+          if (const {404, 405, 422}.contains(error.status)) discover = false;
+        } catch (_) {
+          // Individual checks still work if the list endpoint is unavailable.
+        }
+      }
+      if (!mounted || timer?.isActive != true) return;
+      if (stale.any(confirmed.contains)) {
+        setState(() => stale.removeAll(confirmed));
+      }
+      final ids = rows
+          .map((r) => r.id)
+          .where((id) => !confirmed.contains(id))
+          .toList();
       for (var i = 0; i < ids.length && i < 6; i++) {
         if (!mounted || timer?.isActive != true) return;
         final id = ids[cursor++ % ids.length];
@@ -96,21 +114,6 @@ class _ActivityListState extends State<_ActivityList>
       }
     } finally {
       busy = false;
-    }
-  }
-
-  Future<void> open(String id) async {
-    final assignment = account.pendingAssignment(id);
-    if (assignment == null) return;
-    try {
-      if (await account.openBrowser(assignment.url)) return;
-    } catch (_) {
-      // Keep external launch failures local to this shortcut.
-    }
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(tr(context, 'Could not open Shiprite.'))),
-      );
     }
   }
 
@@ -149,6 +152,7 @@ class _ActivityListState extends State<_ActivityList>
     builder: (context, _) {
       loadRows();
       if (rows.isEmpty) return const SizedBox.shrink();
+      final entry = AssignmentEntry.of(context);
       Widget item(int index) {
         final row = rows[index];
         final status = tr(context, row.label);
@@ -160,29 +164,36 @@ class _ActivityListState extends State<_ActivityList>
                 ? tr(context, 'Last known: {0}{1}', [status, ''])
                 : tr(context, 'Shiprite · {0}', [status]),
           ),
-          trailing: Tooltip(
-            message: tr(context, 'Open in Shiprite'),
-            child: const Icon(Icons.open_in_new, size: 18),
+          trailing: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.sizeOf(context).width * .3,
+            ),
+            child: Tooltip(
+              message: tr(context, 'Open in Shiprite'),
+              child: Text(
+                row.label == 'Awaiting review'
+                    ? tr(context, 'Review')
+                    : tr(context, 'Follow up'),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ),
           ),
-          onTap: () => open(row.id),
+          onTap: () => entry?.followUp(context, row.id),
         );
       }
 
       if (rows.length == 1) return item(0);
-      final counts = [
-        for (final label in order)
-          if (rows.any((r) => r.label == label))
-            '${tr(context, label)} ${rows.where((r) => r.label == label).length}',
-      ];
-      return ExpansionTile(
-        title: Text(
-          tr(context, 'Shiprite · {0}', [
-            rows.any((r) => stale.contains(r.id))
-                ? tr(context, 'Last known: {0}{1}', [counts.join(' · '), ''])
-                : counts.join(' · '),
-          ]),
-        ),
-        children: [for (var i = 0; i < rows.length; i++) item(i)],
+      return Column(
+        children: [
+          item(0),
+          ExpansionTile(
+            dense: true,
+            title: Text(tr(context, 'Show more ({0})', [rows.length - 1])),
+            children: [for (var i = 1; i < rows.length; i++) item(i)],
+          ),
+        ],
       );
     },
   );

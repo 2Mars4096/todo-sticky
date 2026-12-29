@@ -1,20 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { assertSharedNotebookOwner, DIANE_SHARED_ORIGIN, requestJson, type Auth, type User } from '../cloudAccount'
-import { statusLabels } from '../diane'
-import { executionRows, executionTargets, refreshReceipt, type ExecutionRow } from '../execution'
+import { localShortcut, statusLabels } from '../diane'
+import { assignmentLink, executionRows, executionTargets, refreshReceipt } from '../execution'
 import { formatLanguage, ui } from '../interfaceLocale'
-import { assignmentStates, selectedWorkspace, type SavedAssignment } from '../suiteWorkspace'
+import { assignmentStates, discoverAssignments, selectedWorkspace, type SavedAssignment } from '../suiteWorkspace'
 import type { AggregatedTask } from '../types'
 import { useLocalShiprite } from './DianeAction'
 import { SuiteLink } from './SuiteLink'
 import './execution-summary.css'
 
-interface Props { tasks: AggregatedTask[]; assignments?: Record<string, SavedAssignment>; auth?: Auth | null; user?: User | null }
+interface Props { tasks: AggregatedTask[]; assignments?: Record<string, SavedAssignment> }
 
-function useReceiptRefresh(auth: Props['auth'], user: Props['user'], rows: ExecutionRow[]) {
-  const queue = useRef(rows)
-  queue.current = rows
-  const workspace = rows.find(row => 'assignment' in row)?.assignment.workspace
+// Keep discovery running on Projects, including a first visit on a second device.
+export function useReceiptRefresh(auth: Auth | null | undefined, user: User | null | undefined,
+  workspace: string, assignments: Record<string, SavedAssignment>) {
+  const queue = useRef(assignments)
+  queue.current = assignments
   useEffect(() => {
     if (!auth || !user || !workspace) return
     const controller = new AbortController()
@@ -24,25 +25,31 @@ function useReceiptRefresh(auth: Props['auth'], user: Props['user'], rows: Execu
     let next = 0
     const tick = async () => {
       if (document.hidden || !navigator.onLine || busy || Date.now() < next) return
-      const pending = queue.current.filter(row => 'assignment' in row)
-      if (!pending.length) return
       busy = true
       next = Date.now() + 60_000
       try {
         assertSharedNotebookOwner(auth, user)
         const token = await user.getIdToken()
-        const get = async (path: string) => {
+        const isCurrent = () => {
           signal.throwIfAborted()
           assertSharedNotebookOwner(auth, user)
-          if (selectedWorkspace(user.uid) !== workspace) return
-          const result = await requestJson(DIANE_SHARED_ORIGIN, path, {signal}, token, 8_000)
-          signal.throwIfAborted()
-          assertSharedNotebookOwner(auth, user)
-          if (selectedWorkspace(user.uid) !== workspace) return
-          return result
+          return selectedWorkspace(user.uid) === workspace
         }
+        const get = async (path: string) => {
+          if (!isCurrent()) return
+          const result = await requestJson(DIANE_SHARED_ORIGIN, path, {signal}, token, 8_000)
+          if (isCurrent()) return result
+        }
+        try {
+          if (await discoverAssignments(user.uid, workspace, get, isCurrent)) return
+        } catch (error) {
+          // Older hosts route "receipts" to an assignment UUID parameter.
+          if (![404, 405, 422].includes((error as {status?: number})?.status ?? 0)) return
+        }
+        const pending = Object.entries(queue.current).filter(([, row]) =>
+          row.workspace === workspace && row.state !== 'approved' && assignmentLink(row))
         const batch = Array.from({length: Math.min(4, pending.length)}, () => pending[offset++ % pending.length])
-        await Promise.allSettled(batch.map(row => refreshReceipt(user.uid, row.taskId, row.assignment, get)))
+        await Promise.allSettled(batch.map(([taskId, row]) => refreshReceipt(user.uid, taskId, row, get)))
       } catch { /* Keep last confirmed states during connection loss. */ }
       finally { busy = false }
     }
@@ -59,11 +66,10 @@ function useReceiptRefresh(auth: Props['auth'], user: Props['user'], rows: Execu
   }, [auth, user, workspace])
 }
 
-export function ExecutionSummary({tasks, assignments = {}, auth, user}: Props) {
+export function ExecutionSummary({tasks, assignments = {}}: Props) {
   const local = useLocalShiprite()
   const targets = useMemo(() => executionTargets(tasks), [tasks])
   const rows = executionRows(targets, local, assignments)
-  useReceiptRefresh(auth, user, rows)
   const [expanded, setExpanded] = useState(false)
   if (!rows.length) return null
   return <section className="execution-summary" aria-label={ui("Shiprite task details")}>
@@ -72,8 +78,11 @@ export function ExecutionSummary({tasks, assignments = {}, auth, user}: Props) {
         : row.receipt.result!.status === 'attention' ? ui("Needs attention") : statusLabels[row.receipt.result!.status]
       const at = 'assignment' in row ? row.assignment.at : row.receipt.checkedAt
       const checked = at && Number.isFinite(Date.parse(at)) ? ui("Last checked {0}", [new Date(at).toLocaleString(formatLanguage())]) : ''
-      const content = <><span>{ui("Shiprite · {0}", [label])}</span><span>{row.text}</span>
-        <span className="execution-action">{ui("Open in Shiprite")}</span></>
+      const action = 'assignment' in row
+        ? row.assignment.state === 'review' ? ui("Review") : ui("Follow up")
+        : localShortcut(row.receipt.result!)
+      const content = <><span>{ui("Shiprite · {0}", [label])}</span><span>{row.text.trim().split('\n', 1)[0]}</span>
+        <span className="execution-action">{action}</span></>
       return <div key={'local' in row ? row.local : row.assignment.id} title={[row.text, checked].filter(Boolean).join('\n')}>
         {'local' in row ? <button type="button" disabled={local?.busy.has(row.local)}
           onClick={() => void local?.action(row.local, 'open')}>{content}</button>

@@ -1,0 +1,29 @@
+.app-shell .add-task-row .ideas-trigger {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 30px;
+  min-height: 32px;
+  padding: 0 4px;
+  background: transparent;
+  color: var(--text-secondary);
+}
+.app-shell .add-task-row .ideas-trigger:hover:enabled { color: var(--text-primary); background: var(--sticky-bg-dark); }
+.app-shell .add-task-row .ideas-trigger:focus-visible,
+.ideas-panel :is(textarea, select):focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 1px; }
+.ideas-panel :is(textarea, select) {
+  box-sizing: border-box;
+  max-width: 100%;
+  border: 1px solid var(--sticky-border);
+  border-radius: 5px;
+  color: inherit;
+  font: inherit;
+  padding: 6px;
+  background: var(--sticky-bg);
+}
+.ideas-panel textarea { width: 100%; resize: vertical; }
+.idea-row { border-top: 1px solid var(--sticky-border); }
+.idea-row p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 10px 0 0; }
+.idea-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+.idea-actions select { min-width: 7em; flex: 1; width: 0; }
+.idea-actions button:first-of-type { font-weight: 600; }

@@ -467,8 +467,9 @@ void validateSyncPayload(String key, Map<String, dynamic> payload) {
       'orbitIndex',
       'orbitLabel',
     };
-    fields(payload, names, names);
+    fields(payload, names, {...names, ..._focusFields});
     if (!id(payload['id']) || payload['id'] != key.substring(6)) invalid();
+    if (payload.containsKey('goalId') && !id(payload['goalId'])) invalid();
     for (final name in ['taskId', 'taskText', 'vehicleCode', 'orbitLabel']) {
       if (!text(payload[name])) invalid();
     }
@@ -482,8 +483,22 @@ void validateSyncPayload(String key, Map<String, dynamic> payload) {
         invalid();
       }
     }
+    if (payload.containsKey('focusedMs')) {
+      final elapsed = payload['focusedMs'];
+      if (elapsed is! int ||
+          elapsed < 0 ||
+          elapsed > 1000000000000000 ||
+          elapsed > (payload['durationMinutes'] as num) * 60000.0) {
+        invalid();
+      }
+    }
   }
 }
+
+const _focusFields = {'goalId', 'focusedMs'};
+
+Map<String, dynamic> _legacyMission(Map<String, dynamic> mission) =>
+    {...mission}..removeWhere((field, _) => _focusFields.contains(field));
 
 enum SyncKind { push, pull, ack, conflict, merge }
 
@@ -634,11 +649,45 @@ List<SyncAction> reconcileRecords(
     final record = remote[key];
     final right = record?.deleted == true ? null : record?.payload;
     final base = baseline[key] == null ? null : object(baseline[key]);
-    if (key.startsWith('focus:') &&
-        left == null &&
-        base != null &&
-        canonicalJson(base['payload']) == canonicalJson(right)) {
-      continue;
+    if (key.startsWith('focus:')) {
+      // Local history retention never authorizes a cloud deletion, even if
+      // another client has just enriched a previously downloaded mission.
+      if (left == null &&
+          base != null &&
+          (right == null ||
+              (base['deleted'] != true &&
+                  base['payload'] is Map &&
+                  mapEquals(
+                    _legacyMission(object(base['payload'])),
+                    _legacyMission(right),
+                  )))) {
+        continue;
+      }
+      if (left != null &&
+          right != null &&
+          mapEquals(_legacyMission(left), _legacyMission(right)) &&
+          !mapEquals(left, right)) {
+        final conflict = _focusFields.any(
+          (field) =>
+              left.containsKey(field) &&
+              right.containsKey(field) &&
+              left[field] != right[field],
+        );
+        if (!conflict) {
+          final combined = {...left, ...right};
+          if (mapEquals(combined, left)) {
+            actions.add(SyncAction(key, SyncKind.push, left, record));
+          } else if (mapEquals(combined, right)) {
+            actions.add(SyncAction(key, SyncKind.pull, left, record));
+          } else {
+            actions.add(
+              SyncAction(key, SyncKind.merge, left, record)
+                ..merge = MergeResult(combined, const []),
+            );
+          }
+          continue;
+        }
+      }
     }
     SyncKind kind;
     if (canonicalJson(left) == canonicalJson(right) ||
@@ -822,6 +871,7 @@ class CloudSyncController extends ChangeNotifier {
   final Duration syncInterval;
   AccountSession? session;
   String? _remoteCacheKey, _remoteGeneration;
+  bool _cachedFocusDetails = false;
   List<Map<String, dynamic>>? _remoteRecords;
   String server = '';
   String message = '';
@@ -1686,7 +1736,14 @@ class CloudSyncController extends ChangeNotifier {
     }
   }
 
-  WorkspaceAssignment? pendingAssignment(String taskId) {
+  WorkspaceAssignment? pendingAssignment(String taskId) =>
+      linkedAssignment(taskId, pendingOnly: true);
+
+  /// Approved work stays reachable for follow-up, without polling it again.
+  WorkspaceAssignment? linkedAssignment(
+    String taskId, {
+    bool pendingOnly = false,
+  }) {
     final scope = assignmentScope;
     if (scope == null) return null;
     final saved = _savedAssignment(scope.owner, taskId);
@@ -1694,7 +1751,8 @@ class CloudSyncController extends ChangeNotifier {
         saved['workspace'] != scope.workspace ||
         saved['revision'] is! int ||
         (saved['revision'] as int) < 1 ||
-        !const {'ready', 'working', 'review'}.contains(saved['state'])) {
+        !WorkspaceAssignment.states.containsKey(saved['state']) ||
+        (pendingOnly && saved['state'] == 'approved')) {
       return null;
     }
     final id = WorkspaceAssignment.identity(
@@ -1728,6 +1786,116 @@ class CloudSyncController extends ChangeNotifier {
       'revision': result.revision,
     };
     store.changed();
+  }
+
+  /// Discover assignments sent by this account from another device. Wait for
+  /// the complete, bounded list before accepting an unambiguous task link.
+  Future<Set<String>> discoverAssignments() async {
+    final scope = assignmentScope;
+    if (!_active || scope == null) return {};
+    final uid = session!.uid, epoch = _epoch;
+    final endpoint =
+        '/api/connected-apps/workspaces/${scope.workspace}/shiprite/assignments/receipts';
+    final seen = <String>{};
+    final byTask = <String, Map<String, dynamic>?>{};
+    String? cursor;
+    for (var page = 0; page < 5; page++) {
+      final query = Uri(queryParameters: {'limit': '100', 'cursor': ?cursor})
+          .query;
+      final result = await _workspaceRequest('$endpoint?$query');
+      if (!_active || epoch != _epoch || assignmentScope != scope) return {};
+      final items = result['items'];
+      if (items is! List ||
+          items.length > 100 ||
+          result['truncated'] == true ||
+          !result.containsKey('next_cursor')) {
+        return {};
+      }
+      for (final item in items) {
+        if (item is! Map<String, dynamic>) return {};
+        final id = item['taskId'], date = item['date'];
+        final recipient = item['assigneeUid'] ?? '';
+        if (id is! String ||
+            !RegExp(r'^[A-Za-z0-9_-]{1,128}$').hasMatch(id) ||
+            item['workspaceId'] != scope.workspace) {
+          return {};
+        }
+        final duplicate = byTask.containsKey(id);
+        byTask[id] = null;
+        if (duplicate ||
+            date is! String ||
+            !item.containsKey('assigneeUid') ||
+            recipient is! String ||
+            recipient.runes.length > 128 ||
+            !WorkspaceAssignment.states.containsKey(item['state']) ||
+            item['revision'] is! int ||
+            (item['revision'] as int) < 1) {
+          continue;
+        }
+        try {
+          parseDate(date);
+        } on FormatException {
+          continue;
+        }
+        final expected = WorkspaceAssignment.identity(
+          uid,
+          scope.workspace,
+          date,
+          id,
+          recipient,
+        );
+        if (expected != item['id']) continue;
+        byTask[id] = item;
+      }
+      final next = result['next_cursor'];
+      if (next == null) {
+        cursor = null;
+        break;
+      }
+      if (next is! String ||
+          next.isEmpty ||
+          next.length > 256 ||
+          !seen.add(next)) {
+        return {};
+      }
+      cursor = next;
+    }
+    if (cursor != null || byTask.isEmpty) return {};
+    // A task may have moved since dispatch. Its original date is part of
+    // the receipt identity, while its current location is device-specific.
+    final confirmed = <String>{};
+    var changed = false;
+    for (final root in store.days.values.expand((day) => day)) {
+      for (final task in root.flattened) {
+        final item = byTask.remove(task.id);
+        if (item == null) continue;
+        final key = 'dockit-assignment:${scope.owner}:${task.id}';
+        final saved = _savedAssignment(scope.owner, task.id);
+        if (store.syncMetadata.containsKey(key)) {
+          if (saved == null || linkedAssignment(task.id)?.id != item['id']) {
+            continue;
+          }
+          final revision = saved['revision'] as int;
+          if (revision > item['revision']) continue;
+          if (revision == item['revision']) {
+            if (saved['state'] == item['state']) confirmed.add(task.id);
+            continue;
+          }
+        }
+        store.syncMetadata[key] = {
+          'workspace': scope.workspace,
+          'assigneeUid': item['assigneeUid'] ?? '',
+          'date': item['date'],
+          'state': item['state'],
+          'revision': item['revision'],
+        };
+        changed = true;
+        confirmed.add(task.id);
+      }
+      if (byTask.isEmpty) break;
+    }
+    if (changed) store.changed();
+    return confirmed;
   }
 
   Future<Map<String, dynamic>> requestAgent(
@@ -1953,7 +2121,7 @@ class CloudSyncController extends ChangeNotifier {
   }
 
   Map<String, Map<String, dynamic>> _snapshot() =>
-      object(jsonDecode(jsonEncode(store.syncRecords())))
+      object(jsonDecode(jsonEncode(store.syncRecords(focusDetails: true))))
           .map((key, value) => MapEntry(key, object(value)));
   Future<void> synchronize({
     String? resolveKey,
@@ -2036,8 +2204,12 @@ class CloudSyncController extends ChangeNotifier {
           config['goalPlanning'] == true &&
           versions is List &&
           versions.contains(2);
-      if (!supportsGoals &&
-          (containsGoalMetadata(local) || containsGoalMetadata(baseline))) {
+      bool hasGoalLinks(Map<String, dynamic> rows) => rows.entries.any(
+        (entry) =>
+            !entry.key.startsWith('focus:') &&
+            containsGoalMetadata(entry.value),
+      );
+      if (!supportsGoals && (hasGoalLinks(local) || hasGoalLinks(baseline))) {
         throw StateError(
           ui(
             "The sync service needs the goal-planning update. Your notebook is saved on this device; no cloud notes were replaced.",
@@ -2052,6 +2224,7 @@ class CloudSyncController extends ChangeNotifier {
       final cachedGeneration = cached != null ? _remoteGeneration : null;
       String? observedGeneration;
       var generationAvailable = true;
+      var focusDetails = false;
       do {
         _report('Reading cloud', page: ++pageNumber);
         final uri = Uri.parse('$origin/v1/sync').replace(
@@ -2061,10 +2234,34 @@ class CloudSyncController extends ChangeNotifier {
             if (cursor == null && cachedGeneration != null)
               'ifGeneration': cachedGeneration,
             if (supportsGoals) 'schemaVersion': '2',
+            if (supportsGoals) 'focusDetails': 'true',
           },
         );
-        final page = await transport.request(uri, token: token);
+        var page = await transport.request(uri, token: token);
         ensureCurrent();
+        if (pageNumber == 1 &&
+            page['notModified'] == true &&
+            cachedGeneration != null &&
+            (supportsGoals && page['focusDetails'] == true) !=
+                _cachedFocusDetails) {
+          // A host upgrade can change the projection without changing data.
+          final query = {...uri.queryParameters}..remove('ifGeneration');
+          page = await transport.request(
+            uri.replace(queryParameters: query),
+            token: token,
+          );
+          ensureCurrent();
+          if (page['notModified'] == true) {
+            throw FormatException(
+              ui("Incompatible conditional sync response."),
+            );
+          }
+        }
+        final pageDetails = supportsGoals && page['focusDetails'] == true;
+        if (pageNumber > 1 && focusDetails != pageDetails) {
+          throw FormatException(ui("Incompatible sync response."));
+        }
+        focusDetails = pageDetails;
         if (page['schemaVersion'] != 1 || page['records'] is! List) {
           throw FormatException(ui("Incompatible sync response."));
         }
@@ -2110,6 +2307,13 @@ class CloudSyncController extends ChangeNotifier {
         }
         for (final value in page['records'] as List) {
           final record = SyncRecord.fromJson(object(value));
+          if (!focusDetails &&
+              record.key.startsWith('focus:') &&
+              _focusFields.any(
+                (name) => record.payload?.containsKey(name) == true,
+              )) {
+            throw FormatException(ui("Incompatible sync response."));
+          }
           if (!keys.add(record.key)) {
             throw FormatException(
               ui("The service returned a duplicate record."),
@@ -2122,6 +2326,23 @@ class CloudSyncController extends ChangeNotifier {
           throw FormatException(ui("The service returned a repeated page."));
         }
       } while (cursor != null);
+      _cachedFocusDetails = focusDetails;
+      if (!focusDetails) {
+        for (final key in local.keys.where((key) => key.startsWith('focus:'))) {
+          local[key] = _legacyMission(local[key]!);
+        }
+        for (final key in baseline.keys.where(
+          (key) => key.startsWith('focus:'),
+        )) {
+          final base = object(baseline[key]);
+          if (base['payload'] is Map) {
+            baseline[key] = {
+              ...base,
+              'payload': _legacyMission(object(base['payload'])),
+            };
+          }
+        }
+      }
       _remoteCacheKey = generationAvailable && observedGeneration != null
           ? cacheKey
           : null;
@@ -2149,7 +2370,9 @@ class CloudSyncController extends ChangeNotifier {
               message = ui("Waiting for editing to finish");
               return;
             }
-            if (canonicalJson(store.syncRecord(record.key)) !=
+            if (canonicalJson(
+                  store.syncRecord(record.key, focusDetails: focusDetails),
+                ) !=
                 canonicalJson(original)) {
               _localChangedDuringSync();
               return;
@@ -2303,7 +2526,9 @@ class CloudSyncController extends ChangeNotifier {
           }
           upload = action.merge!.payload;
           if (upload != null) validateSyncPayload(action.key, upload);
-          if (canonicalJson(store.syncRecord(action.key)) !=
+          if (canonicalJson(
+                store.syncRecord(action.key, focusDetails: focusDetails),
+              ) !=
               canonicalJson(action.local)) {
             _localChangedDuringSync();
             return;
@@ -2363,6 +2588,8 @@ class CloudSyncController extends ChangeNotifier {
             token: token,
             body: {
               if (supportsGoals) 'schemaVersion': 2,
+              if (focusDetails && action.key.startsWith('focus:'))
+                'focusDetails': true,
               'expectedRevision': revision,
               'mutationId': mutation['mutationId'],
               'deleted': upload == null,
@@ -2395,7 +2622,9 @@ class CloudSyncController extends ChangeNotifier {
           message = ui("Waiting for editing to finish");
           return;
         }
-        if (canonicalJson(store.syncRecord(action.key)) !=
+        if (canonicalJson(
+              store.syncRecord(action.key, focusDetails: focusDetails),
+            ) !=
             canonicalJson(action.local)) {
           _localChangedDuringSync();
           return;

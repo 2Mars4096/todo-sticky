@@ -31,6 +31,10 @@ function empty(key: string, payload: SyncPayload): boolean {
   return false
 }
 
+export function legacyMission({ goalId, focusedMs, ...wire }: NonNullable<SyncPayload>) {
+  return wire
+}
+
 export function reconcile(local: Record<string, SyncPayload>, cloud: CloudRecord[], baseline: Record<string, SyncBaseline>): SyncAction[] {
   const remote = new Map(cloud.map(record => [record.key, record]))
   const keys = new Set([...Object.keys(local), ...remote.keys(), ...Object.keys(baseline)])
@@ -41,7 +45,18 @@ export function reconcile(local: Record<string, SyncPayload>, cloud: CloudRecord
     const right = record?.deleted ? null : record?.payload ?? null
     const base = baseline[key]
     // Pruning a device's Focus display is not a request to erase cloud history.
-    if (key.startsWith('focus:') && !left && base && canonical(base.payload) === canonical(right)) continue
+    if (key.startsWith('focus:') && !left && base && (!right || (base.payload && !base.deleted
+      && canonical(legacyMission(base.payload)) === canonical(legacyMission(right))))) continue
+    // A missing field is common after a legacy sync. Union compatible details
+    // only for the exact same session. Disagreements keep normal conflict rules.
+    if (key.startsWith('focus:') && left && right && canonical(left) !== canonical(right)
+      && canonical(legacyMission(left)) === canonical(legacyMission(right))
+      && ['goalId', 'focusedMs'].every(k => left[k] === undefined || right[k] === undefined || left[k] === right[k])) {
+      const payload = { ...left, ...right }
+      const kind = canonical(payload) === canonical(left) ? 'push' : canonical(payload) === canonical(right) ? 'pull' : 'merge'
+      actions.push({ key, kind, local: left, remote: record, ...(kind === 'merge' ? { merge: {payload, issues: []} } : {}) })
+      continue
+    }
     let kind: SyncAction['kind']
     if (canonical(left) === canonical(right) || (empty(key, left) && record?.deleted)) kind = 'ack'
     else if (!base) {
@@ -197,6 +212,9 @@ function validPayload(key: string, payload: any): boolean {
     })
   })
   return payload.id === key.slice(6) && validId(payload.id)
+    && (payload.goalId === undefined || validId(payload.goalId))
+    && (payload.focusedMs === undefined || (Number.isSafeInteger(payload.focusedMs) && payload.focusedMs >= 0
+      && payload.focusedMs <= Math.min(payload.durationMinutes * 60_000, 10 ** 15)))
     && ['taskId', 'taskText', 'vehicleCode', 'orbitLabel'].every(name => validText(payload[name]))
     && ['durationMinutes', 'completedAt', 'orbitIndex'].every(name => typeof payload[name] === 'number' && Number.isFinite(payload[name]) && payload[name] >= 0 && payload[name] <= 10 ** 15)
 }

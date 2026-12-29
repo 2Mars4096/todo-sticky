@@ -6,7 +6,11 @@ Dockit organizes proposals into dated tasks and nested steps on the web, Mac, An
 
 Use **Tasks** for daily work, **Projects** for progress and next actions, and **Focus** for timed work. Enter `Research: Check results` to link a new task when exactly one project is named Research and it is open. Ambiguous names stay unassigned. The full text stays editable.
 
-Open a Shiprite status to review work, reply or handle permissions in Shiprite. **Apply & focus** applies the whole plan and selects a human task. On web and Mac, press **Start focus**. On phones the timer starts immediately. Project time counts retained sessions measured on this device, excluding pauses. Finishing a session leaves the task open for review.
+Open a Shiprite status to review work, reply or handle permissions in Shiprite. **Apply & focus** applies the whole plan and selects a human task. On web and Mac, press **Start focus**. On phones the timer starts immediately. Project time counts measured sessions, excluding pauses. Compatible sync hosts share these measurements. Older hosts keep them on this device. Finishing a session leaves the task open for review.
+
+Open the lightbulb in Tasks or a project to capture an idea on this device. Check the suggested project or clear it. Add it to a date when ready. Only the promoted task syncs. Explicit project names, bracketed names and distinctive single-project mentions can match offline. Recent activity shows up to five entries. Task dates refer to notebook dates.
+
+To verify sync locally, run `python -B scripts/check-focus-roundtrip.py` with Flutter, Node dependencies and the backend test environment available. The separate [native handoff check](docs/plans/33-1-live.md) consumes a signed-in Codex turn only when explicitly invoked.
 
 On phones, tap the Dockit icon beside the bottom tabs to open **Account & sync** and sign in, or choose **Settings** for account status, language, notebook material, planning tools and backups. The shared account opens pipedreams.work. After Google approval, return to Dockit to finish. Tasks, Projects and Focus remain available offline. Long-press a bottom icon to see its name.
 

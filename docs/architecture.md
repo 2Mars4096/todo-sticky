@@ -6,7 +6,9 @@ Projects retain target IDs and task `goalId` links. Web/Mac `projectSummary.ts` 
 
 Web/Mac `ExecutionSummary` uses local Shiprite receipts and hosted assignments. Flutter `AssignmentActivity` uses hosted assignments. Bounded reads refresh existing receipts without dispatching. A hosted Ready assignment has yet to start. A local ready result awaits review. Only Shiprite handles replies and approvals.
 
-Focus snapshots the effective project at launch. Optional `goalId` and `focusedMs` on retained missions stay on the device because current sync validators accept only the original mission shape. Old records contribute no inferred minutes. See [Plan 33](plans/33-tasks-projects-focus.md).
+Focus snapshots the effective project at launch. Clients request optional Focus details with v2 reads. An affirmative response enables measured uploads. On older hosts they keep the original wire shape and retain local measurements. Compare the legacy session before combining compatible details. Reset conditional caches on capability changes.
+
+Web/Mac ideas use scoped local storage and a dated reservation with stable task identity. Flutter stores ideas in its notebook snapshot outside sync. Shared matching fixtures cover both implementations. Hosted assignment discovery verifies membership, creator, workspace, task, original date and recipient. A partial or ambiguous list cannot attach new links. Locally confirmed receipts remain usable when offline. Old records contribute no inferred minutes. See [Plan 33](plans/33-tasks-projects-focus.md).
 
 ## Task nesting, checklists and diagrams
 

@@ -22,6 +22,21 @@ assert.equal(reconcile({ [key]: day('Original') }, [], base(day('Original')))[0]
 const mission = { id: 'focus_a' }
 const focusRecord = { ...record(mission), key: 'focus:focus_a' }
 assert.deepEqual(JSON.parse(JSON.stringify(reconcile({}, [focusRecord], { 'focus:focus_a': { payload: mission, revision: 1, deleted: false } }))), [])
+const old = { ...mission, taskId:'t', taskText:'Focus', vehicleCode:'v', orbitLabel:'Orbit', durationMinutes:1, completedAt:1, orbitIndex:0 }
+const detailed = { ...old, goalId:'p', focusedMs:0 }
+const enriched = { ...focusRecord, payload:detailed, revision:2 }
+assert.equal(validateRecords([enriched]).length, 1)
+for (const bad of [{goalId:'?'}, {goalId:null}, {focusedMs:-1}, {focusedMs:1.1}, {focusedMs:60001}, {focusedMs:'1'}]) {
+  assert.throws(() => validateRecords([{...enriched, payload:{...detailed, ...bad}}]))
+}
+assert.equal(reconcile({[enriched.key]:old}, [enriched], {})[0].kind, 'pull')
+assert.equal(reconcile({[enriched.key]:detailed}, [{...enriched, payload:old}], {})[0].kind, 'push')
+assert.equal(reconcile({[enriched.key]:{...detailed, goalId:'other'}}, [enriched], {})[0].kind, 'conflict')
+assert.equal(reconcile({[enriched.key]:{...detailed, focusedMs:1}}, [enriched], {})[0].kind, 'conflict')
+assert.equal(reconcile({}, [enriched], {[enriched.key]:{payload:old, revision:1, deleted:false}}).length, 0, 'No deletion or resurrection of a pruned local session')
+const partial = reconcile({[enriched.key]:{...old,goalId:'p'}}, [{...enriched,payload:{...old,focusedMs:0}}], {})[0]
+assert.equal(partial.kind, 'merge')
+assert.equal(canonical(partial.merge.payload), canonical(detailed))
 assert.throws(() => syncServerUrl('http://example.com'))
 assert.throws(() => syncServerUrl('https://user:secret@example.com'))
 assert.equal(syncServerUrl('https://example.com/'), 'https://example.com')

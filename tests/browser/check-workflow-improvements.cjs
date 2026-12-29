@@ -94,6 +94,9 @@ const { seedBridge, launch, testUrl, screenshot } = require('../helpers/browser-
   await failurePage.getByRole('alert').filter({ hasText: 'Fixture unavailable archive' }).waitFor()
   await failurePage.getByRole('button', { name: '‹ Tasks', exact: true }).click()
   await failurePage.getByLabel('New task', { exact: true }).fill('Capture still works')
+  await failurePage.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve())))
+  assert.equal(await failurePage.evaluate(() => document.activeElement?.id), 'quick-add-task',
+    'Archive focus restoration must not steal the capture field')
   // Capture is a paragraph field: Ctrl/Cmd+Enter adds the task.
   await failurePage.getByLabel('New task', { exact: true }).press('Control+Enter')
   await failurePage.getByRole('button', { name: 'Capture still works', exact: true }).waitFor()

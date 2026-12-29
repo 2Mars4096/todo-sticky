@@ -19,6 +19,7 @@ Roadmap item "Dockit — 25%": project-grouped inbox, bulk approve/dismiss, exec
 
 ## Tasks
 - [ ] 0. Prove one live run before building on it
+  - [x] Isolated native execution and hosted fixture checks passed. See [local](33-1-live.md) and [hosted](33-2-hosted.md) evidence. Installed and deployed acceptance remain open.
   - [ ] 0-1. Mac: dispatch one real task to local Shiprite and follow it to "Finished · Review" (closes the last task in [6](6-diane-handoff.md#tasks)).
   - [ ] 0-2. Phone and web: create one real hosted workspace assignment and follow it to Approved.
   - [ ] 0-3. Record what the agent lacked (missing context, unclear end, wrong folder); it sets the brief's fields in 2.

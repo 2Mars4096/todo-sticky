@@ -4,7 +4,7 @@ import { suggestDianeSetup } from '../dianePreparation'
 import { suggestWorkspace } from '../dianeWorkspace'
 import { createPortal } from 'react-dom'
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { dianeRequest, dianeReceiptKey, readDianeReceipts, statusLabels, type DianeBrief, type DianeDispatch, type DianeProjects, type DianeReceipt, type DianeResult } from '../diane'
+import { dianeRequest, dianeReceiptKey, localShortcut, readDianeReceipts, statusLabels, type DianeBrief, type DianeDispatch, type DianeProjects, type DianeReceipt, type DianeResult } from '../diane'
 import { briefReadiness, briefSnapshot, hasBrief } from '../taskBrief'
 import { useBriefsEnabled, useDependencyResolver } from '../briefContext'
 import type { FinishPromise, Task } from '../types'
@@ -245,8 +245,9 @@ export function DianeAction({ id, text, sourceDate, parent = '', steps = [], fin
   const key = context.keyFor(id, sourceDate), receipt = context.entries[key], busy = context.busy.has(key)
   const result = receipt?.result
   const unavailable = Boolean(receipt?.error)
+  const pendingQuestion = result?.status === 'attention' && (result.attention_kind === 'reply' || result.attention_kind === 'permission')
   const state = unavailable ? 'unavailable' : result?.status || (receipt ? 'queued' : 'new')
-  const label = unavailable ? ui("Disconnected") : result?.stopping ? ui("Stopping") : result ? statusLabels[result.status] : receipt ? ui("Sending to Shiprite") : ui("Run in Shiprite")
+  const label = unavailable ? ui("Disconnected") : result?.stopping ? ui("Stopping") : result?.status === 'attention' && result.attention_kind !== 'reply' ? ui("Needs attention") : result ? statusLabels[result.status] : receipt ? ui("Sending to Shiprite") : ui("Run in Shiprite")
   const suggested=suggestWorkspace(context.projects,[text,parent,...steps].join('\n'))
   const projectId=selectedProject??suggested?.id??''
   const project=context.projects.find(item=>item.id===projectId)
@@ -288,9 +289,9 @@ export function DianeAction({ id, text, sourceDate, parent = '', steps = [], fin
       {unavailable && receipt.checkedAt && <small>{ui("Last checked {0}", [new Date(receipt.checkedAt).toLocaleString(formatLanguage())])}</small>}
       {result?.artifacts.map((artifact, index) => <span key={index}>{String(artifact.path || artifact.title || artifact.name || ui("Artifact available in Shiprite"))}</span>)}
       <span className="diane-detail-actions">
-        <button type="button" disabled={busy || !context.connected || !result} onClick={() => void context.action(key, 'open')}>{ui("Open in Shiprite")}</button>
+        <button type="button" title={ui("Open in Shiprite")} disabled={busy || !context.connected || !result} onClick={() => void context.action(key, 'open')}>{result && !unavailable ? localShortcut(result) : ui("Open in Shiprite")}</button>
         {(!result || unavailable) && <button type="button" disabled={busy || !context.connected} onClick={() => void context.action(key, 'retry')}>{ui("Reconnect")}</button>}
-        {result && ['queued', 'running'].includes(result.status) && <button type="button" disabled={busy || !context.connected || result.stopping} onClick={() => void context.action(key, 'stop')}>{result.stopping ? ui("Stopping…") : ui("Stop")}</button>}
+        {result && (pendingQuestion || ['queued', 'running'].includes(result.status)) && <button type="button" disabled={busy || !context.connected || result.stopping} onClick={() => void context.action(key, 'stop')}>{result.stopping ? ui("Stopping…") : ui("Stop")}</button>}
       </span>
       </>}
     </span>, document.body)}

@@ -2,6 +2,14 @@ const assert=require('node:assert/strict')
 const load=require('../helpers/load-typescript.cjs')
 const crypto=require('node:crypto').webcrypto
 const p=load('web/src/projectPlanning.ts',{}, {crypto})
+const matching = require('../../phone/test/project_match_cases.json')
+for (const [label, id] of matching.labels) {
+  assert.equal(p.projectForLabel(label, matching.goals), id ?? undefined, label)
+}
+for (const [text, id] of matching.captures) {
+  assert.equal(p.captureProject(text, matching.goals), id ?? undefined, text)
+  assert.equal(p.captureProject(text, [...matching.goals].reverse()), id ?? undefined, text)
+}
 const {archiveRows,archiveSummary}=load('web/src/taskArchive.ts')
 const plain=value=>JSON.parse(JSON.stringify(value))
 const task=(id,extra={})=>({id,text:id,status:'todo',subtasks:[],...extra})
@@ -22,6 +30,24 @@ const assigned=p.assignTaskProject(task('root',{goalId:'old',goalStepId:'s',subt
 assert.equal(assigned.goalId,'g');assert.equal(assigned.goalStepId,undefined);assert.equal(assigned.subtasks[0].goalId,'g');assert.equal(assigned.subtasks[1].goalId,'different')
 const nested=archiveRows([day('2026-11-02',[assigned])],[goal])
 const {projectSummary,projectMinutes}=load('web/src/projectSummary.ts')
+const {projectActivity}=load('web/src/projectSummary.ts')
+const completedAt=new Date(2026,10,5,16).getTime()
+const measured={goalId:'g',taskText:'Focus work',focusedMs:81234,completedAt}
+const activityRows=archiveRows([
+  day('2026-11-03',[task('move',{goalId:'g'})]),
+  day('2026-11-04',[task('move',{goalId:'g'}),task('done',{goalId:'g',status:'done'}),task('waiting',{goalId:'g'}),task('working',{goalId:'g'})]),
+], [goal])
+const recent=projectActivity(activityRows,[measured,{...measured,goalId:'other'},{goalId:'g',durationMinutes:25,completedAt}], 'g',
+  id=>({move:'approved',waiting:'review',working:'working'})[id])
+assert.deepEqual(plain(recent),[
+  {day:'2026-11-05',text:'Focus work',focusedMs:81234,completedAt},
+  {day:'2026-11-04',text:'move',done:false,result:'approved'},
+  {day:'2026-11-04',text:'done',done:true},
+  {day:'2026-11-04',text:'waiting',done:false,result:'review'},
+])
+assert.equal(projectActivity(activityRows,[], 'g',()=>undefined).length,1,'Changing account drops receipt activity')
+assert.equal(projectActivity([],Array.from({length:8},(_,i)=>({...measured,completedAt:completedAt+i})), 'g',()=>undefined).length,5)
+assert.equal(projectMinutes([measured,{...measured,focusedMs:33000}], 'g'),1,'Only complete minutes in retained total')
 const snapshot=projectSummary(archiveRows([
   day('2026-11-04',[task('later',{goalId:'g'}),task('complete',{goalId:'g',status:'done'})]),
   day('2026-11-02',[task('stopped',{goalId:'g',status:'stopped'}),task('running',{goalId:'g'}),assigned]),

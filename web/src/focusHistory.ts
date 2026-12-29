@@ -30,7 +30,13 @@ export function focusedTime(session: StarFocusSession, completedAt: number) {
   return Math.max(0, Math.floor(end - session.startedAt))
 }
 
-// Current sync hosts accept exactly the original mission fields.
-export function syncMission({ goalId, focusedMs, ...wire }: StarFocusMissionRecord) {
-  return wire
+// Omit unsupported or malformed optional metadata without losing the original session.
+export function syncMission({ goalId, focusedMs, ...wire }: StarFocusMissionRecord, details = false) {
+  if (!details) return wire
+  return {
+    ...wire,
+    ...(goalId && /^[A-Za-z0-9_-]{1,128}$/.test(goalId) ? { goalId } : {}),
+    ...(focusedMs !== undefined && Number.isSafeInteger(focusedMs) && focusedMs >= 0
+      && focusedMs <= Math.min(wire.durationMinutes * 60_000, 10 ** 15) ? { focusedMs } : {}),
+  }
 }

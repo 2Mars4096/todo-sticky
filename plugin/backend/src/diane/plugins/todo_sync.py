@@ -13,7 +13,7 @@ from datetime import date
 from typing import Callable
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import JSONResponse
-from .todo_sync_protocol import BRIEF_HOST_MISSING, KEY, ID, Mutation, briefs_stored, validate_payload, project_record, legacy_payload
+from .todo_sync_protocol import BRIEF_HOST_MISSING, KEY, ID, Mutation, briefs_stored, focus_details_stored, validate_payload, project_record, legacy_payload
 from .service import editable, fingerprint, now
 from .models import PluginError
 from .imports import _mapped, mapped_todo_task
@@ -23,6 +23,7 @@ META = 'standalone-sync:'
 NAMESPACE = 'standalone-sync-source'
 CLOCK = 'standalone-sync-clock'
 MAX_CHANGES = 180  # canonical record + outbox writes remain below Firestore's 500 limit
+FOCUS_DETAILS = {'goalId': 'source_goal_id', 'focusedMs': 'focused_ms'}
 
 
 def has_brief(tasks):
@@ -158,6 +159,7 @@ class CanonicalTodoSync:
                    'taskText':record.get('text') or record['title'], 'durationMinutes':ext.get('duration_minutes'),
                    'completedAt':ext.get('completed_at'), 'vehicleCode':ext.get('vehicle_code', ''),
                    'orbitIndex':ext.get('orbit_index'), 'orbitLabel':ext.get('orbit_label', '')}
+        payload.update({field: ext[name] for field, name in FOCUS_DETAILS.items() if name in ext})
         return payload, False, True
 
     def _refresh(self, state, key, index=None):
@@ -165,7 +167,7 @@ class CanonicalTodoSync:
         payload, deleted, exists = self._project(key, index or self._index(state), meta)
         if not exists:
             return None
-        validate_payload(key, Mutation(expectedRevision=0, mutationId='projection-validation', deleted=deleted, payload=payload, schemaVersion=2))
+        validate_payload(key, Mutation(expectedRevision=0, mutationId='projection-validation', deleted=deleted, payload=payload, schemaVersion=2, focusDetails=True))
         digest = fingerprint({'payload':payload, 'deleted':deleted})
         if meta.get('fingerprint') != digest:
             meta = {**meta, 'present':True, 'deleted':deleted, 'fingerprint':digest,
@@ -186,16 +188,17 @@ class CanonicalTodoSync:
         clock=state['settings'].get(CLOCK,{'value':0})
         state['settings'][CLOCK]={'value':clock.get('value',0)+1}
 
-    def records(self, owner, after='', limit=200, schema_version=2, if_generation=None):
+    def records(self, owner, after='', limit=200, schema_version=2, if_generation=None, focus_details=False):
         self._authorize()
         if after and not KEY.fullmatch(after):
             raise HTTPException(422, 'Invalid cursor')
         if not 1 <= limit <= 250 or schema_version not in (1,2):
             raise HTTPException(422, 'Unsupported page size or schema')
+        details = schema_version == 2 and focus_details and focus_details_stored(self.plugins.registry)
         def read(state):
-            generation=self._generation(state,owner,schema_version)
+            generation=self._generation(state,owner,'2-focus' if details else schema_version)
             if not after and if_generation==generation:
-                return {'records':[],'nextCursor':None,'notModified':True,'generation':generation,'schemaVersion':1,'payloadSchemaVersion':schema_version}
+                return {'records':[],'nextCursor':None,'notModified':True,'generation':generation,'schemaVersion':1,'payloadSchemaVersion':schema_version,'focusDetails':details}
             index = self._index(state)
             keys = {'day:'+day for day in index['days']} | set(index['focus'])
             if any(index['goals'].values()):
@@ -204,7 +207,7 @@ class CanonicalTodoSync:
             selected = sorted(key for key in keys if key > after)
             page = selected[:limit]
             rows = [self._refresh(state,key,index) for key in page]
-            return {'records':[project_record(row,schema_version) for row in rows if row],
+            return {'records':[project_record(row,schema_version,details) for row in rows if row], 'focusDetails':details,
                     'nextCursor':page[-1] if len(selected)>limit else None,
                     'schemaVersion':1, 'payloadSchemaVersion':schema_version,'generation':generation}
         return self.repository.transact(owner,'todo',read)
@@ -272,6 +275,11 @@ class CanonicalTodoSync:
                 content=editable(old) if old else {'schema_version':1,'title':'','text':'','status':'completed','tags':[],'relationships':[],'attachments':[],'extensions':{'source':{'app':'todo-sticky','namespace':source_id,'id':key[6:]}}}
                 content.update(title=payload['taskText'][:200],text=payload['taskText'],status='completed')
                 content['extensions'].update({target:copy.deepcopy(payload[source]) for source,target in {'taskId':'task_id','durationMinutes':'duration_minutes','completedAt':'completed_at','vehicleCode':'vehicle_code','orbitIndex':'orbit_index','orbitLabel':'orbit_label'}.items()})
+                for field, name in FOCUS_DETAILS.items():
+                    if field in payload:
+                        content['extensions'][name] = payload[field]
+                    else:
+                        content['extensions'].pop(name, None)
                 plans.append(('focus_session',canonical,content))
         return plans, affected, metadata
 
@@ -302,7 +310,15 @@ class CanonicalTodoSync:
         validate_payload(key,mutation)
         if key.startswith('day:') and not mutation.deleted and not briefs_stored(self.plugins.registry) and has_brief((mutation.payload or {}).get('tasks')):
             raise HTTPException(422,BRIEF_HOST_MISSING)
-        request_hash=fingerprint({'key':key,**mutation.model_dump()},max_bytes=700000)
+        if mutation.focusDetails and not focus_details_stored(self.plugins.registry):
+            raise HTTPException(422,'Update Shiprite to save measured focus time')
+        # Prior clients have outstanding retry receipts hashed before this flag existed.
+        body = mutation.model_dump()
+        if not mutation.focusDetails:
+            body.pop('focusDetails')
+        request_hash=fingerprint({'key':key,**body},max_bytes=700000)
+        def project(row):
+            return project_record(row, mutation.schemaVersion, mutation.focusDetails)
         receipt_key='standalone-write:'+hashlib.sha256((key+':'+mutation.mutationId).encode()).hexdigest()
         def write(state):
             self.plugins._enabled(state)
@@ -311,18 +327,19 @@ class CanonicalTodoSync:
             if previous_receipt:
                 if previous_receipt['fingerprint']!=request_hash:raise HTTPException(409,'Mutation ID was reused with different contents')
                 if current and fingerprint({'payload':current['payload'],'deleted':current['deleted']})==previous_receipt['result_fingerprint']:
-                    return project_record(current,mutation.schemaVersion)
-                return JSONResponse({'error':'conflict','alreadyApplied':True,'current':project_record(current,mutation.schemaVersion)},status_code=409)
+                    return project(current)
+                return JSONResponse({'error':'conflict','alreadyApplied':True,'current':project(current)},status_code=409)
             payload=mutation.payload
-            if mutation.schemaVersion<2 and payload is not None and current and current['payload'] is not None:
+            legacy = mutation.schemaVersion < 2 or (key.startswith('focus:') and not mutation.focusDetails)
+            if legacy and payload is not None and current and current['payload'] is not None:
                 payload=legacy_payload(key,payload,current['payload'])
-                validate_payload(key,mutation.model_copy(update={'payload':payload,'schemaVersion':2}))
+                validate_payload(key,mutation.model_copy(update={'payload':payload,'schemaVersion':2,'focusDetails':True}))
             # A seeded last mutation retains the old server's retry contract.
             if current and current['mutationId']==mutation.mutationId:
                 if current['payload']!=payload or current['deleted']!=mutation.deleted:raise HTTPException(409,'Mutation ID was reused with different contents')
-                return project_record(current,mutation.schemaVersion)
+                return project(current)
             if mutation.expectedRevision!=(current['revision'] if current else 0):
-                return JSONResponse({'error':'conflict','current':project_record(current,mutation.schemaVersion)},status_code=409)
+                return JSONResponse({'error':'conflict','current':project(current)},status_code=409)
             plans,affected,metadata=self._changes(state,key,payload,mutation.deleted,self._namespace(state))
             self._apply(owner,state,plans,affected,mutation.mutationId)
             old=state['settings'].get(META+key,{})
@@ -334,7 +351,7 @@ class CanonicalTodoSync:
             if not result or result['payload']!=payload or result['deleted']!=mutation.deleted:
                 raise HTTPException(422,'This legacy payload cannot round-trip through the canonical schema; no changes were saved')
             state['receipts'][receipt_key]={'fingerprint':request_hash,'result_fingerprint':result_hash,'revision':result['revision'],'created_at':now()}
-            return project_record(result,mutation.schemaVersion)
+            return project(result)
         return self.repository.transact(owner,'todo',write)
 
     def reconcile_goal_links(self, owner, *, dry_run=True, expected=None):
@@ -394,7 +411,7 @@ class CanonicalTodoSync:
         records=copy.deepcopy(list(legacy_records));seen=set()
         for record in records:
             if not isinstance(record,dict) or not isinstance(record.get('revision'),int) or isinstance(record['revision'],bool) or record['revision']<1:raise ValueError('Legacy records need positive integer revisions')
-            key=record.get('key');request=Mutation(expectedRevision=0,mutationId=record.get('mutationId'),deleted=record.get('deleted'),payload=record.get('payload'),schemaVersion=2)
+            key=record.get('key');request=Mutation(expectedRevision=0,mutationId=record.get('mutationId'),deleted=record.get('deleted'),payload=record.get('payload'),schemaVersion=2,focusDetails=True)
             validate_payload(key,request)
             if key in seen:raise ValueError('Repeated legacy record key')
             seen.add(key)
@@ -437,16 +454,16 @@ def build_sync_router(plugins, auth, companion_service, *, before_write: Callabl
     @router.get('/v1/health')
     def health():return {'ok':True,'canonical':True,'contract':'todo/1','briefs':briefs_stored(plugins.registry)}
     @router.get('/v1/sync')
-    def records(after:str='',pageSize:int=Query(default=200,ge=1,le=250),schemaVersion:int=Query(default=1,ge=1,le=2),ifGeneration:str|None=Query(default=None,pattern=r'^[a-f0-9]{64}$'),account=Depends(owner)):
+    def records(after:str='',pageSize:int=Query(default=200,ge=1,le=250),schemaVersion:int=Query(default=1,ge=1,le=2),ifGeneration:str|None=Query(default=None,pattern=r'^[a-f0-9]{64}$'),focusDetails:bool=False,account=Depends(owner)):
         # `briefs`: whether this host stores `finish.brief`; clients treat a missing field as false.
-        return JSONResponse({**adapter.records(account,after,pageSize,schemaVersion,ifGeneration),'briefs':briefs_stored(plugins.registry)},headers={'Cache-Control':'no-store','Pragma':'no-cache','X-Content-Type-Options':'nosniff'})
+        return JSONResponse({**adapter.records(account,after,pageSize,schemaVersion,ifGeneration,focusDetails),'briefs':briefs_stored(plugins.registry)},headers={'Cache-Control':'no-store','Pragma':'no-cache','X-Content-Type-Options':'nosniff'})
     @router.put('/v1/sync/{key}')
     def mutate(key:str,body:Mutation,account=Depends(owner)):
         if before_write:before_write(account,key,body)
         result=adapter.mutate(account,key,body)
-        briefs=briefs_stored(plugins.registry)
-        if isinstance(result,JSONResponse):result=JSONResponse({**json.loads(result.body),'briefs':briefs},status_code=result.status_code)
-        else:result=JSONResponse({**result,'briefs':briefs})
+        flags={'briefs':briefs_stored(plugins.registry),'focusDetails':body.focusDetails and body.schemaVersion == 2}
+        if isinstance(result,JSONResponse):result=JSONResponse({**json.loads(result.body),**flags},status_code=result.status_code)
+        else:result=JSONResponse({**result,**flags})
         result.headers['Cache-Control']='no-store';result.headers['Pragma']='no-cache';result.headers['X-Content-Type-Options']='nosniff'
         return result
     return router
