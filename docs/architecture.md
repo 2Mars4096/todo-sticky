@@ -2,7 +2,7 @@
 
 ## Tasks, Projects and Focus
 
-The web and Mac shell has three workspace columns above one full-width navigation row. Compact drawers and their backdrop stay within the workspace row. The action bar sits below capture and remains mounted across archive and project navigation. Day progress and the list share the same selected-day filter.
+The web and Mac shell has three workspace columns above one full-width navigation row. Compact drawers and their backdrop stay within the workspace row. The action bar sits below capture and remains mounted across archive and project navigation. Day progress counts the whole selected date even with closed tasks hidden. The visibility preference is device-local. Opening a hidden archive result reveals it. DateHeader hosts the Search and Progress controls on task days. The toolbar reuses them in archives and projects. NotebookMenu uses a native dialog with an explicit focus return before opening other views.
 
 Projects retain target IDs and task `goalId` links. Web/Mac `projectSummary.ts` and Flutter `models/project_overview.dart` count dated project roots separately from plan steps. Quick capture links a unique open project by normalized first line when given an explicit project prefix. It keeps the original text.
 

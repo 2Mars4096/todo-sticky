@@ -75,7 +75,7 @@ const block = (action, time = '09:00', endTime = '09:30', taskId = 'figures') =>
       }
       const tools = await page.locator('.action-bar').boundingBox()
       assert.ok(tools.y >= metrics.composer.bottom && tools.y + tools.height <= metrics.list.y + 1)
-      assert.ok(tools.height <= 40, 'Utilities fit one row beneath capture')
+      assert.ok(tools.height <= 48, 'Utilities fit one row beneath capture')
       const nav = page.locator('.notebook-nav')
       const tabs = await nav.getByRole('button').evaluateAll(nodes => nodes.map(node => ({
         label:node.getAttribute('aria-label'), icon:!!node.querySelector('svg'),
@@ -90,6 +90,15 @@ const block = (action, time = '09:00', endTime = '09:30', taskId = 'figures') =>
       await screenshot(page, `shell-${size.width}`)
     }
 
+    const done = page.getByRole('button', {name:'Submit travel reimbursement', exact:true})
+    await done.waitFor()
+    await page.getByRole('button', {name:'Hide completed tasks'}).click()
+    await done.waitFor({state:'hidden'})
+    await page.getByRole('button', {name:'Show completed tasks'}).click()
+    await done.waitFor()
+    await page.getByRole('button', { name: 'Dockit', exact: true }).click()
+    await page.getByRole('button', { name: 'Finished', exact: true }).click()
+    await page.getByRole('button', { name: '‹ Tasks', exact: true }).click()
     await page.getByRole('button', { name: 'Open projects', exact: true }).click()
     await page.getByRole('button', { name: 'Open Mission Control', exact: true }).click()
     await page.waitForFunction(() => document.querySelector('.mission-sidebar:not(.collapsed)')?.getBoundingClientRect().width >= 259)
@@ -108,6 +117,7 @@ const block = (action, time = '09:00', endTime = '09:30', taskId = 'figures') =>
     await page.locator('.notebook-nav').getByRole('button', { name: 'Tasks', exact: true }).press('Enter')
     await page.getByLabel('New task', { exact: true }).waitFor()
     await page.setViewportSize({ width: 340, height: 440 })
+    await page.getByRole('button', { name: 'Dockit', exact: true }).click()
     await page.getByRole('button', { name: 'Settings', exact: true }).click()
     await page.getByRole('dialog', { name: 'Settings', exact: true }).waitFor()
     await page.waitForTimeout(60)
@@ -117,7 +127,7 @@ const block = (action, time = '09:00', endTime = '09:30', taskId = 'figures') =>
     await page.getByText('Model and connection options', { exact: true }).click()
     assert.equal(await page.getByLabel('API base URL', { exact: true }).isVisible(), true)
     await page.keyboard.press('Escape')
-    assert.equal(await page.getByRole('button', { name: 'Settings', exact: true }).evaluate(node => node === document.activeElement), true)
+    assert.equal(await page.getByRole('button', { name: 'Dockit', exact: true }).evaluate(node => node === document.activeElement), true)
     await page.getByRole('button', { name: 'Projects', exact: true }).click()
     await page.getByRole('heading', { name: 'Routines', exact: true }).waitFor()
     await page.waitForFunction(() => document.activeElement?.matches('#goals-panel .sidebar-toggle'))

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-29 — Phone-style daily controls
+
+- Mac reinstalled and reopened. [Verification](plans/33-tasks-projects-focus.md#verification). The previous bundle and data are in `~/Library/Application Support/Dockit Install Backups/3.0.0-20261229-164702`.
+
+- Web and Mac. Search and Progress flank the date. The Dockit menu groups Settings, Finished, Account & sync, display language and app switching. The eye toggles closed tasks. Keep Plan, Music, Ideas, screenshot capture and the active timer.
+- Set consistent outer margins and control gaps. Align meeting labels with task titles, soften the Liquid reflections and give Add a fixed-size plus icon. Phone clients unchanged.
+
 ## 2026-12-29 — Compact notebook navigation
 
 - Web and Mac use the released phone's note, flag and moon icons. Three equal targets span the bottom edge. The active timer stays visible. The secondary actions sit just below capture or above the archive and project views.

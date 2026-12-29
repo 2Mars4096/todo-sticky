@@ -172,7 +172,7 @@
 
 .app-shell .add-task-row :is(.ideas-trigger, .screenshot-trigger) {
   display: grid; place-items: center; flex: none; align-self: flex-start;
-  min-width: 36px; min-height: 38px; padding: 0; color: var(--text-secondary);
+  min-width: var(--notebook-control); min-height: var(--notebook-control); padding: 0; color: var(--text-secondary);
   background: transparent; border: 0; border-radius: var(--radius);
 }
 .app-shell .add-task-row :is(.ideas-trigger, .screenshot-trigger):hover:enabled { color: var(--text-primary); background: var(--sticky-bg-dark); }

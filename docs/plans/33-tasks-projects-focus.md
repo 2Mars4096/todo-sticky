@@ -6,6 +6,7 @@
 ## Tasks
 - [x] 1. Keep the notebook layout. Surface Tasks, Projects and Focus at compact and wide widths. Retain date controls, keyboard access and the active timer.
   - [x] 1-1. Match the phone's three icons in a full-width bottom row. Group status and shortcuts below capture. Check 340, 460, 760, 761 and 1000 px, sidebar access, Chinese labels and enlarged text.
+  - [x] 1-2. Move search and progress to the date header, group secondary commands in the Dockit menu and add closed-task visibility. Align capture and daily icons across languages.
 - [x] 2. Link explicit project prefixes at capture. Keep task text. Ignore ambiguous, closed and invalid project matches. Preserve inherited step links.
 - [x] 3. Summarize execution from real receipts. Prioritize blockers and reviews. Open the linked Shiprite destination. Read pending assignments only for the current owner and workspace.
 - [x] 4. Show progress and one next action. Count dated project roots separately from milestones. Prioritize review, then available work. Keep details reachable.
@@ -24,6 +25,8 @@
 - Keep task and project storage unchanged. Negotiate optional Focus fields. Ideas remain local until promoted. Undo covers reassignment and discard. Web promotion is final to protect later edits. Do not estimate historical project time from planned durations.
 
 ## Verification
+
+Phone-style controls. Web and Mac shared frontend passed 27 browser checks. After final spacing and plus-icon changes, five affected suites passed again, as did 43 Node suites, TypeScript and strict translation checks. The production fixture checked Account and icon alignment at 340 and 460 px in ten languages. Mac 3.0.0 was reinstalled with the existing ad-hoc signing configuration. Verified signature, executable `b43c29a6`, visible window and unchanged settings and notes. Android 3.0.11 source supplied the layout reference. No iPhone or Android edits or installs.
 
 Compact navigation. Web production build, type checking, strict translation checks, 43 Node suites and all 27 browser workflows passed. A Chinese production fixture verified the progress shortcut and switching back from the compact Projects drawer. Mac 3.0.0 was rebuilt with the existing shared service, ad-hoc signature and screenshot helper. Verified the installed executable (`c84dbb8e`), visible 460 × 640 window, unchanged notebook and settings. iPhone and Android unchanged. The navigation reference was Android release 3.0.11 source, without a connected device.
 

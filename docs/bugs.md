@@ -1,5 +1,9 @@
 # Bugs And Failed Approaches
 
+## 2026-12-29 — Daily control alignment
+
+- The former Add label displaced Ideas and Screenshot in languages with longer verbs. Use a fixed-size plus with the translated accessible name. The meeting line now shares control columns instead of using a negative top margin.
+
 ## 2026-12-29 — Compact action row
 
 At 340 px the development shortcut pushed Settings to another line. Use the available toolbar width to reduce horizontal spacing. The shell test checks the row height and equal navigation widths.

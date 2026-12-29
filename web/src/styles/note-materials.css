@@ -17,8 +17,8 @@
   --sticky-bg-dark: oklch(92% .037 85);
   --sticky-border: oklch(81% .045 85);
   --note-material-surface:
-    radial-gradient(ellipse 92% 46% at 108% 10%, transparent 48%, oklch(99% .01 85 / .85) 49%, oklch(84% .055 90 / .2) 51%, transparent 55%),
-    radial-gradient(ellipse 90% 70% at -12% 94%, transparent 54%, oklch(99% .01 85 / .8) 55%, oklch(80% .055 162 / .2) 57%, transparent 62%),
+    radial-gradient(ellipse 92% 46% at 108% 10%, transparent 48%, oklch(99% .01 85 / .28) 49%, oklch(84% .055 90 / .08) 51%, transparent 55%),
+    radial-gradient(ellipse 90% 70% at -12% 94%, transparent 54%, oklch(99% .01 85 / .23) 55%, oklch(80% .055 162 / .08) 57%, transparent 62%),
     radial-gradient(ellipse at 95% 88%, oklch(87% .044 160 / .52), transparent 66%),
     radial-gradient(ellipse at 10% 10%, oklch(99% .014 90), transparent 75%),
     linear-gradient(140deg, oklch(95% .035 85), oklch(93% .04 88) 55%, oklch(96% .02 95));

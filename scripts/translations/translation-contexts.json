@@ -739,7 +739,8 @@
       "consumers": {
         "phone/lib/app.dart": "ef101c6e8246b3c8b30efef577a306961ef3211ea169bc03bb44e45f0ad6326c",
         "phone/lib/screens/account_screen.dart": "dcf9fc8099c1723410bc7e34d53736510b1069ad0fec9e204761022307d4d25b",
-        "phone/lib/screens/settings_screen.dart": "a3143a2fa6f9710c77d698ea29dc82d398fad5ed285c801eb938a35cbd1eb6f7"
+        "phone/lib/screens/settings_screen.dart": "a3143a2fa6f9710c77d698ea29dc82d398fad5ed285c801eb938a35cbd1eb6f7",
+        "web/src/components/NotebookMenu.tsx": "492dcb840cafd4e24414eb69808d27e321d785d9d124ef624dcaf1b58fbc6008"
       },
       "translations": {
         "zh-Hans": "71624366683a359192c05792d82fc8aa01946d00f88aa78388297551f0fc955a",
@@ -915,7 +916,6 @@
         "plugin/src/components/AddTask.tsx": "3be2af93090f1354c22da24643b15d3cb46f0a9b783ecb0e0719ed2f0a0ed07c",
         "plugin/src/components/ProjectPage.tsx": "5b351994441307edc907f3a7cdb282fc79d076625ed1d609da9f3e9145248138",
         "plugin/src/components/TaskItem.tsx": "3a81e3409685298a1e41e459aa7702faeb004ec685814af5cad8cd731d76b44c",
-        "web/src/components/AddTask.tsx": "525185c8d90ece12bee5bd9eeee285464a00893930ea949a6f4368f9ff3a2c4e",
         "web/src/components/ProjectPage.tsx": "0969141fcb22c12505d1deb443da51cf675ff801b0581c6c7676a88cf4843c45",
         "web/src/components/TaskBrief.tsx": "bc3b5e50d9164b58d30b71919c88aac83a3cd166aa7b70746dffee688a15279a",
         "web/src/components/TaskItem.tsx": "3a81e3409685298a1e41e459aa7702faeb004ec685814af5cad8cd731d76b44c"
@@ -1027,7 +1027,7 @@
       "meaning": "Inspected short control/status vocabulary in the linked consumers. Preserve action versus completed/pending state, goal/project/task distinction and numbered arguments. Focus uses journey metaphors; music albums are audio albums, machine means a worker computer, API key is a credential, and authored task text stays verbatim.",
       "consumers": {
         "phone/lib/screens/albums_screen.dart": "397e9a9f6184304ce8cf43f6325157e8b6ddf158961f2289c23331b1b464bde7",
-        "web/src/App.tsx": "7869885f0ec188913a5da08f7b73ccddd2378ce7b97c126ef5edb08242556bd1"
+        "web/src/App.tsx": "d1eb8dc02cc69174fc87124c7098af306015b9b146591a143d2e667805e4e562"
       },
       "translations": {
         "zh-Hans": "06bd638e491645446ce748becbf440060d4cba5d34a9241c31af5be87e341d87",
@@ -1262,7 +1262,7 @@
       "consumers": {
         "phone/lib/screens/home_screen.dart": "c14fc2897feea8ce2ab4ec6e037788475957b8efc25fa67cb3af25eeec1c93e0",
         "plugin/src/components/AddTask.tsx": "3be2af93090f1354c22da24643b15d3cb46f0a9b783ecb0e0719ed2f0a0ed07c",
-        "web/src/components/AddTask.tsx": "525185c8d90ece12bee5bd9eeee285464a00893930ea949a6f4368f9ff3a2c4e",
+        "web/src/components/AddTask.tsx": "c8eecdb352c068d1b6cf7ae50a0504c6d589ebee85b9ff60f685aa1e3996389a",
         "web/src/components/ScreenshotTask.tsx": "a578d0922a5eeda0dbb4b254d93342c97940797593f02b10dd7ab662ab1792b0"
       },
       "translations": {
@@ -3714,6 +3714,7 @@
         "web/src/components/GoalsSidebar.tsx": "f70206c709f47edfae37760e695dcd8a9022678664078dbc4ba4913a6ce8b00b",
         "web/src/components/Ideas.tsx": "ba8a5b9ea45a789046bdef1402e82763fa78daba112775ea94ad22fd890cf160",
         "web/src/components/MeetingMonitor.tsx": "c341fcdf898114eea62f198261ee59f0e255668933336c9ad123fc3adde72b3d",
+        "web/src/components/NotebookMenu.tsx": "89b6c4d1ae494169bbac4e208652edf72238b451a657c44e0debf12454d30a5c",
         "web/src/components/SentScreenshots.tsx": "2297384ef6f3e5802b11dad5774a5b66d5296897fc294941ee3c0070eb466758"
       },
       "translations": {
@@ -7331,8 +7332,8 @@
       "meaning": "Name of the list of completed and stopped work, beside Settings.",
       "consumers": {
         "phone/lib/app.dart": "1dd7adaa6b5b8107ed653defbd480f27bac9fe2718f4840ef87e8f7bb938757b",
-        "web/src/App.tsx": "d8f47cf08b8a2e0fe9ed72adad1e5df4b804559b2748f675a0a6dab4bb636752",
-        "web/src/components/ArchivePage.tsx": "7cd0ead083bdc8e0c04ad155245da91e0a54989f1ed320fc32441b69178d8ff5"
+        "web/src/components/ArchivePage.tsx": "7cd0ead083bdc8e0c04ad155245da91e0a54989f1ed320fc32441b69178d8ff5",
+        "web/src/components/NotebookMenu.tsx": "63349fa9361e5a49c280ff40b28d6d1f69e0edfb91dd9fdf374fb00e41c788c9"
       },
       "translations": {
         "zh-Hans": "f28461bb49c8564716309d575f90f72cf15b5c4667e40c2d037434bedb54a01a",
@@ -8007,7 +8008,7 @@
         "plugin/src/components/DateHeader.tsx": "06f38ad2aa6f143153ede05dd3b8c79d14667fd29df714b6c0c67d0e7ca0c97b",
         "plugin/src/components/TaskList.tsx": "1c7d4effde4c80591579b350da0e2dbf526fbb218a1538f771f316c6058f1dae",
         "web/src/components/DateHeader.tsx": "06f38ad2aa6f143153ede05dd3b8c79d14667fd29df714b6c0c67d0e7ca0c97b",
-        "web/src/components/TaskList.tsx": "796f19bf5a3a4c25dfdd2fb9b74f80cf3a9c1f1c6bb1573114818c1437f5fe40"
+        "web/src/components/TaskList.tsx": "a9451d2d012f4fba9837a870471d312c6f369840e2b4eacee611c168dbc1c94b"
       },
       "translations": {
         "zh-Hans": "38426d860a3a0414e8f15796454e7de2ad68e8edbf80b960a569a9eb52f58591",
@@ -8318,7 +8319,8 @@
     "Hide completed tasks": {
       "meaning": "Reviewed native/provider, loading, validation, retention and task-movement copy against source consumers. Invalid reports malformed data, not unverified data; Keep preserves selected records; API/model names describe software credentials/models. Local means this device, and moving dates does not alter task deadlines.",
       "consumers": {
-        "phone/lib/screens/home_screen.dart": "a133b3c35d1ef3033827973640d573d04364abfccbbd302dd3d5e628d21802ce"
+        "phone/lib/screens/home_screen.dart": "a133b3c35d1ef3033827973640d573d04364abfccbbd302dd3d5e628d21802ce",
+        "web/src/App.tsx": "3a5447297d6d734df02eec2b0ff1942ef589af142f213e91f09cddf67f3a3b23"
       },
       "translations": {
         "zh-Hans": "9bdcba873e563e1139506ba0ee98c2544bf04b28fef1ba36abf19a295a08c4f7",
@@ -10833,7 +10835,7 @@
       "consumers": {
         "phone/lib/screens/home_screen.dart": "dd06e3cade60973b58d06306dfab1316fcf893d8d9e8815d1757b1886b663a6c",
         "plugin/src/components/DateHeader.tsx": "d598497ab0161f78432c3e483b0400869216b743ae7071102b988ba158bf372f",
-        "web/src/components/DateHeader.tsx": "84561c10b885a37dac3ec30cf4e9f62e61d44e9fe0bed971332d8d0e3f9bb5c8"
+        "web/src/components/DateHeader.tsx": "d9f5a0862a6ae0aaefdafdb62a7c62521a1f530d04e2f44ea3a0d2914d3f225e"
       },
       "translations": {
         "zh-Hans": "af19ac0d4d3372f69c28d49ed035f22030f529b769f4252c8a85372c3a262ed1",
@@ -10884,7 +10886,7 @@
     "Next open task": {
       "meaning": "Advance to the next unfinished task, not the next already opened window.",
       "consumers": {
-        "web/src/components/TaskList.tsx": "09a1098a7508fb6b12dc4d0fa136d575d823be16d0a49da7abd0bb93556c6ab5"
+        "web/src/components/TaskList.tsx": "1959eecdbd770b33e2c3da8a04f5d3033fbf27a7d3e6e8e35c83eec68724a4d1"
       },
       "translations": {
         "zh-Hans": "da3d4de26ba480d406fc3444921f89df2591e0ea9a710ab8bf981a2b9c4a1c63",
@@ -11165,7 +11167,8 @@
     "No open tasks on this day": {
       "meaning": "No unfinished tasks on the selected day, which can differ from today.",
       "consumers": {
-        "phone/lib/screens/home_screen.dart": "84f2b3c29e48870e3c2361f1908a0484aeddd70f750ef587c9ca30c092c8f322"
+        "phone/lib/screens/home_screen.dart": "84f2b3c29e48870e3c2361f1908a0484aeddd70f750ef587c9ca30c092c8f322",
+        "web/src/components/TaskList.tsx": "9b46a1248a210c4e822be50dfe0ce511e024b71ece0861b8bc016397984a765a"
       },
       "translations": {
         "zh-Hans": "860ac5c266365126dd85187399284d3752d600cfd45496977c5437623d8c2100",
@@ -11290,7 +11293,7 @@
       "meaning": "Reviewed navigation, empty states, provenance and planning labels in the linked consumers. Open is an action; status receipts indicate completed actions. Session refers to focus history, source refers to meeting evidence, and numbered parameters retain the original task/title/date/count meaning.",
       "consumers": {
         "plugin/src/components/TaskList.tsx": "996b820c5d600bdd28d3d08b731342ad7193b9ec5ede59ffd2957c053c8ffa26",
-        "web/src/components/TaskList.tsx": "1277fb4cb1b2918f4067ad1c87527f588694aec45334386fc9c8b5a9ce024684"
+        "web/src/components/TaskList.tsx": "9b46a1248a210c4e822be50dfe0ce511e024b71ece0861b8bc016397984a765a"
       },
       "translations": {
         "zh-Hans": "8dac7c2daf88486b677e6b256e2768b6613d9c5d2173c916336c58f60a09b435",
@@ -11309,7 +11312,7 @@
       "consumers": {
         "phone/lib/screens/goals_screen.dart": "3c79733f168953556b936619bf65f780e5b7a2aac595e67f9651c53d8be3dd80",
         "phone/lib/screens/home_screen.dart": "a1d4837213cb64b7b4456c43744c8486044a6aeda1a8cefdeae616140308ba1a",
-        "web/src/components/TaskList.tsx": "1277fb4cb1b2918f4067ad1c87527f588694aec45334386fc9c8b5a9ce024684"
+        "web/src/components/TaskList.tsx": "9b46a1248a210c4e822be50dfe0ce511e024b71ece0861b8bc016397984a765a"
       },
       "translations": {
         "zh-Hans": "bfb19e29338aa411ba7e9c433bc4f5afdddd214f6ca61fa5e9d077e7d5f3e0cf",
@@ -12461,7 +12464,7 @@
       "consumers": {
         "phone/lib/screens/home_screen.dart": "79022fdd7aea6fa7a6ed0025d7c17377a96eb7246a827636084924e9772f36c7",
         "phone/lib/screens/settings_screen.dart": "71274fcc9f8b5989b10150d521e69270224f018c22e60e177f1203b6b2023d3b",
-        "web/src/App.tsx": "e6d935a00289a42b8b5ae3a55c742dae6237e58b3323f206df1ced97e59dde07"
+        "web/src/App.tsx": "feb6fbdfb38c4952d02fefb6cc35f182b215a36b9ade611474d6004f0563e56b"
       },
       "translations": {
         "zh-Hans": "0f6b1949b093e35266991fbea7a832212d428e874cc0666634faf37f51d4c63b",
@@ -12765,7 +12768,7 @@
       "consumers": {
         "phone/lib/screens/home_screen.dart": "086b1b73d62f87b681bd0a636308e4d486b287a78ff9797b38d2816468099342",
         "plugin/src/components/DateHeader.tsx": "427207ebc2f2fa9759bb5ac9364bf82072860c0daae0a4e42d39c7a57f69d914",
-        "web/src/components/DateHeader.tsx": "ce7b15c3c728553741cfb64d4574a11256d507564b113fdaa23bcce14b4555cb"
+        "web/src/components/DateHeader.tsx": "0d41f95009d68351a7679a630cecf498669e7a039231b33df5c3cac80ebba58c"
       },
       "translations": {
         "zh-Hans": "8b0f9494ec4855e2900749334bc413e84198146feb3a8d314ca88a7a0029748c",
@@ -12802,7 +12805,7 @@
         "phone/lib/screens/home_screen.dart": "73b629969fda27b5252e95c284212f82cdefb2c049b1405999aed2b7cd4eb8a0",
         "plugin/src/TodoPort.tsx": "9d0ab4e2f0cb99abdabbb4d421080a0df2838aa536bb7e71f7466202e2490dbd",
         "plugin/src/components/ArchivePage.tsx": "86e62c4be491241299e0c1f531de12f250c8aadd90e1f5335e49975f9d637a68",
-        "web/src/App.tsx": "d67eba84c858c14a226e594db8f971ee1a64dac505e0553a89e3ea0ef3ad19ad",
+        "web/src/App.tsx": "19b2a34f58b65da3b168624f24c087f47d839fa245c2ff7e7dc10719a9281551",
         "web/src/components/ArchivePage.tsx": "7cd0ead083bdc8e0c04ad155245da91e0a54989f1ed320fc32441b69178d8ff5"
       },
       "translations": {
@@ -13606,7 +13609,7 @@
     "Recommend albums for the current tasks": {
       "meaning": "Reviewed proposal, recovery, review and execution controls at their source boundaries. Review commands do not claim review completion; refresh/reload fetches current content rather than cleaning or restoring backups. Routine is recurring work, and execution run is a software job.",
       "consumers": {
-        "web/src/App.tsx": "bf5746ffed62f42f871748331b0d397387a28c44da1c227f62945d255381c5c2"
+        "web/src/App.tsx": "a29fefc2582c6dab4a02e63cf5316ac8983070ead2b3fd363bb25334a09cfb1a"
       },
       "translations": {
         "zh-Hans": "d1b47f807c3f6e4b48b71195b902687123a636bb48a6ef55698f90064a607ef4",
@@ -16046,7 +16049,7 @@
       "meaning": "Reviewed saving, scheduling, display, focus and suggestion controls. Preserve pending-versus-completed states, local scheduling scope, software-run semantics and numbered arguments. Star Focus is a feature name; solar/rocket phases refer to its flight visualization.",
       "consumers": {
         "phone/lib/screens/home_screen.dart": "1a6689bafc70dcde8bb2cbfeb4e70e5f70e048efd7853dce0e075dea4619345a",
-        "web/src/App.tsx": "5e8463810f09c7de967fdfca90d8ee2d75fcb855e7d33c508bae878063961828"
+        "web/src/App.tsx": "7c49a3bc342dcfc76a7a1bfcb0235b3d738e0aceb555a6a2050a5bcf5f8cfae3"
       },
       "translations": {
         "zh-Hans": "5d02c355dcc5bc82aabf5d65c84b4c09d6e1c47483ba617719a0117c424dd1d0",
@@ -16343,7 +16346,7 @@
         "phone/lib/app.dart": "7cfd2842bb318189c1f1f869a51745c5293db713fcddd6532aaa7116e18bb9b8",
         "phone/lib/screens/settings_screen.dart": "86648a55b996375df26f1efe5616ab2d44f6bda9faefd3434c3d822e2e2a80af",
         "plugin/src/TodoSettings.tsx": "1a630760f66b29a2d39b46df2b6df88f2b64c0e4cf1d66117f10be38d34ccd4a",
-        "web/src/App.tsx": "02dec873ed084eacf95fc250e41120cc13f9bbf0b13b31c9403e5b42327971d7",
+        "web/src/components/NotebookMenu.tsx": "d947f7e6ad8ae4e735ccb2f61a9814aa60cd7ac1965efacbd645d06598a7cdbe",
         "web/src/components/SettingsPanel.tsx": "c3dbfa0915344a5c081aefcf10480b8f6247b801358adfb71a297697979bd2a7"
       },
       "translations": {
@@ -16412,7 +16415,7 @@
     "Settings · Update ready": {
       "meaning": "Settings entry badge when a downloaded update is ready to install; it has not yet been installed.",
       "consumers": {
-        "web/src/App.tsx": "39dd344626058712b9987b4ec9d2128c43e3fce3c175ed8171b27d8e708893df"
+        "web/src/components/NotebookMenu.tsx": "c1e361912ce5b4c33fb64aaf9b182160cec7655e444cb9262d1184902b70d9a9"
       },
       "translations": {
         "zh-Hans": "1ec3e7ec142e5c65a5fc4eba05efda6bc45304987c71f628ba3b92cecd7fc817",
@@ -16429,7 +16432,7 @@
     "Settings, update ready": {
       "meaning": "Accessible name for Settings with a pending installable update, not completed update status.",
       "consumers": {
-        "web/src/App.tsx": "7337c007adc224adfcdafd5da57830cf1fb0ddc9be29942862ffc777cd1b33cb"
+        "web/src/components/NotebookMenu.tsx": "93feee2e68177d6a731206fe6a8d5b4a05d9b4e770ef23c737d227ec7988e3a7"
       },
       "translations": {
         "zh-Hans": "99a3cfe549a68c4baa7c833f082372a03fc69b55fa5bcdb3bbe06a23b3cd32a9",
@@ -16864,7 +16867,8 @@
     "Show completed tasks": {
       "meaning": "Reviewed saving, scheduling, display, focus and suggestion controls. Preserve pending-versus-completed states, local scheduling scope, software-run semantics and numbered arguments. Star Focus is a feature name; solar/rocket phases refer to its flight visualization.",
       "consumers": {
-        "phone/lib/screens/home_screen.dart": "872872194ae88f46f860c523ffe0238f53c516be2cce1561c3e019b15c9172b4"
+        "phone/lib/screens/home_screen.dart": "872872194ae88f46f860c523ffe0238f53c516be2cce1561c3e019b15c9172b4",
+        "web/src/App.tsx": "3a5447297d6d734df02eec2b0ff1942ef589af142f213e91f09cddf67f3a3b23"
       },
       "translations": {
         "zh-Hans": "bab5e4e2a7f4609ca774746141544b76372340d59e22cce5d1cc237c74439c60",
@@ -16881,7 +16885,8 @@
     "Show finished tasks": {
       "meaning": "Reviewed saving, scheduling, display, focus and suggestion controls. Preserve pending-versus-completed states, local scheduling scope, software-run semantics and numbered arguments. Star Focus is a feature name; solar/rocket phases refer to its flight visualization.",
       "consumers": {
-        "phone/lib/screens/home_screen.dart": "6d0b5e96d69803ed545c2001a6e78d0531c11776923e97b7973f6480274fe5a0"
+        "phone/lib/screens/home_screen.dart": "6d0b5e96d69803ed545c2001a6e78d0531c11776923e97b7973f6480274fe5a0",
+        "web/src/components/TaskList.tsx": "f59698a4e350be1bfecfea9ff6bdbf040faf523fc29db8931914cfa889662e33"
       },
       "translations": {
         "zh-Hans": "f28c6f62ff8aca55756f38a7267a39f7f2838a077e9f822f61c886c966d895c8",
@@ -19292,7 +19297,7 @@
     "Task is no longer on this date": {
       "meaning": "Reviewed sync, task metadata, validators and timer controls in their consumers. Distinguish enabled, ready, requested, busy and completed states. Nested tasks are a hierarchy, time budgets are minutes, and authored names/IDs remain unchanged.",
       "consumers": {
-        "web/src/App.tsx": "19dabd84c794e0379ba909eaf4234c0fb6ecc54054ddffdf84d0ac34d09e622d"
+        "web/src/App.tsx": "940037357cb43863e0332726d30caa1de4d892dc287ffff34d4bff6eea5b0ca0"
       },
       "translations": {
         "zh-Hans": "96707e617ca9f4f884ae74cd9e86a616ad1bf196020210449bd18f80cd9a698e",
@@ -22118,7 +22123,7 @@
     "Unfinished tasks: {0}": {
       "meaning": "Remaining task count for the selected day, including zero; not opened records.",
       "consumers": {
-        "web/src/components/TaskList.tsx": "eb47332e902889625723e98d693d4e8d10803d90fb299efe5e21cd966e8d4976"
+        "web/src/components/TaskList.tsx": "3ccb7de65c49b0b2b67f5832ea99c8baa046efa4db5ac265048800059d2de375"
       },
       "translations": {
         "zh-Hans": "1fa07372db7c3e519defbb90f0e322660d621b23bd28ad5d070a27a784da23c5",
@@ -24350,7 +24355,8 @@
     "{0} of {1} complete": {
       "meaning": "Reviewed range endpoints, provider configuration, device scope, numeric counters and units in source consumers. Preserve command names/API-key examples as machine literals, authored arguments and completed-versus-pending meaning.",
       "consumers": {
-        "phone/lib/screens/home_screen.dart": "8cad506ef9cded66abbab63b5738a12b1255dde81f668d48f381046dd3e75d6b"
+        "phone/lib/screens/home_screen.dart": "8cad506ef9cded66abbab63b5738a12b1255dde81f668d48f381046dd3e75d6b",
+        "web/src/components/TaskList.tsx": "7b7d70903ce8cb35195c8be1b90b9c9b1060889b60d7972244a2a37de48947da"
       },
       "translations": {
         "zh-Hans": "2a8ee71f24e211413c21773df9466a4570abd751fd77acdd39d4de8f33f839e3",
@@ -24773,7 +24779,7 @@
     "{0}. Open Account": {
       "meaning": "Accessible button opens the existing Account settings panel; never creates an account. {0} is sync status.",
       "consumers": {
-        "web/src/App.tsx": "426bf777d26ebf52a77c020c608655480c803a3a92e17dd4da1fc47fbf314be7"
+        "web/src/components/NotebookMenu.tsx": "15c026ff0361d35f4118ac22cd3336665db338e15823c5b081be9515e915a321"
       },
       "translations": {
         "zh-Hans": "33c66ef03dcbd80b06743445f055bf347d7d08c0a97dfc73b980468736553de8",
@@ -26121,7 +26127,7 @@
     "src-tauri/src/screenshot.rs": "0b45699b4898e531400804b053320007fa4450576554e229a636c4665e14226f",
     "src-tauri/src/screenshot_ocr.m": "614fe56a2aae010fa9fc2da3cf3a0c5cb861fb5a482aa86c0f24ba341f07a349",
     "src-tauri/src/task_api.rs": "2883bc89202b2335c8bca7088d2ce4063f47094b710e40a72602b002c189b9f5",
-    "web/src/App.tsx": "2aaa52dd025d7d15e63056fedfb7312cbe9b5c2239ef6aa2c1691eade20a1e8f",
+    "web/src/App.tsx": "6d4060c7a367e860d2c70f6b46da1b53c70c500dfdc2b7238f220d087597ab98",
     "web/src/aiErrors.ts": "c8c26ffcf14ecf3992280265c31f21f2546b3c96fd2227d4a41853ac41ea9faf",
     "web/src/aiStream.ts": "71b6ce60456e26741e92ad4d14d85b871a17387f56bd55e9b138ac0b33d10190",
     "web/src/albumCuration.ts": "38ac6404c4587cec1040576e9aef41d8a1a6ea1162c5388aed34bf9c4db4bae2",
@@ -26135,13 +26141,13 @@
     "web/src/cloudAccount.ts": "9cef7ef9d13c511be56316c3a45f6f6676f17a293235de1d46157acad704538f",
     "web/src/cloudSync.ts": "b714b5356c257f8049de8a8077ee8b098acc1a626e29111450a99a434f8e62fe",
     "web/src/components/AccountPanel.tsx": "ec56b003761de9e23f7fc9d69b10133d137c2e552c2bccb0715073e29603c629",
-    "web/src/components/AddTask.tsx": "e7dbbe2dce57e99e6210e9fea4527b3b835a97459445ef73c2ed4c777ba8864e",
+    "web/src/components/AddTask.tsx": "26915b3d865b49a4a475cf6e360194127bcbf3a581ffb82371f2e73514cabbb4",
     "web/src/components/AlbumRecommendations.tsx": "991517954691f26753ec7bd13fc67d8f2d6021e1517aaf1f5771bb273d89c965",
     "web/src/components/AppErrorBoundary.tsx": "d76ae54dfa707d5abeca24985fd1e1137deb2c4918672a285394b372ccfe2619",
     "web/src/components/AppUpdates.tsx": "02e87e8b4a2554fc0add6beffc310e7576a0c696b36a12d70945c826e6ac603e",
     "web/src/components/ArchivePage.tsx": "e90de17743a06d970a9f3a6725bc2a66898066aa84d40569296464f139a10315",
     "web/src/components/ConflictReview.tsx": "aa1c808898ae7f6a1fce5d4ee1a0336884c3573d96d2a72e36a6de9bb318e402",
-    "web/src/components/DateHeader.tsx": "93280e2f81aa9e98f72e6572f23e911a5501042b5313ab26a0d9ad054df79b81",
+    "web/src/components/DateHeader.tsx": "2635a83c442eb86710f75d758b3eac5d20e6c204361102630eb17ee262a4e375",
     "web/src/components/DeleteAction.tsx": "94f00af103f5cc26cc1888d17a60c5c1d19a21480caffdb0f1ef4fa1f88a51a6",
     "web/src/components/DevToolsPanel.tsx": "8271c58726bf6b83209f6af8a145df65b48d14a6957f1ce969cd6899bf6a6592",
     "web/src/components/DianeAction.tsx": "a56dc0661c012d6f539d140af02c76db23a8dc3c18f646033fafb617458222d6",
@@ -26154,6 +26160,7 @@
     "web/src/components/MiniCalendar.tsx": "dad1730a48824878707bcbb8bbb6271d765a20aec7f537bc0293ca5f873a8359",
     "web/src/components/MissionControlSidebar.tsx": "28fc70dd1b735aeae3f12c3ee4fdc2d4a52e7e8a3b06711d0b4a26da3f3df1a2",
     "web/src/components/MynitCitation.tsx": "f7460355d6fc9d6b4fdc8626ca5e9ecbb0c7a489b051585b0cb4b063f5b71c28",
+    "web/src/components/NotebookMenu.tsx": "5e903735f78add985cbd266efe87c13535d80bf3041a5dd546b1d85b3aa9956d",
     "web/src/components/ParagraphInput.tsx": "905a548d2de2dfa3fdf061504f975a3fb5f54aa656ba8221957e9211b39ee12c",
     "web/src/components/ProjectPage.tsx": "f39834bd483cd5973c057f47bbe4054a1e781a4bf99931742b870bc01790d4dd",
     "web/src/components/ScheduleView.tsx": "a693e4231dc113b6fa4bc77720c3976dabf55cfbb7346a4e4c91948d3933ba63",
@@ -26167,13 +26174,13 @@
     "web/src/components/TaskBrief.tsx": "8b7cecedde2e1c46d8ebf0f4569539ed9201ad3013ebfcc3e629242c230a0771",
     "web/src/components/TaskFinish.tsx": "7306f2fbbdf8b2307a2d0353c7b2336e3c8cf06c41ac6e1a95adbac147ee1848",
     "web/src/components/TaskItem.tsx": "792be0406488fafaa69d9836fec024fdbb050d76548455563fa8ed2de6c749ea",
-    "web/src/components/TaskList.tsx": "33fe38fb715878438a997c357bc7be30df6dc2789bb8f1ed41c730cdee66a95f",
+    "web/src/components/TaskList.tsx": "fc0ab121caa0c62147d686e09350e54822fee445f84561d44719e89daa7228bd",
     "web/src/components/TrackingStationOverlay.tsx": "bd3187da6c6ce64f4da5ecd1ba3e63e6e3cfde6b7e1bbdc8daf689521b91b973",
     "web/src/components/WindowResizeHandles.tsx": "20008004ffd453de002079847ed609f3bf5847fdf7e1b850cf2ce42ee7ac432d",
     "web/src/components/WorkspaceAssignments.tsx": "ed0788fcd1de79b2bcf71a68ef305d3b26c1e45f784198b732c4ac270e35e654",
     "web/src/components/execution-summary.css": "b6f92180432976051517f76f5bac4e1523b28c8a706724ddcee3157ea4b99bb8",
     "web/src/components/ideas.css": "ade7623b30a625f031a0a98c36c547ddb1944a78205796e84bbcf9b787b705a9",
-    "web/src/components/meeting-monitor.css": "5146b93b6406a35d33755841e0b4989ce9cce74dbe3ee7c9c234eb5cf55a51aa",
+    "web/src/components/meeting-monitor.css": "16fb3c6d51c51eb8e5cf5280d47cd4d17f6bbeb83ce5309f6b996fbbf2dacdad",
     "web/src/diane.ts": "5b544849065349254ec8717139839f18fdc8657ff74264147c9bf32cc7c91ef5",
     "web/src/dianePreparation.ts": "0c964b15fafe52c4ad092abf2bb4e96eb12f6da6943c6686f441e59e4bd4fea8",
     "web/src/dianeWorkspace.ts": "aa9aee8a22a67682416e7fb7a2abc94a1f29905eed0e60e4001c74f3b1cb8981",
@@ -26206,14 +26213,14 @@
     "web/src/styles/day-planning.css": "64019a3c881f967b3c7db0e917675305c5c9859b9d49a17d547684e0db9cba22",
     "web/src/styles/focus-refinements.css": "fcf531a4c0fd2c17a2328ff57f1812728a2cd939d06ad562d96231ec8cc9fad8",
     "web/src/styles/ink-and-paper.css": "9e022dc6d9192acb697175b3dd705b28847f12aabc759e67268e73d6b813acb3",
-    "web/src/styles/note-materials.css": "cc5d2c903839754be52be33b24d05cdde4ed1b61532794bfa41536731fc771ed",
+    "web/src/styles/note-materials.css": "f902f7595660e3536475ea67f7cbaf3fde77cf058f84701d96bb6847e88a6017",
     "web/src/styles/project-planning.css": "7a77f1ea42d592ac39120acf8419fbccf057dc59a8a1dde68423cdc242ccb788",
     "web/src/styles/settings-navigation.css": "c6f7f6bea1a4e4fd331fdcd438c4a7adb4894d2058fe2e33a3d4c47bc63a5daa",
-    "web/src/styles/shell-refinements.css": "dddf8b1ba7a50a16a3c010f92a8b5f0e5b34ea08e509209683e184e737592967",
+    "web/src/styles/shell-refinements.css": "dfe5c9394e417aefcb12842e827a76fde0b5e7799ddbabc9018e5abb3e88869c",
     "web/src/styles/sticky.css": "8bff46b4c657bcee916c8115d14b3c184d3f6b58b9f7754fda2208c84450a433",
     "web/src/styles/task-brief.css": "db47095a6dc3d5a176bc6b1171b55a292376d7f664cf7bc404a7c6642613c78c",
-    "web/src/styles/task-interactions.css": "74be702834166800142532ba1e5422b96a807c0f508119475895741fc75f9c2f",
-    "web/src/styles/workflow.css": "b87ad0d9fae488af423caf67d14c7a13cd6a43efd4f0a7284e9d6e87bcbedcc1",
+    "web/src/styles/task-interactions.css": "b795fb2b696d9349adc314c26bc72997f610c280d64f22c065581148d048e608",
+    "web/src/styles/workflow.css": "20bdaa52993eb9bed4fc7e738bbc3f9e53d7160f17801bae63ef1fc57a77bf10",
     "web/src/suiteWorkspace.ts": "01f08a554981576a4e0e579627eaf495664f0d3a4ebf3e74ee3e3076ebd898f2",
     "web/src/syncConflicts.ts": "a539f0e6ac5a33529c2264de65eb7b436c338aa90d1cd8082282fc28b93fd669",
     "web/src/syncDisplay.ts": "39b90f680cd68ed094b206d9b47e91d13c62b82bd982d928cc392fb44eb7fe8c",

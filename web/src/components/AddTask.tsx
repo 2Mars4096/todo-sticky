@@ -68,7 +68,10 @@ export function AddTask({
       {ideas && <Ideas key={ideas.scope} {...ideas} disabled={disabled}
         draft={text} clearDraft={saved => setText(current => current.trim() === saved ? '' : current)} />}
       {captureButton}
-      <button type="submit" disabled={!canAdd} aria-label={ui("Add task")}>{ui("Add")}</button>
+      <button type="submit" disabled={!canAdd} aria-label={ui("Add task")} title={ui("Add task")}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+          strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
+      </button>
     </form>
   )
   return <div className={`add-task ${prominent ? 'prominent' : ''}`}>

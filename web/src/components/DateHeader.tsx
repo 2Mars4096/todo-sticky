@@ -1,7 +1,6 @@
 import { formatLanguage } from '../interfaceLocale'
-import { InterfaceLanguage } from './InterfaceLanguage'
 import { ui } from '../interfaceLocale'
-import { createElement, useRef, useEffect, useId } from 'react'
+import { type ReactNode, useRef, useEffect, useId } from 'react'
 import { isTauri } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { Chevron } from 'react-day-picker'
@@ -9,6 +8,8 @@ import { MiniCalendar } from './MiniCalendar'
 import '../styles/settings-navigation.css'
 
 interface Props {
+  search: ReactNode
+  progress: ReactNode
   projectBackLabel?: string
   onBackProject?: () => void
   displayDate: string
@@ -24,7 +25,7 @@ interface Props {
 }
 
 export function DateHeader({
-  projectBackLabel, onBackProject,
+  search, progress, projectBackLabel, onBackProject,
   displayDate, selectedDate, calendarOpen, isCurrentDay,
   onPrev, onNext,
   onToggleCalendar, onSelectDate, onToday, onCloseCalendar,
@@ -73,7 +74,7 @@ export function DateHeader({
         <div className="window-drag-pill" />
       </div>
       <div className="date-nav">
-        {createElement('pipedreams-app-menu', {product: 'dockit', 'data-no-window-drag': 'true'})}
+        {search}
         <button className="date-step" onClick={onPrev} title={ui("Previous day")} aria-label={ui("Previous day")}><Chevron orientation="left" size={18}/></button>
         <div className="date-title-slot" ref={calRef} onBlur={event => {
           if (calendarOpen && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) onCloseCalendar()
@@ -106,7 +107,7 @@ export function DateHeader({
           )}
         </div>
         <button className="date-step" onClick={onNext} title={ui("Next day")} aria-label={ui("Next day")}><Chevron orientation="right" size={18}/></button>
-        <InterfaceLanguage/>
+        {progress}
       </div>
       {(!isCurrentDay || projectBackLabel) && <div className="header-row">
         {projectBackLabel&&<button className="today-jump" onClick={onBackProject} aria-label={ui("Back to project {0}", [projectBackLabel])} title={projectBackLabel}>{ui("‹ Project")}</button>}

@@ -36,14 +36,15 @@ export function DayProgress({tasks}: {tasks: AggregatedTask[]}) {
   const dated = tasks.filter(onSelectedDay)
   const open = dated.filter(task => task.status !== 'done' && task.status !== 'stopped')
   if (!dated.length) return null
-  const finished = dated.length - open.length
+  const finished = dated.filter(task => task.status === 'done').length
   const label = ui("Unfinished tasks: {0}", [open.length])
   const indicator = <span className="day-progress" role="status" aria-label={label}>
     <svg viewBox="0 0 20 20" aria-hidden="true">
       <circle className="track" cx="10" cy="10" r="8" />
       <circle className="value" cx="10" cy="10" r="8" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - finished / dated.length} />
     </svg>
-    <span aria-hidden="true">{finished}/{dated.length}</span>
+    <span className="day-progress-label">{ui("{0} of {1} complete", [finished, dated.length])}</span>
+    <span className="day-progress-short">{finished}/{dated.length}</span>
   </span>
   return open.length ? <button className="next-open" type="button" aria-label={ui("Next open task")}
     title={[label, ui("Next open task")].join(' · ')} onClick={() => {
@@ -52,6 +53,8 @@ export function DayProgress({tasks}: {tasks: AggregatedTask[]}) {
 }
 
 interface Props {
+  hideCompleted?: boolean
+  onShowCompleted?: () => void
   projects?: GoalItem[]
   onOpenProject?: (id:string)=>void
   onAssignProject?: (taskId:string,goalId:string,subtaskId?:string)=>void
@@ -89,7 +92,7 @@ interface Props {
 }
 
 export function TaskList({
-  projects=[], onOpenProject, onAssignProject,
+  hideCompleted = false, onShowCompleted, projects=[], onOpenProject, onAssignProject,
   tasks, loading, dateKey, loadError, rolloverError, rolloverLoading, selectedTaskId, focusLocked, isCurrentDay, moveTargetLabel,
   onToggle, onDelete, onPush, onCopyTask, onTextChange, onUpdateFinish, onReview,
   onAddSubtask, onAddTask, onMoveToToday, onReorderTask, onReorderSubtask, onPlaceTask,
@@ -105,7 +108,7 @@ export function TaskList({
     catch { /* Disclosure remains usable without storage. */ }
   }, [carriedOpen])
   const [carriedLimit, setCarriedLimit] = useState(40)
-  const dated = tasks.filter(onSelectedDay)
+  const dated = tasks.filter(task => onSelectedDay(task) && (!hideCompleted || (task.status !== 'done' && task.status !== 'stopped')))
   const orderedTasks = [...dated, ...tasks.filter(task => task.sourceDate).slice(0, carriedLimit)]
   const firstCarriedId = orderedTasks.find(task => task.sourceDate)?.id
   const carriedCount = tasks.filter(task => task.sourceDate).length
@@ -380,7 +383,7 @@ export function TaskList({
   }
 
   const moveTaskByKeyboard = (taskId: string, direction: -1 | 1) => {
-    const siblings = tasks.filter(task => task.sourceDate === tasks.find(item => item.id === taskId)?.sourceDate)
+    const siblings = orderedTasks.filter(task => task.sourceDate === tasks.find(item => item.id === taskId)?.sourceDate)
     const index = siblings.findIndex(task => task.id === taskId)
     const target = siblings[index + direction]
     if (index === 0 && direction < 0 && isCurrentDay && onMoveToToday && siblings[0]?.sourceDate) {
@@ -448,7 +451,10 @@ export function TaskList({
       <div className="task-list empty" ref={listRef}>
         <div className="task-empty-state">
           <img src={`${import.meta.env.BASE_URL}brand/pipedreams-ink/icon-48.png`} width={28} height={28} style={{borderRadius: 6}} alt="" />
-          <strong>{isCurrentDay ? ui("No tasks yet") : ui("No tasks on this day")}</strong>
+          <strong>{hideCompleted && tasks.some(onSelectedDay) ? ui("No open tasks on this day") : isCurrentDay ? ui("No tasks yet") : ui("No tasks on this day")}</strong>
+          {hideCompleted && tasks.some(onSelectedDay) && <button className="task-empty-today" onClick={onShowCompleted}>
+            {ui("Show finished tasks")}
+          </button>}
           {!isCurrentDay && (
             <button className="task-empty-today" onClick={onGoToday}>{ui("Go to today")}</button>
           )}
