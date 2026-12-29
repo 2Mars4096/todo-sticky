@@ -1,11 +1,17 @@
 import { ui } from '../interfaceLocale'
-import { useEffect, useRef, useState } from 'react'
+import { AssignmentEntry } from '../assignmentEntry'
+import { archiveRows, type ArchiveRow } from '../taskArchive'
+import { projectSummary } from '../projectSummary'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { nextOccurrence, type Cadence, type RoutineSchedules } from '../routines'
 import { format } from 'date-fns'
-import type { GoalCategory, GoalItem } from '../types'
+import { flattenTasks } from '../taskRollover'
+import type { GoalCategory, GoalItem, AggregatedTask } from '../types'
 import '../styles/settings-navigation.css'
 
 interface SidebarProps {
+  work?: AggregatedTask[]
+  workDate?: string
   storageError?: string | null
   recoveryNotice?: string | null
   onRetrySave?: () => void
@@ -24,6 +30,8 @@ interface SidebarProps {
 }
 
 interface SectionProps {
+  work?: AggregatedTask[]
+  workDate?: string
   routines?: SidebarProps['routines']
   title: string
   category: GoalCategory
@@ -49,7 +57,7 @@ interface RowProps {
 
 function goalCount(category: GoalCategory, count: number) {
   if (category === 'targets') {
-    return count === 1 ? ui("{0} unfinished goal", [count]) : ui("{0} unfinished goals", [count])
+    return count === 1 ? ui("{0} unfinished project", [count]) : ui("{0} unfinished projects", [count])
   }
   return count === 1 ? ui("{0} active routine", [count]) : ui("{0} active routines", [count])
 }
@@ -125,7 +133,7 @@ function GoalRow({
           onDoubleClick={category === 'targets' && onOpenProject ? undefined : () => setEditing(true)}
           title={category === 'targets' && onOpenProject ? ui("Open project") : ui("Double-click or press Enter to edit")}
         >
-          {item.text}
+          {category === 'targets' && onOpenProject ? item.text.split('\n')[0] : item.text}
         </span>
       )}
       {category === 'targets' && onOpenProject && <span className="goal-plan-entry" aria-hidden="true">{item.plan?.length ? ui("{0} steps", [item.plan.length]) : '›'}</span>}
@@ -142,6 +150,7 @@ function GoalRow({
 }
 
 function GoalSection({
+  work, workDate,
   title,
   routines,
   category,
@@ -154,6 +163,27 @@ function GoalSection({
   onOpenProject,
 }: SectionProps) {
   const [draft, setDraft] = useState('')
+  const assignment = useContext(AssignmentEntry)
+  const byProject = new Map<string, ArchiveRow[]>()
+  if (work && workDate) {
+    const tasks = flattenTasks(work.filter(task => !task.sourceDate || task.sourceDate === workDate))
+    for (const row of archiveRows([{ date: workDate, tasks }], items)) {
+      if (!row.goalId) continue
+      const group = byProject.get(row.goalId) ?? []
+      group.push(row)
+      byProject.set(row.goalId, group)
+    }
+  }
+  const dayStatus = (id: string) => {
+    const rows = byProject.get(id)
+    if (!rows) return null
+    const { completed, open, review, working } = projectSummary(rows, id, assignment?.state)
+    const status = review ? ui("Awaiting review") : working ? ui("In progress") : ''
+    if (!completed && !open && !status) return null
+    return <div className="project-day-status">
+      {[workDate, status || ui("{0}/{1} completed", [completed, completed + open])].join(' · ')}
+    </div>
+  }
   const scheduled = (id: string) => Boolean(routines?.schedules[id] && routines.schedules[id].cadence !== 'manual')
   const openCount = items.filter(item => scheduled(item.id) ? !routines!.schedules[item.id].paused : !item.done).length
 
@@ -184,6 +214,7 @@ function GoalSection({
             scheduled={category === 'recurring' && scheduled(item.id)}
             paused={routines?.schedules[item.id]?.paused}
           />
+          {category === 'targets' && dayStatus(item.id)}
           {category === 'recurring' && routines && <div className="routine-options">
             <select aria-label={ui("Repeat {0}", [item.text])} disabled={!routines.available} value={routines.schedules[item.id]?.cadence ?? 'manual'}
               onChange={event => routines.configure(item.id, event.target.value as Cadence | 'manual')}>
@@ -219,6 +250,7 @@ function GoalSection({
 }
 
 export function GoalsSidebar({
+  work, workDate,
   routines,
   storageError,
   recoveryNotice,
@@ -283,14 +315,14 @@ export function GoalsSidebar({
   const openTargets = targets.filter(item => !item.done).length
   const openRoutines = recurring.filter(item => routines?.schedules[item.id] && routines.schedules[item.id].cadence !== 'manual' ? !routines.schedules[item.id].paused : !item.done).length
   return (
-    <aside id="goals-panel" className={`goals-sidebar ${collapsed ? 'collapsed' : ''}`} aria-label={ui("Goals and routines")}>
+    <aside id="goals-panel" className={`goals-sidebar ${collapsed ? 'collapsed' : ''}`} aria-label={ui("Projects and routines")}>
       <div className="sidebar-top">
-        {collapsed ? <div className="sidebar-spacer" /> : <span className="goals-heading">{ui("Goals")}</span>}
+        {collapsed ? <div className="sidebar-spacer" /> : <span className="goals-heading">{ui("Projects")}</span>}
         <button
           className="sidebar-toggle"
           onClick={onToggleCollapse}
-          title={collapsed ? ui("Open goals") : ui("Close goals")}
-          aria-label={collapsed ? ui("Open goals") : ui("Close goals")}
+          title={collapsed ? ui("Open projects") : ui("Close projects")}
+          aria-label={collapsed ? ui("Open projects") : ui("Close projects")}
           aria-expanded={!collapsed}
         >
           {collapsed ? '›' : <span className="goals-close-label">{ui("Close")}</span>}
@@ -299,7 +331,7 @@ export function GoalsSidebar({
 
       {collapsed ? (
         <div className="sidebar-mini-stats" aria-label={[goalCount('targets', openTargets), goalCount('recurring', openRoutines)].join(' · ')}>
-          <span className="rail-name">{ui("Goals")}</span>
+          <span className="rail-name">{ui("Projects")}</span>
           <div className="mini-stat">
             <strong>{openTargets}</strong>
             <span>{ui("Long")}</span>
@@ -325,7 +357,9 @@ export function GoalsSidebar({
             title={ui("Long-term")}
             category="targets"
             items={targets}
-            placeholder={ui("Add a goal")}
+            work={work}
+            workDate={workDate}
+            placeholder={ui("Add project")}
             onAddGoal={onAddGoal}
             onOpenProject={onOpenProject}
             onUpdateGoal={onUpdateGoal}

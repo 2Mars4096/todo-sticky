@@ -476,12 +476,12 @@ class _StickyAppState extends State<StickyApp> with WidgetsBindingObserver {
                               NavigationDestination(
                                 icon: Icon(Icons.sticky_note_2_outlined),
                                 selectedIcon: Icon(Icons.sticky_note_2_rounded),
-                                label: tr(context, "Notes"),
+                                label: tr(context, "Tasks"),
                               ),
                               NavigationDestination(
                                 icon: Icon(Icons.flag_outlined),
                                 selectedIcon: Icon(Icons.flag_rounded),
-                                label: tr(context, "Goals"),
+                                label: tr(context, "Projects"),
                               ),
                               NavigationDestination(
                                 icon: Badge(

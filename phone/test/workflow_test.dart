@@ -291,7 +291,7 @@ void main() {
         expect(tester.takeException(), isNull);
         await tester.pageBack();
         await tester.pumpAndSettle();
-        await tester.tap(find.byTooltip('Goals'));
+        await tester.tap(find.byTooltip('Projects'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Routines').first);
         await tester.pumpAndSettle();

@@ -310,9 +310,10 @@ void main() {
         );
       }),
     );
+    var opened = 0;
     await tester.pumpWidget(
       MaterialApp(
-        home: PlanScreen(store: store, ai: ai),
+        home: PlanScreen(store: store, ai: ai, openFocus: () => opened++),
       ),
     );
     await tester.pumpAndSettle();
@@ -331,6 +332,7 @@ void main() {
     await tester.pump();
     expect(find.text('09:00–09:30 · Draft one paragraph'), findsOneWidget);
     expect(find.text('Apply plan'), findsNothing);
+    expect(find.text('Apply & focus'), findsNothing);
     await deliver(() async {
       body.add(utf8.encode(event(reply.substring(split))));
       await body.close();
@@ -338,6 +340,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('09:00–09:30 · Draft one paragraph'), findsNothing);
     expect(find.text('Check the figures'), findsOneWidget);
+    expect(find.text('Apply & focus'), findsOneWidget);
+    await tester.ensureVisible(find.text('Apply & focus'));
+    await tester.tap(find.text('Apply & focus'));
+    await tester.pumpAndSettle();
+    expect(opened, 1);
+    expect(store.focus.activeSession?.taskId, task.id);
+    expect(task.subtasks, hasLength(2));
     expect(tester.takeException(), isNull);
     store.dispose();
   });

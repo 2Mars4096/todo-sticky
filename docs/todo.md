@@ -1,5 +1,8 @@
 # Todo
 
+- [x] [Plan 33](plans/33-tasks-projects-focus.md) — Tasks, Projects, Focus, short execution summaries, project capture and measured Focus time.
+- [ ] Verify real handoffs, then add meeting project links, idea capture and cross-device Focus attribution. [Plan 33](plans/33-tasks-projects-focus.md)
+
 - [ ] From proposal to finished run. [Plan 32](plans/32-proposal-to-run.md)
   - [x] Inbox by project on web/Mac, the Shiprite plugin, iPhone and Android (1-1, 1-2).
   - [x] Task brief, Draft brief and the advisory ready line on every client (2-1 to 2-5); Shiprite accepts and prompts with the brief (dear-diane#60).

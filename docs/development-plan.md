@@ -1,5 +1,9 @@
 # Development Plan
 
+## Tasks, Projects and Focus
+
+[Plan 33](plans/33-tasks-projects-focus.md) connects daily work, project progress and execution. Show the most useful action first. Keep permission decisions and follow-up in the linked Shiprite session. Verify one live handoff before batch execution.
+
 ## Dockit client delivery
 
 Ten offline interface languages now cover the standalone notebook and hosted workbench. Package compatibility and review limits are tracked in [Plan 24](plans/24-interface-languages.md).

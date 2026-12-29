@@ -9,6 +9,7 @@ import { canonical, reconcile, syncServerUrl, validateRecords, goalPlanningSuppo
 import { nextSyncProgress, syncRecordLabel, yieldSyncUi, type SyncProgress } from '../syncProgress'
 import { preserveConflict, reviewedConflictMatches, type SyncRecoveryEntry } from '../syncConflicts'
 import type { GoalItem, StarFocusMissionRecord, Task } from '../types'
+import { syncMission } from '../focusHistory'
 
 const SERVER_KEY = 'todo-sticky-cloud-server-v1'
 const BRIEFS_KEY = 'todo-sticky-sync-briefs-v1:'
@@ -255,7 +256,7 @@ export function useCloudSync(hooks: Hooks) {
       : { dates: [] }
     const local: Record<string, SyncPayload> = Object.fromEntries(data.dates.map(day => ['day:' + day.date, { date: day.date, tasks: day.tasks }]))
     local.goals = { targets: hooksRef.current.goals.targets, recurring: hooksRef.current.goals.recurring }
-    for (const mission of hooksRef.current.missions) local['focus:' + mission.id] = { ...mission }
+    for (const mission of hooksRef.current.missions) local['focus:' + mission.id] = syncMission(mission)
     return local
   }, [])
 

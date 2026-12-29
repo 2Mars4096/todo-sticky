@@ -797,6 +797,22 @@ class StickyStore extends ChangeNotifier {
     }
   }
 
+  String? _captureProject(String text) {
+    final prefix = RegExp(r'^([^:\n：]+)[:：]\s*\S').firstMatch(text);
+    if (prefix == null) return null;
+    String key(String name) =>
+        name.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
+    final name = key(prefix[1]!);
+    if (name.isEmpty) return null;
+    final match = goals.targets
+        .where((goal) => key(goal.text.split('\n').first) == name)
+        .singleOrNull;
+    if (match == null || match.done) return null;
+    return RegExp(r'^[A-Za-z0-9_-]{1,128}$').hasMatch(match.id)
+        ? match.id
+        : null;
+  }
+
   Task addTask(String text, {String? date, String? parentId}) {
     if (!ready) throw StateError(ui("Notebook is loading"));
     final normalized = text.trim();
@@ -805,6 +821,7 @@ class StickyStore extends ChangeNotifier {
     final d = date ?? selectedDate;
     final task = Task(text: normalized);
     if (parentId == null) {
+      task.goalId = _captureProject(normalized);
       (days[d] ??= []).add(task);
     } else {
       final parent = findTask(d, parentId);
@@ -1690,6 +1707,7 @@ class StickyStore extends ChangeNotifier {
     focus.activeSession = FocusSession(
       taskId: task.id,
       taskText: focusTaskLabel(task.text),
+      goalId: goalIdForTask(task),
       durationMinutes: focus.sessionDurationMinutes,
       startedAt: now,
       endsAt: now + focus.sessionDurationMinutes * 60000,
@@ -1717,6 +1735,7 @@ class StickyStore extends ChangeNotifier {
   void finishFocus() {
     final s = focus.activeSession;
     if (s == null) return;
+    final now = DateTime.now();
     final maxHistory = focus.missionHistory.fold<int>(
       0,
       (n, m) => max(n, m.orbitIndex),
@@ -1729,8 +1748,10 @@ class StickyStore extends ChangeNotifier {
         id: newId(),
         taskId: s.taskId,
         taskText: s.taskText,
+        goalId: s.goalId,
+        focusedMs: s.focusedMsAt(now),
         durationMinutes: s.durationMinutes,
-        completedAt: DateTime.now().millisecondsSinceEpoch,
+        completedAt: now.millisecondsSinceEpoch,
         orbitIndex: index,
         vehicleCode: 'ST-${index.toString().padLeft(3, '0')}',
         orbitLabel: stops[(index - 1) % stops.length],
@@ -1776,7 +1797,7 @@ class StickyStore extends ChangeNotifier {
       return focus.missionHistory
           .where((mission) => mission.id == key.substring(6))
           .firstOrNull
-          ?.toJson();
+          ?.toSyncJson();
     }
     return null;
   }
@@ -1789,7 +1810,7 @@ class StickyStore extends ChangeNotifier {
       },
     'goals': goals.toJson(),
     for (final mission in focus.missionHistory)
-      'focus:${mission.id}': mission.toJson(),
+      'focus:${mission.id}': mission.toSyncJson(),
   };
   Future<void> applySyncRecord(
     String key,
@@ -1815,8 +1836,16 @@ class StickyStore extends ChangeNotifier {
       if (mission != null && mission.id != id) {
         throw FormatException(ui("Invalid mission ID"));
       }
+      final local = focus.missionHistory.where((m) => m.id == id).firstOrNull;
       focus.missionHistory.removeWhere((m) => m.id == id);
-      if (mission != null) focus.missionHistory.add(mission);
+      if (mission != null) {
+        // Keep device-only details when the server echoes the same session.
+        focus.missionHistory.add(
+          local != null && mapEquals(local.toSyncJson(), mission.toSyncJson())
+              ? local
+              : mission,
+        );
+      }
       focus.missionHistory.sort(
         (a, b) => b.completedAt.compareTo(a.completedAt),
       );

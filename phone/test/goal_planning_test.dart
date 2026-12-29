@@ -36,6 +36,21 @@ GoalItem addGoal(StickyStore store, {String id = 'research'}) {
 }
 
 void main() {
+  test('Only a unique open project prefix links a new task', () async {
+    final store = await makeStore();
+    final goal = addGoal(store)..text = 'Research notes\nDescription';
+    const text = 'research   NOTES： Check inputs';
+    final task = store.addTask(text);
+    expect(task.text, text);
+    expect(task.goalId, goal.id);
+    expect(store.addTask('Research: Check').goalId, isNull);
+    expect(store.addTask('Research notes:').goalId, isNull);
+    goal.done = true;
+    expect(store.addTask(text).goalId, isNull);
+    addGoal(store, id: 'other').text = 'Research notes';
+    expect(store.addTask(text).goalId, isNull);
+  });
+
   test(
     'legacy notebooks load; goal plan and task links survive JSON and Markdown',
     () async {

@@ -35,6 +35,31 @@ assert.equal(suite.selectedWorkspace('bob'),'')
  assert.equal(JSON.stringify(briefed.body.brief),JSON.stringify({deliverable:'Deck',doneWhen:'Sent',inputs:[{text:'Data',done:false}]}))
  assert.equal(suite.savedAssignments('alice').t1.state,'working')
  assert.equal(Object.keys(suite.savedAssignments('bob')).length,0,'Receipts stay with their account')
+ const execution=load('web/src/execution.ts', {'./suiteWorkspace':suite})
+ const targets=execution.executionTargets([{...task,id:'2026-12-10:t1',originalId:'t1',sourceDate:'2026-12-10',todaySubtasks:[
+   {...task,id:'child'}, {...task,id:'done',status:'done'}]}])
+ assert.equal(targets.map(t=>t.id).join(','),'t1,child')
+ const local={connected:true,keyFor:(id,date)=>date+'|'+id,entries:{'2026-12-10|child':{result:{status:'attention'}}}}
+ const saved=suite.savedAssignments('alice')
+ const rows=execution.executionRows(targets,local,saved)
+ assert.equal(rows[0].local,'2026-12-10|child','Blockers precede routine activity')
+ assert.equal(rows[1].url,'https://shiprite.pipedreams.work/?workspace=shared&assignment='+first.id)
+ assert.equal(execution.executionRows(targets,{...local,connected:false},{t1:{...saved.t1,id:'../bad'}}).length,0)
+ const reply={id:first.id,workspaceId:'shared',state:'review',revision:3}
+ await execution.refreshReceipt('alice','t1',saved.t1,async()=>({...reply,state:'working',revision:2}))
+ assert.notEqual(suite.savedAssignments('alice').t1.at,saved.t1.at,'Unchanged checks update the timestamp')
+ await execution.refreshReceipt('alice','t1',saved.t1,async path=>{
+   assert.equal(path,first.path+'/'+first.id+'/receipt')
+   return reply
+ })
+ assert.equal(suite.savedAssignments('alice').t1.state,'review')
+ await execution.refreshReceipt('alice','t1',saved.t1,async()=>({...reply,state:'working',revision:2}))
+ assert.equal(suite.savedAssignments('alice').t1.state,'review','Stale receipt cannot roll progress back')
+ await execution.refreshReceipt('alice','t1',saved.t1,async()=>{
+   suite.saveAssignment('alice','t1',{...saved.t1,id:'replacement'})
+   return {...reply,revision:4}
+ })
+ assert.equal(suite.savedAssignments('alice').t1.id,'replacement','Do not override reassignment')
  values.set('dockit-assignments-v1:dear-diane-202610:alice','{"t1":{"state":"nonsense"}}')
  assert.equal(Object.keys(suite.savedAssignments('alice')).length,0)
  console.log('Personal task selection, explicit shared scope and account isolation passed')

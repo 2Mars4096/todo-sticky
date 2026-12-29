@@ -110,7 +110,7 @@ void main() {
     await tester.tap(find.byTooltip('Show task actions and steps').first);
     await tester.pumpAndSettle();
     await capture('task-actions');
-    await tester.tap(find.byTooltip('Goals'));
+    await tester.tap(find.byTooltip('Projects'));
     await tester.pumpAndSettle();
     await capture('goals');
     await tester.ensureVisible(find.text(goalText));

@@ -53,6 +53,7 @@ const load = require('../helpers/load-typescript.cjs')
       '../api': { api: { extractTaskApi: async () => ({dates:[{date:'2026-10-30',tasks:[{id:'t',text:'',status:'todo',subtasks:[]}]}]}) }, waitForPendingWrites: async () => {} },
       '../cloudAccount': { connectAccount: async () => auth, requestJson }, '../cloudSync': sync,
       '../syncConflicts': load('web/src/syncConflicts.ts'),
+      '../focusHistory': load('web/src/focusHistory.ts'),
       '../syncProgress': { ...load('web/src/syncProgress.ts'), yieldSyncUi: async () => {} },
       '../meetingFollowups': { forgetMeetingFollowups() {} },
     }

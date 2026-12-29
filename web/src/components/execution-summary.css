@@ -1,0 +1,35 @@
+.execution-summary {
+  max-height: min(24vh, 12rem);
+  overflow: auto;
+  padding: 2px 10px;
+  border-bottom: 1px solid var(--sticky-border);
+  color: var(--text-primary);
+  font-size: 12px;
+}
+.execution-summary :is(button, a) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  padding: 3px 2px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  text-decoration: none;
+  font: inherit;
+  cursor: pointer;
+}
+.execution-summary :is(button, a):hover { background: var(--sticky-bg-dark); }
+.execution-summary :is(button, a):focus-visible { outline: 2px solid var(--sidebar-ink); outline-offset: -2px; }
+.execution-summary span:first-child { color: var(--sidebar-ink); font-weight: 600; max-width: 55%; }
+.execution-summary span:nth-child(2) { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.execution-summary .execution-action {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.execution-summary .execution-more { width: auto; text-decoration: underline; }

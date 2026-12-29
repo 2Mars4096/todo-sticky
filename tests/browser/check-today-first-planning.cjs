@@ -39,6 +39,7 @@ const { seedBridge, launch, testUrl, screenshot } = require('../helpers/browser-
       const before=await page.evaluate(()=>JSON.stringify(window.__review.sections))
       const required=await makePlan('older-only');await generate()
       assert.equal(await page.getByRole('button',{name:'Apply plan',exact:true}).isDisabled(),true)
+      assert.equal(await page.getByRole('button',{name:'Apply & focus',exact:true}).isDisabled(),true)
       for(const text of required) assert.ok((await page.locator('.day-plan-coverage').innerText()).includes(text))
       const request=await page.evaluate(()=>window.__review.calls.filter(c=>c.cmd==='llm_schedule').at(-1).args)
       assert.ok(request.tasks.slice(0,required.length).every(t=>!t.sourceDate))
@@ -73,6 +74,10 @@ const { seedBridge, launch, testUrl, screenshot } = require('../helpers/browser-
       assert.equal(await page.getByRole('button',{name:'Apply plan',exact:true}).isEnabled(),true)
       assert.deepEqual(errors,[])
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
+      const plannedTask=await page.locator('.day-plan-timeline strong').innerText()
+      await page.getByRole('button',{name:'Apply & focus',exact:true}).click()
+      await page.getByRole('button',{name:'Start focus',exact:true}).first().waitFor()
+      assert.ok((await page.locator('.mission-task-title:visible, .tracking-station h2:visible').allTextContents()).includes(plannedTask))
       await context.close()
     }
     console.log('PASS current-day priority, grouped requests, visible omissions, short-window blocking, chronological priority, Apply/Undo and empty-Today fallback at 340/460px')

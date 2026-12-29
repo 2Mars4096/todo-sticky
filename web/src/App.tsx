@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { subscribeLanguage, languageSnapshot } from './interfaceLocale'
 import { ui } from './interfaceLocale'
 import { SentScreenshots } from './components/SentScreenshots'
+import { ExecutionSummary } from './components/ExecutionSummary'
 import { MeetingMonitor, type ReviewRequest } from './components/MeetingMonitor'
 import { CitationLookup,TaskCitationContext } from './components/MynitCitation'
 import type { MynitSource } from './mynitSource'
@@ -18,7 +19,7 @@ import { invoke } from './notebookCommand'
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { SyncProgressView } from './components/SyncProgressView'
 import { ProjectPage } from './components/ProjectPage'
-import { effectiveProject } from './projectPlanning'
+import { captureProject, effectiveProject } from './projectPlanning'
 import { ArchivePage } from './components/ArchivePage'
 import { readTaskArchive } from './taskArchiveReader'
 import { archiveRows, type ArchiveRow } from './taskArchive'
@@ -86,8 +87,9 @@ export default function App() {
   const calendar = useCalendar()
   const tasks = useTasks(calendar.dateStr, calendar.isCurrentDay)
   const goals = useGoals()
-  const starFocus = useStarFocus(tasks.tasks)
+  const starFocus = useStarFocus(tasks.tasks, goals.targets)
   const [archivePage, setArchivePage] = useState<'search' | 'progress' | 'finished' | null>(null)
+  const projectsEntry = useRef<HTMLButtonElement>(null)
   const [activeProject,setActiveProject]=useState<string|null>(null)
   const [returnProject,setReturnProject]=useState<string|null>(null)
   const projectLeaveGuard=useRef<()=>boolean>(()=>true)
@@ -161,22 +163,27 @@ export default function App() {
     applyGoals: goals.applyCloudGoals, applyMission: starFocus.applyCloudMission,
   })
   // The last known Shiprite status of assigned tasks, shown on their rows.
-  const assignmentOwner = account.user?.uid
-  const [assignments, setAssignments] = useState<ReturnType<typeof savedAssignments>>({})
+  const assignmentOwner = account.server === DIANE_SHARED_ORIGIN ? account.user?.uid : undefined
+  const [scope, setScope] = useState<{owner: string; workspace: string; rows: ReturnType<typeof savedAssignments>}>()
+  const currentScope = scope && scope.owner === assignmentOwner ? scope : undefined
+  const assignments = currentScope?.rows ?? {}
+  const assignmentWorkspace = currentScope?.workspace ?? ''
   useEffect(() => {
-    const read = () => setAssignments(assignmentOwner ? savedAssignments(assignmentOwner) : {})
+    const read = () => {
+      if (!assignmentOwner || !account.auth || !account.user) { setScope(undefined); return }
+      try {
+        assertSharedNotebookOwner(account.auth, account.user)
+        const workspace = selectedWorkspace(assignmentOwner)
+        const rows = workspace ? Object.fromEntries(Object.entries(savedAssignments(assignmentOwner))
+          .filter(([, row]) => row.workspace === workspace)) : {}
+        setScope({owner: assignmentOwner, workspace, rows})
+      } catch { setScope(undefined) }
+    }
     read()
-    window.addEventListener(assignmentsChanged, read)
-    return () => window.removeEventListener(assignmentsChanged, read)
-  }, [assignmentOwner])
-  // The chosen hosted workspace is the destination a task brief checks for Assign.
-  const [assignmentWorkspace, setAssignmentWorkspace] = useState('')
-  useEffect(() => {
-    const read = () => { try { setAssignmentWorkspace(assignmentOwner ? selectedWorkspace(assignmentOwner) : '') } catch { setAssignmentWorkspace('') } }
-    read()
-    window.addEventListener(workspaceChanged, read)
-    return () => window.removeEventListener(workspaceChanged, read)
-  }, [assignmentOwner])
+    const events = [assignmentsChanged, workspaceChanged, 'storage']
+    for (const event of events) window.addEventListener(event, read)
+    return () => { for (const event of events) window.removeEventListener(event, read) }
+  }, [assignmentOwner, account.auth, account.user])
   const routines = useRoutines(aiSettings?.kbPath ?? '', format(new Date(), 'yyyy-MM-dd'), calendar.isCurrentDay && !tasks.loading && !tasks.loadError && !tasks.saveError && !tasks.rolloverLoading && !tasks.rolloverError && !goals.storageError && !account.applying, goals.recurring, tasks.ensureRoutineTask)
   useEffect(() => {
     if (!account.applying) return
@@ -485,6 +492,7 @@ export default function App() {
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
+      if (!goals.sidebarCollapsed) projectsEntry.current?.focus()
       goals.setSidebarCollapsed(true)
       starFocus.setSidebarCollapsed(true)
     }
@@ -720,6 +728,7 @@ export default function App() {
       starFocus.setSidebarCollapsed(true)
     }
 
+    if (!willExpand && isCompactWindow) projectsEntry.current?.focus()
     goals.toggleSidebar()
   }, [
     goals.sidebarCollapsed,
@@ -753,6 +762,8 @@ export default function App() {
         onAdd={(title, steps) => { tasks.addTaskBundle(title, steps); if (firstRun) dismissIntro() }} />}
       {isTauri() && <WindowResizeHandles />}
       <GoalsSidebar
+        work={tasks.dataDate === calendar.dateStr && !tasks.loadError ? tasks.tasks : undefined}
+        workDate={calendar.dateStr}
         onOpenProject={openProject}
         routines={routines}
         storageError={goals.storageError}
@@ -781,7 +792,8 @@ export default function App() {
       )}
 
       <div className="sticky-container">
-        {activeProject ? <ProjectPage key={`${activeProject}:${aiSettings?.kbPath}`} goalId={activeProject} goals={goals.targets} folder={aiSettings?.kbPath??''}
+        {activeProject ? <ProjectPage missions={starFocus.missionHistory} assignments={assignments}
+          key={`${activeProject}:${aiSettings?.kbPath}`} goalId={activeProject} goals={goals.targets} folder={aiSettings?.kbPath??''}
           flush={tasks.flushPendingSave} getGoal={goals.currentProject} saveGoal={goals.saveProject} reloadTasks={tasks.load}
           onWriting={setProjectWriting} registerLeaveGuard={registerProjectLeaveGuard} onOpen={openArchiveTask} onBack={()=>{if(!projectWriting){const id=activeProject;setActiveProject(null);goals.setSidebarCollapsed(false);requestAnimationFrame(()=>document.querySelector<HTMLElement>(`[data-project-id="${CSS.escape(id)}"]`)?.focus())}}} /> : archivePage ? <ArchivePage goals={goals.targets} key={`${archivePage}:${aiSettings?.kbPath}`} folder={aiSettings?.kbPath ?? ''} initialQuery={archiveQuery} mode={archivePage} date={calendar.dateStr}
           flush={tasks.flushPendingSave} missions={starFocus.missionHistory} onBack={closeArchive} onOpen={openArchiveTask} /> : <>
@@ -802,7 +814,7 @@ export default function App() {
         />
 
         <AddTask
-          onAdd={text => { tasks.addTask(text); if (firstRun) dismissIntro() }}
+          onAdd={text => { tasks.addTask(text, captureProject(text, goals.targets)); if (firstRun) dismissIntro() }}
           screenshot={isTauri() && /Mac/.test(navigator.platform) ? {
             context: JSON.stringify([calendar.dateStr, aiSettings?.kbPath]),
             ready: tasks.dataDate === calendar.dateStr,
@@ -845,6 +857,11 @@ export default function App() {
         )}
 
         <DianeProvider enabled={aiSettings?.connectDiane === true} date={calendar.dateStr} kbPath={aiSettings?.kbPath || "default"}>
+          {!tasks.loading && !tasks.loadError && tasks.dataDate === calendar.dateStr && (
+            <ExecutionSummary tasks={listedTasks} assignments={assignments}
+              auth={account.server === DIANE_SHARED_ORIGIN ? account.auth : undefined}
+              user={account.server === DIANE_SHARED_ORIGIN ? account.user : undefined} />
+          )}
           <BriefContext.Provider value={briefContext}><TaskList
             projects={goals.targets} onOpenProject={openProject} onAssignProject={assignProject}
             rolloverLoading={tasks.rolloverLoading}
@@ -914,24 +931,45 @@ export default function App() {
 
         </>}
         <div className="action-bar">
+          <nav className="notebook-nav">
+            <button aria-current={!showTrackingStation && goals.sidebarCollapsed && !activeProject ? 'page' : undefined}
+              disabled={projectWriting} onClick={() => {
+                if (!projectLeaveGuard.current()) return
+                navigationRequest.current++
+                setActiveProject(null)
+                setReturnProject(null)
+                setArchivePage(null)
+                setArchiveTarget(null)
+                goals.setSidebarCollapsed(true)
+                starFocus.setSidebarCollapsed(true)
+                calendar.setCalendarOpen(false)
+                setShowAlbumRecommendations(false)
+              }}>{ui("Tasks")}</button>
+            <button ref={projectsEntry} aria-current={!showTrackingStation && (!goals.sidebarCollapsed || activeProject) ? 'page' : undefined}
+              aria-controls="goals-panel" aria-expanded={!goals.sidebarCollapsed}
+              onClick={event => {
+                event.currentTarget.focus()
+                handleToggleGoalsSidebar()
+                if (goals.sidebarCollapsed) requestAnimationFrame(() => {
+                  document.querySelector<HTMLButtonElement>('#goals-panel:not(.collapsed) .sidebar-toggle')?.focus()
+                })
+              }}>{ui("Projects")}</button>
+            <button aria-label={ui("Focus")} aria-expanded={showTrackingStation}
+              aria-current={showTrackingStation ? 'page' : undefined}
+              onClick={event => { event.currentTarget.focus(); goals.setSidebarCollapsed(true); setShowTrackingStation(true) }}
+              title={starFocus.activeSession?.pausedAt ? ui("Focus paused") : starFocus.activeSession ? ui("Focus session in progress") : ui("Open Focus Mode")}>
+              {ui("Focus")}
+              {starFocus.activeSnapshot && <span className="compact-focus-clock">
+                {starFocus.activeSession?.pausedAt ? 'Ⅱ ' : ''}{Math.floor(Math.ceil(starFocus.activeSnapshot.remainingMs / 1000) / 60)}:{String(Math.ceil(starFocus.activeSnapshot.remainingMs / 1000) % 60).padStart(2, '0')}
+              </span>}
+            </button>
+          </nav>
           {isDevMode && (
             <button
               aria-label={ui("Dev")} title={ui("Dev")} aria-pressed={showDevTools}
               className={`footer-icon dev-toggle ${showDevTools ? 'active' : ''}`}
               onClick={() => setShowDevTools(value => !value)}
             ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-14-2 18"/></svg></button>
-          )}
-          {isCompactWindow && (
-            <>
-              <button className="footer-icon compact-goals-entry" aria-label={ui("Goals")} title={ui("Goals")} aria-controls="goals-panel" aria-expanded={!goals.sidebarCollapsed}
-                onClick={event => { event.currentTarget.focus(); handleToggleGoalsSidebar() }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 0c5-4 9 4 15 0v10c-6 4-10-4-15 0"/></svg></button>
-              <button aria-label={ui("Focus")} aria-expanded={showTrackingStation}
-                className={`footer-icon compact-focus-entry${starFocus.activeSession ? ' active' : ''}`}
-                onClick={event => { event.currentTarget.focus(); goals.setSidebarCollapsed(true); setShowTrackingStation(true) }}
-                title={starFocus.activeSession?.pausedAt ? ui("Focus paused") : starFocus.activeSession ? ui("Focus session in progress") : ui("Open Focus Mode")}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>{starFocus.activeSnapshot && <span className="compact-focus-clock">
-                  {starFocus.activeSession?.pausedAt ? 'Ⅱ ' : ''}{Math.floor(Math.ceil(starFocus.activeSnapshot.remainingMs / 1000) / 60)}:{String(Math.ceil(starFocus.activeSnapshot.remainingMs / 1000) % 60).padStart(2, '0')}
-                </span>}</button>
-            </>
           )}
           <button
             className="footer-icon" aria-label={ui("Plan")} aria-expanded={showPlanner}
@@ -1030,6 +1068,7 @@ export default function App() {
         )}
         {showPlanner && (
           <ScheduleView date={calendar.dateStr} tasks={tasks.tasks} tasksLoading={tasks.loading} machines={aiSettings?.machines ?? []}
+            onFocusTask={starFocus.activeSession ? undefined : handleFocusTask}
             onApply={handleApplyPlan} onClose={() => setShowPlanner(false)} />
         )}
         {showSettings && (

@@ -498,6 +498,7 @@ class Goals {
 class FocusSession {
   final String taskId;
   final String taskText;
+  final String? goalId;
   final int durationMinutes;
   final int startedAt;
   int endsAt;
@@ -505,6 +506,7 @@ class FocusSession {
   FocusSession({
     required this.taskId,
     required this.taskText,
+    this.goalId,
     required this.durationMinutes,
     required this.startedAt,
     required this.endsAt,
@@ -513,6 +515,7 @@ class FocusSession {
   factory FocusSession.fromJson(Map<String, dynamic> j) => FocusSession(
     taskId: textValue(j['taskId']),
     taskText: textValue(j['taskText']),
+    goalId: j['goalId'] as String?,
     durationMinutes: integerValue(j['durationMinutes']),
     startedAt: j['startedAt'] as int,
     endsAt: j['endsAt'] as int,
@@ -521,6 +524,7 @@ class FocusSession {
   Map<String, dynamic> toJson() => {
     'taskId': taskId,
     'taskText': taskText,
+    if (goalId != null) 'goalId': goalId,
     'durationMinutes': durationMinutes,
     'startedAt': startedAt,
     'endsAt': endsAt,
@@ -530,12 +534,18 @@ class FocusSession {
     0,
     endsAt - (pausedAt ?? (now ?? DateTime.now()).millisecondsSinceEpoch),
   );
+
+  // Resuming shifts endsAt by the break. A current pause freezes remaining.
+  int focusedMsAt(DateTime now) =>
+      max(0, durationMinutes * 60000 - remaining(now));
 }
 
 class MissionRecord {
   final String id;
   final String taskId;
   final String taskText;
+  final String? goalId;
+  final int? focusedMs;
   final int durationMinutes;
   final int completedAt;
   final int orbitIndex;
@@ -545,6 +555,8 @@ class MissionRecord {
     required this.id,
     required this.taskId,
     required this.taskText,
+    this.goalId,
+    this.focusedMs,
     required this.durationMinutes,
     required this.completedAt,
     required this.orbitIndex,
@@ -555,6 +567,8 @@ class MissionRecord {
     id: textValue(j['id']),
     taskId: textValue(j['taskId']),
     taskText: focusTaskLabel(textValue(j['taskText'])),
+    goalId: j['goalId'] as String?,
+    focusedMs: j['focusedMs'] as int?,
     durationMinutes: integerValue(j['durationMinutes']),
     completedAt: integerValue(j['completedAt']),
     orbitIndex: integerValue(j['orbitIndex']),
@@ -562,6 +576,13 @@ class MissionRecord {
     orbitLabel: textValue(j['orbitLabel']),
   );
   Map<String, dynamic> toJson() => {
+    ...toSyncJson(),
+    if (goalId != null) 'goalId': goalId,
+    if (focusedMs != null) 'focusedMs': focusedMs,
+  };
+
+  // The deployed sync schema accepts only the original mission fields.
+  Map<String, dynamic> toSyncJson() => {
     'id': id,
     'taskId': taskId,
     'taskText': taskText,

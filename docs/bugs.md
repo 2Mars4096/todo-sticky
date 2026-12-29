@@ -1,5 +1,10 @@
 # Bugs And Failed Approaches
 
+## 2026-12-29 — Focus time after resume
+
+- Web and Mac could lose the pause adjustment after reload. Persist both adjusted timer bounds on resume. Cap elapsed time at the timer end and stop counting at pause.
+- The default Flutter SDK rejected the cached Objective-C hook (kernel 127 vs 138). Use the Flutter 3.47.8 SDK pinned in Android CI for both Dart and Flutter commands.
+
 ## 2026-12-26 — Shiprite panel focus
 - Fixed: in the web/Mac Shiprite panel, Open in Shiprite, Stop and Reconnect are disabled while they work. The browser then drops focus to the page, so the panel's own `onKeyDown` never saw Escape. The open panel now listens on the document. Any popup whose buttons disable themselves needs the same.
 

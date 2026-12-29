@@ -23,6 +23,13 @@ const button = (page, name) => page.getByRole('button', { name, exact: true });
   // Every run state, opening the linked session, stopping, and losing the connection.
   const states = async () => {
     const page = await open();
+    const summary = page.locator('.execution-summary');
+    await summary.getByRole('button', {name:/Needs attention/}).click();
+    assert.equal(await page.evaluate(() => calls.find(call => call.action === 'open').requestId),
+      await page.evaluate(key => JSON.parse(localStorage.getItem(key))['test|2026-10-10|attention'].request.request_id, KEY));
+    await summary.getByText('Show more (4)').click();
+    assert.equal(await summary.locator('div').count(), 5);
+    await summary.getByText('Show less').click();
     for (const [state, label] of [['queued', 'Queued'], ['running', 'Running'], ['attention', 'Needs input'], ['ready', 'Finished · Review'], ['stopped', 'Stopped'], ['failed', 'Failed']]) {
       await button(page, state).click();
       await button(page, `${label}. Open details for ${state}`).waitFor();
@@ -33,7 +40,7 @@ const button = (page, name) => page.getByRole('button', { name, exact: true });
     await button(page, 'ready').click();
     await button(page, 'Finished · Review. Open details for ready').click();
     await button(page, 'Open in Shiprite').click();
-    assert.equal(await count(page, 'open'), 1);
+    assert.equal(await count(page, 'open'), 2);
     // The button is disabled while it works, which drops focus to the page; Escape must still close.
     await page.waitForFunction(() => document.activeElement === document.body);
     await page.keyboard.press('Escape');

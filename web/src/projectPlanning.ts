@@ -9,6 +9,16 @@ export interface ProjectAction { id: string; stepId?: string; text: string; date
 export interface DayChange { date: string; before: Task[]; after: Task[] }
 export interface ProjectOperation { folder: string; before: GoalItem; after: GoalItem; days: DayChange[] }
 const validId = (id: string) => /^[A-Za-z0-9_-]{1,128}$/.test(id)
+/** Link only an explicit, unambiguous project prefix. Keep the full input editable. */
+export function captureProject(text: string, goals: GoalItem[]) {
+  const prefix = /^([^:\n：]+)[:：]\s*\S/u.exec(text)
+  if (!prefix) return
+  const key = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase()
+  const name = key(prefix[1])
+  if (!name) return
+  const matches = goals.filter(goal => key(goal.text.split('\n', 1)[0]) === name)
+  if (matches.length === 1 && !matches[0].done && validId(matches[0].id)) return matches[0].id
+}
 export const validProjectDate = (date: string) => /^\d{4}-\d{2}-\d{2}$/.test(date) && isValid(parseISO(date))
 export const newProjectId = () => `step_${Array.from(crypto.getRandomValues(new Uint8Array(16)), byte=>byte.toString(16).padStart(2,'0')).join('')}`
 export function effectiveProject(task: {id: string; originalId?: string; goalId?: string}, goals: GoalItem[], inherited?: string) {

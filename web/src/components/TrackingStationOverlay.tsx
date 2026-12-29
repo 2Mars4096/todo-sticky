@@ -328,7 +328,7 @@ export function TrackingStationOverlay({
                   <h2>{journeyStopLabel(completedLeg.destination)}</h2>
                   <p className="focus-complete-task">{latestCompletedMission.taskText}</p>
                   <div className="focus-complete-meta">
-                    <span>{ui("{0} planned", [formatDuration(latestCompletedMission.durationMinutes)])}</span>
+                    <span>{latestCompletedMission.focusedMs == null ? ui("{0} planned", [formatDuration(latestCompletedMission.durationMinutes)]) : formatClock(latestCompletedMission.focusedMs)}</span>
                     <span>{formatCompletedAt(latestCompletedMission.completedAt)}</span>
                   </div>
                   <p className="focus-outcome-note">{ui("Review the task outcome in your task list when you are ready.")}</p>
@@ -398,7 +398,7 @@ export function TrackingStationOverlay({
                             <strong>{journeyStopLabel(leg.destination)}</strong>
                             <span>{mission.vehicleCode}</span>
                           </div>
-                          <span className="tracking-history-burn">{ui("{0} planned", [formatDuration(mission.durationMinutes)])}</span>
+                          <span className="tracking-history-burn">{mission.focusedMs == null ? ui("{0} planned", [formatDuration(mission.durationMinutes)]) : formatClock(mission.focusedMs)}</span>
                         </div>
                         <div className="tracking-history-task">{mission.taskText}</div>
                         <div className="tracking-history-meta">

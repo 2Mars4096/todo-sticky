@@ -95,6 +95,8 @@ impl Default for AppSettings {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct StarFocusSession {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub goal_id: Option<String>,
     pub task_id: String,
     pub task_text: String,
     pub duration_minutes: u32,
@@ -106,6 +108,7 @@ pub struct StarFocusSession {
 impl Default for StarFocusSession {
     fn default() -> Self {
         Self {
+            goal_id: None,
             task_id: String::new(),
             task_text: String::new(),
             duration_minutes: 25,
@@ -119,6 +122,10 @@ impl Default for StarFocusSession {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct StarFocusMissionRecord {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub goal_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub focused_ms: Option<u64>,
     pub id: String,
     pub task_id: String,
     pub task_text: String,
@@ -132,6 +139,8 @@ pub struct StarFocusMissionRecord {
 impl Default for StarFocusMissionRecord {
     fn default() -> Self {
         Self {
+            goal_id: None,
+            focused_ms: None,
             id: String::new(),
             task_id: String::new(),
             task_text: String::new(),

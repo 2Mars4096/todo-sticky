@@ -1,4 +1,8 @@
 import { ui } from '../interfaceLocale'
+import type { SavedAssignment } from '../suiteWorkspace'
+import { executionRows } from '../execution'
+import { SuiteLink } from './SuiteLink'
+import { projectMinutes, projectSummary } from '../projectSummary'
 import { useEffect, useRef, useState } from 'react'
 import { addDays, format } from 'date-fns'
 import { api } from '../api'
@@ -8,9 +12,11 @@ import { archiveRows, type ArchiveRow } from '../taskArchive'
 import { canonical } from '../cloudSync'
 import { beginProjectOperation, discardProjectOperation, pendingProject, resumeProjectOperation } from '../projectStorage'
 import { linkedStepRows, newProjectId, parseProjectActions, projectFingerprint, projectProgress, projectUnits, removeStepOperation, reviseProjectTask, scheduledOperation, validateGoalPlan, validateProjectActions, validateProjectWindow, type ProjectAction, type ProjectOperation, type ProjectWindow } from '../projectPlanning'
-import type { ExtractedTaskDate, GoalItem } from '../types'
+import type { ExtractedTaskDate, GoalItem, StarFocusMissionRecord } from '../types'
 import '../styles/project-planning.css'
 interface Props {
+  assignments?: Record<string, SavedAssignment>
+  missions?: StarFocusMissionRecord[]
   goalId: string
   goals: GoalItem[]
   folder: string
@@ -24,7 +30,7 @@ interface Props {
   registerLeaveGuard: (guard:(()=>boolean)|null)=>void
 }
 const today = () => format(new Date(),'yyyy-MM-dd')
-export function ProjectPage({goalId,goals,folder,flush,getGoal,saveGoal,reloadTasks,onBack,onOpen,onWriting,registerLeaveGuard}:Props) {
+export function ProjectPage({assignments={},missions=[],goalId,goals,folder,flush,getGoal,saveGoal,reloadTasks,onBack,onOpen,onWriting,registerLeaveGuard}:Props) {
   const goal=goals.find(goal=>goal.id===goalId)
   const [dates,setDates]=useState<ExtractedTaskDate[]>([])
   const [loadFailed,setLoadFailed]=useState(false)
@@ -64,6 +70,11 @@ export function ProjectPage({goalId,goals,folder,flush,getGoal,saveGoal,reloadTa
   useEffect(()=>{if(proposal){resultHeading.current?.scrollIntoView({block:'start'});resultHeading.current?.focus({preventScroll:true})}},[Boolean(proposal)])
   const rows=archiveRows(dates,goals),progress=goal?projectProgress(goal,rows):null
   const work=projectUnits(rows,goalId)
+  const {open,completed,next,review,working} = projectSummary(rows,goalId,id=>assignments[id]?.state)
+  const minutes = projectMinutes(missions,goalId)
+  const assigned = review ?? working
+  const receipt = assigned && executionRows([assigned.task],null,assignments)[0]
+  const unscheduled = progress?.steps.find(entry=>!entry.work.length)?.step
   const stale=proposal && goal && (proposal.stamp!==projectFingerprint(goal,dates) || proposal.mode==='schedule' && canonical(proposal.window)!==canonical(window))
   const disabled=busy||loading||!goal||goal.done||Boolean(pending)||loadFailed
   const editingNow=Boolean(edit)
@@ -154,7 +165,7 @@ export function ProjectPage({goalId,goals,folder,flush,getGoal,saveGoal,reloadTa
     else{validateProjectActions(proposal.actions,current,archiveRows(source,goals),proposal.window);await commit(scheduledOperation(folder,current,source,proposal.actions))}
   })
   return <section className="archive-page project-page" aria-label={ui("Project")} onKeyDown={event=>{if(event.key==='Escape'&&!writing){event.stopPropagation();if(pending){leave()}else if(edit){cancelEdit()}else if(proposal){setProposal(null)}else if(mode)setMode(null);else leave()}}}>
-    <header className="archive-heading"><button disabled={writing} onClick={leave}>{ui("‹ Goals")}</button><h2 ref={heading} tabIndex={-1}>{ui("Project")}</h2>
+    <header className="archive-heading"><button disabled={writing} onClick={leave}>{ui("‹ Projects")}</button><h2 ref={heading} tabIndex={-1}>{ui("Project")}</h2>
       <button disabled={busy||loading||editingNow} onClick={refresh} title={ui("Refresh project")} aria-label={ui("Refresh project")}>↻</button></header>
     <div className="archive-scroll project-body">
       {!goal?<p>{ui("This project was removed.")}</p>:<>
@@ -165,15 +176,35 @@ export function ProjectPage({goalId,goals,folder,flush,getGoal,saveGoal,reloadTa
         {pending&&<div className="project-recovery"><p>{ui("Pending save for {0}. Saved tasks and steps will remain.", [pending.after.text.split('\n')[0]])}</p>
           <button disabled={busy} onClick={()=>void run(async()=>{await resumeProjectOperation(folder,getGoal,saveGoal);await reloadTasks();setEdit(null);setLeaveBlocked(false);setMode(null);setSelected([]);setRemove(null);refresh()})}>{ui("Retry save")}</button>
           <button disabled={busy} onClick={()=>{discardProjectOperation(folder);setPending(null);setEdit(null);setLeaveBlocked(false);refresh()}}>{ui("Discard remaining")}</button></div>}
-        {goal.done&&<p>{ui("Project completed. Reopen it in Goals to edit.")}</p>}
+        {goal.done&&<p>{ui("Project completed. Reopen it in Projects to edit.")}</p>}
         {!mode&&<>
-          <div className="project-toolbar"><span>{ui("{0}/{1} steps", [progress?.completed, progress?.total])}</span><button disabled={disabled||editingNow} onClick={()=>void suggest('steps')}>{ui("Suggest steps")}</button><button disabled={disabled||editingNow} onClick={()=>{setMode('schedule');setProposal(null)}}>{ui("Plan across days")}</button></div>
+          {!loading && !loadFailed && !pending && <div className="project-summary">
+            <div className="project-stats">
+              {Boolean(progress?.total) && <span>{ui("{0}/{1} steps", [progress?.completed, progress?.total])}</span>}
+              {open + completed > 0 && <span>{ui("Project tasks")} · {ui("{0}/{1} completed", [completed, open + completed])}</span>}
+              {minutes > 0 && <span>{ui("Focus on this device · {0} min", [minutes])}</span>}
+            </div>
+            {!goal.done && receipt && 'url' in receipt && <SuiteLink destination="shiprite" href={receipt.url}>
+              <span>{ui("Shiprite · {0}", [review ? ui("Awaiting review") : ui("In progress")])}</span>
+              <span>{receipt.text}</span>
+            </SuiteLink>}
+            {!goal.done && !review && next && <button type="button" className="project-next" disabled={busy || editingNow}
+              onClick={()=>void onOpen(next).catch(fail)}>
+              <span>{ui("Next")}</span>
+              <span>{next.task.text}</span>
+            </button>}
+            {!goal.done && !review && !next && unscheduled && <button type="button" className="project-next" disabled={disabled || editingNow}
+              onClick={()=>document.getElementById('project-step-' + unscheduled.id)?.focus()}>
+              <span>{ui("Schedule")}</span><span>{unscheduled.text}</span>
+            </button>}
+          </div>}
+          <div className="project-toolbar"><button disabled={disabled||editingNow} onClick={()=>void suggest('steps')}>{ui("Suggest steps")}</button><button disabled={disabled||editingNow} onClick={()=>{setMode('schedule');setProposal(null)}}>{ui("Plan across days")}</button></div>
           <form className="project-add" onSubmit={event=>{event.preventDefault();try{addSteps([text]);setText('');setError('')}catch(cause){fail(cause)}}}>
             <textarea rows={1} aria-label={ui("New project step")} placeholder={ui("Add a step")} disabled={disabled||editingNow} value={text} onChange={event=>setText(event.target.value)} onKeyDown={event=>{if(!event.nativeEvent.isComposing&&event.key==='Enter'&&(event.metaKey||event.ctrlKey)){event.preventDefault();event.currentTarget.form?.requestSubmit()}}}/>
             <button disabled={disabled||editingNow||!text.trim()}>{ui("Add")}</button>
           </form>
           <ul className="project-steps">{progress?.steps.map(({step,work:linked,done})=><li key={step.id}>
-            <div className="project-step-line"><input type="checkbox" aria-label={`${linked.length?(done?ui("Completed"):ui("Scheduled")):ui("Schedule")} ${linked.length===1?linked[0].task.text:step.text}`} checked={linked.length?done:selected.includes(step.id)} disabled={disabled||editingNow||Boolean(linked.length)} onChange={event=>setSelected(ids=>event.target.checked?[...ids,step.id]:ids.filter(id=>id!==step.id))}/>
+            <div className="project-step-line"><input type="checkbox" id={'project-step-' + step.id} aria-label={`${linked.length?(done?ui("Completed"):ui("Scheduled")):ui("Schedule")} ${linked.length===1?linked[0].task.text:step.text}`} checked={linked.length?done:selected.includes(step.id)} disabled={disabled||editingNow||Boolean(linked.length)} onChange={event=>setSelected(ids=>event.target.checked?[...ids,step.id]:ids.filter(id=>id!==step.id))}/>
               {edit?.kind==='step'&&edit.id===step.id?editor(ui("Edit project step")):<span className={done?'project-done':''}>{linked.length===1?linked[0].task.text:step.text}</span>}
               {!linked.length&&!(edit?.kind==='step'&&edit.id===step.id)&&<button disabled={disabled} data-project-edit={`step:${step.id}`} aria-label={ui("Edit {0}", [step.text])} title={ui("Edit step")} onClick={()=>startEdit('step',step.text,step.id)}>✎</button>}
               <button disabled={disabled||editingNow} title={ui("Remove step")} aria-label={ui("Remove {0}", [linked.length===1?linked[0].task.text:step.text])} onClick={()=>setRemove(step.id)}>×</button>

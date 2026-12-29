@@ -11,7 +11,13 @@ import '../state/sticky_store.dart';
 class PlanScreen extends StatefulWidget {
   final StickyStore store;
   final AiService ai;
-  const PlanScreen({super.key, required this.store, required this.ai});
+  final VoidCallback? openFocus;
+  const PlanScreen({
+    super.key,
+    required this.store,
+    required this.ai,
+    this.openFocus,
+  });
   @override
   State<PlanScreen> createState() => _PlanScreenState();
 }
@@ -98,11 +104,40 @@ class _PlanScreenState extends State<PlanScreen> {
     }
   }
 
+  void apply(DayPlan proposal, {PlanBlock? focusBlock}) {
+    final store = widget.store;
+    try {
+      Task? task;
+      if (focusBlock != null) {
+        if (store.focus.activeSession != null) {
+          throw StateError(ui("Finish the current focus session first"));
+        }
+        task = store.findTask(focusBlock.sourceDate, focusBlock.taskId);
+        if (task == null || task.closed) {
+          throw StateError(
+            ui(
+              "Tasks changed while this plan was open. Generate a fresh plan.",
+            ),
+          );
+        }
+      }
+      store.applyPlan(proposal);
+      if (task != null) {
+        store.startFocus(task, store.focus.sessionDurationMinutes);
+      }
+      Navigator.pop(context);
+      if (task != null) widget.openFocus?.call();
+    } catch (e) {
+      setState(() => error = errorText(e));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final store = widget.store;
     final tasks = store.planningTasks;
     final proposal = plan;
+    final focusTargets = <(String, String)>{};
     final unscheduled = proposal == null
         ? <DatedTask>[]
         : tasks
@@ -443,6 +478,18 @@ class _PlanScreenState extends State<PlanScreen> {
                                 color: mutedInk,
                               ),
                             ),
+                            if (widget.openFocus != null &&
+                                store.focus.activeSession == null &&
+                                block.assignedTo == 'human' &&
+                                focusTargets.add((
+                                  block.sourceDate,
+                                  block.taskId,
+                                )))
+                              TextButton(
+                                onPressed: () =>
+                                    apply(proposal, focusBlock: block),
+                                child: Text(tr(context, "Apply & focus")),
+                              ),
                           ],
                         ),
                       ),
@@ -475,14 +522,7 @@ class _PlanScreenState extends State<PlanScreen> {
                     child: Text(tr(context, "Discard")),
                   ),
                   FilledButton(
-                    onPressed: () {
-                      try {
-                        store.applyPlan(proposal);
-                        Navigator.pop(context);
-                      } catch (e) {
-                        setState(() => error = errorText(e));
-                      }
-                    },
+                    onPressed: () => apply(proposal),
                     child: Text(tr(context, "Apply plan")),
                   ),
                 ],

@@ -1,5 +1,6 @@
 import '../interface_locale.dart';
 import '../widgets/notebook_date_picker.dart';
+import '../widgets/assignment_activity.dart';
 import '../widgets/notebook_refresh.dart';
 
 import 'package:flutter/material.dart';
@@ -467,7 +468,11 @@ class _HomeScreenState extends State<HomeScreen>
                 onPressed: () => Navigator.push(
                   context,
                   MaterialPageRoute<void>(
-                    builder: (_) => PlanScreen(store: store, ai: widget.ai),
+                    builder: (_) => PlanScreen(
+                      store: store,
+                      ai: widget.ai,
+                      openFocus: widget.openFocus,
+                    ),
                   ),
                 ),
                 icon: const Icon(Icons.auto_awesome_rounded, size: 18),
@@ -519,6 +524,10 @@ class _HomeScreenState extends State<HomeScreen>
                           key: PageStorageKey(store.selectedDate),
                           controller: _scroll,
                           slivers: [
+                            if (store.selectedDate == store.today)
+                              const SliverToBoxAdapter(
+                                child: AssignmentActivity(),
+                              ),
                             if (store.selectedDate == store.today &&
                                 widget.meetingBuilder != null)
                               SliverToBoxAdapter(

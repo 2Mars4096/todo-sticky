@@ -35,14 +35,42 @@ class WorkspaceAssignment {
         ),
       );
     }
-    return (
-      label: state,
-      revision: revision,
-      url: Uri.https('shiprite.pipedreams.work', '/', {
-        'workspace': workspace,
-        'assignment': id,
-      }),
-    );
+    return (label: state, revision: revision, url: url);
+  }
+
+  Uri get url => Uri.https('shiprite.pipedreams.work', '/', {
+    'workspace': workspace,
+    'assignment': id,
+  });
+
+  // Reconstruct links from the immutable source identity. Edited task text
+  // never needs to be serialized or sent when checking a receipt.
+  static String identity(
+    String uid,
+    String workspace,
+    String date,
+    String taskId,
+    String assignee,
+  ) {
+    final identity = jsonEncode([
+      'dockit-v1',
+      uid,
+      workspace,
+      date,
+      taskId,
+      assignee,
+    ]);
+    final bytes = sha256.convert(utf8.encode(identity)).bytes.take(16).toList();
+    bytes[6] = (bytes[6] & 15) | 128;
+    bytes[8] = (bytes[8] & 63) | 128;
+    final hex = bytes.map((n) => n.toRadixString(16).padLeft(2, '0')).join();
+    return [
+      hex.substring(0, 8),
+      hex.substring(8, 12),
+      hex.substring(12, 16),
+      hex.substring(16, 20),
+      hex.substring(20),
+    ].join('-');
   }
 
   factory WorkspaceAssignment.fromTask(
@@ -73,25 +101,7 @@ class WorkspaceAssignment {
         ),
       );
     }
-    final identity = jsonEncode([
-      'dockit-v1',
-      uid,
-      workspace,
-      row.date,
-      row.task.id,
-      assignee,
-    ]);
-    final bytes = sha256.convert(utf8.encode(identity)).bytes.take(16).toList();
-    bytes[6] = (bytes[6] & 15) | 128;
-    bytes[8] = (bytes[8] & 63) | 128;
-    final hex = bytes.map((n) => n.toRadixString(16).padLeft(2, '0')).join();
-    final id = [
-      hex.substring(0, 8),
-      hex.substring(8, 12),
-      hex.substring(12, 16),
-      hex.substring(16, 20),
-      hex.substring(20),
-    ].join('-');
+    final id = identity(uid, workspace, row.date, row.task.id, assignee);
     // The brief is an added field; the id and receipt do not depend on it.
     final finish = row.task.finish;
     final brief = {

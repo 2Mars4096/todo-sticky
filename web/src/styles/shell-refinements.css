@@ -16,7 +16,39 @@
 .app-shell .action-bar .spacer { flex: 1 1 0; min-width: 0; }
 .app-shell .provider-quick-control { flex: 0 1 108px; max-width: 108px; }
 .app-shell .provider-quick-control select { width: 100%; min-width: 0; max-width: 100%; height: 30px; color: #615333; }
-.app-shell .action-bar .compact-focus-entry.active { border-color: #96752d; background: #e9d99f; color: #514019; }
+.app-shell .notebook-nav {
+  display: flex;
+  flex: 1 0 100%;
+  max-width: 100%;
+  gap: 2px;
+  border-radius: 6px;
+  background: rgb(91 70 22 / 7%);
+  padding: 2px;
+}
+@media (min-width: 761px) {
+  .app-shell .action-bar { container-type: inline-size; }
+  @container (min-width: 730px) {
+    .app-shell .notebook-nav { flex: 0 0 320px; }
+  }
+}
+.app-shell .notebook-nav button {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 30px;
+  background: transparent;
+  border-color: transparent;
+  color: #615333;
+  padding: 3px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.app-shell .notebook-nav button:is(:hover, [aria-current]) {
+  color: #493d24;
+  background: rgb(255 255 255 / 54%);
+  border-color: var(--sticky-border);
+}
+.app-shell .notebook-nav .compact-focus-clock { display: inline-block; white-space: nowrap; }
 .app-shell .action-bar .footer-icon,
 .app-shell .action-bar .workflow-entry { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; }
 .app-shell .action-bar .footer-icon svg { display: block; flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }

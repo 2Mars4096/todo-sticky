@@ -255,6 +255,57 @@ void main() {
     store.updateTask(store.selectedDate, task.id, text: 'Changed');
     expect(() => store.applyPlan(plan), throwsStateError);
   });
+  test('focus counts active time only and stops at the timer boundary', () {
+    final session = FocusSession(
+      taskId: 'task',
+      taskText: 'Work',
+      durationMinutes: 1,
+      startedAt: 10000,
+      endsAt: 70000,
+    );
+    int elapsed(int ms) =>
+        session.focusedMsAt(DateTime.fromMillisecondsSinceEpoch(ms));
+    expect(elapsed(0), 0);
+    expect(elapsed(25123), 15123);
+    session.pausedAt = 25123;
+    expect(elapsed(95123), 15123);
+    session.endsAt += 70000;
+    session.pausedAt = null;
+    expect(elapsed(100000), 20000);
+    expect(elapsed(250000), 60000);
+  });
+
+  test('focus retains the original project and elapsed time locally', () async {
+    final disk = MemoryPersistence();
+    final store = await notebook(persistence: disk);
+    final parent = store.addTask('Project work');
+    final task = store.addTask('Draft', parentId: parent.id);
+    parent.goalId = 'original';
+    store.startFocus(task, 25);
+    parent.goalId = 'updated';
+    final session = store.focus.activeSession!;
+    session.pausedAt = session.startedAt + 17234;
+    store.changed();
+    await store.flush();
+    final reload = await notebook(persistence: disk);
+    reload.finishFocus();
+    await reload.flush();
+    final saved = await notebook(persistence: disk);
+    final mission = saved.focus.missionHistory.single;
+    expect(mission.goalId, 'original');
+    expect(mission.focusedMs, 17234);
+    final key = 'focus:${mission.id}';
+    final wire = saved.syncRecord(key)!;
+    expect(saved.syncRecords()[key], wire);
+    expect(wire.containsKey('goalId'), isFalse);
+    expect(wire.containsKey('focusedMs'), isFalse);
+    expect(MissionRecord.fromJson(wire).toJson(), wire);
+    await saved.applySyncRecord(key, wire);
+    expect(saved.focus.missionHistory.single.focusedMs, 17234);
+    await saved.applySyncRecord(key, null, deleted: true);
+    expect(saved.focus.missionHistory, isEmpty);
+  });
+
   test('focus restores, pauses and archives without completing task', () async {
     final disk = MemoryPersistence();
     final store = await notebook(persistence: disk);

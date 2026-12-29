@@ -28,6 +28,8 @@ interface Context {
 }
 const DianeContext = createContext<Context | null>(null)
 
+export const useLocalShiprite = () => useContext(DianeContext)
+
 export function DianeProvider({ enabled = false, children, date, kbPath }: { enabled?: boolean; children: ReactNode; date: string; kbPath: string }) {
   return enabled ? <ConnectedDianeProvider date={date} kbPath={kbPath}>{children}</ConnectedDianeProvider> : <DianeContext.Provider value={null}>{children}</DianeContext.Provider>
 }

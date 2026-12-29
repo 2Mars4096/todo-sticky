@@ -5,7 +5,7 @@ const delay = page => page.waitForTimeout(400)
 async function shellMetrics(page) {
   return page.evaluate(() => {
     const bounds = node => { const r = node.getBoundingClientRect(); return { x: r.x, y: r.y, right: r.right, bottom: r.bottom, width: r.width, height: r.height } }
-    const buttons = [...document.querySelectorAll('.action-bar > button, .provider-quick-control select')].filter(button => button.getClientRects().length)
+    const buttons = [...document.querySelectorAll('.action-bar > button, .notebook-nav button, .provider-quick-control select')].filter(button => button.getClientRects().length)
     const boxes = buttons.map(button => ({ name: button.getAttribute('aria-label') || button.textContent.trim(), ...bounds(button) }))
     const overlap = boxes.some((a, i) => boxes.slice(i + 1).some(b => Math.min(a.right, b.right) - Math.max(a.x, b.x) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.y, b.y) > 1))
     return { width: innerWidth, height: innerHeight, documentWidth: document.documentElement.scrollWidth,
@@ -70,25 +70,33 @@ const block = (action, time = '09:00', endTime = '09:30', taskId = 'figures') =>
       if (size.width <= 760) {
         assert.ok(metrics.center.width >= size.width - 4, 'Collapsed rails use no compact width')
         assert.equal(await page.getByLabel('Active AI provider').count(), 0)
-        await page.getByRole('button', { name: 'Goals', exact: true }).waitFor()
+        await page.getByRole('button', { name: 'Projects', exact: true }).waitFor()
         await page.getByRole('button', { name: 'Focus', exact: true }).waitFor()
       }
+      const nav = page.locator('.notebook-nav')
+      assert.deepEqual(await nav.getByRole('button').allTextContents(), ['Tasks', 'Projects', 'Focus'])
+      assert.equal(await nav.locator('[aria-current="page"]').textContent(), 'Tasks')
       report.sizes.push(metrics)
       await screenshot(page, `shell-${size.width}`)
     }
 
-    await page.getByRole('button', { name: 'Open goals', exact: true }).click()
+    await page.getByRole('button', { name: 'Open projects', exact: true }).click()
     await page.getByRole('button', { name: 'Open Mission Control', exact: true }).click()
     await page.waitForFunction(() => document.querySelector('.mission-sidebar:not(.collapsed)')?.getBoundingClientRect().width >= 259)
     await page.waitForTimeout(250)
+    assert.equal(await page.locator('.notebook-nav [aria-current="page"]').textContent(), 'Projects')
     report.wideExpanded = await shellMetrics(page)
     assert.equal(report.wideExpanded.overlap, false)
     assert.ok(report.wideExpanded.documentWidth <= 1000)
     assert.ok(report.wideExpanded.boxes.every(box => box.right <= report.wideExpanded.center.right && box.x >= report.wideExpanded.center.x))
     await screenshot(page, 'shell-wide-expanded')
-    await page.getByRole('button', { name: 'Close goals', exact: true }).click()
+    await page.getByRole('button', { name: 'Close projects', exact: true }).click()
     await page.getByRole('button', { name: 'Close Mission Control', exact: true }).click()
 
+    await page.getByRole('button', { name: 'Progress', exact: true }).click()
+    await page.locator('.archive-page').waitFor()
+    await page.locator('.notebook-nav').getByRole('button', { name: 'Tasks', exact: true }).press('Enter')
+    await page.getByLabel('New task', { exact: true }).waitFor()
     await page.setViewportSize({ width: 340, height: 440 })
     await page.getByRole('button', { name: 'Settings', exact: true }).click()
     await page.getByRole('dialog', { name: 'Settings', exact: true }).waitFor()
@@ -100,9 +108,13 @@ const block = (action, time = '09:00', endTime = '09:30', taskId = 'figures') =>
     assert.equal(await page.getByLabel('API base URL', { exact: true }).isVisible(), true)
     await page.keyboard.press('Escape')
     assert.equal(await page.getByRole('button', { name: 'Settings', exact: true }).evaluate(node => node === document.activeElement), true)
-    await page.getByRole('button', { name: 'Goals', exact: true }).click()
+    await page.getByRole('button', { name: 'Projects', exact: true }).click()
     await page.getByRole('heading', { name: 'Routines', exact: true }).waitFor()
-    await page.getByRole('button', { name: 'Close goals' }).click()
+    await page.waitForFunction(() => document.activeElement?.matches('#goals-panel .sidebar-toggle'))
+    await page.keyboard.press('Escape')
+    assert.equal(await page.getByRole('button', { name: 'Projects', exact: true }).evaluate(node => node === document.activeElement), true)
+    await page.keyboard.press('Enter')
+    await page.getByRole('button', { name: 'Close projects' }).click()
 
     // Deletion is reversible after disk save, without reverting unrelated work.
     const original = await page.evaluate(() => structuredClone(window.__review.sections[window.__review.today].find(task => task.id === 'release')))
