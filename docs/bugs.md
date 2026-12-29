@@ -2,6 +2,8 @@
 
 ## 2026-12-29 — Assignment and execution checks
 
+- Browser CI missed Ctrl+Enter after returning from a failed archive search. A delayed animation frame could steal focus after typing began. Restore the opener during the layout commit and verify focus after a frame.
+
 - Hosted Shiprite rejected briefed assignments with HTTP 422. Shiprite #150 validates the brief on Dockit assignments and carries it through recovery. Older hosts still require upgrading. Local dispatch consumes text, parent and steps.
 - The native smoke test first compared objects across Node VM realms. Compare serialized results to avoid mismatched prototypes.
 - On a 360 px phone, tomorrow's progress header overflowed by 4.9 px. The layout now gives the label flexible space.

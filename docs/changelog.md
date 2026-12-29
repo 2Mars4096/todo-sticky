@@ -2,6 +2,8 @@
 
 ## 2026-12-29 — Project activity and linked work
 
+- [fix] Restore keyboard focus as the archive closes so immediate task input keeps the next keystroke.
+
 - Capture ideas locally and promote them once. Match clear project references and keep ambiguous input unassigned. Mynit #39 assigns new meeting groups without changing existing corrections.
 - Open confirmed Shiprite requests from the task. Recover creator-owned hosted receipts in the selected workspace. Shiprite #150 supplies the corresponding host support.
 - Share measured Focus time and project IDs on compatible hosts. [Plan 33](plans/33-tasks-projects-focus.md) records the isolated native run, hosted fixture and client checks.

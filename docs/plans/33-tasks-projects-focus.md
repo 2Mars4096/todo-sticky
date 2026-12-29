@@ -24,6 +24,8 @@
 
 ## Verification
 
+- [x] Protect immediate keyboard capture after leaving a failed archive lookup.
+
 December 29 follow-up. Production web and Mac debug builds passed. Web/Mac fixtures covered ideas, scoped receipts, project activity and linked controls. Android ARM64 debug and iPhone simulator builds passed. Flutter analysis and 312 tests passed, with 11 skipped. Both mobile widget variants covered assignments and ideas. The web and Flutter matching suites share 35 cases. The local FastAPI round trip preserved 180250 ms across two sessions and a legacy client write. 21 standalone and 45 shared backend checks passed. No deployment or physical-device check.
 
 ### Initial navigation pass

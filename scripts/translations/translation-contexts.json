@@ -26121,7 +26121,7 @@
     "src-tauri/src/screenshot.rs": "0b45699b4898e531400804b053320007fa4450576554e229a636c4665e14226f",
     "src-tauri/src/screenshot_ocr.m": "614fe56a2aae010fa9fc2da3cf3a0c5cb861fb5a482aa86c0f24ba341f07a349",
     "src-tauri/src/task_api.rs": "2883bc89202b2335c8bca7088d2ce4063f47094b710e40a72602b002c189b9f5",
-    "web/src/App.tsx": "b4722c6856d89e4d2f51e0f6addf0f358a94a10ac0c32c53cc189e5f5560d00a",
+    "web/src/App.tsx": "63b89751f4f17c73c34eeab7eb526a443d286770b48ba497eacf4fc7e2b69ae9",
     "web/src/aiErrors.ts": "c8c26ffcf14ecf3992280265c31f21f2546b3c96fd2227d4a41853ac41ea9faf",
     "web/src/aiStream.ts": "71b6ce60456e26741e92ad4d14d85b871a17387f56bd55e9b138ac0b33d10190",
     "web/src/albumCuration.ts": "38ac6404c4587cec1040576e9aef41d8a1a6ea1162c5388aed34bf9c4db4bae2",

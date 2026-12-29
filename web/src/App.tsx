@@ -17,7 +17,7 @@ import { listen } from '@tauri-apps/api/event'
 import { DIANE_SHARED_ORIGIN, parseTodoTaskLink, readSharedTodoTask } from './cloudAccount'
 import { isTauri } from '@tauri-apps/api/core'
 import { invoke } from './notebookCommand'
-import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
+import { useState, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { SyncProgressView } from './components/SyncProgressView'
 import { ProjectPage } from './components/ProjectPage'
 import { captureProject, effectiveProject } from './projectPlanning'
@@ -258,10 +258,18 @@ export default function App() {
     }
   }, [tasks.flushPendingSave, presentNotice])
 
+  // Restore during the commit. A later animation frame can steal the first
+  // keystroke from someone who has already moved into the capture field.
+  const restoreArchiveFocus = useRef(false)
+  useLayoutEffect(() => {
+    if (archivePage || !restoreArchiveFocus.current) return
+    restoreArchiveFocus.current = false
+    archiveOpener.current?.focus({preventScroll: true})
+  }, [archivePage])
   const closeArchive = useCallback(() => {
     navigationRequest.current++
+    restoreArchiveFocus.current = true
     setArchivePage(null)
-    requestAnimationFrame(() => archiveOpener.current?.focus())
   }, [])
   const openArchiveTask = useCallback(async (row: ArchiveRow) => {
     if(!projectLeaveGuard.current())return
