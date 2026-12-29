@@ -151,9 +151,6 @@
   font-weight: var(--content-weight);
   line-height: 1.4;
 }
-.focus-page .focus-clock-block { margin-top: 16px; }
-.focus-page .focus-clock-block strong { font-size: clamp(44px, 6vw, 64px); }
-.focus-page .focus-progress-shell { margin-top: 12px; }
 .focus-page .focus-primary-actions { margin-top: 12px; padding-top: 0; }
 .focus-page .focus-btn { min-height: 40px; font-size: 14px; font-weight: var(--heading-weight); }
 .focus-page .focus-cancel-btn { min-height: 32px; margin-top: 8px; }
@@ -166,7 +163,7 @@
   cursor: pointer; color: var(--focus-text); font: inherit; text-align: start;
   font-size: 14px; line-height: 1.45;
 }
-.focus-choices button span:first-child {
+.focus-choices button span:first-of-type {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
   overflow-wrap: anywhere; overflow: hidden;
 }
@@ -176,7 +173,7 @@
 @media (max-width: 860px) {
   .focus-page .tracking-main { padding: 12px; gap: 12px; }
   .focus-page .tracking-secondary { padding: 0 12px 16px; }
-  .focus-page .tracking-focus-console { padding: 12px; }
+  .focus-page .tracking-focus-console { padding: 4px 0; }
   .focus-page .tracking-starmap-viewport { height: clamp(192px, 35vh, 320px); }
 }
 
@@ -187,3 +184,89 @@
 .focus-page .focus-choices small { display: block; color: var(--focus-muted); font-size: 12px; }
 .focus-page .focus-choices small:empty { display: none; }
 .focus-page .focus-task-block > span { text-transform: none; font-size: 12px; font-weight: 500; letter-spacing: 0; overflow-wrap: anywhere; }
+
+/* Notebook controls share the selected material. The orbital map keeps its night sky. */
+.app-shell .focus-page {
+  --focus-text: var(--text-primary);
+  --focus-dim: #6a5b3f;
+  --focus-muted: #5b4a1e;
+  --focus-accent: #96702a;
+  --focus-line: var(--sticky-border);
+  --focus-panel: var(--sticky-bg);
+  --focus-panel-soft: #eadba5;
+  --focus-green: #527044;
+  color: var(--text-primary);
+  background: var(--note-material-surface, linear-gradient(180deg,#fff9e0,#f8eec4));
+}
+.focus-page .tracking-header { background: transparent; border-bottom: 1px solid var(--sticky-border); }
+.focus-page .tracking-close-btn { background: none; color: var(--text-primary); }
+.focus-page .tracking-close-btn:hover { background: var(--sticky-bg-dark); }
+.focus-page .tracking-map-surface .tracking-starmap-viewport {
+  --focus-text: #fff2c7; --focus-dim: #c9b995; --focus-muted: #deceaa;
+  --focus-accent: #f0bf58; --focus-line: #715937; --focus-panel: #352714;
+}
+.focus-page .tracking-scroll-area { scrollbar-color: var(--sticky-border) transparent; }
+.focus-page .tracking-map-note, .focus-page .mission-section-label,
+.focus-page .tracking-route-summary, .focus-page .tracking-history-meta,
+.focus-page .focus-complete-meta { color: var(--focus-dim); }
+.focus-page .mission-section-label { letter-spacing: 0; font-size: 14px; text-transform: none; }
+.focus-page .focus-choices button { gap: 12px; min-height: 48px; }
+.focus-page .focus-choices button span:first-of-type { flex: 1; }
+.focus-page .focus-choices button svg { width: 20px; height: 20px; fill: none; stroke: var(--focus-muted); stroke-width: 1.6; flex: none; }
+.focus-page .focus-choices button svg path { fill: var(--focus-muted); }
+.focus-page .focus-choices button:hover { background: rgb(141 104 26 / 8%); }
+.focus-page .focus-choices small { font-size: 12px; margin-top: 2px; }
+.focus-page :is(.focus-duration-options,.tracking-history-toggle,.tracking-retention-controls) {
+  background: rgb(104 79 20 / 7%); border-radius: 10px;
+}
+.focus-page :is(.focus-duration-options,.tracking-history-toggle,.tracking-retention-controls) button.active {
+  background: var(--sticky-bg); border-color: var(--sticky-border); box-shadow: 0 1px 3px #4c361314;
+}
+.focus-page .focus-duration-field { margin-top: 0; }
+.focus-page .focus-duration-options { margin: 0; }
+.focus-page .focus-btn { background: transparent; border-color: var(--sticky-border); color: var(--text-primary); }
+.focus-page .focus-btn.primary { background: #ead181; border-color: #ba933c; }
+.focus-page .focus-btn.primary:hover { background: #e1c26b; }
+.focus-page .focus-btn.secondary:hover { background: var(--sticky-bg-dark); }
+.focus-page .focus-cancel-btn { color: var(--focus-muted); }
+.focus-page .focus-phase-step { font-size: 10px; text-transform: none; letter-spacing: 0; overflow-wrap: anywhere; }
+.focus-page .focus-phase-route { margin-top: 0; }
+.focus-page .focus-duration-field > .sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+.focus-page .focus-complete-task { font-size: 15px; color: var(--text-primary); overflow-wrap: anywhere; }
+.focus-page .focus-arrival-mark { background: #527044; color: white; }
+.focus-page .tracking-history-card { background: transparent; color: var(--text-primary); }
+.focus-page .tracking-history-task { font-size: 14px; font-weight: var(--content-weight); }
+.focus-page .tracking-maintenance-row button, .focus-page .tracking-retention-row { font-size: 12px; }
+.focus-page .tracking-retention-row { flex-wrap: wrap; }
+.focus-page .focus-map-notice { background: transparent; border: 0; color: var(--text-secondary); padding: 0 0 8px; }
+.focus-page .focus-map-notice button { background: var(--sticky-bg); color: var(--text-primary); border-color: var(--sticky-border); }
+.focus-page .solar-route-stop :is(span,strong), .focus-page .tracking-route-meta :is(span,strong) { color: var(--text-primary); }
+.focus-page .solar-route-line { background: var(--sticky-border); }
+.focus-page .solar-route-craft { background: var(--accent-hover); }
+.session-dial {
+  position: relative; width: clamp(136px, 28vh, 208px); aspect-ratio: 1;
+  display: grid; place-content: center; margin: 16px auto;
+  font-variant-numeric: tabular-nums;
+}
+.session-dial svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; transform: rotate(-90deg); }
+.session-dial strong { font-size: clamp(28px, 6vh, 42px); font-weight: 500; letter-spacing: -.04em; line-height: 1.1; }
+.session-dial small { color: var(--focus-muted); margin-top: 4px; font-size: 12px; }
+.dial-track { stroke: var(--sticky-border); stroke-width: 4; }
+.dial-ticks { stroke: var(--text-secondary); stroke-width: 3; opacity: .6; }
+.dial-remaining { stroke: var(--accent-hover); stroke-width: 4; stroke-linecap: round; }
+.focus-session.active .dial-remaining { stroke: var(--focus-green); }
+.focus-session[data-paused=true] .dial-remaining { stroke: var(--text-muted); }
+@media(max-height:520px) {
+  .session-dial { width: 116px; margin: 8px auto; }
+  .session-dial strong { font-size: 26px; }
+  .focus-page .focus-primary-actions, .focus-page .focus-session.armed .focus-btn.wide { margin-top: 8px; }
+  .focus-page .focus-cancel-btn { margin-top: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dial-remaining { transition: stroke-dashoffset 300ms var(--ease-out-ink), stroke 160ms ease-out; }
+  .focus-session, .projects-page:not([hidden]) .sidebar-body, .settings-scroll > :is(fieldset,section) {
+    animation: notebook-reveal 170ms var(--ease-out-ink);
+  }
+  @keyframes notebook-reveal { from { opacity: .7; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+  .focus-page .focus-choices button { transition: background-color 120ms ease; }
+}

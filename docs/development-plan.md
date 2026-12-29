@@ -2,7 +2,7 @@
 
 ## Tasks, Projects and Focus
 
-[Plan 33](plans/33-tasks-projects-focus.md) connects daily work, project progress and execution. Show the most useful action first. Keep permission decisions and follow-up in the linked Shiprite session. Verify one live handoff before batch execution.
+[Plan 33](plans/33-tasks-projects-focus.md) connects daily work, project progress and execution. Use a single task input for both ideas and actionable work. Show the most useful action first. Keep permission decisions and follow-up in the linked Shiprite session. Verify one live handoff before batch execution.
 
 ## Dockit client delivery
 

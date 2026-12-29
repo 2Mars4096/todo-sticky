@@ -1,5 +1,5 @@
-.ideas-panel :is(textarea, select):focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 1px; }
-.ideas-panel :is(textarea, select) {
+.ideas-panel select:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 1px; }
+.ideas-panel select {
   box-sizing: border-box;
   max-width: 100%;
   border: 1px solid var(--sticky-border);
@@ -9,7 +9,6 @@
   padding: 6px;
   background: var(--sticky-bg);
 }
-.ideas-panel textarea { width: 100%; resize: vertical; }
 .idea-row { border-top: 1px solid var(--sticky-border); }
 .idea-row p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 10px 0 0; }
 .idea-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }

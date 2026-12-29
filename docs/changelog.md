@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-29 — Shared capture and notebook controls
+
+- Web and Mac. Reuse task capture above Projects. Add projects or routines without scrolling. Keep separate drafts when switching type. New entries appear first.
+- Web and Mac. Settings groups use icons, a stable footer, a language selector in Style and sync status in Storage. Focus follows the note material with a remaining-time ring. Reduced motion keeps the static state cues.
+- All clients. Remove separate Ideas capture from Tasks and Projects. Existing local-only drafts can be added to a day from Settings. No automatic upload.
+
 ## 2026-12-29 — Dockit menu in the footer
 
 - Web and Mac now keep the Dockit mark and sync badge at bottom left. Settings opens over the current page, including during Focus. The three tabs share the remaining width equally. Five browser workflows, 43 Node suites and strict translation checks passed.

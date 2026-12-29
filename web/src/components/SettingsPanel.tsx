@@ -1,3 +1,5 @@
+import { InterfaceLanguage } from './InterfaceLanguage'
+import { LocalDrafts, type DraftProps } from './Ideas'
 import { ui } from '../interfaceLocale'
 import { invoke, isTauri } from '@tauri-apps/api/core'
 import { NOTE_MATERIALS, type NoteMaterial } from '../noteMaterial'
@@ -40,7 +42,18 @@ const SECTIONS: { id: SettingsSection; label: string }[] = [
   { id: 'updates', get label(){ return ui("Updates") } },
 ]
 
+const sectionIcons: Record<SettingsSection, string> = {
+  tasks: 'M3 6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z M3 10h18',
+  style: 'M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7A1.7 1.7 0 0 1 15 14h3a3 3 0 0 0 3-3 9 9 0 0 0-9-8ZM7 12h.5M10 8h.5M15 8h.5',
+  ai: 'M11 4q1 7 8 8-7 1-8 8-1-7-8-8 7-1 8-8ZM19 2v5m-2.5-2.5h5',
+  integrations: 'm9 15 6-6M8 10l-3 3a4.24 4.24 0 0 0 6 6l3-3m-4-8 3-3a4.24 4.24 0 0 1 6 6l-3 3',
+  account: 'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 8 0 0 1 16 0',
+  updates: 'M4 10a8 8 0 0 1 14-3l2 3M20 5v5h-5M20 14a8 8 0 0 1-14 3l-2-3m0 5v-5h5',
+}
+
 interface Props {
+  legacyDrafts?: DraftProps | null
+  syncLabel?: string
   account?: CloudAccount
   initialAccount?: boolean
   noteMaterial?: NoteMaterial
@@ -55,7 +68,7 @@ interface Props {
   initialProvider?: Provider
 }
 
-export function SettingsPanel({ account, initialAccount = false, noteMaterial = 'paper', onNoteMaterial, materialSaveError, onClose, onSaved, onBeforeSave, firstRun, initialProvider, appUpdates, updateBlockedReason }: Props) {
+export function SettingsPanel({ legacyDrafts, syncLabel, account, initialAccount = false, noteMaterial = 'paper', onNoteMaterial, materialSaveError, onClose, onSaved, onBeforeSave, firstRun, initialProvider, appUpdates, updateBlockedReason }: Props) {
   const [settings, setSettings] = useState<AppSettings>(EMPTY_SETTINGS)
   const [section, setSection] = useState<SettingsSection>(initialAccount ? 'account' : initialProvider ? 'ai' : 'tasks')
   const [dianeDestination, setDianeDestination] = useState('')
@@ -72,6 +85,11 @@ export function SettingsPanel({ account, initialAccount = false, noteMaterial = 
   const [dirty, setDirty] = useState(false)
   const updating = updateIsBusy(appUpdates.state.phase)
   const id = useId()
+  const sectionScroll = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    sectionScroll.current?.scrollTo(0, 0)
+    if (section !== 'ai') setShowKey(false)
+  }, [section])
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const requestClose = () => { if (!updating && !saving) onClose() }
   const dialogRef = useDialogFocus(requestClose, { initialFocusRef: closeButtonRef })
@@ -197,15 +215,18 @@ export function SettingsPanel({ account, initialAccount = false, noteMaterial = 
     <div className="settings-overlay" onClick={requestClose}>
       <div ref={dialogRef} className="settings-panel settings-wide settings-refined" role="dialog" aria-modal="true" aria-labelledby={id + '-title'} tabIndex={-1} onClick={event => event.stopPropagation()}>
         <header className="settings-dialog-header">
-          <h2 id={id + '-title'}>{ui("Settings")}</h2>
+          <h2 id={id + '-title'} data-tauri-drag-region>{ui("Settings")}</h2>
           <button ref={closeButtonRef} type="button" className="settings-close" onClick={requestClose} disabled={updating || saving} aria-label={ui("Close settings")}>×</button>
         </header>
 
         <nav className="settings-section-nav" aria-label={ui("Settings sections")}>
-          {SECTIONS.filter(item => isTauri() || !['integrations', 'updates'].includes(item.id)).map(item => <button key={item.id} type="button" aria-pressed={section === item.id} aria-controls={id + '-section'} onClick={() => setSection(item.id)}>{item.label}</button>)}
+          {SECTIONS.filter(item => isTauri() || !['integrations', 'updates'].includes(item.id)).map(item => <button key={item.id} type="button" aria-pressed={section === item.id} aria-controls={id + '-section'} onClick={() => setSection(item.id)}>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d={sectionIcons[item.id]}/></svg>
+            <span>{item.label}</span>
+          </button>)}
         </nav>
 
-        <div className="settings-scroll" id={id + '-section'}>
+        <div className="settings-scroll" ref={sectionScroll} id={id + '-section'}>
           {loading && <p className="settings-status" role="status">{ui("Loading settings…")}</p>}
           {settingsError && <div className="settings-error" role="alert"><p>{settingsError}</p>{loadFailed && <button type="button" onClick={() => setLoadAttempt(value => value + 1)}>{ui("Retry")}</button>}</div>}
           {section === 'style' && <section className="settings-section" aria-labelledby={id + '-material-title'}>
@@ -219,6 +240,7 @@ export function SettingsPanel({ account, initialAccount = false, noteMaterial = 
                 <span className="material-check" aria-hidden="true">{noteMaterial === item.id ? '✓' : ''}</span>
               </button>)}
             </div>
+            <InterfaceLanguage expanded />
             <p className="hint">{ui("Applies immediately on this device.")}</p>
             {materialSaveError && <p role="alert" className="settings-error">{ui("This style could not be saved. Choose it again to retry.")}</p>}
           </section>}
@@ -236,6 +258,12 @@ export function SettingsPanel({ account, initialAccount = false, noteMaterial = 
                 </div>
                 <p className="hint" id={id + '-folder-hint'}>{ui("Leave blank for the default folder. Task files live in content/to-do inside it. Existing task files stay in their current location.")}</p>
               </details></> : <p>{ui("Your notebook is saved in this browser.")}</p>}
+              {account && <button type="button" className="storage-account" onClick={() => setSection('account')}>
+                <span>{ui("Account & sync")}</span>
+                <span>{syncLabel}</span>
+                <span aria-hidden="true">›</span>
+              </button>}
+              {legacyDrafts && <LocalDrafts key={legacyDrafts.scope} {...legacyDrafts} />}
             </section>
           </fieldset>}
 
@@ -311,7 +339,7 @@ export function SettingsPanel({ account, initialAccount = false, noteMaterial = 
           {section === 'account' && account && <AccountPanel account={account} flush={onBeforeSave} />}
         </div>
 
-        <div className="btn-row">
+        <div className="btn-row" data-edited={dirty}>
           <button type="button" onClick={requestClose} disabled={updating || saving}>{firstRun ? ui("Back to tasks") : ui("Cancel")}</button>
           <button type="button" className="primary" onClick={handleSave} disabled={fieldsDisabled}>{saving ? ui("Saving…") : firstRun ? isProviderConfigured(settings, settings.provider) ? ui("Save & start") : ui("Start without AI") : ui("Save")}</button>
         </div>

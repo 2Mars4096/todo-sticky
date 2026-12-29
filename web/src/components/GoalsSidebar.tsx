@@ -1,4 +1,5 @@
 import { ui } from '../interfaceLocale'
+import { AddTask } from './AddTask'
 import { AssignmentEntry } from '../assignmentEntry'
 import { archiveRows, type ArchiveRow } from '../taskArchive'
 import { projectSummary } from '../projectSummary'
@@ -36,8 +37,6 @@ interface SectionProps {
   title: string
   category: GoalCategory
   items: GoalItem[]
-  placeholder: string
-  onAddGoal: SidebarProps['onAddGoal']
   onUpdateGoal: SidebarProps['onUpdateGoal']
   onDeleteGoal: SidebarProps['onDeleteGoal']
   onOpenProject?: (id: string) => void
@@ -155,14 +154,11 @@ function GoalSection({
   routines,
   category,
   items,
-  placeholder,
-  onAddGoal,
   onUpdateGoal,
   onDeleteGoal,
   onToggleGoal,
   onOpenProject,
 }: SectionProps) {
-  const [draft, setDraft] = useState('')
   const assignment = useContext(AssignmentEntry)
   const byProject = new Map<string, ArchiveRow[]>()
   if (work && workDate) {
@@ -187,14 +183,8 @@ function GoalSection({
   const scheduled = (id: string) => Boolean(routines?.schedules[id] && routines.schedules[id].cadence !== 'manual')
   const openCount = items.filter(item => scheduled(item.id) ? !routines!.schedules[item.id].paused : !item.done).length
 
-  const handleAdd = () => {
-    if (!draft.trim()) return
-    onAddGoal(category, draft)
-    setDraft('')
-  }
-
   return (
-    <section className="goal-section">
+    <section className="goal-section" data-category={category}>
       <div className="goal-section-header">
         <h2>{title}</h2>
         {items.length > 0 && <span>{goalCount(category, openCount)}</span>}
@@ -230,21 +220,6 @@ function GoalSection({
         ))}
       </div>
 
-      <div className="goal-composer">
-        <span className="goal-add-mark" aria-hidden="true">+</span>
-        <input
-          className="goal-composer-input"
-          aria-label={placeholder}
-          placeholder={placeholder}
-          value={draft}
-          onChange={event => setDraft(event.target.value)}
-          onKeyDown={event => {
-            if (event.nativeEvent.isComposing) return
-            if (event.key === 'Enter') { event.preventDefault(); handleAdd() }
-            if (event.key === 'Escape') { event.stopPropagation(); setDraft(''); event.currentTarget.blur() }
-          }}
-        />
-      </div>
     </section>
   )
 }
@@ -269,6 +244,15 @@ export function GoalsSidebar({
   // Deleting acts at once with Undo. With onRestoreGoal the delete is saved now and Undo puts the item
   // back; otherwise it is saved when the receipt closes, the panel closes or the page is hidden.
   type Removal = { category: GoalCategory; item: GoalItem; index: number; saved: boolean; label: string }
+  const [category, setCategory] = useState<GoalCategory>('targets')
+  const list = useRef<HTMLDivElement>(null)
+  const revealAdded = useRef<GoalCategory | null>(null)
+  useEffect(() => {
+    if (!revealAdded.current || !list.current) return
+    const section = list.current.querySelector<HTMLElement>(`[data-category="${revealAdded.current}"]`)
+    revealAdded.current = null
+    if (section) section.scrollIntoView({block: 'start'})
+  }, [targets, recurring])
   const [removed, setRemoved] = useState<Removal | null>(null)
   const removedRef = useRef(removed); removedRef.current = removed
   const callbacks = useRef({ onDeleteGoal, onRestoreGoal }); callbacks.current = { onDeleteGoal, onRestoreGoal }
@@ -342,7 +326,18 @@ export function GoalsSidebar({
           </div>
         </div>
       ) : (
-        <div className="sidebar-body">
+        <>
+        <AddTask kind={category === 'targets' ? 'project' : 'routine'}
+          before={<select className="capture-kind" value={category} aria-label={ui("Project")}
+            onChange={event => setCategory(event.target.value as GoalCategory)}>
+            <option value="targets">{ui("Project")}</option>
+            <option value="recurring">{ui("Routines")}</option>
+          </select>}
+          onAdd={value => {
+            revealAdded.current = category
+            onAddGoal(category, value)
+          }} />
+        <div className="sidebar-body" ref={list}>
           {removed && <div className="task-undo-notice goal-undo-notice" role="status">
             <span>{removed.label}</span>
             <button type="button" onClick={undoRemoval}>{ui("Undo")}</button>
@@ -359,8 +354,6 @@ export function GoalsSidebar({
             items={targets}
             work={work}
             workDate={workDate}
-            placeholder={ui("Add project")}
-            onAddGoal={onAddGoal}
             onOpenProject={onOpenProject}
             onUpdateGoal={onUpdateGoal}
             onDeleteGoal={onDeleteGoal}
@@ -373,14 +366,13 @@ export function GoalsSidebar({
             title={ui("Routines")}
             category="recurring"
             items={recurring}
-            placeholder={ui("Add a routine")}
-            onAddGoal={onAddGoal}
             onOpenProject={onOpenProject}
             onUpdateGoal={onUpdateGoal}
             onDeleteGoal={onDeleteGoal}
             onToggleGoal={onToggleGoal}
           />
         </div>
+        </>
       )}
     </section>
   )

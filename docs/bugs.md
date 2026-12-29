@@ -1,5 +1,9 @@
 # Bugs And Failed Approaches
 
+## 2026-12-29 — Shared capture checks
+
+After Flutter text entry the plus button updates on the next frame. Pump before tapping in the widget test. Keep the composing-text guard in the app.
+
 ## 2026-12-29 — Page navigation
 
 - The old compact sidebar rule limited Projects to 272 px even after switching to a page. Removed the drawer positioning. Browser tests compare page width and navigation bounds at three sizes.

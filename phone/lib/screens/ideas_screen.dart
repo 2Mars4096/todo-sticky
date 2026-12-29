@@ -4,58 +4,16 @@ import '../app.dart';
 import '../date_labels.dart';
 import '../interface_locale.dart';
 import '../models/models.dart';
-import '../models/project_match.dart';
 import '../state/sticky_store.dart';
-import '../widgets/notebook_capture_field.dart';
-import '../widgets/notebook_motion.dart';
 import '../widgets/store_undo.dart';
 
-class IdeasScreen extends StatefulWidget {
-  const IdeasScreen({
-    super.key,
-    required this.store,
-    required this.capture,
-    this.goalId,
-  });
-
+/// Recovery for unsynced rows from the former Ideas list. New entries use Tasks.
+class LocalDraftsScreen extends StatelessWidget {
+  const LocalDraftsScreen({super.key, required this.store});
   final StickyStore store;
-  final TextEditingController capture;
-  final String? goalId;
-
-  @override
-  State<IdeasScreen> createState() => _IdeasScreenState();
-}
-
-class _IdeasScreenState extends State<IdeasScreen> {
-  final focus = FocusNode();
-  // Empty means explicitly unassigned. Null leaves matching automatic.
-  String? overrideId;
-
-  @override
-  void dispose() {
-    focus.dispose();
-    super.dispose();
-  }
-
-  void save() {
-    try {
-      final store = widget.store;
-      final text = widget.capture.text;
-      final goalId =
-          widget.goalId ??
-          overrideId ??
-          captureProject(text, store.goals.targets);
-      store.saveIdea(text, goalId);
-      NotebookHaptics.commit();
-      widget.capture.clear();
-      focus.unfocus();
-      setState(() => overrideId = null);
-    } catch (error) {
-      showError(context, error);
-    }
-  }
 
   Widget project(
+    BuildContext context,
     List<GoalItem> goals,
     String? selected,
     ValueChanged<String> choose,
@@ -90,7 +48,6 @@ class _IdeasScreenState extends State<IdeasScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final store = widget.store;
     return Scaffold(
       appBar: AppBar(title: Text(tr(context, 'Ideas'))),
       body: SafeArea(
@@ -109,10 +66,7 @@ class _IdeasScreenState extends State<IdeasScreen> {
                   ),
                 );
               }
-              final scoped = widget.goalId;
-              final ideas = store.ideas
-                  .where((idea) => scoped == null || idea.goalId == scoped)
-                  .toList();
+              final ideas = store.ideas;
               final goals = {
                 for (final g in store.goals.targets.where(
                   (g) =>
@@ -121,19 +75,6 @@ class _IdeasScreenState extends State<IdeasScreen> {
                 ))
                   g.id: g,
               }.values.toList();
-              final current = goals.where((g) => g.id == scoped).firstOrNull;
-              if (scoped != null && current == null) {
-                return Center(
-                  child: Text(
-                    store.findGoal(scoped) == null
-                        ? tr(context, 'This goal was removed.')
-                        : tr(
-                            context,
-                            'Project completed. Reopen it in Projects to edit.',
-                          ),
-                  ),
-                );
-              }
               final date = store.selectedDate;
               return ListView.builder(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 96),
@@ -146,36 +87,11 @@ class _IdeasScreenState extends State<IdeasScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(tr(context, 'On this device')),
-                        if (current != null)
-                          Text(current.text.split('\n').first),
                         if (store.saveError != null)
                           ListTile(
                             title: Text(store.saveError!),
                             onTap: store.retrySave,
                             trailing: Text(tr(context, 'Retry')),
-                          ),
-                        const SizedBox(height: 12),
-                        NotebookCaptureField(
-                          controller: widget.capture,
-                          focusNode: focus,
-                          hint: tr(context, 'New idea'),
-                          actionLabel: tr(context, 'Save idea'),
-                          icon: Icons.add_rounded,
-                          autofocus: ideas.isEmpty,
-                          onAdd: save,
-                        ),
-                        if (goals.isNotEmpty && scoped == null)
-                          ValueListenableBuilder<TextEditingValue>(
-                            valueListenable: widget.capture,
-                            builder: (context, value, _) => project(
-                              goals,
-                              overrideId ??
-                                  captureProject(
-                                    value.text,
-                                    store.goals.targets,
-                                  ),
-                              (id) => setState(() => overrideId = id),
-                            ),
                           ),
                       ],
                     );
@@ -189,6 +105,7 @@ class _IdeasScreenState extends State<IdeasScreen> {
                       Text(idea.text),
                       if (goals.isNotEmpty)
                         project(
+                          context,
                           goals,
                           idea.goalId,
                           (id) => store.assignIdea(idea, id),

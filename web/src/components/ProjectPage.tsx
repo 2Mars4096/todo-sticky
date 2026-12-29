@@ -2,7 +2,6 @@ import { formatLanguage, ui } from '../interfaceLocale'
 import type { SavedAssignment } from '../suiteWorkspace'
 import { executionRows } from '../execution'
 import { SuiteLink } from './SuiteLink'
-import { Ideas, type IdeasProps } from './Ideas'
 import { projectActivity, projectMinutes, projectSummary } from '../projectSummary'
 import { useEffect, useRef, useState } from 'react'
 import { addDays, format } from 'date-fns'
@@ -16,7 +15,6 @@ import { linkedStepRows, newProjectId, parseProjectActions, projectFingerprint, 
 import type { ExtractedTaskDate, GoalItem, StarFocusMissionRecord } from '../types'
 import '../styles/project-planning.css'
 interface Props {
-  ideas?: IdeasProps | null
   assignments?: Record<string, SavedAssignment>
   missions?: StarFocusMissionRecord[]
   goalId: string
@@ -44,7 +42,7 @@ function activityLabel(item: ReturnType<typeof projectActivity>[number]) {
   const result = item.result === 'review' ? ui("Awaiting review") : item.result === 'approved' ? ui("Approved") : ''
   return [ui("Task date · {0}", [day]), item.done && ui("Completed"), result && ui("Shiprite · {0}", [result])].filter(Boolean).join(' · ')
 }
-export function ProjectPage({ideas,assignments={},missions=[],goalId,goals,folder,flush,getGoal,saveGoal,reloadTasks,onBack,onOpen,onWriting,registerLeaveGuard}:Props) {
+export function ProjectPage({assignments={},missions=[],goalId,goals,folder,flush,getGoal,saveGoal,reloadTasks,onBack,onOpen,onWriting,registerLeaveGuard}:Props) {
   const goal=goals.find(goal=>goal.id===goalId)
   const [dates,setDates]=useState<ExtractedTaskDate[]>([])
   const [loadFailed,setLoadFailed]=useState(false)
@@ -221,7 +219,6 @@ export function ProjectPage({ideas,assignments={},missions=[],goalId,goals,folde
             </details>}
           </div>}
           <div className="project-toolbar">
-            {ideas && <Ideas key={ideas.scope} {...ideas} projectId={goalId} disabled={disabled || editingNow} onAdded={refresh} />}
             <button disabled={disabled||editingNow} onClick={()=>void suggest('steps')}>{ui("Suggest steps")}</button><button disabled={disabled||editingNow} onClick={()=>{setMode('schedule');setProposal(null)}}>{ui("Plan across days")}</button></div>
           <form className="project-add" onSubmit={event=>{event.preventDefault();try{addSteps([text]);setText('');setError('')}catch(cause){fail(cause)}}}>
             <textarea rows={1} aria-label={ui("New project step")} placeholder={ui("Add a step")} disabled={disabled||editingNow} value={text} onChange={event=>setText(event.target.value)} onKeyDown={event=>{if(!event.nativeEvent.isComposing&&event.key==='Enter'&&(event.metaKey||event.ctrlKey)){event.preventDefault();event.currentTarget.form?.requestSubmit()}}}/>

@@ -175,7 +175,7 @@ export default function App() {
   })
   // The last known Shiprite status of assigned tasks, shown on their rows.
   const assignmentOwner = account.server === DIANE_SHARED_ORIGIN ? account.user?.uid : undefined
-  const ideas = aiSettings && {
+  const legacyDrafts = aiSettings && {
     scope: JSON.stringify([aiSettings.kbPath, account.user || account.knownAccount
       ? [account.server, account.user?.uid ?? account.knownAccount?.uid] : null]),
     date: calendar.dateStr, projects: goals.targets, promote: tasks.ensureDatedTask,
@@ -808,7 +808,6 @@ export default function App() {
         />
 
         <AddTask
-          ideas={ideas}
           onAdd={text => { tasks.addTask(text, captureProject(text, goals.targets)); if (firstRun) dismissIntro() }}
           screenshot={isTauri() && /Mac/.test(navigator.platform) ? {
             context: JSON.stringify([calendar.dateStr, aiSettings?.kbPath]),
@@ -901,7 +900,7 @@ export default function App() {
           </div>}
         </div>
 
-        {activeProject ? <ProjectPage missions={starFocus.missionHistory} assignments={assignments} ideas={ideas}
+        {activeProject ? <ProjectPage missions={starFocus.missionHistory} assignments={assignments}
           key={`${activeProject}:${aiSettings?.kbPath}`} goalId={activeProject} goals={goals.targets} folder={aiSettings?.kbPath??''}
           flush={tasks.flushPendingSave} getGoal={goals.currentProject} saveGoal={goals.saveProject} reloadTasks={tasks.load}
           onWriting={setProjectWriting} registerLeaveGuard={registerProjectLeaveGuard} onOpen={openArchiveTask} onBack={()=>{if(!projectWriting){const id=activeProject;setActiveProject(null);setPage('projects');requestAnimationFrame(()=>document.querySelector<HTMLElement>(`[data-project-id="${CSS.escape(id)}"]`)?.focus())}}} /> : archivePage ? <ArchivePage goals={goals.targets} key={`${archivePage}:${aiSettings?.kbPath}`} folder={aiSettings?.kbPath ?? ''} initialQuery={archiveQuery} mode={archivePage} date={calendar.dateStr}
@@ -1085,6 +1084,8 @@ export default function App() {
       </footer>
       {showSettings && (
         <SettingsPanel
+          legacyDrafts={legacyDrafts}
+          syncLabel={syncLabel}
           account={account}
           initialAccount={settingsAccount}
           noteMaterial={noteMaterial.material}

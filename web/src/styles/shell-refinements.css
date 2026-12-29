@@ -51,7 +51,7 @@
   box-shadow: none;
   background: var(--note-material-surface, linear-gradient(180deg, #fff9e0, #f8eec4));
 }
-.projects-page .sidebar-top { padding: 12px 16px; justify-content: flex-end; flex-direction: row-reverse; gap: 12px; }
+.projects-page .sidebar-top { padding: 12px var(--notebook-gutter); justify-content: flex-end; flex-direction: row-reverse; gap: 12px; }
 .projects-page .sidebar-top .goals-heading { margin: 0; flex: 1; }
 .projects-page .sidebar-top .sidebar-toggle { min-width: 32px; height: 32px; background: transparent; border: 0; }
 .projects-page .sidebar-top .goals-close-label { font-size: 26px; line-height: 1; }
@@ -60,13 +60,31 @@
   width: 100%;
   max-width: 840px;
   margin-inline: auto;
-  padding: 16px;
+  padding: var(--notebook-gutter);
 }
 .projects-page .goal-section-header h2 { font-size: 15px; }
+.projects-page .add-task {
+  width: 100%;
+  max-width: 840px;
+  margin-inline: auto;
+  padding: 8px var(--notebook-gutter) 4px;
+}
+.capture-kind {
+  height: var(--notebook-control);
+  max-width: 33%;
+  padding: 0 6px;
+  border-radius: var(--radius);
+  border: 1px solid var(--sticky-border);
+  color: var(--text-primary);
+  background: var(--sticky-bg);
+  font: inherit;
+  font-size: 13px;
+}
+.projects-page .add-task + .sidebar-body { padding-top: 12px; }
 .projects-page .goal-section-header span { font-size: 12px; }
 .projects-page .goal-row { padding-block: 6px; align-items: center; }
 .projects-page .goal-row .goal-text { font-size: 15px; line-height: 1.45; }
-.projects-page .goal-composer-input { min-height: 36px; font-size: 14px; }
+.projects-page .goal-section { scroll-margin-top: 12px; }
 .projects-page .goal-section + .goal-section { margin-top: 24px; padding-top: 20px; }
 .app-shell .action-bar {
   container-type: inline-size;

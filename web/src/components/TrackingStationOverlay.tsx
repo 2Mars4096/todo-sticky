@@ -212,6 +212,21 @@ export function FocusPage({
         ? ui("Ready")
         : ui("Choose task")
 
+  const clock = <div className="session-dial" role={activeSnapshot ? 'progressbar' : undefined}
+    aria-label={activeSnapshot ? ui("Focus session progress") : undefined}
+    aria-valuemin={activeSnapshot ? 0 : undefined} aria-valuemax={activeSnapshot ? 100 : undefined}
+    aria-valuenow={activeSnapshot ? Math.round(activeSnapshot.progress * 100) : undefined}
+    aria-valuetext={activeSnapshot ? ui("{0} remaining", [formatClock(activeSnapshot.remainingMs)]) : undefined}>
+    <svg viewBox="0 0 160 160" aria-hidden="true">
+      <circle cx="80" cy="80" r="75" className="dial-track" />
+      <circle cx="80" cy="80" r="66" className="dial-ticks" pathLength="120" strokeDasharray=".25 1.75" />
+      <circle cx="80" cy="80" r="75" className="dial-remaining" pathLength="1"
+        strokeDasharray="1" strokeDashoffset={activeSnapshot?.progress ?? 0}/>
+    </svg>
+    <strong>{formatClock(activeSnapshot?.remainingMs ?? sessionDurationMinutes * 60000)}</strong>
+    {activeSnapshot && <small>{activeSnapshot.isPaused ? ui("Paused") : phaseCopy[activeSnapshot.phase]}</small>}
+  </div>
+
   const projectedMap = (
     <StarFocusOrbitalMap
       variant="overlay"
@@ -257,25 +272,12 @@ export function FocusPage({
               </div>
 
               {activeSession && activeSnapshot ? (
-                <div className="focus-session active">
+                <div className="focus-session active" data-paused={activeSnapshot.isPaused}>
                   <div className="focus-task-block">
                     <span>{currentProject || ui("Current task")}</span>
                     <h2>{activeSession.taskText}</h2>
                   </div>
-                  <div className="focus-clock-block" aria-label={ui("{0} remaining", [formatClock(activeSnapshot.remainingMs)])}>
-                    <strong>{formatClock(activeSnapshot.remainingMs)}</strong>
-                    <span>{activeSnapshot.isPaused ? ui("{0} paused", [liveLabel]) : phaseCopy[activeSnapshot.phase]}</span>
-                  </div>
-                  <div
-                    className="focus-progress-shell"
-                    role="progressbar"
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={Math.round(activeSnapshot.progress * 100)}
-                    aria-label={ui("Focus session progress")}
-                  >
-                    <div className="focus-progress-fill" style={{ transform: `translateX(${Math.round(activeSnapshot.progress * 100) - 100}%)` }} />
-                  </div>
+                  {clock}
                   <PhaseRoute activeSnapshot={activeSnapshot} />
                   <div className="focus-primary-actions">
                     <button className="focus-btn secondary" onClick={activeSnapshot.isPaused ? onResume : onPause}>
@@ -305,8 +307,9 @@ export function FocusPage({
                     <span>{currentProject || ui("Task for this session")}</span>
                     <h2>{selectedTaskText}</h2>
                   </div>
+                  {clock}
                   <div className="focus-duration-field">
-                    <span>{ui("Duration")}</span>
+                    <span className="sr-only">{ui("Duration")}</span>
                     <div className="focus-duration-options" role="group" aria-label={ui("Focus duration")}>
                       {durationOptions.map(option => (
                         <button
@@ -330,6 +333,7 @@ export function FocusPage({
                     <div className="focus-choices">
                       {choices.map(task => <button type="button" key={task.id} title={task.text}
                         onClick={() => onSelectTask(task.id, task.text)}>
+                        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4Z"/></svg>
                         <span>{task.text}<small>{projectName(effectiveProject(task, projects))}</small></span><span aria-hidden="true">›</span>
                       </button>)}
                     </div>

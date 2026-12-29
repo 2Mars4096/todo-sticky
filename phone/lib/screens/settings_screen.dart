@@ -1,4 +1,5 @@
 import '../interface_locale.dart';
+import 'ideas_screen.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -186,6 +187,19 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
           _SettingsSection(tr(context, 'Backups')),
+          if (store.hasIdeas || !store.ideasReadable)
+            ListTile(
+              leading: const Icon(Icons.inbox_outlined),
+              title: Text(tr(context, 'Ideas')),
+              subtitle: Text(tr(context, 'On this device')),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => LocalDraftsScreen(store: store),
+                ),
+              ),
+            ),
           ListTile(
             leading: const Icon(Icons.save_alt_rounded),
             title: Text(tr(context, "Export a backup")),

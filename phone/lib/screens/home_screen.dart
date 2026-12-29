@@ -22,7 +22,6 @@ import '../widgets/dockit_footer_mark.dart';
 import 'plan_screen.dart';
 import '../widgets/tree_drag.dart';
 import 'albums_screen.dart';
-import 'ideas_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final WidgetBuilder? meetingBuilder;
@@ -421,36 +420,13 @@ class _HomeScreenState extends State<HomeScreen>
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 4),
-          child: Row(
-            children: [
-              Expanded(
-                child: NotebookCaptureField(
-                  controller: capture,
-                  focusNode: captureFocus,
-                  hint: tr(context, "What needs doing?"),
-                  actionLabel: tr(context, "Add task"),
-                  icon: Icons.add_rounded,
-                  onAdd: add,
-                ),
-              ),
-              IconButton(
-                tooltip: tr(context, 'Ideas'),
-                onPressed: () {
-                  captureFocus.unfocus();
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (_) =>
-                          IdeasScreen(store: store, capture: capture),
-                    ),
-                  );
-                },
-                icon: Badge(
-                  isLabelVisible: store.hasIdeas,
-                  child: const Icon(Icons.lightbulb_outline),
-                ),
-              ),
-            ],
+          child: NotebookCaptureField(
+            controller: capture,
+            focusNode: captureFocus,
+            hint: tr(context, "What needs doing?"),
+            actionLabel: tr(context, "Add task"),
+            icon: Icons.add_rounded,
+            onAdd: add,
           ),
         ),
         Padding(

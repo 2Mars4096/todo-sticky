@@ -10,7 +10,7 @@ Web/Mac `ExecutionSummary` uses local Shiprite receipts and hosted assignments. 
 
 Focus snapshots the effective project at launch. Clients request optional Focus details with v2 reads. An affirmative response enables measured uploads. On older hosts they keep the original wire shape and retain local measurements. Compare the legacy session before combining compatible details. Reset conditional caches on capability changes.
 
-Web/Mac ideas use scoped local storage and a dated reservation with stable task identity. Flutter stores ideas in its notebook snapshot outside sync. Shared matching fixtures cover both implementations. Hosted assignment discovery verifies membership, creator, workspace, task, original date and recipient. A partial or ambiguous list cannot attach new links. Locally confirmed receipts remain usable when offline. Old records contribute no inferred minutes. See [Plan 33](plans/33-tasks-projects-focus.md).
+Tasks and Projects share AddTask and ParagraphInput. The Projects composer stays outside the list scroller. Its selector chooses targets or recurring items with separate drafts. New ideas follow the task path. The former local-only store is read only for recovery in Settings. Web/Mac retain scoped keys, stable IDs and date reservations. Flutter keeps prior local rows outside sync until explicit promotion. Shared matching fixtures cover both implementations. Hosted assignment discovery verifies membership, creator, workspace, task, original date and recipient. A partial or ambiguous list cannot attach new links. Locally confirmed receipts remain usable when offline. Old records contribute no inferred minutes. See [Plan 33](plans/33-tasks-projects-focus.md).
 
 ## Task nesting, checklists and diagrams
 
