@@ -85,6 +85,50 @@ def test_focus_history_uses_canonical_focus_records(sync,host):
     stored=host.list_records('alice','todo',record_type='focus_session')['items'][0]
     assert stored['status']=='completed' and stored['extensions']['duration_minutes']==25
 
+def test_focus_details_follow_negotiation_across_two_devices_and_old_clients(host):
+    # Run the same HTTP contract against both versions of the Shiprite registry.
+    properties = host.registry.schemas[('todo', 'focus_session', 1)]['properties']
+    properties.setdefault('source_goal_id', {'type': 'string'})
+    properties.setdefault('focused_ms', {'type': 'integer'})
+    class Auth:
+        def user(self, authorization):
+            return authorization[7:]
+    app = FastAPI()
+    app.include_router(build_sync_router(host, Auth(), object()))
+    base = {'id':'f1','taskId':'a','taskText':'Read','durationMinutes':25,'completedAt':1794210000000,
+            'vehicleCode':'v1','orbitIndex':2,'orbitLabel':'Moon'}
+    details = {'goalId':'original_goal','focusedMs':2321}
+    body = {**mutation({**base, **details}).model_dump(), 'focusDetails':True}
+    path = '/v1/sync/focus:f1'
+    modern = '/v1/sync?schemaVersion=2&focusDetails=true'
+    headers = {'Authorization': 'Bearer alice'}
+    with TestClient(app, headers=headers) as phone, TestClient(app, headers=headers) as web:
+        assert phone.get(modern).json()['focusDetails'] is True
+        first = phone.put(path, json=body).json()
+        assert first['payload'] == body['payload'] and first['focusDetails'] is True
+        assert phone.put(path, json=body).json() == first
+        page = web.get(modern).json()
+        assert page['records'][0]['payload'] == body['payload']
+        assert web.get(modern + '&ifGeneration=' + page['generation']).json()['notModified']
+        assert web.get(modern, headers={'Authorization':'Bearer bob'}).json()['records'] == []
+        legacy = web.get('/v1/sync?schemaVersion=2&ifGeneration=' + page['generation']).json()
+        assert legacy['records'][0]['payload'] == base and legacy['focusDetails'] is False
+        assert web.get('/v1/sync?focusDetails=true').json()['records'][0]['payload'] == base
+        edit = mutation({**base,'taskText':'Updated'}, revision=1, mid='legacy-update-0001').model_dump(exclude={'focusDetails'})
+        assert web.put(path, json=edit).json()['payload'] == edit['payload']
+        assert web.put(path, json=edit).json()['revision'] == 2
+        assert phone.get(modern).json()['records'][0]['payload'] == {**edit['payload'], **details}
+        assert phone.put(path, json=body).json()['alreadyApplied']
+        conflict = web.put(path, json={**edit, 'mutationId':'legacy-conflict-0001'})
+        assert conflict.status_code == 409 and conflict.json()['current']['payload'] == edit['payload']
+        record = host.list_records('alice','todo',record_type='focus_session')['items'][0]
+        assert record['extensions']['focused_ms'] == 2321
+        assert record['extensions']['source_goal_id'] == 'original_goal'
+        properties.pop('focused_ms')
+        assert not phone.get(modern).json()['focusDetails']
+        assert phone.put(path, json=body).status_code == 422
+        assert web.get('/v1/sync').json()['records'][0]['revision'] == 2
+
 def test_pagination_and_metadata_do_not_duplicate_live_payloads(sync,host):
     for index in range(3):
         value='2026-11-'+str(9+index).zfill(2)

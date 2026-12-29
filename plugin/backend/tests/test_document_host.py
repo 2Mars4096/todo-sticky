@@ -7,7 +7,13 @@ from fastapi import FastAPI, HTTPException
 from diane.plugins.service import PluginService
 from diane.plugins.store import SQLitePluginRepository
 from diane.plugins.todo_document import TodoDocuments
-from diane.server.routers import todo_documents as files, plugins
+from importlib.util import find_spec
+
+if find_spec('diane.plugins.host_routes'):
+    from diane.todo import document_routes as files
+    from diane.plugins import host_routes as plugins
+else:
+    from diane.server.routers import todo_documents as files, plugins
 
 @pytest.fixture
 def fixture(tmp_path, monkeypatch):

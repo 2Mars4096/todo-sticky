@@ -24,6 +24,7 @@ class Mutation(StrictModel):
     deleted: bool = False
     payload: dict[str, Any] | None = None
     schemaVersion: int = Field(default=1, ge=1, le=2)
+    focusDetails: bool = False
 
 def fail(message: str) -> None:
     raise HTTPException(422, message)
@@ -45,6 +46,11 @@ def iso_date(value: Any) -> None:
             fail("Invalid date")
     except (ValueError, TypeError):
         fail("Invalid date")
+
+def focus_details_stored(registry: Any) -> bool:
+    schema = getattr(registry, "schemas", {}).get(("todo", "focus_session", 1), {})
+    return {"source_goal_id", "focused_ms"}.issubset(schema.get("properties", {}))
+
 
 def briefs_stored(registry: Any) -> bool:
     """Whether this Shiprite host's task schema can hold `extensions.brief` (added with plan 32)."""
@@ -165,7 +171,9 @@ def validate_payload(key: str, mutation: Mutation) -> None:
                         steps.add(step["id"])
                         text(step["text"], multiline=True)
     else:
-        fields(value, {"id", "taskId", "taskText", "durationMinutes", "completedAt", "vehicleCode", "orbitIndex", "orbitLabel"}, {"id", "taskId", "taskText", "durationMinutes", "completedAt", "vehicleCode", "orbitIndex", "orbitLabel"})
+        required = {"id", "taskId", "taskText", "durationMinutes", "completedAt", "vehicleCode", "orbitIndex", "orbitLabel"}
+        details = mutation.schemaVersion == 2 and mutation.focusDetails
+        fields(value, required | {"goalId", "focusedMs"} if details else required, required)
         if value["id"] != key[6:]:
             fail("Mission ID does not match record key")
         for name in ("taskId", "taskText", "vehicleCode", "orbitLabel"):
@@ -173,10 +181,19 @@ def validate_payload(key: str, mutation: Mutation) -> None:
         for name in ("durationMinutes", "completedAt", "orbitIndex"):
             if type(value[name]) not in (int, float) or not 0 <= value[name] <= 10**15:
                 fail("Invalid focus record")
+        if "goalId" in value and (not isinstance(value["goalId"], str) or not ID.fullmatch(value["goalId"])):
+            fail("Invalid focus project")
+        if "focusedMs" in value and (type(value["focusedMs"]) is not int
+                or not 0 <= value["focusedMs"] <= min(10**15, value["durationMinutes"] * 60_000)):
+            fail("Invalid measured focus time")
 
-def project_record(record: dict | None, schema_version: int) -> dict | None:
+def project_record(record: dict | None, schema_version: int, focus_details: bool = False) -> dict | None:
     """Keep older clients' strict readers compatible without changing storage."""
-    if record is None or schema_version >= 2 or record["payload"] is None:
+    if record is None or record["payload"] is None:
+        return record
+    if record["key"].startswith("focus:") and not (schema_version == 2 and focus_details):
+        return {**record, "payload": {k: v for k, v in record["payload"].items() if k not in ("goalId", "focusedMs")}}
+    if schema_version >= 2:
         return record
     result = deepcopy(record)
     payload = result["payload"]
@@ -194,9 +211,13 @@ def project_record(record: dict | None, schema_version: int) -> dict | None:
     return result
 
 def legacy_payload(key: str, payload: dict, previous: dict) -> dict:
-    """A v1 edit cannot erase metadata its app was never able to read."""
+    """An older client cannot erase metadata it was never able to read."""
     result = deepcopy(payload)
-    if key.startswith("day:"):
+    if key.startswith("focus:"):
+        for field in ("goalId", "focusedMs"):
+            if field in previous:
+                result[field] = previous[field]
+    elif key.startswith("day:"):
         existing = {}
         def index(tasks: list[dict]) -> None:
             for task in tasks:

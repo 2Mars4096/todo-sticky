@@ -4,7 +4,8 @@ from pathlib import Path
 
 host_source = os.environ.get('DIANE_HOST_SOURCE')
 if host_source:
-    sys.path.insert(0, str(Path(host_source) / 'src'))
+    root = Path(host_source)
+    sys.path.insert(0, str(root if (root / 'diane').is_dir() else root / 'src'))
 
 import diane.plugins
 

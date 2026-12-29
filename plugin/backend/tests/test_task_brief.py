@@ -18,7 +18,9 @@ BRIEF = {'outcome': 'Visitors compare plans alone', 'deliverable': 'Published pr
 
 @pytest.fixture
 def old_host(tmp_path):
-    return PluginService(SQLitePluginRepository(str(tmp_path / 'old.sqlite')))
+    service = PluginService(SQLitePluginRepository(str(tmp_path / 'old.sqlite')))
+    service.registry.schemas[('todo', 'task', 1)]['properties'].pop('brief', None)
+    return service
 
 
 @pytest.fixture
@@ -132,6 +134,8 @@ def sync_client(service):
 @pytest.mark.parametrize('stored', [False, True])
 def test_sync_routes_report_brief_storage_on_pull_push_and_conflict(tmp_path, stored):
     service = PluginService(SQLitePluginRepository(str(tmp_path / 'route.sqlite')))
+    if not stored:
+        service.registry.schemas[('todo', 'task', 1)]['properties'].pop('brief', None)
     if stored:
         for key, schema in service.registry.schemas.items():
             if key[:2] == ('todo', 'task'):

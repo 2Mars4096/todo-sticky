@@ -66,6 +66,41 @@ class SyncApiTests(unittest.TestCase):
             'payload': payload if payload is not None else None if deleted else {'date': '2026-10-24', 'tasks': [self.task]},
         })
 
+    def test_focus_details_require_negotiation_and_survive_old_clients(self):
+        headers = {'Authorization':'Bearer alice'}
+        endpoint = '/v1/sync/focus:f1'
+        modern = '/v1/sync?schemaVersion=2&focusDetails=true'
+        base = {'id':'f1', 'taskId':'task', 'taskText':'Read', 'durationMinutes':1, 'completedAt':1000,
+                'vehicleCode':'v', 'orbitIndex':1, 'orbitLabel':'Moon'}
+        info = {'goalId':'initial_project', 'focusedMs':0}
+        body = {'expectedRevision':0, 'mutationId':'phone-mutation-001', 'schemaVersion':2,
+                'focusDetails':True, 'payload':{**base, **info}}
+        def send(**kwargs):
+            return self.client.put(endpoint, headers=headers, json={**body, **kwargs})
+        self.assertTrue(self.client.get(modern, headers=headers).json()['focusDetails'])
+        self.assertEqual(send(schemaVersion=1).status_code, 422)
+        self.assertEqual(send(focusDetails=False).status_code, 422)
+        for bad in [{'focusedMs':-1}, {'focusedMs':1.5}, {'focusedMs':True}, {'focusedMs':60_001},
+                    {'goalId':None}, {'goalId':'a/b'}, {'extra':1}]:
+            with self.subTest(bad=bad):
+                self.assertEqual(send(payload={**base, **bad}).status_code, 422)
+        self.assertEqual(send().json()['payload'], body['payload'])
+        self.assertEqual(send().json()['revision'], 1)
+        for version in (1, 2):
+            legacy = self.client.get('/v1/sync?schemaVersion=' + str(version), headers=headers).json()
+            self.assertEqual(legacy['records'][0]['payload'], base)
+            base['taskText'] += ' more'
+            old = {'key':'focus:f1', 'payload':base, 'revision':version, 'mutation':f'legacy-mutation-00{version}', 'schema':version}
+            self.assertEqual(self.write(**old).json()['payload'], base)
+            self.assertEqual(self.write(**old).json()['revision'], version + 1)
+            stale = self.write(**{**old, 'mutation':'stale-mutation-0001'})
+            self.assertEqual(stale.status_code, 409)
+            self.assertEqual(stale.json()['current']['payload'], base)
+            stored = self.client.get(modern, headers=headers).json()['records'][0]
+            self.assertEqual(stored['payload'], {**base, **info})
+        self.assertEqual(send(expectedRevision=3, mutationId='delete-mutation-001', deleted=True, payload=None).status_code, 200)
+        self.assertIsNone(self.client.get(modern, headers=headers).json()['records'][0]['payload'])
+
     def test_goal_payload_negotiation_and_legacy_task_updates_preserve_links(self):
         self.task.update(goalId='goal_a', goalStepId='step_a')
         self.task['subtasks'] = [{'id': 'child_a', 'text': 'Check evidence', 'status': 'todo',

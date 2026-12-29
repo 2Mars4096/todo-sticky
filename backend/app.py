@@ -67,6 +67,7 @@ class Mutation(StrictModel):
     deleted: bool = False
     payload: dict[str, Any] | None = None
     schemaVersion: int = Field(default=1, ge=1, le=2)
+    focusDetails: bool = False
 
 
 class Completion(StrictModel):
@@ -214,7 +215,9 @@ def validate_payload(key: str, mutation: Mutation) -> None:
                         steps.add(step["id"])
                         text(step["text"], multiline=True)
     else:
-        fields(value, {"id", "taskId", "taskText", "durationMinutes", "completedAt", "vehicleCode", "orbitIndex", "orbitLabel"}, {"id", "taskId", "taskText", "durationMinutes", "completedAt", "vehicleCode", "orbitIndex", "orbitLabel"})
+        required = {"id", "taskId", "taskText", "durationMinutes", "completedAt", "vehicleCode", "orbitIndex", "orbitLabel"}
+        details = mutation.schemaVersion == 2 and mutation.focusDetails
+        fields(value, required | {"goalId", "focusedMs"} if details else required, required)
         if value["id"] != key[6:]:
             fail("Mission ID does not match record key")
         for name in ("taskId", "taskText", "vehicleCode", "orbitLabel"):
@@ -222,11 +225,20 @@ def validate_payload(key: str, mutation: Mutation) -> None:
         for name in ("durationMinutes", "completedAt", "orbitIndex"):
             if type(value[name]) not in (int, float) or not 0 <= value[name] <= 10**15:
                 fail("Invalid focus record")
+        if "goalId" in value and (not isinstance(value["goalId"], str) or not ID.fullmatch(value["goalId"])):
+            fail("Invalid focus project")
+        if "focusedMs" in value and (type(value["focusedMs"]) is not int
+                or not 0 <= value["focusedMs"] <= min(10**15, value["durationMinutes"] * 60_000)):
+            fail("Invalid measured focus time")
 
 
-def project_record(record: dict | None, schema_version: int) -> dict | None:
+def project_record(record: dict | None, schema_version: int, focus_details: bool = False) -> dict | None:
     """Keep older clients' strict readers compatible without changing storage."""
-    if record is None or schema_version >= 2 or record["payload"] is None:
+    if record is None or record["payload"] is None:
+        return record
+    if record["key"].startswith("focus:") and not (schema_version == 2 and focus_details):
+        return {**record, "payload": {k: v for k, v in record["payload"].items() if k not in ("goalId", "focusedMs")}}
+    if schema_version >= 2:
         return record
     result = deepcopy(record)
     payload = result["payload"]
@@ -245,9 +257,13 @@ def project_record(record: dict | None, schema_version: int) -> dict | None:
 
 
 def legacy_payload(key: str, payload: dict, previous: dict) -> dict:
-    """A v1 edit cannot erase metadata its app was never able to read."""
+    """An older client cannot erase metadata it was never able to read."""
     result = deepcopy(payload)
-    if key.startswith("day:"):
+    if key.startswith("focus:"):
+        for field in ("goalId", "focusedMs"):
+            if field in previous:
+                result[field] = previous[field]
+    elif key.startswith("day:"):
         existing = {}
         def index(tasks: list[dict]) -> None:
             for task in tasks:
@@ -274,17 +290,19 @@ def legacy_payload(key: str, payload: dict, previous: dict) -> dict:
 
 def make_record(key: str, request: Mutation, current: dict | None) -> dict:
     payload = request.payload
-    if request.schemaVersion < 2 and payload is not None and current and current["payload"] is not None:
+    legacy = request.schemaVersion < 2 or (key.startswith("focus:") and not request.focusDetails)
+    if legacy and payload is not None and current and current["payload"] is not None:
         payload = legacy_payload(key, payload, current["payload"])
         # Restored metadata still counts toward the same size/tree limits.
-        validate_payload(key, request.model_copy(update={"payload": payload, "schemaVersion": 2}))
+        validate_payload(key, request.model_copy(update={"payload": payload, "schemaVersion": 2, "focusDetails": True}))
     if current and current["mutationId"] == request.mutationId:
         # A reused mutation ID with different contents is not an idempotent retry.
         if current["payload"] != payload or current["deleted"] != request.deleted:
             raise HTTPException(409, "Mutation ID was reused with different contents")
         return current
     if request.expectedRevision != (current["revision"] if current else 0):
-        raise HTTPException(409, {"error": "conflict", "current": project_record(current, request.schemaVersion), "briefs": True})
+        raise HTTPException(409, {"error": "conflict", "current": project_record(current, request.schemaVersion, request.focusDetails),
+                                  "briefs": True, "focusDetails": request.focusDetails and request.schemaVersion == 2})
     return {
         "key": key, "revision": request.expectedRevision + 1,
         "deleted": request.deleted, "payload": payload,
@@ -453,17 +471,19 @@ def create_app(store=None, verifier: Callable | None = None, mint: Callable | No
         return {"customToken": mint_token(uid)}
 
     @app.get("/v1/sync")
-    def records(after: str = "", pageSize: int = Query(default=200, ge=1, le=250), schemaVersion: int = Query(default=1, ge=1, le=2), user: dict = Depends(identity)):
+    def records(after: str = "", pageSize: int = Query(default=200, ge=1, le=250), schemaVersion: int = Query(default=1, ge=1, le=2),
+                focusDetails: bool = False, user: dict = Depends(identity)):
         if after and not KEY.fullmatch(after):
             fail("Invalid cursor")
         records, cursor = services()[0].records(user["uid"], after, pageSize)
-        return {"records": [project_record(record, schemaVersion) for record in records], "nextCursor": cursor,
-                "schemaVersion": 1, "payloadSchemaVersion": schemaVersion, "briefs": True}
+        return {"records": [project_record(record, schemaVersion, focusDetails) for record in records], "nextCursor": cursor,
+                "schemaVersion": 1, "payloadSchemaVersion": schemaVersion, "briefs": True, "focusDetails": focusDetails and schemaVersion == 2}
 
     @app.put("/v1/sync/{key}")
     def mutate(key: str, body: Mutation, user: dict = Depends(identity)):
         validate_payload(key, body)
-        return {**project_record(services()[0].mutate(user["uid"], key, body), body.schemaVersion), "briefs": True}
+        return {**project_record(services()[0].mutate(user["uid"], key, body), body.schemaVersion, body.focusDetails),
+                "briefs": True, "focusDetails": body.focusDetails and body.schemaVersion == 2}
 
     return app
 
