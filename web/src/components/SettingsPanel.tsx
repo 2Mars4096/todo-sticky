@@ -248,12 +248,12 @@ export function SettingsPanel({ legacyDrafts, syncLabel, account, initialAccount
             <section className="settings-section" aria-labelledby={id + '-storage-title'}>
               <h3 className="section-title" id={id + '-storage-title'}>{ui("Tasks & storage")}</h3>
               {isTauri() ? <><p className="settings-description">{ui("Your tasks are saved as Markdown in your task folder.")}</p>
-              <p className="settings-path" aria-label={ui("Current task folder")}>{settings.kbPath || ui("~/Documents/Sticky Todo")}</p>
+              <p className="settings-path" aria-label={ui("Current task folder")}>{settings.kbPath || settings.defaultKbPath || ui("~/Documents/Sticky Todo")}</p>
               <details className="settings-details">
                 <summary>{ui("Change task folder")}</summary>
                 <label htmlFor={id + '-folder'}>{ui("Task folder")}</label>
                 <div className="input-row">
-                  <input id={id + '-folder'} value={settings.kbPath} onChange={event => update({ kbPath: event.target.value })} placeholder={ui("~/Documents/Sticky Todo")} aria-describedby={id + '-folder-hint'} />
+                  <input id={id + '-folder'} value={settings.kbPath} onChange={event => update({ kbPath: event.target.value })} placeholder={settings.defaultKbPath || ui("~/Documents/Sticky Todo")} aria-describedby={id + '-folder-hint'} />
                   <button type="button" className="input-row-btn" onClick={handleSelectFolder} aria-label={ui("Choose storage folder")}>{ui("Browse")}</button>
                 </div>
                 <p className="hint" id={id + '-folder-hint'}>{ui("Leave blank for the default folder. Task files live in content/to-do inside it. Existing task files stay in their current location.")}</p>

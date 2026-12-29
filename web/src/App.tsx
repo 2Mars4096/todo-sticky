@@ -1,3 +1,4 @@
+import { notebookLocation } from './notebookLocation'
 import { NotebookMenu } from './components/NotebookMenu'
 import { useSyncExternalStore } from 'react'
 import { subscribeLanguage, languageSnapshot } from './interfaceLocale'
@@ -133,8 +134,9 @@ export default function App() {
   const restoredSessionRef = useRef(false)
   const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const aiOperationRef = useRef(false)
-  const currentFolderRef = useRef(aiSettings?.kbPath ?? '')
-  currentFolderRef.current = aiSettings?.kbPath ?? ''
+  const notebook = notebookLocation(aiSettings)
+  const currentFolderRef = useRef(notebook.folder)
+  currentFolderRef.current = notebook.folder
   const navigationRequest = useRef(0)
   const currentDateRef = useRef(calendar.dateStr)
   currentDateRef.current = calendar.dateStr
@@ -164,7 +166,9 @@ export default function App() {
   // A pulled change unlocks the screen once its day is reloaded; earlier days are scanned behind it.
   const reloadAfterSync = useCallback(() => tasks.load({ quiet: true, history: 'background' }), [tasks.load])
   const account = useCloudSync({
-    kbPath: aiSettings?.kbPath || '',
+    kbPath: notebook.scope,
+    migratedFolder: aiSettings?.defaultNotebookScope && notebook.folder === aiSettings.defaultKbPath
+      ? notebook.folder : undefined,
     ready: Boolean(aiSettings) && !tasks.loading && !tasks.loadError && starFocus.hydrated,
     blocked: Boolean(aiLoading || breakdowns.size || providerSwitching || tasks.saveError || goals.storageError || showPlanner || projectWriting),
     focusActive: Boolean(starFocus.activeSession),
@@ -176,7 +180,7 @@ export default function App() {
   // The last known Shiprite status of assigned tasks, shown on their rows.
   const assignmentOwner = account.server === DIANE_SHARED_ORIGIN ? account.user?.uid : undefined
   const legacyDrafts = aiSettings && {
-    scope: JSON.stringify([aiSettings.kbPath, account.user || account.knownAccount
+    scope: JSON.stringify([notebook.scope, account.user || account.knownAccount
       ? [account.server, account.user?.uid ?? account.knownAccount?.uid] : null]),
     date: calendar.dateStr, projects: goals.targets, promote: tasks.ensureDatedTask,
   }
@@ -201,7 +205,7 @@ export default function App() {
     for (const event of events) window.addEventListener(event, read)
     return () => { for (const event of events) window.removeEventListener(event, read) }
   }, [assignmentOwner, account.auth, account.user])
-  const routines = useRoutines(aiSettings?.kbPath ?? '', format(new Date(), 'yyyy-MM-dd'), calendar.isCurrentDay && !tasks.loading && !tasks.loadError && !tasks.saveError && !tasks.rolloverLoading && !tasks.rolloverError && !goals.storageError && !account.applying, goals.recurring, tasks.ensureRoutineTask)
+  const routines = useRoutines(notebook.scope, format(new Date(), 'yyyy-MM-dd'), calendar.isCurrentDay && !tasks.loading && !tasks.loadError && !tasks.saveError && !tasks.rolloverLoading && !tasks.rolloverError && !goals.storageError && !account.applying, goals.recurring, tasks.ensureRoutineTask)
   useEffect(() => {
     if (!account.applying) return
     const shell = document.querySelector<HTMLElement>('.app-shell')
@@ -242,7 +246,7 @@ export default function App() {
       .map(step => ({ text: step.text, status: step.status })),
   })), [tasks.tasks])
   // Every batch stays with its notebook on this device, so past picks can be reread and never repeat.
-  const albumHistoryKey = `todo-sticky-albums-v1:${aiSettings?.kbPath ?? ''}`
+  const albumHistoryKey = `todo-sticky-albums-v1:${notebook.scope}`
   const currentAlbumHistoryKey = useRef(albumHistoryKey)
   currentAlbumHistoryKey.current = albumHistoryKey
   useEffect(() => setAlbumHistory(readAlbumHistory(localStorage, albumHistoryKey)), [albumHistoryKey])
@@ -380,7 +384,7 @@ export default function App() {
         if (!account.auth || !account.user) throw Error(ui("Sign in to open this notebook task."))
         assertSharedNotebookOwner(account.auth,account.user)
         const local = datedNotebookTask(taskLink)
-        const shared = local ? undefined : await readSharedTodoTask(taskLink,aiSettings?.kbPath || await invoke<string>('cloud_task_folder'))
+        const shared = local ? undefined : await readSharedTodoTask(taskLink,notebook.scope || await invoke<string>('cloud_task_folder'))
         const target = local ?? shared!
         if (!local) await linkAccount.current.sync()
         const data=await api.extractTaskApi({date:target.date,canonicalDates:true})
@@ -810,7 +814,7 @@ export default function App() {
         <AddTask
           onAdd={text => { tasks.addTask(text, captureProject(text, goals.targets)); if (firstRun) dismissIntro() }}
           screenshot={isTauri() && /Mac/.test(navigator.platform) ? {
-            context: JSON.stringify([calendar.dateStr, aiSettings?.kbPath]),
+            context: JSON.stringify([calendar.dateStr, notebook.folder]),
             ready: tasks.dataDate === calendar.dateStr,
           } : undefined}
           prominent={!tasks.loading && !tasks.tasks.length}
@@ -901,9 +905,9 @@ export default function App() {
         </div>
 
         {activeProject ? <ProjectPage missions={starFocus.missionHistory} assignments={assignments}
-          key={`${activeProject}:${aiSettings?.kbPath}`} goalId={activeProject} goals={goals.targets} folder={aiSettings?.kbPath??''}
+          key={`${activeProject}:${notebook.folder}`} goalId={activeProject} goals={goals.targets} folder={notebook.folder}
           flush={tasks.flushPendingSave} getGoal={goals.currentProject} saveGoal={goals.saveProject} reloadTasks={tasks.load}
-          onWriting={setProjectWriting} registerLeaveGuard={registerProjectLeaveGuard} onOpen={openArchiveTask} onBack={()=>{if(!projectWriting){const id=activeProject;setActiveProject(null);setPage('projects');requestAnimationFrame(()=>document.querySelector<HTMLElement>(`[data-project-id="${CSS.escape(id)}"]`)?.focus())}}} /> : archivePage ? <ArchivePage goals={goals.targets} key={`${archivePage}:${aiSettings?.kbPath}`} folder={aiSettings?.kbPath ?? ''} initialQuery={archiveQuery} mode={archivePage} date={calendar.dateStr}
+          onWriting={setProjectWriting} registerLeaveGuard={registerProjectLeaveGuard} onOpen={openArchiveTask} onBack={()=>{if(!projectWriting){const id=activeProject;setActiveProject(null);setPage('projects');requestAnimationFrame(()=>document.querySelector<HTMLElement>(`[data-project-id="${CSS.escape(id)}"]`)?.focus())}}} /> : archivePage ? <ArchivePage goals={goals.targets} key={`${archivePage}:${notebook.folder}`} folder={notebook.folder} initialQuery={archiveQuery} mode={archivePage} date={calendar.dateStr}
           flush={tasks.flushPendingSave} missions={starFocus.missionHistory} onBack={closeArchive} onOpen={openArchiveTask} /> : <>
         {calendar.isCurrentDay && account.user && account.server === DIANE_SHARED_ORIGIN &&
           <MeetingMonitor key={account.user.uid} owner={account.user.uid} request={meetingRequest} onAdded={() => { if (account.enabled) void account.sync() }}/>}
@@ -937,7 +941,7 @@ export default function App() {
           </div>
         )}
 
-        <DianeProvider enabled={aiSettings?.connectDiane === true} date={calendar.dateStr} kbPath={aiSettings?.kbPath || "default"}>
+        <DianeProvider enabled={aiSettings?.connectDiane === true} date={calendar.dateStr} kbPath={notebook.scope || "default"}>
           {!tasks.loading && !tasks.loadError && tasks.dataDate === calendar.dateStr && (
             <ExecutionSummary tasks={listedTasks} assignments={assignments} />
           )}
@@ -1101,7 +1105,7 @@ export default function App() {
           }}
           onBeforeSave={tasks.flushPendingSave}
           onSaved={settings => {
-            const folderChanged = aiSettings?.kbPath !== settings.kbPath
+            const folderChanged = notebook.folder !== notebookLocation(settings).folder
             setAiSettings(settings)
             if (folderChanged) { tasks.dismissUndo(); void tasks.load() }
           }}

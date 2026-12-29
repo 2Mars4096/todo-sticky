@@ -878,7 +878,7 @@
     "Account or task folder changed; sync stopped safely.": {
       "meaning": "Account/authentication and ownership-boundary message. Account means signed-in user identity (never clothing, banking or a task assignee). Sign in is authentication, not new registration; pending, cancelled and completed states remain distinct. Date sync applies the dated task list, not the whole notebook or an individual file. Proper names pipedreams, Google, OpenRouter and Shiprite stay literal. Source consumers identify the exact guard/action.",
       "consumers": {
-        "web/src/hooks/useCloudSync.ts": "2ef41109aa775bb14e4fb9240b749cfeaf1c325333ea03608f27395f6b73a81b"
+        "web/src/hooks/useCloudSync.ts": "68a013dcbb3ce0f99a18a0e0f4ea16e419f1502b02941c6f43b33d53d60f932a"
       },
       "translations": {
         "zh-Hans": "b94fb0ac3ea2f43211c7f120fcfa1d130acbd1e97ed5321118da22c4714d049f",
@@ -2315,7 +2315,7 @@
     "Browse": {
       "meaning": "SettingsPanel chooses the notebook storage folder using the native picker; not simply viewing the current folder.",
       "consumers": {
-        "web/src/components/SettingsPanel.tsx": "deebe2e9496b647cf279d7d3057232ff48f30c64ba81e4273d9066f653e3f032"
+        "web/src/components/SettingsPanel.tsx": "f3a9e9b3fd1f311f22c8d7679a9713dd86276f0ce57a08e6f1d4c6aad1d24b31"
       },
       "translations": {
         "zh-Hans": "a8c81f93f2e0e3b6aa64520bd90c504ef506987b7a411637782e562e755d3cba",
@@ -2525,7 +2525,7 @@
     "Change task folder": {
       "meaning": "Inspected short control/status vocabulary in the linked consumers. Preserve action versus completed/pending state, goal/project/task distinction and numbered arguments. Focus uses journey metaphors; music albums are audio albums, machine means a worker computer, API key is a credential, and authored task text stays verbatim.",
       "consumers": {
-        "web/src/components/SettingsPanel.tsx": "f42203b9a3cafcf0cd5ce621e342322dda7ab04308db4b3365142ea34d970111"
+        "web/src/components/SettingsPanel.tsx": "35c252c3a47654c02e1b4db4b818c731f842099164502c178a774b9d129304b7"
       },
       "translations": {
         "zh-Hans": "e6f37fb8b0132d7f815ab0bfcca01bf3e4ff38fdf52f1c497f194e9bfab7871e",
@@ -3257,7 +3257,7 @@
     "Choose storage folder": {
       "meaning": "Reviewed chooser, progress, navigation and settings text in the listed consumers. Selection chooses existing data; Close dismisses a panel without ending its work; counts, dates, filenames and external service names retain their meaning. Pending progress differs from completed state.",
       "consumers": {
-        "web/src/components/SettingsPanel.tsx": "deebe2e9496b647cf279d7d3057232ff48f30c64ba81e4273d9066f653e3f032"
+        "web/src/components/SettingsPanel.tsx": "f3a9e9b3fd1f311f22c8d7679a9713dd86276f0ce57a08e6f1d4c6aad1d24b31"
       },
       "translations": {
         "zh-Hans": "634532adf82c364a7cdc40f1f11ef4f4879648f7a0fc0e4838f47a8663219d73",
@@ -5061,7 +5061,7 @@
     "Current task folder": {
       "meaning": "Inspected connection, recovery, deadline and task-control wording against linked source consumers. Failed-operation messages report failure rather than instructing the operation. API keys are credentials; connection pending/completed states remain distinct; task/goal hierarchy and authored arguments are preserved.",
       "consumers": {
-        "web/src/components/SettingsPanel.tsx": "c2069a07c59082b11a2799d476dad9141958ef6ebcdb965a61e2104263185b4b"
+        "web/src/components/SettingsPanel.tsx": "af2e8efb3e5096a3b83ba28fd2abdf76a9f44cf03df178dad9e20466baf23e41"
       },
       "translations": {
         "zh-Hans": "c4d5b6c4f06545d0702b289d47b583a2e78a1f2ca00894fd39b2e7a08634f89a",
@@ -13381,7 +13381,7 @@
       "meaning": "Display-only sync/merge label. Progress reporters are a closed owned registry. Conflict comparison prefixes and field labels are translated; authored task titles, IDs, stored values and merge-choice fingerprints are unchanged. Order is sibling order; Yes/No describe boolean values; Changed/Moved compare versions rather than issue commands.",
       "consumers": {
         "phone/lib/services/cloud_sync.dart": "b6f91a61ce72367e6d1a18ad3900613c3a6d6f57821e8fa5522f92146af7ca78",
-        "web/src/hooks/useCloudSync.ts": "d074fa2161a0963b9253a7909e4551b6b8ab859fa3f11972ea18fe32e3ea3de5"
+        "web/src/hooks/useCloudSync.ts": "53ec4b9afb0cd70996d9cdc3ebe2fd157b65b99cacf8b096c4f8f1c00ade6231"
       },
       "translations": {
         "zh-Hans": "b3debbfd8627a6d261f9635d34e8ea9ea239ccf6940e40fefffcb4d94e1b6330",
@@ -15763,7 +15763,7 @@
       "meaning": "Display-only sync/merge label. Progress reporters are a closed owned registry. Conflict comparison prefixes and field labels are translated; authored task titles, IDs, stored values and merge-choice fingerprints are unchanged. Order is sibling order; Yes/No describe boolean values; Changed/Moved compare versions rather than issue commands.",
       "consumers": {
         "phone/lib/services/cloud_sync.dart": "f62ab625279e6f552422a6e4d176c6fcdc9704e4adf5361c856b0068066ef041",
-        "web/src/hooks/useCloudSync.ts": "5856077482e93615708d37771874ea84c5d052b2be16ca29602650d8bfcb7d70"
+        "web/src/hooks/useCloudSync.ts": "02b63d454d8a230d7bdad3e6cda65771b86c3255a69fd8eeb0b784093cd9fc5d"
       },
       "translations": {
         "zh-Hans": "f59a2c11767ce626250b8df12f8b6908536c62b7676ae9d9b09fa4b9778e13b2",
@@ -19126,7 +19126,7 @@
     "Task folder": {
       "meaning": "Reviewed sync, task metadata, validators and timer controls in their consumers. Distinguish enabled, ready, requested, busy and completed states. Nested tasks are a hierarchy, time budgets are minutes, and authored names/IDs remain unchanged.",
       "consumers": {
-        "web/src/components/SettingsPanel.tsx": "d99885f500818b6c675a6d016aafefd0643e3c3a46e0ab0094892971788aa9cb"
+        "web/src/components/SettingsPanel.tsx": "b95fb6498865607fd0a09fa81aebd99fb5dbc5c4adb702f17d3b82d926289700"
       },
       "translations": {
         "zh-Hans": "a2df60a524731653f45c30adc6eee8e2b4db7b66966d3d154e820ad9f907700c",
@@ -19561,7 +19561,7 @@
     "Tasks & storage": {
       "meaning": "Reviewed sync, task metadata, validators and timer controls in their consumers. Distinguish enabled, ready, requested, busy and completed states. Nested tasks are a hierarchy, time budgets are minutes, and authored names/IDs remain unchanged.",
       "consumers": {
-        "web/src/components/SettingsPanel.tsx": "91bd447661d8a12308c7a1664a8cb86b602ee178488998be18c4899faa06d5f0"
+        "web/src/components/SettingsPanel.tsx": "9f844660d7dda38081d96e75ca4c0bc5042aa08e19492f250b6ad804c2fc22c7"
       },
       "translations": {
         "zh-Hans": "8ae022dddf845fe42c33384c39dbd013a68f5d08d3996caf09662593dfb02a86",
@@ -23530,7 +23530,7 @@
     "Your tasks are saved as Markdown in your task folder.": {
       "meaning": "Reviewed final upload, handoff, backup and ownership notices. Session means focus-timer record; member UID is a separate optional recipient identifier. Retained records are not overwritten, and waiting/loading/acknowledgement states do not imply completed work.",
       "consumers": {
-        "web/src/components/SettingsPanel.tsx": "22b0d0cf0ff7eb66722a1bada65ebdbcba0ac558dced48502729db2adbba09fc"
+        "web/src/components/SettingsPanel.tsx": "28f4840e835fe9bd7ea991fc85c371519a1d7d7efeab875b3e0212a0c0f259db"
       },
       "translations": {
         "zh-Hans": "a8669cc065f0eca14932a77b9c98c43dd59c805dcfbe016cf85d30a319cb75d9",
@@ -24835,7 +24835,7 @@
     "~/Documents/Sticky Todo": {
       "meaning": "Literal example filesystem path retained exactly; not a natural-language title or user data.",
       "consumers": {
-        "web/src/components/SettingsPanel.tsx": "1d59af2ec256be783254f4e22d88cac3672925c2181c4a66e5482d5f2322833d"
+        "web/src/components/SettingsPanel.tsx": "44cafdd17faafa5932ef96287cc548418cc757caaa8937252e552f17ff5b6c67"
       },
       "translations": {
         "zh-Hans": "53bb42507f33fba95b6a8f8916edf0de8add8b5c4449811ff659aa23f4fe0762",
@@ -25973,9 +25973,9 @@
     "plugin/src/types.ts": "d9963bae688e2a37526b81bbe50f6203347ca1683639853d026e33829579419a",
     "src-tauri/src/bin/sticky-todo-api.rs": "b543185b2ba0a8aca053f99ae37ae9d2e51ca105550b60431ed30af6e8ae9d85",
     "src-tauri/src/cli.rs": "4da348852eec859c6047347ebdde6095d8fcf6ade894b0ff4a40031e01325336",
-    "src-tauri/src/cloud_sync.rs": "1c8efce4f2103f160b5b868006314066ab36fb3ffe85b4296b87b2c2637c6222",
-    "src-tauri/src/commands.rs": "2f955debab445a943053cff8df7342ccee612f2bc726854f4f0f5cc2a8ca36d6",
-    "src-tauri/src/config.rs": "2fc51139b254a15c3382b41508c2d8deec239da194cfc6b2e257d44f9a3ae303",
+    "src-tauri/src/cloud_sync.rs": "676c255720343f0e0e17d777c020ffdd110551b90d097c0793e2b46d2454ac9b",
+    "src-tauri/src/commands.rs": "8ede4149d9cf990d82e0f9215a86e6cb2cfed85a3cb76837433b6afef2dc2507",
+    "src-tauri/src/config.rs": "546e3721e119e6831a42757a19ae7572e1fc3d2bf63599b9681861e5457cbe13",
     "src-tauri/src/diane.rs": "206b662ff2ef50d56128ff63a15d6855eee5b1d56322444b5d5faa064c7e0940",
     "src-tauri/src/diane_credentials.rs": "13bae3b2f9dae6691ea8cb9b0f6d5897f8e785a3d7501a7447e8f1c5bf6db704",
     "src-tauri/src/file_sync.rs": "98aa6b2d1c252570b81d91d4b7143ae0aec417841e5ef18e9c5658911e5fe998",
@@ -25987,11 +25987,11 @@
     "src-tauri/src/screenshot.rs": "0b45699b4898e531400804b053320007fa4450576554e229a636c4665e14226f",
     "src-tauri/src/screenshot_ocr.m": "614fe56a2aae010fa9fc2da3cf3a0c5cb861fb5a482aa86c0f24ba341f07a349",
     "src-tauri/src/task_api.rs": "2883bc89202b2335c8bca7088d2ce4063f47094b710e40a72602b002c189b9f5",
-    "web/src/App.tsx": "406b5ba96261033620bcaae37ac119aade26f7d1aa2d59298c007078cc1c255c",
+    "web/src/App.tsx": "22c0ce7ab9d5f48666ba5ffd138c0955534f7015d5c82f210e15b83fcf32c79b",
     "web/src/aiErrors.ts": "c8c26ffcf14ecf3992280265c31f21f2546b3c96fd2227d4a41853ac41ea9faf",
     "web/src/aiStream.ts": "71b6ce60456e26741e92ad4d14d85b871a17387f56bd55e9b138ac0b33d10190",
     "web/src/albumCuration.ts": "38ac6404c4587cec1040576e9aef41d8a1a6ea1162c5388aed34bf9c4db4bae2",
-    "web/src/api.ts": "401cf78a8b8122337bc5b55f78377920fb9063f206e09c48960b6cd6bb530fcf",
+    "web/src/api.ts": "503c70d3d4e67ba71ec53331b87c45426000656239f1fa7c8cbde672ffa96ecd",
     "web/src/app-menu.css": "e8d044818ab5f09452d0a5fc0316ffc1ec2391aa2a1c0b825bbc11eb074c339d",
     "web/src/appUpdates.ts": "1522b8fa49e0a79b701ee7ac13a23ad9d0ebafc35dbb02554fb02cc2313c8dd5",
     "web/src/assignmentEntry.ts": "2bf3684721878c5673df8d9d65d037bd30990d13b781222c41a161156ca6ff90",
@@ -26026,7 +26026,7 @@
     "web/src/components/ScheduleView.tsx": "a693e4231dc113b6fa4bc77720c3976dabf55cfbb7346a4e4c91948d3933ba63",
     "web/src/components/ScreenshotTask.tsx": "66e7d0f891c88c19f4d7a274ecc5829f0522e74d3f99bc688ad93368b7702143",
     "web/src/components/SentScreenshots.tsx": "57775ebf9de585eee46ab682f56ff9e9842368ba2471a2b7709ab21ce845d686",
-    "web/src/components/SettingsPanel.tsx": "ab02e3cf7a2a4fcfe6eda2675968d6ebc787da43974fedd3f1e20b48ec650639",
+    "web/src/components/SettingsPanel.tsx": "86c84752447b78c44cf704d6adb5e72df59d65586f1971fe816f8fcd8885b9d6",
     "web/src/components/StarFocusOrbitalMap.tsx": "ba2995d8d519b94bea11aa43453c045ce7d7d889e89b511a3efa57b8984ccaa7",
     "web/src/components/StarFocusOrbitalMap3D.tsx": "43486af6dab9acbea9540f82132b437a0bb07f8fed87da4dc9cd2fa9c4e777f3",
     "web/src/components/SuiteLink.tsx": "801ab2d6fe5f99c7a27628ad8d4e895a712414244d3df8565477241128b609c5",
@@ -26048,7 +26048,7 @@
     "web/src/focusHistory.ts": "90eef68eeb6172bfdc0706db2b8df7d7c730c11628a504826cc7844127710a9d",
     "web/src/hooks/useAppUpdates.ts": "85f7dacb544a9a308269d6a7ffb037a492b23b555b4d3aba92e934f79007e32b",
     "web/src/hooks/useCalendar.ts": "96ef4ab0585595a17944195db3a844f27164736984b020850f74189f135e2fca",
-    "web/src/hooks/useCloudSync.ts": "1bcfa76bb7ae99f62edb9b2e2adfca803905aebbc9a8594ca921feb2154ade3c",
+    "web/src/hooks/useCloudSync.ts": "619dfcdc89fcae2fc6954d7126c98bf30e42a878421f8b732360ef0510d831d2",
     "web/src/hooks/useDialogFocus.ts": "820bd16336a743ab2b9cbcf30217d3596bf02967285e488ff060f2de652c1ac3",
     "web/src/hooks/useGoals.ts": "5e732f67252412cf40d535bfb6a968960370cd24d5cb77e1c183f7be72951314",
     "web/src/hooks/useRoutines.ts": "850f07e938e21158e86f11798b8f47ed84a2e695ff70391029d809c4ef229938",
@@ -26063,6 +26063,7 @@
     "web/src/mynitSource.ts": "2dd7deb8a4df49609ff29304d9f79008317164385610ad43e8746b8d1c41d625",
     "web/src/noteMaterial.ts": "246095030a5f19a229d730baa3cb87f0f805aa2ddb708b03b9abf57b3e3fe3cf",
     "web/src/notebookCommand.ts": "e37334f687a3f4f2aa0fc5a6f4a675a26d828b65b6429ca395cf740b64c02d14",
+    "web/src/notebookLocation.ts": "c0a12958993c3ff6dc0657dfaa020ea40c1ab311a216ab89a962ca20c07dc469",
     "web/src/projectPlanning.ts": "441a6584658458c2ea9d115254381da427c6994675274a780a6811349bf916c6",
     "web/src/projectStorage.ts": "48fa633db5d39093083b5a6c795428244d147a3db641cba499f04be0df957bc6",
     "web/src/projectSummary.ts": "18bc513e628ae01a5585be171ab606116c06434b274b40169b6b0f2c40765e93",
@@ -26095,7 +26096,7 @@
     "web/src/taskPlanning.ts": "95ca3cc8d191c9bc8eb349d76e3a4b116c66b80a5343fa25ed7863d093653ed4",
     "web/src/taskRollover.ts": "01b18d049f12eaba0263b3962735eb8f5391c217d5b274c4b069533d77f25ddf",
     "web/src/taskTransfer.ts": "caf48d54549221ef9912c601691bb883c36ea81ac8076e54784c9fb6a76026b8",
-    "web/src/types.ts": "8e4b4d025f8dd28a28b89755620944b3afcc8671df1e19e0327dbf9228a8ff56",
+    "web/src/types.ts": "e8a3b7aed564b728ea7bda08e5777e3248c955aa5023981fe1f03a3305c8e13c",
     "web/src/vite-env.d.ts": "ae0580eeb36bfabe7053522bb4c758728a051f29d76af3d8f02a20f175f1bb0c"
   }
 }

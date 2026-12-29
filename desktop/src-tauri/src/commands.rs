@@ -273,6 +273,10 @@ pub fn get_settings(app: AppHandle) -> Result<Value, String> {
         crate::diane_credentials::resolve(provider, endpoint).is_some()
     }).collect();
     let mut result = serde_json::to_value(settings).map_err(|_| "Could not read settings")?;
+    result["defaultKbPath"] = serde_json::json!(config::default_task_folder());
+    if let Some(scope) = config::default_notebook_scope()? {
+        result["defaultNotebookScope"] = serde_json::json!(scope);
+    }
     result["dianeProviders"] = serde_json::json!(available);
     Ok(result)
 }

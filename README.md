@@ -74,7 +74,7 @@ Open **Settings** to configure tools by purpose:
 
 | Section | What it contains |
 |---------|------------------|
-| **Storage** | Current task folder and **Change task folder**. The default is `~/Documents/Sticky Todo`; task files live in `content/to-do/` inside it. |
+| **Storage** | Current task folder and **Change task folder**. New Mac notebooks use `~/Library/Application Support/Dockit/notebooks/default`. An existing implicit `~/Documents/Sticky Todo` notebook stays active until migrated. Other desktops keep their Documents default. Task files live in `content/to-do/` inside the selected folder. |
 | **AI** | Provider and key, with **Model and connection options** and **Scheduling machines (optional)** available on demand. |
 | **Integrations** | Optional Shiprite task handoff and reuse of matching local Shiprite credentials. |
 | **Account** | Optional Google sign-in and task sync in the current source/local build; requires a deployed sync service. |

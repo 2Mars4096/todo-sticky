@@ -38,6 +38,7 @@ interface Metadata {
 }
 interface Hooks {
   kbPath: string
+  migratedFolder?: string
   ready: boolean
   blocked: boolean
   focusActive?: boolean
@@ -315,6 +316,8 @@ export function useCloudSync(hooks: Hooks) {
         }
       }
       const nativeKbPath = await invoke<string>('cloud_task_folder')
+      const moved = hooksRef.current.migratedFolder
+      if (moved && moved !== nativeKbPath) throw new Error(ui("Account or task folder changed; sync stopped safely."))
       report('Saving local edits')
       const local = await snapshot(() => report('Reading local history'))
       if (payloadSchemaVersion === 1 && (Object.values(local).some(hasGoalPlanningMetadata)
@@ -520,6 +523,17 @@ export function useCloudSync(hooks: Hooks) {
       }
       assertCurrent()
       setConflicts(previous => canonical(previous) === canonical(unresolved) ? previous : unresolved)
+      // Confirm a relocated notebook only after a successful authenticated full
+      // comparison. Never put the receipt into the sync payload or block editing.
+      if (moved && !deferredFocus && !unresolved.length && !Object.keys(meta.pending).length
+        && hooksRef.current.changeKey === changeAtStart) {
+        try {
+          const proof = 'dockit-relocation-v1:' + key
+          if (!localStorage.getItem(proof)) localStorage.setItem(proof, JSON.stringify({
+            verifiedAt: new Date().toISOString(), records: cloud.length, changes: changes.length,
+          }))
+        } catch { /* Optional local receipt. */ }
+      }
       quickChecks.current = 0
       localRaceRetries.current = 0
       failures.current = 0; retryAt.current = 0; clearTimeout(retryTimer.current); setConnection('online')

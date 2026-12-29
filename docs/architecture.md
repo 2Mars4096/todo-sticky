@@ -1,5 +1,11 @@
 # Architecture
 
+## Mac storage
+
+Dockit uses the operating system account home and a private `Library/Application Support/Dockit` root. The GUI and CLI share the same folder resolver. The managed notebook lives at `notebooks/default`, native settings at `settings/config.json`, Focus at `focus/star_focus.json` and managed sync preimages at `backups/sync`. Custom folders keep their existing backup location. Existing native state files remain readable until moved. Development overrides remain isolated.
+
+`sync/notebook-scope.json` holds the previous identity of a deliberately relocated notebook. This is an opaque local key, never a path to read or write. `notebookLocation.ts` separates the physical folder used for task files, watchers and project writes from the namespace used for sync, routines, album history, legacy drafts and Shiprite receipts. A new notebook at the vacated location cannot inherit the moved account baseline. Keep WebKit storage and the bundle identifier unchanged. A successful authenticated comparison can store a single local verification timestamp and counts. No note text or credentials enter this receipt.
+
 ## Tasks, Projects and Focus
 
 Web and Mac share one workspace above a persistent footer. The Dockit menu occupies the first 48 px. Three equal tabs fill the remaining width. Settings mounts outside the pages so it can open above any tab. App.tsx selects Tasks, Projects or Focus. Inactive task and project views use hidden containers to preserve drafts. The Focus page mounts only when selected, so its renderer stops on exit. The app-level timer keeps running. The action bar sits below capture and remains mounted across archive and project navigation. Day progress counts the whole selected date even with closed tasks hidden. The visibility preference is device-local. Opening a hidden archive result reveals it. DateHeader hosts the Search and Progress controls on task days. The toolbar reuses them in archives and projects. NotebookMenu uses a native dialog with an explicit focus return before opening other views.

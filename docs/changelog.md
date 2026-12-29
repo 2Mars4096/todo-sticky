@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29 — Mac Application Support storage
+
+- New Mac notebooks use Application Support. Preserved explicit overrides and the implicit Documents fallback for existing notebooks. Kept the existing account namespace during relocation.
+- Migrated the active notebook, native settings, Focus and sync preimages. Preserved the original data and previous app separately. [Storage verification](plans/4-9-data-history-recovery-and-merge.md#mac-notebook-relocation)
+
 ## 2026-12-29 — Shared capture and notebook controls
 
 - Web and Mac. Reuse task capture above Projects. Add projects or routines without scrolling. Keep separate drafts when switching type. New entries appear first.

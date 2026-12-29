@@ -77,7 +77,7 @@ pub(crate) fn apply_day(kb: &Path, date: &str, tasks: Vec<Task>, expected_tasks:
     // Preserve an exact preimage before applying downloaded data.
     if let Some(day) = current.dates.first() {
         let original = file_sync::read_local_file(Path::new(&day.file_path))?;
-        let backup_dir = kb.join(".sticky-sync-backups");
+        let backup_dir = config::sync_backup_dir(kb);
         std::fs::create_dir_all(&backup_dir).map_err(|error| error.to_string())?;
         let backup = backup_dir.join(format!("{}-{}.md", date, crate::markdown::new_task_id()));
         std::fs::write(backup, original).map_err(|error| format!("Could not back up before sync: {error}"))?;

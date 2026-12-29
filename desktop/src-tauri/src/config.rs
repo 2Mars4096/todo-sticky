@@ -257,16 +257,83 @@ fn stable_app_data_dir(app: &AppHandle) -> PathBuf {
     app.path().app_data_dir().expect("no app data dir")
 }
 
+#[cfg(target_os = "macos")]
+fn dockit_root(home: &Path) -> PathBuf {
+    macos_app_data_dir(home, "Dockit")
+}
+
 fn default_kb_path(home: &Path) -> PathBuf {
-    home.join("Documents").join("Sticky Todo")
+    let documents = home.join("Documents/Sticky Todo");
+    #[cfg(target_os = "macos")]
+    {
+        let managed = dockit_root(home).join("notebooks/default");
+        // Never strand an existing implicit Documents notebook on upgrade.
+        if !matches!(managed.try_exists(), Ok(false)) || !documents.join("content/to-do").is_dir() {
+            return managed;
+        }
+    }
+    documents
+}
+
+#[cfg(target_os = "macos")]
+fn mac_state_file(home: &Path, relative: &str, name: &str) -> PathBuf {
+    let new = dockit_root(home).join(relative);
+    let old = macos_app_data_dir(home, APP_IDENTIFIER).join(name);
+    if matches!(new.try_exists(), Ok(false)) && old.is_file() { old } else { new }
+}
+
+fn state_file(app: &AppHandle, _relative: &str, name: &str) -> PathBuf {
+    #[cfg(target_os = "macos")]
+    if development_data_dir().is_none() {
+        if let Some(home) = stable_home_dir() {
+            return mac_state_file(&home, _relative, name);
+        }
+    }
+    stable_app_data_dir(app).join(name)
 }
 
 fn config_path(app: &AppHandle) -> PathBuf {
-    stable_app_data_dir(app).join("config.json")
+    state_file(app, "settings/config.json", "config.json")
 }
 
 fn star_focus_path(app: &AppHandle) -> PathBuf {
-    stable_app_data_dir(app).join("star_focus.json")
+    state_file(app, "focus/star_focus.json", "star_focus.json")
+}
+
+pub fn default_task_folder() -> PathBuf {
+    if let Some(path) = development_data_dir() { return path.join("tasks"); }
+    default_kb_path(&stable_home_dir().unwrap_or_default())
+}
+
+pub(crate) fn sync_backup_dir(kb: &Path) -> PathBuf {
+    #[cfg(target_os = "macos")]
+    if let Some(home) = stable_home_dir() {
+        let root = dockit_root(&home);
+        if kb == root.join("notebooks/default") { return root.join("backups/sync"); }
+    }
+    kb.join(".sticky-sync-backups")
+}
+
+// Private migration metadata, never read from a user-selected task folder.
+pub fn default_notebook_scope() -> Result<Option<String>, String> {
+    #[cfg(target_os = "macos")]
+    if development_data_dir().is_none() {
+        if let Some(home) = stable_home_dir() {
+            let path = dockit_root(&home).join("sync/notebook-scope.json");
+            match fs::read(path) {
+                Ok(bytes) => {
+                    let scope: String = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
+                    if !Path::new(&scope).is_absolute() {
+                        return Err("Invalid notebook sync identity".into());
+                    }
+                    return Ok(Some(scope));
+                }
+                Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e.to_string()),
+                Err(_) => (),
+            }
+        }
+    }
+    Ok(None)
 }
 
 pub fn has_saved_config(app: &AppHandle) -> bool {
@@ -531,8 +598,7 @@ pub fn get_kb_path(app: &AppHandle) -> String {
     if !settings.kb_path.is_empty() {
         return settings.kb_path;
     }
-    let home = stable_home_dir().unwrap_or_default();
-    default_kb_path(&home).to_string_lossy().into()
+    default_task_folder().to_string_lossy().into_owned()
 }
 
 pub fn get_kb_path_for_cli(explicit_path: Option<PathBuf>) -> PathBuf {
@@ -547,10 +613,10 @@ pub fn get_kb_path_for_cli(explicit_path: Option<PathBuf>) -> PathBuf {
 
     let current_config = stable_home_dir().and_then(|home| {
         #[cfg(target_os = "macos")]
-        let data_dir = macos_app_data_dir(&home, APP_IDENTIFIER);
+        let file = mac_state_file(&home, "settings/config.json", "config.json");
         #[cfg(not(target_os = "macos"))]
-        let data_dir = dirs_next::data_dir()?.join(APP_IDENTIFIER);
-        Some(data_dir.join("config.json"))
+        let file = dirs_next::data_dir()?.join(APP_IDENTIFIER).join("config.json");
+        Some(file)
     });
     let settings = current_config
         .as_deref()
@@ -588,6 +654,33 @@ mod tests {
         assert_eq!(resolved, Some(PathBuf::from("/Users/example")));
     }
 
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn managed_storage_preserves_old_files_until_cutover() {
+        let dir = tempfile::tempdir().unwrap();
+        let home = dir.path();
+        let root = home.join("Library/Application Support/Dockit");
+        let notebook = root.join("notebooks/default");
+        assert_eq!(default_kb_path(home), notebook);
+        let docs = home.join("Documents/Sticky Todo");
+        std::fs::create_dir_all(docs.join("content/to-do")).unwrap();
+        assert_eq!(default_kb_path(home), docs);
+        std::fs::create_dir_all(&notebook).unwrap();
+        assert_eq!(default_kb_path(home), notebook);
+        for (subdir, file) in [("settings", "config.json"), ("focus", "star_focus.json")] {
+            let relative = format!("{subdir}/{file}");
+            let old = macos_app_data_dir(home, super::APP_IDENTIFIER).join(file);
+            std::fs::create_dir_all(old.parent().unwrap()).unwrap();
+            std::fs::write(&old, "{}").unwrap();
+            assert_eq!(super::mac_state_file(home, &relative, file), old);
+            let new = root.join(&relative);
+            std::fs::create_dir_all(new.parent().unwrap()).unwrap();
+            std::fs::write(&new, "{}").unwrap();
+            assert_eq!(super::mac_state_file(home, &relative, file), new);
+        }
+    }
+
+    #[cfg(not(target_os = "macos"))]
     #[test]
     fn default_knowledge_base_stays_under_documents() {
         assert_eq!(
