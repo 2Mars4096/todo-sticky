@@ -30,7 +30,7 @@ const button = (page, name) => page.getByRole('button', { name, exact: true });
     await summary.getByText('Show more (4)').click();
     assert.equal(await summary.locator('div').count(), 5);
     await summary.getByText('Show less').click();
-    for (const [state, label] of [['queued', 'Queued'], ['running', 'Running'], ['attention', 'Needs input'], ['ready', 'Finished · Review'], ['stopped', 'Stopped'], ['failed', 'Failed']]) {
+    for (const [state, label] of [['queued', 'Queued'], ['running', 'Running'], ['attention', 'Needs attention'], ['ready', 'Finished · Review'], ['stopped', 'Stopped'], ['failed', 'Failed']]) {
       await button(page, state).click();
       await button(page, `${label}. Open details for ${state}`).waitFor();
     }
@@ -39,7 +39,7 @@ const button = (page, name) => page.getByRole('button', { name, exact: true });
     await screenshot(page, 'diane-status-controls');
     await button(page, 'ready').click();
     await button(page, 'Finished · Review. Open details for ready').click();
-    await button(page, 'Open in Shiprite').click();
+    await button(page, 'Review').click();
     assert.equal(await count(page, 'open'), 2);
     // The button is disabled while it works, which drops focus to the page; Escape must still close.
     await page.waitForFunction(() => document.activeElement === document.body);
@@ -161,6 +161,25 @@ const button = (page, name) => page.getByRole('button', { name, exact: true });
 
   try {
     await states();
+    const moved = await open('?hosted=1');
+    const approved = moved.getByRole('link', {name:'Shiprite · Approved'});
+    assert.equal(await approved.getAttribute('title'), 'Follow up');
+    assert.equal(await approved.getAttribute('href'), 'https://shiprite.pipedreams.work/?workspace=studio&assignment=018df454-f746-42db-9ed6-09c76f1ac345');
+    assert.equal(await count(moved, 'dispatch'), 0);
+    await close(moved);
+    for (const [kind, text] of [['permission', 'Review permission'], ['reply', 'Reply'], ['unknown', 'Follow up']]) {
+      const page = await open('?attention=' + kind);
+      const shortcut = page.locator('.execution-summary .execution-action');
+      await shortcut.waitFor();
+      assert.equal(await shortcut.textContent(), text);
+      await shortcut.click();
+      assert.equal(await count(page, 'open'), 1);
+      assert.equal(await count(page, 'dispatch') + await count(page, 'stop'), 0);
+      await button(page, 'attention').click();
+      await button(page, (kind === 'reply' ? 'Needs input' : 'Needs attention') + '. Open details for attention').click();
+      assert.equal(await button(page, 'Stop').count(), kind === 'unknown' ? 0 : 1);
+      await close(page);
+    }
     await setup();
     for (const failure of ['offline', 'pending', 'malformed', 'corrupt', 'disabled']) await independent(failure);
     await slow();

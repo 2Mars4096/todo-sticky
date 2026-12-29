@@ -2,11 +2,12 @@ import { useSyncExternalStore } from 'react'
 import { subscribeLanguage, languageSnapshot } from './interfaceLocale'
 import { ui } from './interfaceLocale'
 import { SentScreenshots } from './components/SentScreenshots'
-import { ExecutionSummary } from './components/ExecutionSummary'
+import { ExecutionSummary, useReceiptRefresh } from './components/ExecutionSummary'
 import { MeetingMonitor, type ReviewRequest } from './components/MeetingMonitor'
 import { CitationLookup,TaskCitationContext } from './components/MynitCitation'
 import type { MynitSource } from './mynitSource'
 import { AssignmentEntry } from './assignmentEntry'
+import { assignmentLink } from './execution'
 import { assignmentsChanged, savedAssignments, selectedWorkspace, workspaceChanged } from './suiteWorkspace'
 import { BriefContext, type DraftState } from './briefContext'
 import { briefDraftContext, parseBriefDraft, type DraftField } from './taskBrief'
@@ -164,10 +165,16 @@ export default function App() {
   })
   // The last known Shiprite status of assigned tasks, shown on their rows.
   const assignmentOwner = account.server === DIANE_SHARED_ORIGIN ? account.user?.uid : undefined
+  const ideas = aiSettings && {
+    scope: JSON.stringify([aiSettings.kbPath, account.user || account.knownAccount
+      ? [account.server, account.user?.uid ?? account.knownAccount?.uid] : null]),
+    date: calendar.dateStr, projects: goals.targets, promote: tasks.ensureDatedTask,
+  }
   const [scope, setScope] = useState<{owner: string; workspace: string; rows: ReturnType<typeof savedAssignments>}>()
   const currentScope = scope && scope.owner === assignmentOwner ? scope : undefined
   const assignments = currentScope?.rows ?? {}
   const assignmentWorkspace = currentScope?.workspace ?? ''
+  useReceiptRefresh(account.auth, account.user, assignmentWorkspace, assignments)
   useEffect(() => {
     const read = () => {
       if (!assignmentOwner || !account.auth || !account.user) { setScope(undefined); return }
@@ -756,7 +763,7 @@ export default function App() {
     <CitationLookup.Provider value={lookupCitation}><AssignmentEntry.Provider value={{requested:assignmentKey,open:(id,date) => {
       setAssignmentKey((date || calendar.dateStr) + ':' + id)
       setSettingsAccount(true); setShowSettings(true)
-    },state:id => assignments[id]?.state,workspace:assignmentWorkspace,briefs:account.briefs}}><TaskCitationContext.Provider value={citation && citation.uid === account.user?.uid && citation.date === calendar.dateStr ? citation : undefined}><div data-material={noteMaterial.material} className={`app-shell ${isCompactWindow ? 'is-compact' : 'is-wide'}`}>
+    },state:id => assignments[id]?.state,link:id => assignmentLink(assignments[id]),workspace:assignmentWorkspace,briefs:account.briefs}}><TaskCitationContext.Provider value={citation && citation.uid === account.user?.uid && citation.date === calendar.dateStr ? citation : undefined}><div data-material={noteMaterial.material} className={`app-shell ${isCompactWindow ? 'is-compact' : 'is-wide'}`}>
       {isTauri() && /Mac/.test(navigator.platform) && <SentScreenshots date={calendar.dateStr}
         disabled={tasks.loading || Boolean(tasks.loadError) || tasks.dataDate !== calendar.dateStr}
         onAdd={(title, steps) => { tasks.addTaskBundle(title, steps); if (firstRun) dismissIntro() }} />}
@@ -792,7 +799,7 @@ export default function App() {
       )}
 
       <div className="sticky-container">
-        {activeProject ? <ProjectPage missions={starFocus.missionHistory} assignments={assignments}
+        {activeProject ? <ProjectPage missions={starFocus.missionHistory} assignments={assignments} ideas={ideas}
           key={`${activeProject}:${aiSettings?.kbPath}`} goalId={activeProject} goals={goals.targets} folder={aiSettings?.kbPath??''}
           flush={tasks.flushPendingSave} getGoal={goals.currentProject} saveGoal={goals.saveProject} reloadTasks={tasks.load}
           onWriting={setProjectWriting} registerLeaveGuard={registerProjectLeaveGuard} onOpen={openArchiveTask} onBack={()=>{if(!projectWriting){const id=activeProject;setActiveProject(null);goals.setSidebarCollapsed(false);requestAnimationFrame(()=>document.querySelector<HTMLElement>(`[data-project-id="${CSS.escape(id)}"]`)?.focus())}}} /> : archivePage ? <ArchivePage goals={goals.targets} key={`${archivePage}:${aiSettings?.kbPath}`} folder={aiSettings?.kbPath ?? ''} initialQuery={archiveQuery} mode={archivePage} date={calendar.dateStr}
@@ -814,6 +821,7 @@ export default function App() {
         />
 
         <AddTask
+          ideas={ideas}
           onAdd={text => { tasks.addTask(text, captureProject(text, goals.targets)); if (firstRun) dismissIntro() }}
           screenshot={isTauri() && /Mac/.test(navigator.platform) ? {
             context: JSON.stringify([calendar.dateStr, aiSettings?.kbPath]),
@@ -858,9 +866,7 @@ export default function App() {
 
         <DianeProvider enabled={aiSettings?.connectDiane === true} date={calendar.dateStr} kbPath={aiSettings?.kbPath || "default"}>
           {!tasks.loading && !tasks.loadError && tasks.dataDate === calendar.dateStr && (
-            <ExecutionSummary tasks={listedTasks} assignments={assignments}
-              auth={account.server === DIANE_SHARED_ORIGIN ? account.auth : undefined}
-              user={account.server === DIANE_SHARED_ORIGIN ? account.user : undefined} />
+            <ExecutionSummary tasks={listedTasks} assignments={assignments} />
           )}
           <BriefContext.Provider value={briefContext}><TaskList
             projects={goals.targets} onOpenProject={openProject} onAssignProject={assignProject}

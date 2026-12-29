@@ -44,7 +44,7 @@ async function fixture(options = {}) {
     } },
     '../api': { waitForPendingWrites: async () => {}, api: { extractTaskApi: async request => { if (request.all) historyReads++; return { dates: structuredClone(Object.values(local).filter(day => !request.date || day.date === request.date)) } } } },
     '../cloudAccount': { connectAccount: async () => auth, requestJson: async (_, path, requestOptions = {}) => {
-      if (path === '/v1/config') return { schemaVersion: 1 }
+      if (path === '/v1/config') return { schemaVersion: 1, ...(options.v2 ? {goalPlanning:true, payloadSchemaVersions:[1,2]} : {}) }
       if (requestOptions.method === 'PUT') { const body = JSON.parse(requestOptions.body), k = decodeURIComponent(path.split('/').pop())
         uploads.push(body)
         if (failPut) throw Error('Offline upload fixture')
@@ -53,8 +53,11 @@ async function fixture(options = {}) {
       reads++; heldStarted?.(); if (hold) await hold
       if (offline) throw Error('Offline fixture')
       const generation=options.conditional?require('node:crypto').createHash('sha256').update(JSON.stringify([...remote.values()])).digest('hex'):undefined
-      if(generation&&new URL('https://fixture'+path).searchParams.get('ifGeneration')===generation){conditionalReads++;return {schemaVersion:1,records:[],nextCursor:null,generation,notModified:true}}
-      fullReads++;return { schemaVersion: 1, records: [...remote.values()], nextCursor: null, ...(generation?{generation}:{}) }
+      const query = new URL('https://fixture'+path).searchParams
+      if (options.v2) assert.equal(query.get('focusDetails'), 'true')
+      const capabilities = options.v2 ? { payloadSchemaVersion: 2, focusDetails: options.details } : {}
+      if(generation&&query.get('ifGeneration')===generation){conditionalReads++;return {schemaVersion:1,records:[],nextCursor:null,generation,notModified:true,...capabilities}}
+      fullReads++;return { schemaVersion: 1, records: [...remote.values()], nextCursor: null, ...(generation?{generation}:{}), ...capabilities }
     } },
     '../cloudSync': load('web/src/cloudSync.ts', {}, { URL }), '../syncConflicts': load('web/src/syncConflicts.ts'),
     '../focusHistory': load('web/src/focusHistory.ts'),
@@ -72,7 +75,11 @@ async function fixture(options = {}) {
   })
   const hooks = { kbPath: '/fixture', ready: true, blocked: false, changeKey: 'initial', focusActive: false,
     flush: async () => {}, reload: async () => {}, goals, missions: [], applyGoals: async value => { hooks.goals = value },
-    applyMission: async value => { assert.equal(hooks.focusActive, false); hooks.missions.push(value) } }
+    applyMission: async (value, id) => {
+      assert.equal(hooks.focusActive, false)
+      hooks.missions = hooks.missions.filter(m => m.id !== id)
+      if (value) hooks.missions.push(value)
+    } }
   const render = () => { cursor = 0; const value = exported.useCloudSync(hooks); effects.splice(0).forEach(fn => fn()); return value }
   const flush = async () => { for (let i = 0; i < 8; i++) { await new Promise(setImmediate); render() } }
   const advance = async ms => { const end = now + ms
@@ -145,6 +152,39 @@ async function main() {
   f.hooks.focusActive = false; f.render(); await f.advance(900)
   assert.equal(f.hooks.missions.length, 1, 'Finish Focus resumes deferred history')
   assert.equal(f.render().error, null); f.dispose()
+
+  const legacy = { id:'m', taskId:'t', taskText:'Focus', vehicleCode:'v', orbitLabel:'Orbit', durationMinutes:25, completedAt:1, orbitIndex:0 }
+  const rich = { ...legacy, goalId:'research', focusedMs:12345 }
+  const config = { conditional:true, v2:true }
+  f = await fixture(config)
+  f.hooks.missions.push(rich)
+  await f.advance(900)
+  assert.deepEqual(f.uploads[0].payload, legacy)
+  assert.equal(f.uploads[0].focusDetails, undefined)
+  await f.advance(15000) // Cache the legacy projection.
+  config.details = true
+  await f.advance(15000)
+  assert.equal(f.render().error, null)
+  assert.equal(f.uploads.length, 2, 'An unchanged generation still upgrades local history after negotiation')
+  assert.deepEqual(f.uploads[1].payload, rich)
+  assert.equal(f.uploads[1].focusDetails, true)
+  assert.equal(f.uploads[1].schemaVersion, 2)
+  await f.advance(15000)
+  config.details = false
+  f.remote('focus:m', legacy)
+  await f.render().sync()
+  assert.deepEqual(f.hooks.missions, [rich], 'A downgraded host must leave rich history on disk')
+  assert.equal(f.uploads.length, 2)
+  f.dispose()
+
+  f = await fixture({ v2:true, details:true })
+  f.hooks.missions.push(legacy)
+  f.remote('focus:m', rich)
+  await f.advance(900)
+  assert.equal(f.render().error, null)
+  assert.deepEqual(f.hooks.missions, [rich], 'A second client enriches the matching session without a duplicate')
+  assert.equal(f.uploads.length, 0)
+  f.dispose()
   console.log('Passed automatic remote arrival, empty capture, draft resume, visibility, offline retry, overlap, cleanup and Focus-scoped sync')
 }
 module.exports = { fixture }

@@ -42,6 +42,9 @@ void main() {
               },
               transport: CloudTransport(
                 client: MockClient((request) async {
+                  if (request.url.path.endsWith('/assignments/receipts')) {
+                    return http.Response('{}', 404);
+                  }
                   if (request.url.path == '/api/connected-apps/workspaces') {
                     return http.Response(
                       jsonEncode({
@@ -211,6 +214,7 @@ void main() {
       expect(writes.last.method, 'GET');
       expect(writes.last.url, asked);
       expect(find.text('Shiprite · Awaiting review'), findsOneWidget);
+      expect(find.text('Review'), findsOneWidget);
       await tap(find.byTooltip('Open in Shiprite'));
       expect(opened.single, moved.url);
       offline = true;
@@ -218,9 +222,19 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Last known: Awaiting review'), findsOneWidget);
       expect(account.assignmentOf(task.id)?.label, 'Awaiting review');
+      store.syncMetadata[key]['state'] = 'approved';
+      store.changed();
+      await tester.pumpAndSettle();
+      expect(account.pendingAssignmentIds, isEmpty);
+      expect(account.linkedAssignment(task.id)?.url, moved.url);
+      store.selectDate(tomorrow);
+      await tester.pumpAndSettle();
+      await tap(find.text('Shiprite · Approved'));
+      expect(opened, [moved.url, moved.url]);
       await account.chooseWorkspace('elsewhere');
       await tester.pumpAndSettle();
       expect(find.byTooltip('Open in Shiprite'), findsNothing);
+      expect(account.linkedAssignment(task.id), isNull);
       expect(account.pendingAssignmentIds, isEmpty);
       expect(writes.length, before + 2);
       expect(tester.takeException(), isNull);

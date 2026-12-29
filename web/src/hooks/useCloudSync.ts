@@ -5,7 +5,7 @@ import { invoke } from '../notebookCommand'
 import { api, waitForPendingWrites } from '../api'
 import { connectAccount, googleSignIn, requestJson, signOut, selectedSharedServiceOrigin, DIANE_SHARED_ORIGIN, type Auth, type User } from '../cloudAccount'
 import { forgetMeetingFollowups } from '../meetingFollowups'
-import { canonical, reconcile, syncServerUrl, validateRecords, goalPlanningSupported, hasGoalPlanningMetadata, migrateGoalMetadata, mergeSyncPayload, type MergeChoices, type CloudRecord, type SyncAction, type SyncBaseline, type SyncPayload } from '../cloudSync'
+import { canonical, legacyMission, reconcile, syncServerUrl, validateRecords, goalPlanningSupported, hasGoalPlanningMetadata, migrateGoalMetadata, mergeSyncPayload, type MergeChoices, type CloudRecord, type SyncAction, type SyncBaseline, type SyncPayload } from '../cloudSync'
 import { nextSyncProgress, syncRecordLabel, yieldSyncUi, type SyncProgress } from '../syncProgress'
 import { preserveConflict, reviewedConflictMatches, type SyncRecoveryEntry } from '../syncConflicts'
 import type { GoalItem, StarFocusMissionRecord, Task } from '../types'
@@ -146,7 +146,7 @@ export function useCloudSync(hooks: Hooks) {
   const [acknowledged, setAcknowledged] = useState<{ key: string; change: string } | null>(null)
   const [lastSynced, setLastSynced] = useState<string | null>(null)
   const acknowledgedRef = useRef(acknowledged); acknowledgedRef.current = acknowledged
-  const remoteSnapshot = useRef<{key:string;schema:number;generation:string;records:CloudRecord[]}|null>(null)
+  const remoteSnapshot = useRef<{key:string;schema:number;focusDetails:boolean;generation:string;records:CloudRecord[]}|null>(null)
   // When nothing changed here or in the cloud, a check skips reading all local history; a full pass
   // still runs after 20 quick checks (about five minutes) so edits made outside the app are uploaded.
   const quickChecks = useRef(0)
@@ -248,7 +248,7 @@ export function useCloudSync(hooks: Hooks) {
     } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); return false }
   }, [key, owner])
 
-  const snapshot = useCallback(async (reading?: () => void, recordKey?: string) => {
+  const snapshot = useCallback(async (reading?: () => void, recordKey?: string, focusDetails = true) => {
     await hooksRef.current.flush(); await waitForPendingWrites()
     reading?.()
     const data = !recordKey || recordKey.startsWith('day:')
@@ -256,7 +256,7 @@ export function useCloudSync(hooks: Hooks) {
       : { dates: [] }
     const local: Record<string, SyncPayload> = Object.fromEntries(data.dates.map(day => ['day:' + day.date, { date: day.date, tasks: day.tasks }]))
     local.goals = { targets: hooksRef.current.goals.targets, recurring: hooksRef.current.goals.recurring }
-    for (const mission of hooksRef.current.missions) local['focus:' + mission.id] = syncMission(mission)
+    for (const mission of hooksRef.current.missions) local['focus:' + mission.id] = syncMission(mission, focusDetails)
     return local
   }, [])
 
@@ -296,14 +296,16 @@ export function useCloudSync(hooks: Hooks) {
       const serviceConfig = await requestJson(server, '/v1/config')
       const payloadSchemaVersion = goalPlanningSupported(serviceConfig) ? 2 : 1
       assertCurrent()
-      const known = remoteSnapshot.current?.key === key && remoteSnapshot.current.schema === payloadSchemaVersion ? remoteSnapshot.current : null
-      if (known && !manual && !resolution && quickChecks.current < 20
+      let cached = remoteSnapshot.current?.key === key && remoteSnapshot.current.schema === payloadSchemaVersion ? remoteSnapshot.current : null
+      const queryOptions: Record<string, string> = payloadSchemaVersion === 2 ? { schemaVersion: '2', focusDetails: 'true' } : {}
+      if (cached && !manual && !resolution && quickChecks.current < 20
         && acknowledgedRef.current?.key === key && acknowledgedRef.current.change === changeAtStart) {
-        const query = new URLSearchParams({ ifGeneration: known.generation, ...(payloadSchemaVersion === 2 ? { schemaVersion: '2' } : {}) })
+        const query = new URLSearchParams({ ifGeneration: cached.generation, ...queryOptions })
         const quick = await requestJson(server, '/v1/sync?' + query.toString(), {}, token)
         assertCurrent()
         noteBriefs(quick)
-        if (quick.notModified === true && quick.generation === known.generation && !quick.nextCursor && hooksRef.current.changeKey === changeAtStart) {
+        if ((payloadSchemaVersion === 2 && quick.focusDetails === true) !== cached.focusDetails) cached = null
+        if (cached && quick.notModified === true && quick.generation === cached.generation && !quick.nextCursor && hooksRef.current.changeKey === changeAtStart) {
           quickChecks.current++
           localRaceRetries.current = 0
           failures.current = 0; retryAt.current = 0; setConnection('online')
@@ -325,19 +327,27 @@ export function useCloudSync(hooks: Hooks) {
       let pageNumber = 0
       let observedGeneration: string | null = null
       let generationAvailable = true
-      const cached = remoteSnapshot.current?.key===key && remoteSnapshot.current.schema===payloadSchemaVersion ? remoteSnapshot.current : null
-      do {
+      let focusDetails = false
+      for (;;) {
         report('Reading cloud', { page: ++pageNumber })
-        const parameters = new URLSearchParams()
+        const parameters = new URLSearchParams(queryOptions)
         if (cursor) parameters.set('after', cursor)
         else if (cached) parameters.set('ifGeneration',cached.generation)
-        if (payloadSchemaVersion === 2) parameters.set('schemaVersion', '2')
         const query = parameters.toString()
         const page = await requestJson(server, '/v1/sync' + (query ? '?' + query : ''), {}, token)
         assertCurrent()
         noteBriefs(page)
         if (page.schemaVersion !== 1) throw new Error(ui("The sync service version is incompatible."))
         if (payloadSchemaVersion === 2 && page.payloadSchemaVersion !== 2) throw new Error(ui("The sync service did not return goal plans. Sync stopped before changing local data."))
+        const offersDetails = payloadSchemaVersion === 2 && page.focusDetails === true
+        if (cursor && offersDetails !== focusDetails) throw new Error(ui("Cloud records changed during paging. Sync again; local notes are unchanged."))
+        focusDetails = offersDetails
+        if (page.notModified && cached && !cursor && cached.focusDetails !== focusDetails) {
+          // An upgrade may change the projection without changing any record revisions.
+          cached = null
+          pageNumber = 0
+          continue
+        }
         if(page.notModified===true){
           if(!cached||cursor||page.generation!==cached.generation||page.nextCursor)throw new Error(ui("The conditional sync response is incompatible."))
           cloud.push(...validateRecords(JSON.parse(JSON.stringify(cached.records))));observedGeneration=cached.generation;break
@@ -349,10 +359,17 @@ export function useCloudSync(hooks: Hooks) {
         cloud.push(...validateRecords(page.records))
         cursor = page.nextCursor ?? null
         if (cursor && (typeof cursor !== 'string' || cursors.has(cursor))) throw new Error(ui("The sync service returned an invalid page cursor."))
-        if (cursor) cursors.add(cursor)
-      } while (cursor)
+        if (!cursor) break
+        cursors.add(cursor)
+      }
       validateRecords(cloud)
-      remoteSnapshot.current=generationAvailable&&observedGeneration?{key,schema:payloadSchemaVersion,generation:observedGeneration,records:JSON.parse(JSON.stringify(cloud))}:null
+      remoteSnapshot.current=generationAvailable&&observedGeneration?{key,schema:payloadSchemaVersion,focusDetails,generation:observedGeneration,records:JSON.parse(JSON.stringify(cloud))}:null
+      if (!focusDetails) {
+        // Compare like projections on legacy hosts. Keep measured history intact on disk.
+        for (const [name, value] of Object.entries(local)) if (value && name.startsWith('focus:')) local[name] = legacyMission(value)
+        for (const [name, base] of Object.entries(meta.baseline)) if (base.payload && name.startsWith('focus:')) base.payload = legacyMission(base.payload)
+        for (const item of cloud) if (item.payload && item.key.startsWith('focus:')) item.payload = legacyMission(item.payload)
+      }
       if (payloadSchemaVersion === 2) {
         for (const remote of cloud) {
           const original = local[remote.key] ?? null
@@ -431,7 +448,7 @@ export function useCloudSync(hooks: Hooks) {
           upload = action.merge!.payload
           validateRecords([{ ...action.remote!, payload: upload, deleted: upload === null }])
           report('Combining changes', { detail })
-          const latest = await snapshot(undefined, action.key)
+          const latest = await snapshot(undefined, action.key, focusDetails)
           assertCurrent()
           if (hasDraftEditor()) { waitingForEdit.current = true; setMessage(ui("Waiting for editing to finish")); return }
           if (canonical(latest[action.key] ?? null) !== canonical(action.local)) { localChanged(); return }
@@ -464,11 +481,12 @@ export function useCloudSync(hooks: Hooks) {
           const result = await requestJson(server, '/v1/sync/' + encodeURIComponent(action.key), {
             method: 'PUT', body: JSON.stringify({ expectedRevision: revision, mutationId: pending.mutationId, deleted: upload === null, payload: upload,
               ...(payloadSchemaVersion === 2 ? { schemaVersion: 2 } : {}),
+              ...(focusDetails && action.key.startsWith('focus:') ? { focusDetails: true } : {}),
             }),
           }, token)
           assertCurrent()
           noteBriefs(result)
-          const { briefs: _briefs, ...acknowledged } = result ?? {}
+          const { briefs: _briefs, focusDetails: _details, ...acknowledged } = result ?? {}
           const record = validateRecords([acknowledged])[0]
           if (record.key !== action.key || canonical(record.payload) !== fingerprint) throw new Error(ui("The sync acknowledgement did not match the saved record."))
           meta.baseline[action.key] = baseline(record, payloadSchemaVersion); delete meta.pending[action.key]; persist(); advance()
@@ -482,7 +500,7 @@ export function useCloudSync(hooks: Hooks) {
         report('Applying downloads', { detail })
         setApplying(true)
         await yieldSyncUi()
-        const latest = await snapshot(undefined, action.key)
+        const latest = await snapshot(undefined, action.key, focusDetails)
         assertCurrent()
         if (canonical(latest[action.key] ?? null) !== canonical(action.local)) { localChanged(); return }
         const value = action.remote?.deleted ? null : action.remote?.payload ?? null

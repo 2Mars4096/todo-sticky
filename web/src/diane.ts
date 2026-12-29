@@ -10,6 +10,8 @@ export interface DianeResult {
   project_name: string
   run_id?: string
   status: DianeStatus
+  /** Present only when Shiprite confirms the type of a live request. */
+  attention_kind?: 'permission' | 'reply'
   summary: string
   artifacts: Record<string, unknown>[]
   updated_at: string
@@ -87,6 +89,18 @@ export async function dianeRequest<T>(action: string, requestId?: string, body?:
 export const statusLabels: Record<DianeStatus, string> = {
   get queued(){return ui('Queued')}, get running(){return ui('Running')}, get attention(){return ui('Needs input')},
   get ready(){return ui('Finished · Review')}, get stopped(){return ui('Stopped')}, get failed(){return ui('Failed')},
+}
+
+/** Only the linked session can accept a reply or authorize an operation. */
+export function localShortcut(result: DianeResult) {
+  if (result.stopping) return ui("Open in Shiprite")
+  if (result.status === 'attention') {
+    if (result.attention_kind === 'permission') return ui("Review permission")
+    if (result.attention_kind === 'reply') return ui("Reply")
+  }
+  if (result.status === 'ready') return ui("Review")
+  if (result.status === 'queued') return ui("Open in Shiprite")
+  return ui("Follow up")
 }
 
 /** Carried rows decorate IDs for rendering; session identity uses the stored task ID. */

@@ -1,8 +1,9 @@
-import { ui } from '../interfaceLocale'
+import { formatLanguage, ui } from '../interfaceLocale'
 import type { SavedAssignment } from '../suiteWorkspace'
 import { executionRows } from '../execution'
 import { SuiteLink } from './SuiteLink'
-import { projectMinutes, projectSummary } from '../projectSummary'
+import { Ideas, type IdeasProps } from './Ideas'
+import { projectActivity, projectMinutes, projectSummary } from '../projectSummary'
 import { useEffect, useRef, useState } from 'react'
 import { addDays, format } from 'date-fns'
 import { api } from '../api'
@@ -15,6 +16,7 @@ import { linkedStepRows, newProjectId, parseProjectActions, projectFingerprint, 
 import type { ExtractedTaskDate, GoalItem, StarFocusMissionRecord } from '../types'
 import '../styles/project-planning.css'
 interface Props {
+  ideas?: IdeasProps | null
   assignments?: Record<string, SavedAssignment>
   missions?: StarFocusMissionRecord[]
   goalId: string
@@ -30,7 +32,19 @@ interface Props {
   registerLeaveGuard: (guard:(()=>boolean)|null)=>void
 }
 const today = () => format(new Date(),'yyyy-MM-dd')
-export function ProjectPage({assignments={},missions=[],goalId,goals,folder,flush,getGoal,saveGoal,reloadTasks,onBack,onOpen,onWriting,registerLeaveGuard}:Props) {
+function activityLabel(item: ReturnType<typeof projectActivity>[number]) {
+  const date = new Date(item.day + 'T12:00:00')
+  const day = date.toLocaleDateString(formatLanguage(), {
+    month: 'short', day: 'numeric', year: date.getFullYear() === new Date().getFullYear() ? undefined : 'numeric',
+  })
+  if ('focusedMs' in item) {
+    const seconds = Math.floor(item.focusedMs / 1000)
+    return [day, ui("Focus"), `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2,'0')}`].join(' · ')
+  }
+  const result = item.result === 'review' ? ui("Awaiting review") : item.result === 'approved' ? ui("Approved") : ''
+  return [ui("Task date · {0}", [day]), item.done && ui("Completed"), result && ui("Shiprite · {0}", [result])].filter(Boolean).join(' · ')
+}
+export function ProjectPage({ideas,assignments={},missions=[],goalId,goals,folder,flush,getGoal,saveGoal,reloadTasks,onBack,onOpen,onWriting,registerLeaveGuard}:Props) {
   const goal=goals.find(goal=>goal.id===goalId)
   const [dates,setDates]=useState<ExtractedTaskDate[]>([])
   const [loadFailed,setLoadFailed]=useState(false)
@@ -72,6 +86,7 @@ export function ProjectPage({assignments={},missions=[],goalId,goals,folder,flus
   const work=projectUnits(rows,goalId)
   const {open,completed,next,review,working} = projectSummary(rows,goalId,id=>assignments[id]?.state)
   const minutes = projectMinutes(missions,goalId)
+  const activity = projectActivity(work, missions, goalId, id => assignments[id]?.state)
   const assigned = review ?? working
   const receipt = assigned && executionRows([assigned.task],null,assignments)[0]
   const unscheduled = progress?.steps.find(entry=>!entry.work.length)?.step
@@ -182,7 +197,7 @@ export function ProjectPage({assignments={},missions=[],goalId,goals,folder,flus
             <div className="project-stats">
               {Boolean(progress?.total) && <span>{ui("{0}/{1} steps", [progress?.completed, progress?.total])}</span>}
               {open + completed > 0 && <span>{ui("Project tasks")} · {ui("{0}/{1} completed", [completed, open + completed])}</span>}
-              {minutes > 0 && <span>{ui("Focus on this device · {0} min", [minutes])}</span>}
+              {minutes > 0 && <span>{ui("Focus · {0} min", [minutes])}</span>}
             </div>
             {!goal.done && receipt && 'url' in receipt && <SuiteLink destination="shiprite" href={receipt.url}>
               <span>{ui("Shiprite · {0}", [review ? ui("Awaiting review") : ui("In progress")])}</span>
@@ -197,8 +212,17 @@ export function ProjectPage({assignments={},missions=[],goalId,goals,folder,flus
               onClick={()=>document.getElementById('project-step-' + unscheduled.id)?.focus()}>
               <span>{ui("Schedule")}</span><span>{unscheduled.text}</span>
             </button>}
+            {activity.length > 0 && <details className="project-activity">
+              <summary>{ui("Recent activity")}</summary>
+              <ol>{activity.map((item, index) => <li key={index}>
+                <span>{activityLabel(item)}</span>
+                <div title={item.text}>{item.text}</div>
+              </li>)}</ol>
+            </details>}
           </div>}
-          <div className="project-toolbar"><button disabled={disabled||editingNow} onClick={()=>void suggest('steps')}>{ui("Suggest steps")}</button><button disabled={disabled||editingNow} onClick={()=>{setMode('schedule');setProposal(null)}}>{ui("Plan across days")}</button></div>
+          <div className="project-toolbar">
+            {ideas && <Ideas key={ideas.scope} {...ideas} projectId={goalId} disabled={disabled || editingNow} onAdded={refresh} />}
+            <button disabled={disabled||editingNow} onClick={()=>void suggest('steps')}>{ui("Suggest steps")}</button><button disabled={disabled||editingNow} onClick={()=>{setMode('schedule');setProposal(null)}}>{ui("Plan across days")}</button></div>
           <form className="project-add" onSubmit={event=>{event.preventDefault();try{addSteps([text]);setText('');setError('')}catch(cause){fail(cause)}}}>
             <textarea rows={1} aria-label={ui("New project step")} placeholder={ui("Add a step")} disabled={disabled||editingNow} value={text} onChange={event=>setText(event.target.value)} onKeyDown={event=>{if(!event.nativeEvent.isComposing&&event.key==='Enter'&&(event.metaKey||event.ctrlKey)){event.preventDefault();event.currentTarget.form?.requestSubmit()}}}/>
             <button disabled={disabled||editingNow||!text.trim()}>{ui("Add")}</button>

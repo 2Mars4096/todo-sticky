@@ -103,6 +103,19 @@ String displayMergeValue(Object? value, [String field = '']) {
         : value.map((v) => displayMergeValue(v, field)).join('\n');
   }
   final item = (value as Map).cast<String, dynamic>();
+  if (item['taskText'] is String && item['durationMinutes'] is num) {
+    final elapsed = item['focusedMs'];
+    return [
+      ui('{0} · {1} min planned\n{2}', [
+        item['vehicleCode'],
+        item['durationMinutes'],
+        item['taskText'],
+      ]),
+      if (item['goalId'] != null) ui('Project: {0}', [item['goalId']]),
+      if (elapsed is int)
+        '${ui("Focus")} · ${Duration(milliseconds: elapsed).toString().replaceFirst(RegExp(r"000$"), "")}',
+    ].join('\n');
+  }
   if (item['goalId'] != null) {
     return ui('Project: {0}', [item['goalId']]) +
         (item['goalStepId'] != null

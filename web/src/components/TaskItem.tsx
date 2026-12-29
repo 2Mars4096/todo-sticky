@@ -1,6 +1,7 @@
 import { ui, taskStatusLabel, formatLanguage } from '../interfaceLocale'
 import { Chevron } from 'react-day-picker'
 import { AssignmentEntry } from '../assignmentEntry'
+import { SuiteLink } from './SuiteLink'
 import { assignmentStates } from '../suiteWorkspace'
 import { isRoutineTask } from '../routines'
 import { useContext } from 'react'
@@ -164,7 +165,9 @@ export function TaskItem({
 }: Props) {
   const level = depth ?? (isSubtask ? 1 : 0)
   const assignment = useContext(AssignmentEntry)
-  const assignmentState = assignment?.state?.(id)
+  const assignmentId = originalId ?? id
+  const assignmentState = assignment?.state?.(assignmentId)
+  const assignmentUrl = assignmentState && assignment?.link?.(assignmentId)
   const [selected, setSelected] = useState(false)
   // The ink strike draws only when this row is finished now, not when a finished day opens.
   const lastStatus = useRef(status)
@@ -380,8 +383,13 @@ export function TaskItem({
               <option value="" disabled={Boolean(goalId)}>{ui("No project")}</option>{projects.filter(project=>!project.done||project.id===goalId).map(project=><option key={project.id} value={project.id}>{project.text.split('\n')[0]}</option>)}
             </select></div></div>
           : goalId && <div className="task-project"><button onClick={()=>onOpenProject?.(goalId)} title={ui("Open project")}>{projects.find(project=>project.id===goalId)?.text.split('\n')[0]??ui("Project")}</button></div>)}
-        {!isOtherDate && assignmentState && <button type="button" className={`task-assignment assignment-${assignmentState}`} title={ui("Check status")}
-          onClick={() => assignment?.open(id,dianeSourceDate ?? sourceDate)}>{ui("Shiprite · {0}", [ui(assignmentStates[assignmentState])])}</button>}
+        {!isOtherDate && assignmentState && (assignmentUrl
+          ? <SuiteLink destination="shiprite" href={assignmentUrl} className={`task-assignment assignment-${assignmentState}`}
+              title={assignmentState === 'review' ? ui("Review Shiprite result") : ui("Follow up")}>
+              {ui("Shiprite · {0}", [ui(assignmentStates[assignmentState])])}
+            </SuiteLink>
+          : <button type="button" className={`task-assignment assignment-${assignmentState}`} title={ui("Check status")}
+              onClick={() => assignment?.open(assignmentId,dianeSourceDate ?? sourceDate)}>{ui("Shiprite · {0}", [ui(assignmentStates[assignmentState])])}</button>)}
         {!isSubtask && steps.length > 0 && <div className="task-steps-summary">
           <button type="button" className="task-steps-toggle" aria-expanded={stepsOpen} aria-controls={stepsId}
             aria-label={stepsOpen ? ui("Hide steps for {0}. {1} of {2} done", [text, doneSteps, steps.length]) : ui("Show steps for {0}. {1} of {2} done", [text, doneSteps, steps.length])}

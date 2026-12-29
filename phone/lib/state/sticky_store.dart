@@ -10,9 +10,12 @@ import '../models/models.dart';
 import '../models/goal_progress.dart';
 import '../models/workflow.dart';
 import '../models/project_plan.dart';
+import '../models/project_match.dart';
 import '../services/album_history.dart';
 import '../services/persistence.dart';
 import '../services/sync_merge.dart' show canonicalJson;
+
+part 'ideas.dart';
 
 class StickyStore extends ChangeNotifier {
   final StatePersistence persistence;
@@ -20,6 +23,8 @@ class StickyStore extends ChangeNotifier {
   late final albumHistory = AlbumHistory(persistence);
   Map<String, List<Task>> days = {};
   Goals goals = Goals();
+  List<NotebookIdea> _ideas = [];
+  Object? _unreadableIdeas;
   Map<String, RoutineSchedule> routineSchedules = {};
   String? routineError;
   Object? _routineRaw;
@@ -132,6 +137,7 @@ class StickyStore extends ChangeNotifier {
       schedules.clear();
     }
     _routineRaw = rawSchedules;
+    _readIdeas(j['ideas']);
     routineError = scheduleError;
     routineSchedules = schedules;
     days = parsed;
@@ -156,6 +162,8 @@ class StickyStore extends ChangeNotifier {
     'schemaVersion': 1,
     'days': days.map((k, v) => MapEntry(k, v.map((t) => t.toJson()).toList())),
     'goals': goals.toJson(),
+    if (_unreadableIdeas != null || _ideas.isNotEmpty)
+      'ideas': _unreadableIdeas ?? _ideas.map((idea) => idea.toJson()).toList(),
     'routineSchedules': routineError != null
         ? _routineRaw
         : routineSchedules.map(
@@ -236,7 +244,7 @@ class StickyStore extends ChangeNotifier {
   /// per change instead of on every listener and rebuild.
   String get syncFingerprint {
     if (_fingerprintRevision != revision) {
-      _fingerprint = canonicalJson(syncRecords());
+      _fingerprint = canonicalJson(syncRecords(focusDetails: true));
       _fingerprintRevision = revision;
     }
     return _fingerprint;
@@ -797,22 +805,6 @@ class StickyStore extends ChangeNotifier {
     }
   }
 
-  String? _captureProject(String text) {
-    final prefix = RegExp(r'^([^:\n：]+)[:：]\s*\S').firstMatch(text);
-    if (prefix == null) return null;
-    String key(String name) =>
-        name.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
-    final name = key(prefix[1]!);
-    if (name.isEmpty) return null;
-    final match = goals.targets
-        .where((goal) => key(goal.text.split('\n').first) == name)
-        .singleOrNull;
-    if (match == null || match.done) return null;
-    return RegExp(r'^[A-Za-z0-9_-]{1,128}$').hasMatch(match.id)
-        ? match.id
-        : null;
-  }
-
   Task addTask(String text, {String? date, String? parentId}) {
     if (!ready) throw StateError(ui("Notebook is loading"));
     final normalized = text.trim();
@@ -821,7 +813,7 @@ class StickyStore extends ChangeNotifier {
     final d = date ?? selectedDate;
     final task = Task(text: normalized);
     if (parentId == null) {
-      task.goalId = _captureProject(normalized);
+      task.goalId = captureProject(normalized, goals.targets);
       (days[d] ??= []).add(task);
     } else {
       final parent = findTask(d, parentId);
@@ -1782,7 +1774,7 @@ class StickyStore extends ChangeNotifier {
     changed();
   }
 
-  Map<String, dynamic>? syncRecord(String key) {
+  Map<String, dynamic>? syncRecord(String key, {bool focusDetails = false}) {
     if (key.startsWith('day:')) {
       final date = key.substring(4), tasks = days[key.substring(4)];
       return tasks == null
@@ -1794,24 +1786,27 @@ class StickyStore extends ChangeNotifier {
     }
     if (key == 'goals') return goals.toJson();
     if (key.startsWith('focus:')) {
-      return focus.missionHistory
+      final mission = focus.missionHistory
           .where((mission) => mission.id == key.substring(6))
-          .firstOrNull
-          ?.toSyncJson();
+          .firstOrNull;
+      return focusDetails ? mission?.toJson() : mission?.toSyncJson();
     }
     return null;
   }
 
-  Map<String, Map<String, dynamic>> syncRecords() => {
-    for (final e in days.entries)
-      'day:${e.key}': {
-        'date': e.key,
-        'tasks': e.value.map((t) => t.toJson()).toList(),
-      },
-    'goals': goals.toJson(),
-    for (final mission in focus.missionHistory)
-      'focus:${mission.id}': mission.toSyncJson(),
-  };
+  Map<String, Map<String, dynamic>> syncRecords({bool focusDetails = false}) =>
+      {
+        for (final e in days.entries)
+          'day:${e.key}': {
+            'date': e.key,
+            'tasks': e.value.map((t) => t.toJson()).toList(),
+          },
+        'goals': goals.toJson(),
+        for (final mission in focus.missionHistory)
+          'focus:${mission.id}': focusDetails
+              ? mission.toJson()
+              : mission.toSyncJson(),
+      };
   Future<void> applySyncRecord(
     String key,
     Map<String, dynamic>? payload, {
@@ -1839,10 +1834,11 @@ class StickyStore extends ChangeNotifier {
       final local = focus.missionHistory.where((m) => m.id == id).firstOrNull;
       focus.missionHistory.removeWhere((m) => m.id == id);
       if (mission != null) {
-        // Keep device-only details when the server echoes the same session.
+        // A legacy echo cannot remove measurements. Richer downloads may
+        // supply one or both fields, including an explicitly reviewed choice.
         focus.missionHistory.add(
           local != null && mapEquals(local.toSyncJson(), mission.toSyncJson())
-              ? local
+              ? MissionRecord.fromJson({...local.toJson(), ...mission.toJson()})
               : mission,
         );
       }

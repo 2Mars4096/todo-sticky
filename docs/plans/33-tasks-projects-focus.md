@@ -9,18 +9,24 @@
 - [x] 3. Summarize execution from real receipts. Prioritize blockers and reviews. Open the linked Shiprite destination. Read pending assignments only for the current owner and workspace.
 - [x] 4. Show progress and one next action. Count dated project roots separately from milestones. Prioritize review, then available work. Keep details reachable.
 - [x] 5. Apply a validated plan and focus on a human task. Preserve active sessions. Count actual time excluding pauses. Keep completion manual.
-- [ ] 6. Prove the local and hosted execution paths in [Plan 32](32-proposal-to-run.md). Exercise a clarification, permission decision, disconnect, reconnect, result review and independent task completion. Confirm no duplicate dispatch.
-- [ ] 7. Extend capture to standalone ideas and meeting proposals. Carry the source and project ID through acceptance. Match unique explicit labels first. Keep uncertain matches unassigned. Offer correction and Undo. Promote an idea once without duplicating evidence.
-- [ ] 8. Add a negotiated sync capability for measured time and project identity. Verify legacy clients, reassignment, clock changes, duplicate receipts and two-device reconciliation before enabling writes.
-- [ ] 9. Build a short project activity history using verified completions and results. Keep human time separate from agent duration. Surface a concrete blocker only with supporting evidence.
+- [x] 6-1. Verify [native execution](33-1-live.md) and the [hosted workflow](33-2-hosted.md) using isolated data.
+- [x] 6-2. Open verified permission and reply requests in Shiprite. Recover the creator's assignments across devices. Confirm local and hosted states independently.
+- [ ] 6-3. Prove the local and hosted execution paths in [Plan 32](32-proposal-to-run.md). Exercise a clarification, permission decision, disconnect, reconnect, result review and independent task completion. Confirm no duplicate dispatch.
+- [x] 7. Extend capture to standalone ideas and meeting proposals. Carry the source and project ID through acceptance. Match unique explicit labels first. Keep uncertain matches unassigned. Offer correction and Undo. Promote an idea once without duplicating evidence.
+- [x] 8. Add a negotiated sync capability for measured time and project identity. Verify legacy clients, reassignment, clock changes, duplicate receipts and two-device reconciliation before enabling writes.
+- [x] 9. Build a short project activity history using verified completions and results. Keep human time separate from agent duration. Surface a concrete blocker only with supporting evidence.
 
 ## Decisions
 
 - Show a short status and action. Keep logs and approval context in Shiprite per [Plan 6](6-diane-handoff.md). Local attention may mean several things. A hosted receipt supplies state and revision, with no permission details.
-- Web and Mac summarize the selected task list. Phones show pending assignments in Today. Existing receipt caches are device-local. Cached status may lag until refresh. No AI or network call gates the notebook.
-- Keep the existing task, project and sync schemas. Do not estimate historical project time from planned durations.
+- Web and Mac summarize the selected task list. Phones show pending assignments in Today. The selected workspace can recover creator-owned receipt summaries. Local runs stay on the original machine. Cached status may lag until refresh. No AI or network call gates the notebook.
+- Keep task and project storage unchanged. Negotiate optional Focus fields. Ideas remain local until promoted. Undo covers reassignment and discard. Web promotion is final to protect later edits. Do not estimate historical project time from planned durations.
 
 ## Verification
+
+December 29 follow-up. Production web and Mac debug builds passed. Web/Mac fixtures covered ideas, scoped receipts, project activity and linked controls. Android ARM64 debug and iPhone simulator builds passed. Flutter analysis and 312 tests passed, with 11 skipped. Both mobile widget variants covered assignments and ideas. The web and Flutter matching suites share 35 cases. The local FastAPI round trip preserved 180250 ms across two sessions and a legacy client write. 21 standalone and 45 shared backend checks passed. No deployment or physical-device check.
+
+### Initial navigation pass
 
 | Client | Build | Workflow |
 |---|---|---|

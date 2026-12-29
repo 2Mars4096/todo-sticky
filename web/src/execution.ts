@@ -20,6 +20,14 @@ export type ExecutionRow = { text: string; priority: number } & (
   { local: string; receipt: DianeReceipt } | { taskId: string; assignment: SavedAssignment; url: string }
 )
 
+/** Rebuild only an exact hosted assignment URL, including after approval. */
+export function assignmentLink(assignment?: SavedAssignment) {
+  if (!assignment || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(assignment.id)
+    || !/^[A-Za-z0-9][A-Za-z0-9_-]{0,95}$/.test(assignment.workspace)
+    || !Number.isSafeInteger(assignment.revision) || assignment.revision < 1) return
+  return assignmentReceipt({...assignment, workspaceId: assignment.workspace}, assignment.id, assignment.workspace).url
+}
+
 /** A local ready result awaits review. A hosted ready assignment has not started. */
 export function executionRows(targets: Target[], local: Local | null, hosted: Record<string, SavedAssignment>) {
   const rows = new Map<string, ExecutionRow>()
@@ -34,9 +42,9 @@ export function executionRows(targets: Target[], local: Local | null, hosted: Re
       }
     }
     const assignment = hosted[id]
-    if (!assignment || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(assignment.id)
-      || assignment.revision < 1 || assignment.state === 'approved') continue
-    const url = assignmentReceipt({...assignment, workspaceId: assignment.workspace}, assignment.id, assignment.workspace).url
+    if (!assignment || assignment.state === 'approved') continue
+    const url = assignmentLink(assignment)
+    if (!url) continue
     const priority = {review: 2, working: 3, ready: 4}[assignment.state]
     rows.set('hosted:' + assignment.id, {text, priority, taskId: id, assignment, url})
   }

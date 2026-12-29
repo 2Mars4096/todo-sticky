@@ -35,6 +35,23 @@ class _GoalsScreenState extends State<GoalsScreen> {
   int _revision = -1;
   StickyStore? _indexedStore;
   Map<String, ProjectOverview> _projects = {};
+  String? _expandedProject;
+
+  String _activityLabel(BuildContext context, ProjectActivity item) {
+    final session = item.session;
+    if (session != null) {
+      final seconds = session.focusedMs! ~/ 1000;
+      final duration =
+          '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
+      return '${dayLabel(item.day)} · ${tr(context, "Focus")} · $duration';
+    }
+    return [
+      tr(context, "Task date · {0}", [dayLabel(item.day)]),
+      if (item.done) tr(context, "Completed"),
+      if (item.result != null)
+        tr(context, "Shiprite · {0}", [tr(context, item.result!)]),
+    ].join(' · ');
+  }
 
   Widget _overview(BuildContext context, GoalItem goal) {
     final store = widget.store;
@@ -50,15 +67,15 @@ class _GoalsScreenState extends State<GoalsScreen> {
     final project = _projects[goal.id]!;
     final entry = AssignmentEntry.of(context);
     Widget summary() {
-      final next = goal.done
-          ? null
-          : project.next((id) => entry?.account.assignmentOf(id)?.label);
+      final next = goal.done ? null : project.next((id) => entry?.labelFor(id));
       final unplanned = goal.done
           ? null
           : project.steps.values.where((step) => !step.scheduled).firstOrNull;
       final tasks = project.tasks.length;
       final steps = project.steps.length;
       final minutes = project.focusedMs ~/ Duration.millisecondsPerMinute;
+      final activity = project.recent((id) => entry?.labelFor(id));
+      final expanded = _expandedProject == goal.id;
       final stats = [
         if (tasks > 0) '${tr(context, "Tasks")} ${project.completed}/$tasks',
         if (steps > 0)
@@ -66,8 +83,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
             project.steps.values.where((s) => s.done).length,
             steps,
           ]),
-        if (minutes > 0)
-          tr(context, "Focus on this device · {0} min", [minutes]),
+        if (minutes > 0) tr(context, "Focus · {0} min", [minutes]),
       ];
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -80,10 +96,8 @@ class _GoalsScreenState extends State<GoalsScreen> {
             InkWell(
               onTap: () {
                 final dated = next.row;
-                if (entry != null &&
-                    next.state != null &&
-                    store.tasksFor(dated.date).contains(dated.task)) {
-                  entry.open(dated.date, dated.task.id);
+                if (entry != null && next.state != null) {
+                  entry.followUp(context, dated.task.id);
                   return;
                 }
                 final row = archiveRows(store.days)
@@ -124,6 +138,37 @@ class _GoalsScreenState extends State<GoalsScreen> {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
+          if (activity.isNotEmpty)
+            Semantics(
+              expanded: expanded,
+              button: true,
+              child: InkWell(
+                onTap: () => setState(
+                  () => _expandedProject = expanded ? null : goal.id,
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 44),
+                  child: Row(
+                    children: [
+                      Icon(
+                        expanded ? Icons.expand_less : Icons.expand_more,
+                        size: 18,
+                      ),
+                      Flexible(child: Text(tr(context, "Recent activity"))),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          if (expanded)
+            for (final item in activity) ...[
+              Text(
+                _activityLabel(context, item),
+                style: const TextStyle(color: mutedInk, fontSize: 12),
+              ),
+              Text(item.text, maxLines: 1, overflow: TextOverflow.ellipsis),
+              const SizedBox(height: 8),
+            ],
         ],
       );
     }

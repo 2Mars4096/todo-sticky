@@ -7,6 +7,7 @@ import 'package:http/testing.dart';
 import 'package:sticky_todo/models/models.dart';
 import 'package:sticky_todo/services/cloud_sync.dart';
 import 'package:sticky_todo/services/persistence.dart';
+import 'package:sticky_todo/services/sync_display.dart';
 import 'package:sticky_todo/state/sticky_store.dart';
 
 const origin = 'https://sync.example.test';
@@ -206,6 +207,168 @@ Future<Rig> fixture(
 }
 
 void main() {
+  group('Focus history details', () {
+    const key = 'focus:session-1';
+    const legacy = <String, dynamic>{
+      'id': 'session-1',
+      'taskId': 'task-1',
+      'taskText': 'Check results',
+      'durationMinutes': 1,
+      'completedAt': 100000,
+      'vehicleCode': 'ST-001',
+      'orbitIndex': 1,
+      'orbitLabel': 'Moon',
+    };
+    const rich = {...legacy, 'goalId': 'project-1', 'focusedMs': 17500};
+    final service = {
+      ...config(),
+      'goalPlanning': true,
+      'payloadSchemaVersions': [1, 2],
+    };
+
+    test('validates attribution and measured time before applying a page', () {
+      validateSyncPayload(key, rich);
+      validateSyncPayload(key, {...legacy, 'focusedMs': 0});
+      validateSyncPayload(key, {...legacy, 'focusedMs': 60000});
+      for (final invalid in [
+        {'goalId': 'bad id'},
+        {'goalId': null},
+        {'focusedMs': 60001},
+        {'focusedMs': 0.3},
+        {'focusedMs': -1},
+        {'focusedMs': '1'},
+        {'focusedMs': true},
+      ]) {
+        expect(
+          () => validateSyncPayload(key, {...rich, ...invalid}),
+          throwsFormatException,
+        );
+      }
+    });
+
+    test(
+      'a legacy host receives the original shape and local history stays rich',
+      () async {
+        final writes = <Map<String, dynamic>>[];
+        final device = await fixture((request) {
+          if (request.method == 'GET') return page([record('goals', goals())]);
+          writes.add(object(jsonDecode(request.body)));
+          return jsonResponse(record(key, legacy).toJson());
+        }, local: {key: rich});
+        addTearDown(device.dispose);
+        await device.sync.synchronize();
+        expect(device.sync.error, isNull);
+        expect(writes.single, isNot(contains('focusDetails')));
+        expect(writes.single['payload'], legacy);
+        expect(device.store.focus.missionHistory.single.toJson(), rich);
+      },
+    );
+
+    test('upgrade replaces a conditional legacy page and transfers existing measurements once', () async {
+      var supported = false, gets = 0, puts = 0;
+      var cloud = record(key, legacy);
+      final generation = 'a' * 64;
+      http.Response serviceRequest(http.Request request) {
+        if (request.method == 'GET') {
+          gets++;
+          expect(request.url.queryParameters['focusDetails'], 'true');
+          final cached =
+              request.url.queryParameters['ifGeneration'] == generation;
+          return jsonResponse({
+            'schemaVersion': 1,
+            'payloadSchemaVersion': 2,
+            if (supported) 'focusDetails': true,
+            'generation': generation,
+            if (cached) 'notModified': true,
+            'records': cached
+                ? []
+                : [
+                    record('goals', goals()).toJson(),
+                    (supported
+                            ? cloud
+                            : record(key, legacy, revision: cloud.revision))
+                        .toJson(),
+                  ],
+          });
+        }
+        final body = object(jsonDecode(request.body));
+        puts++;
+        expect(supported, true);
+        expect(body['focusDetails'], true);
+        expect(body['expectedRevision'], cloud.revision);
+        expect(body['payload'], rich);
+        cloud = record(
+          key,
+          object(body['payload']),
+          revision: cloud.revision + 1,
+        );
+        return jsonResponse(cloud.toJson());
+      }
+
+      final first = await fixture(
+        serviceRequest,
+        local: {key: rich},
+        serviceConfig: service,
+      );
+      addTearDown(first.dispose);
+      await first.sync.synchronize();
+      expect(first.sync.error, isNull);
+      expect(puts, 0);
+      supported = true;
+      await first.sync.synchronize();
+      expect(first.sync.error, isNull);
+      expect(first.sync.conflicts, isEmpty);
+      expect(gets, 3);
+      expect(puts, 1);
+      final second = await fixture(
+        serviceRequest,
+        local: {key: legacy},
+        serviceConfig: service,
+      );
+      addTearDown(second.dispose);
+      await second.sync.synchronize();
+      await second.sync.synchronize();
+      expect(second.sync.error, isNull);
+      expect(second.store.focus.missionHistory.single.toJson(), rich);
+      supported = false;
+      await second.sync.synchronize();
+      expect(second.sync.error, isNull);
+      expect(second.store.focus.missionHistory.single.toJson(), rich);
+      expect(puts, 1);
+    });
+
+    test(
+      'conflicting snapshots need review, compatible partial details combine',
+      () {
+        final cloud = record(key, rich);
+        final changed = {...rich, 'goalId': 'project-2'};
+        expect(
+          reconcileRecords({key: changed}, [cloud], {}).single.kind,
+          SyncKind.conflict,
+        );
+        expect(
+          displayMergeValue(rich),
+          isNot(displayMergeValue({...rich, 'focusedMs': 17501})),
+        );
+        expect(
+          reconcileRecords({}, [cloud], {key: record(key, legacy).baseline}),
+          isEmpty,
+        );
+        final partial = reconcileRecords(
+          {
+            key: {...legacy, 'focusedMs': 17500},
+          },
+          [
+            record(key, {...legacy, 'goalId': 'project-1'}),
+          ],
+          {},
+        ).single;
+        expect(partial.kind, SyncKind.merge);
+        expect(partial.merge!.payload, rich);
+      },
+    );
+  });
+
   for (final emptySection in [false, true]) {
     test(
       'incoming cloud date is safe with ${emptySection ? 'an empty' : 'no'} local section',

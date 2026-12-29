@@ -22,6 +22,7 @@ import '../widgets/dockit_footer_mark.dart';
 import 'plan_screen.dart';
 import '../widgets/tree_drag.dart';
 import 'albums_screen.dart';
+import 'ideas_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final WidgetBuilder? meetingBuilder;
@@ -420,13 +421,36 @@ class _HomeScreenState extends State<HomeScreen>
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 4),
-          child: NotebookCaptureField(
-            controller: capture,
-            focusNode: captureFocus,
-            hint: tr(context, "What needs doing?"),
-            actionLabel: tr(context, "Add task"),
-            icon: Icons.add_rounded,
-            onAdd: add,
+          child: Row(
+            children: [
+              Expanded(
+                child: NotebookCaptureField(
+                  controller: capture,
+                  focusNode: captureFocus,
+                  hint: tr(context, "What needs doing?"),
+                  actionLabel: tr(context, "Add task"),
+                  icon: Icons.add_rounded,
+                  onAdd: add,
+                ),
+              ),
+              IconButton(
+                tooltip: tr(context, 'Ideas'),
+                onPressed: () {
+                  captureFocus.unfocus();
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) =>
+                          IdeasScreen(store: store, capture: capture),
+                    ),
+                  );
+                },
+                icon: Badge(
+                  isLabelVisible: store.hasIdeas,
+                  child: const Icon(Icons.lightbulb_outline),
+                ),
+              ),
+            ],
           ),
         ),
         Padding(
@@ -943,33 +967,50 @@ class _DayProgress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (total == 0) return const SizedBox.shrink();
-    return Row(
-      children: [
-        TweenAnimationBuilder<double>(
-          tween: Tween(end: done / total),
-          duration: motion(context, const Duration(milliseconds: 420)),
-          curve: easeOutQuart,
-          builder: (context, value, _) => SizedBox.square(
-            dimension: 16,
-            child: CircularProgressIndicator(
-              value: value,
-              strokeWidth: 2.4,
-              color: amber,
-              backgroundColor: const Color(0xffe8d9a0),
-              strokeCap: StrokeCap.round,
+    final label = tr(context, "{0} of {1} complete", [done, total]);
+    final ring = TweenAnimationBuilder<double>(
+      tween: Tween(end: done / total),
+      duration: motion(context, const Duration(milliseconds: 420)),
+      curve: easeOutQuart,
+      builder: (context, value, _) => SizedBox.square(
+        dimension: 16,
+        child: CircularProgressIndicator(
+          value: value,
+          strokeWidth: 2.4,
+          color: amber,
+          backgroundColor: const Color(0xffe8d9a0),
+          strokeCap: StrokeCap.round,
+        ),
+      ),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // A long weekday and the Today shortcut can leave room only for the ring.
+        if (constraints.maxWidth < 54) {
+          return Semantics(
+            label: label,
+            excludeSemantics: true,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ring,
             ),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Flexible(
-          child: Text(
-            tr(context, "{0} of {1} complete", [done, total]),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: mutedInk),
-          ),
-        ),
-      ],
+          );
+        }
+        return Row(
+          children: [
+            ring,
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: mutedInk),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

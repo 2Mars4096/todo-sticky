@@ -1,5 +1,11 @@
 # Bugs And Failed Approaches
 
+## 2026-12-29 — Assignment and execution checks
+
+- Hosted Shiprite rejected briefed assignments with HTTP 422. Shiprite #150 validates the brief on Dockit assignments and carries it through recovery. Older hosts still require upgrading. Local dispatch consumes text, parent and steps.
+- The native smoke test first compared objects across Node VM realms. Compare serialized results to avoid mismatched prototypes.
+- On a 360 px phone, tomorrow's progress header overflowed by 4.9 px. The layout now gives the label flexible space.
+
 ## 2026-12-29 — Focus time after resume
 
 - Web and Mac could lose the pause adjustment after reload. Persist both adjusted timer bounds on resume. Cap elapsed time at the timer end and stop counting at pause.

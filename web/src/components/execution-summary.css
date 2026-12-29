@@ -23,13 +23,13 @@
 }
 .execution-summary :is(button, a):hover { background: var(--sticky-bg-dark); }
 .execution-summary :is(button, a):focus-visible { outline: 2px solid var(--sidebar-ink); outline-offset: -2px; }
-.execution-summary span:first-child { color: var(--sidebar-ink); font-weight: 600; max-width: 55%; }
+.execution-summary span:first-child { color: var(--sidebar-ink); max-width: 45%; overflow-wrap: anywhere; }
 .execution-summary span:nth-child(2) { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .execution-summary .execution-action {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+  max-width: 32%;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .execution-summary .execution-more { width: auto; text-decoration: underline; }

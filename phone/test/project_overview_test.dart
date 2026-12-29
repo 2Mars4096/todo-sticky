@@ -58,6 +58,12 @@ void main() {
       expect(first.focusedMs, 0);
       expect(views[b.id]!.tasks.single.task.text, 'Other');
       expect(views[b.id]!.focusedMs, 123456);
+      expect(
+        views[b.id]!.recent((_) => null).single.session!.focusedMs,
+        123456,
+      );
+      expect(first.recent((_) => null).single.day, '2026-12-28');
+      expect(first.recent((_) => null).single.done, isTrue);
     },
   );
   test('review beats unassigned work; account changes drop old status', () {
@@ -83,6 +89,31 @@ void main() {
       'write',
     );
     expect(project.next((_) => null)?.row.task.id, 'write');
+    final activity = project.recent(
+      (id) => id == 'review' ? 'Awaiting review' : 'Approved',
+    );
+    expect(activity.first.result, 'Awaiting review');
+    expect(activity.last.result, 'Approved');
+    expect(activity.last.done, isFalse);
+    expect(project.recent((_) => null), isEmpty);
+  });
+  test('activity shows the newest five and uses a moved receipt only once', () {
+    final goal = GoalItem(text: 'Project');
+    final project = projectOverviews(
+      [goal],
+      {
+        for (var n = 1; n <= 8; n++)
+          '2026-11-0$n': [
+            Task(id: 'moved', text: 'Write', goalId: goal.id),
+            Task(text: 'Edit', status: TaskStatus.done, goalId: goal.id),
+          ],
+      },
+      [],
+    )[goal.id]!;
+    final rows = project.recent((id) => id == 'moved' ? 'Approved' : null);
+    expect(rows.length, 5);
+    expect(rows.where((row) => row.result != null).single.day, '2026-11-08');
+    expect(rows.last.day, '2026-11-05');
   });
   testWidgets('next task opens review and project title opens plan', (
     tester,
@@ -105,6 +136,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Task · ${store.today}'), findsOneWidget);
     await tester.pageBack();
+    await tester.pumpAndSettle();
+    store.days[store.today]!.first.status = TaskStatus.done;
+    store.changed();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Recent activity'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Task date · '), findsOneWidget);
+    expect(find.text('Read'), findsOneWidget);
+    await tester.tap(find.text('Recent activity'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Research'));
     await tester.pumpAndSettle();

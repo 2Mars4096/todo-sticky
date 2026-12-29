@@ -342,10 +342,12 @@ export function useTasks(dateStr: string, isCurrentDay = false) {
     })
   }, [persist])
 
-  const ensureRoutineTask = useCallback(async (id: string, text: string, expectedDate: string) => {
+  // Routines and promoted ideas carry stable IDs. A retry after a failed save
+  // must flush the first task rather than enqueue a second one.
+  const ensureDatedTask = useCallback(async (id: string, text: string, expectedDate: string, goalId?: string) => {
     if (loadingRef.current || loadedDateRef.current !== expectedDate || dateRef.current !== expectedDate) return false
     if (!tasksRef.current.some(task => task.id === id || task.originalId === id)) {
-      const next = [...tasksRef.current, { id, text, status: 'todo' as const, todaySubtasks: [], otherSubtasks: [] }]
+      const next = [...tasksRef.current, { id, text, ...(goalId ? { goalId } : {}), status: 'todo' as const, todaySubtasks: [], otherSubtasks: [] }]
       setTasks(next)
       persist(next)
     }
@@ -716,7 +718,7 @@ export function useTasks(dateStr: string, isCurrentDay = false) {
     flushPendingSave,
     saveError, saving, retrySave, undo, undoLastAction, dismissUndo: () => setUndo(null), moving,
     tasks, loading, loadError, rolloverLoading, rolloverError, load, dataDate: loadedDateRef.current,
-    assignProject, ensureRoutineTask, updateFinish, applyBriefDraft, reviewTask, addTask, addTaskBundle, toggleStatus, deleteTask, carryForward, carryForwardTarget,
+    assignProject, ensureRoutineTask: ensureDatedTask, ensureDatedTask, updateFinish, applyBriefDraft, reviewTask, addTask, addTaskBundle, toggleStatus, deleteTask, carryForward, carryForwardTarget,
     addSubtask, moveToToday, reorderTasks, reorderSubtasks, placeTask, updateTaskText, addAISubtasks, applySchedule,
     addDebugTask, addDebugTaskPack, clearAllTasks,
   }
