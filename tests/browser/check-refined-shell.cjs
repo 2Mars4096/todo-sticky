@@ -58,7 +58,7 @@ const block = (action, time = '09:00', endTime = '09:30', taskId = 'figures') =>
     assert.equal(await page.locator('.first-use-note').count(), 0)
     assert.equal(await page.evaluate(() => window.__review.calls.filter(call => call.cmd === 'llm_breakdown').length), 0)
 
-    for (const size of [{ width: 340, height: 440 }, { width: 460, height: 640 }, { width: 1000, height: 760 }]) {
+    for (const size of [{ width: 340, height: 440 }, { width: 460, height: 640 }, { width: 760, height: 640 }, { width: 761, height: 640 }, { width: 1000, height: 760 }]) {
       await page.setViewportSize(size)
       await page.waitForTimeout(250)
       const metrics = await shellMetrics(page)
@@ -73,9 +73,19 @@ const block = (action, time = '09:00', endTime = '09:30', taskId = 'figures') =>
         await page.getByRole('button', { name: 'Projects', exact: true }).waitFor()
         await page.getByRole('button', { name: 'Focus', exact: true }).waitFor()
       }
+      const tools = await page.locator('.action-bar').boundingBox()
+      assert.ok(tools.y >= metrics.composer.bottom && tools.y + tools.height <= metrics.list.y + 1)
+      assert.ok(tools.height <= 40, 'Utilities fit one row beneath capture')
       const nav = page.locator('.notebook-nav')
-      assert.deepEqual(await nav.getByRole('button').allTextContents(), ['Tasks', 'Projects', 'Focus'])
-      assert.equal(await nav.locator('[aria-current="page"]').textContent(), 'Tasks')
+      const tabs = await nav.getByRole('button').evaluateAll(nodes => nodes.map(node => ({
+        label:node.getAttribute('aria-label'), icon:!!node.querySelector('svg'),
+        width:node.getBoundingClientRect().width, height:node.getBoundingClientRect().height
+      })))
+      assert.deepEqual(tabs.map(t => t.label), ['Tasks', 'Projects', 'Focus'])
+      assert.ok(tabs.every(t => t.icon && t.height >= 48 && Math.abs(t.width - tabs[0].width) < 1))
+      const bar = await nav.boundingBox()
+      assert.ok(bar.x <= 1 && size.width - bar.width <= 2 && size.height - bar.y - bar.height <= 1)
+      assert.equal(await nav.locator('[aria-current="page"]').getAttribute('aria-label'), 'Tasks')
       report.sizes.push(metrics)
       await screenshot(page, `shell-${size.width}`)
     }
@@ -84,11 +94,11 @@ const block = (action, time = '09:00', endTime = '09:30', taskId = 'figures') =>
     await page.getByRole('button', { name: 'Open Mission Control', exact: true }).click()
     await page.waitForFunction(() => document.querySelector('.mission-sidebar:not(.collapsed)')?.getBoundingClientRect().width >= 259)
     await page.waitForTimeout(250)
-    assert.equal(await page.locator('.notebook-nav [aria-current="page"]').textContent(), 'Projects')
+    assert.equal(await page.locator('.notebook-nav [aria-current="page"]').getAttribute('aria-label'), 'Projects')
     report.wideExpanded = await shellMetrics(page)
     assert.equal(report.wideExpanded.overlap, false)
     assert.ok(report.wideExpanded.documentWidth <= 1000)
-    assert.ok(report.wideExpanded.boxes.every(box => box.right <= report.wideExpanded.center.right && box.x >= report.wideExpanded.center.x))
+    assert.ok(report.wideExpanded.boxes.filter(box => !['Tasks','Projects','Focus'].includes(box.name)).every(box => box.right <= report.wideExpanded.center.right && box.x >= report.wideExpanded.center.x))
     await screenshot(page, 'shell-wide-expanded')
     await page.getByRole('button', { name: 'Close projects', exact: true }).click()
     await page.getByRole('button', { name: 'Close Mission Control', exact: true }).click()

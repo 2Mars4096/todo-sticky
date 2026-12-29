@@ -30,6 +30,27 @@ const firstLine = (text: string) => {
   return line.length > 40 ? line.slice(0, 39) + '…' : line
 }
 
+const onSelectedDay = (task: AggregatedTask) => !task.sourceDate && !skippedRoutine(task)
+
+export function DayProgress({tasks}: {tasks: AggregatedTask[]}) {
+  const dated = tasks.filter(onSelectedDay)
+  const open = dated.filter(task => task.status !== 'done' && task.status !== 'stopped')
+  if (!dated.length) return null
+  const finished = dated.length - open.length
+  const label = ui("Unfinished tasks: {0}", [open.length])
+  const indicator = <span className="day-progress" role="status" aria-label={label}>
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <circle className="track" cx="10" cy="10" r="8" />
+      <circle className="value" cx="10" cy="10" r="8" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - finished / dated.length} />
+    </svg>
+    <span aria-hidden="true">{finished}/{dated.length}</span>
+  </span>
+  return open.length ? <button className="next-open" type="button" aria-label={ui("Next open task")}
+    title={[label, ui("Next open task")].join(' · ')} onClick={() => {
+      document.querySelector<HTMLElement>(`.task-list [data-task-id="${CSS.escape(open[0].id)}"] .task-text`)?.focus()
+    }}>{indicator}</button> : indicator
+}
+
 interface Props {
   projects?: GoalItem[]
   onOpenProject?: (id:string)=>void
@@ -84,10 +105,8 @@ export function TaskList({
     catch { /* Disclosure remains usable without storage. */ }
   }, [carriedOpen])
   const [carriedLimit, setCarriedLimit] = useState(40)
-  const orderedTasks = [...tasks.filter(task => !task.sourceDate && !skippedRoutine(task)), ...tasks.filter(task => task.sourceDate).slice(0, carriedLimit)]
-  const dated = tasks.filter(task => !task.sourceDate && !skippedRoutine(task))
-  const openTasks = dated.filter(task => task.status !== 'done' && task.status !== 'stopped')
-  const finishedCount = dated.length - openTasks.length
+  const dated = tasks.filter(onSelectedDay)
+  const orderedTasks = [...dated, ...tasks.filter(task => task.sourceDate).slice(0, carriedLimit)]
   const firstCarriedId = orderedTasks.find(task => task.sourceDate)?.id
   const carriedCount = tasks.filter(task => task.sourceDate).length
   // A task added to an open day is washed with fresh ink once; a day that loads is not.
@@ -440,18 +459,6 @@ export function TaskList({
 
   return (
     <div className="task-list" ref={listRef}>
-      {finishedCount > 0 && <div className="day-remainder">
-        <span className="day-progress">
-          <svg viewBox="0 0 20 20" aria-hidden="true">
-            <circle className="track" cx="10" cy="10" r="8" /><circle className="value" cx="10" cy="10" r="8" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - finishedCount / dated.length} />
-          </svg>
-          <span role="status">{ui("Unfinished tasks: {0}", [openTasks.length])}</span>
-        </span>
-        {openTasks.length > 0 && <button type="button" className="task-text-action" onClick={() => {
-          const title = listRef.current?.querySelector<HTMLElement>(`[data-task-id="${CSS.escape(openTasks[0].id)}"] .task-text`)
-          title?.focus()
-        }}>{ui("Next open task")}</button>}
-      </div>}
       <span className="task-reorder-status" role="status" aria-live="polite">{reorderNotice}</span>
       {dropTarget?.kind === 'tree' && <div className="tree-drop-line" aria-hidden="true" style={{ top: dropTarget.top, left: dropTarget.left }}>
         <span className="tree-drop-label">{dropTarget.label}</span>

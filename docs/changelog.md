@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29 — Compact notebook navigation
+
+- Web and Mac use the released phone's note, flag and moon icons. Three equal targets span the bottom edge. The active timer stays visible. The secondary actions sit just below capture or above the archive and project views.
+- The progress ring shows the day's count and still jumps to the first unfinished task. Ideas and screenshot controls share one size. No Flutter changes.
+
 ## 2026-12-29 — Project activity and linked work
 
 - [fix] Restore keyboard focus as the archive closes so immediate task input keeps the next keystroke.

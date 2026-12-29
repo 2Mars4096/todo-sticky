@@ -1,5 +1,9 @@
 # Bugs And Failed Approaches
 
+## 2026-12-29 — Compact action row
+
+At 340 px the development shortcut pushed Settings to another line. Use the available toolbar width to reduce horizontal spacing. The shell test checks the row height and equal navigation widths.
+
 ## 2026-12-29 — Assignment and execution checks
 
 - Browser CI missed Ctrl+Enter after returning from a failed archive search. A delayed animation frame could steal focus after typing began. Restore the opener during the layout commit and verify focus after a frame.

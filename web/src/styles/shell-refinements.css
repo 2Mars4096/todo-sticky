@@ -4,58 +4,110 @@
 .app-shell.is-compact .mission-sidebar.collapsed { display: none; }
 .app-shell.is-compact .goals-sidebar:not(.collapsed) { left: 0; background: var(--note-material-surface, linear-gradient(180deg, #f3e5af, #e9d384)); }
 .app-shell.is-compact .mission-sidebar:not(.collapsed) { right: 0; }
-.app-shell .add-task { padding: 6px 10px 9px; }
+.app-shell .add-task { padding: 6px 10px 0; }
 .app-shell .add-task-heading { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .app-shell .add-task-heading label { color: #65583a; font-size: 11px; }
 .app-shell .add-task-row input { min-height: 32px; font-size: 13px; padding: 6px 8px; }
 .app-shell .add-task-row button { min-width: 40px; min-height: 38px; padding: 5px 9px; }
 .app-shell .add-task-row input::placeholder { color: #796b4c; }
 .app-shell .compact-date-header .date-title-label { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2; }
-.app-shell .action-bar { padding: 6px 8px; gap: 4px; flex-wrap: wrap; }
-.app-shell .action-bar > button { -webkit-appearance: none; appearance: none; border-radius: 4px; box-shadow: none; min-height: 30px; min-width: 30px; padding: 4px 7px; white-space: nowrap; color: #615333; flex-shrink: 0; }
+/* The phone's three destinations span the whole window, including the side rails. */
+.app-shell {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.app-shell > .goals-sidebar { grid-area: 1 / 1; min-height: 0; }
+.app-shell > .sticky-container { grid-area: 1 / 2; min-height: 0; }
+.app-shell > .mission-sidebar { grid-area: 1 / 3; min-height: 0; }
+.app-shell.is-compact > :is(.goals-sidebar, .mission-sidebar, .sidebar-backdrop) { grid-area: 1 / 1 / 2 / -1; }
+.app-shell .action-bar {
+  container-type: inline-size;
+  padding: 2px 8px 3px;
+  gap: 2px;
+  flex-wrap: wrap;
+  border-top: 0;
+  border-bottom: 1px solid var(--sticky-border);
+}
+.app-shell .action-bar > button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-height: 32px;
+  min-width: 34px;
+  padding: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-secondary);
+}
+.app-shell .action-bar .day-progress {
+  gap: 5px;
+  font-size: 12px;
+  font-weight: var(--content-weight);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+@container (max-width: 355px) {
+  .app-shell .action-bar > button { min-width: 30px; padding-inline: 3px; }
+  .app-shell .action-bar .day-progress { gap: 3px; }
+}
 .app-shell .action-bar .spacer { flex: 1 1 0; min-width: 0; }
 .app-shell .provider-quick-control { flex: 0 1 108px; max-width: 108px; }
 .app-shell .provider-quick-control select { width: 100%; min-width: 0; max-width: 100%; height: 30px; color: #615333; }
+.app-shell .action-bar :is(.footer-icon,.workflow-entry) svg, .nav-symbol svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+.app-shell .action-bar > button:is([aria-current="page"], [aria-expanded="true"], [aria-pressed="true"]) {
+  color: var(--text-primary);
+  background: var(--sticky-bg-dark);
+}
 .app-shell .notebook-nav {
+  grid-area: 2 / 1 / 3 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--sticky-border);
+}
+.notebook-nav button {
   display: flex;
-  flex: 1 0 100%;
-  max-width: 100%;
-  gap: 2px;
-  border-radius: 6px;
-  background: rgb(91 70 22 / 7%);
-  padding: 2px;
-}
-@media (min-width: 761px) {
-  .app-shell .action-bar { container-type: inline-size; }
-  @container (min-width: 730px) {
-    .app-shell .notebook-nav { flex: 0 0 320px; }
-  }
-}
-.app-shell .notebook-nav button {
-  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
   min-width: 0;
-  min-height: 30px;
+  min-height: 48px;
+  padding: 4px 0;
+  border: none;
+  border-radius: 0;
+  color: var(--text-secondary);
   background: transparent;
-  border-color: transparent;
-  color: #615333;
-  padding: 3px 8px;
-  font-size: 12px;
-  font-weight: 600;
-  overflow-wrap: anywhere;
+  cursor: pointer;
 }
-.app-shell .notebook-nav button:is(:hover, [aria-current]) {
-  color: #493d24;
-  background: rgb(255 255 255 / 54%);
-  border-color: var(--sticky-border);
+.app-shell .notebook-nav button:focus-visible { outline-offset: -3px; }
+.nav-symbol { display: grid; place-items: center; width: 60px; height: 32px; border-radius: 16px; }
+.nav-symbol svg { width: 22px; height: 22px; stroke-width: 1.8; }
+.notebook-nav [aria-current] .nav-symbol { color: var(--text-primary); background: #eadba5; }
+.notebook-nav [aria-current] svg { fill: currentColor; }
+.notebook-nav [aria-current] .note-fold { stroke: #eadba5; }
+
+.compact-focus-clock { font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.notebook-nav button:has(.compact-focus-clock) .nav-symbol { width: 32px; }
+@media (hover: hover) {
+  .app-shell .action-bar > button:enabled:hover,
+  .notebook-nav button:enabled:not([aria-current]):hover .nav-symbol { background: rgb(91 70 22 / 9%); color: var(--text-primary); }
 }
-.app-shell .notebook-nav .compact-focus-clock { display: inline-block; white-space: nowrap; }
-.app-shell .action-bar .footer-icon,
-.app-shell .action-bar .workflow-entry { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; }
-.app-shell .action-bar .footer-icon svg { display: block; flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
-.app-shell .action-bar > button[aria-current="page"],
-.app-shell .action-bar > button[aria-expanded="true"],
-.app-shell .action-bar > button[aria-pressed="true"] { color: #514019; background: #e9d99f; border-color: #96752d; }
-.compact-focus-clock { margin-left: 5px; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: no-preference) {
+  .nav-symbol { transition: background-color 120ms ease, transform 120ms ease; }
+  .notebook-nav button:enabled:active .nav-symbol { transform: scale(.94); }
+}
 .app-shell button:focus-visible, .app-shell input:focus-visible, .app-shell select:focus-visible { outline: 2px solid #856519; outline-offset: 2px; }
 .first-use-note { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0 10px 8px; padding: 7px 0; border-top: 1px solid var(--sticky-border); color: #65583a; font-size: 12px; }
 .first-use-note p { flex: 1 1 180px; margin: 0; line-height: 1.4; }

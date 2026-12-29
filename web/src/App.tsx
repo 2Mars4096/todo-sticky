@@ -26,7 +26,7 @@ import { readTaskArchive } from './taskArchiveReader'
 import { archiveRows, type ArchiveRow } from './taskArchive'
 import './styles/workflow.css'
 import { DateHeader } from './components/DateHeader'
-import { TaskList } from './components/TaskList'
+import { DayProgress, TaskList } from './components/TaskList'
 import { stepPath } from './taskNesting'
 import { DianeProvider } from './components/DianeAction'
 import { AddTask } from './components/AddTask'
@@ -807,11 +807,7 @@ export default function App() {
       )}
 
       <div className="sticky-container">
-        {activeProject ? <ProjectPage missions={starFocus.missionHistory} assignments={assignments} ideas={ideas}
-          key={`${activeProject}:${aiSettings?.kbPath}`} goalId={activeProject} goals={goals.targets} folder={aiSettings?.kbPath??''}
-          flush={tasks.flushPendingSave} getGoal={goals.currentProject} saveGoal={goals.saveProject} reloadTasks={tasks.load}
-          onWriting={setProjectWriting} registerLeaveGuard={registerProjectLeaveGuard} onOpen={openArchiveTask} onBack={()=>{if(!projectWriting){const id=activeProject;setActiveProject(null);goals.setSidebarCollapsed(false);requestAnimationFrame(()=>document.querySelector<HTMLElement>(`[data-project-id="${CSS.escape(id)}"]`)?.focus())}}} /> : archivePage ? <ArchivePage goals={goals.targets} key={`${archivePage}:${aiSettings?.kbPath}`} folder={aiSettings?.kbPath ?? ''} initialQuery={archiveQuery} mode={archivePage} date={calendar.dateStr}
-          flush={tasks.flushPendingSave} missions={starFocus.missionHistory} onBack={closeArchive} onOpen={openArchiveTask} /> : <>
+        {!activeProject && !archivePage && <>
         <DateHeader
           projectBackLabel={returnProject?goals.targets.find(goal=>goal.id===returnProject)?.text.split('\n')[0]:undefined}
           onBackProject={()=>{if(returnProject)openProject(returnProject)}}
@@ -840,6 +836,106 @@ export default function App() {
           disabled={tasks.loading || Boolean(tasks.loadError)}
         />
 
+        </>}
+        <div className="action-bar">
+          <button className="sync-indicator" onClick={() => { setSettingsAccount(true); setSettingsProvider(undefined); setShowSettings(true) }}
+            title={ui("{0}. Open Account", [syncLabel])} aria-label={ui("{0}. Open Account", [syncLabel])}>
+            <span className={`sync-mark ${syncState}`} aria-hidden="true">{{ attention: '!', local: '−', offline: '−', syncing: '↻', synced: '✓', waiting: '·' }[syncState]}</span>
+          </button>
+          {!activeProject && !archivePage && !tasks.loading && !tasks.loadError && <DayProgress tasks={listedTasks} />}
+          <div className="spacer" />
+          {isDevMode && (
+            <button
+              aria-label={ui("Dev")} title={ui("Dev")} aria-pressed={showDevTools}
+              className={`footer-icon dev-toggle ${showDevTools ? 'active' : ''}`}
+              onClick={() => setShowDevTools(value => !value)}
+            ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-14-2 18"/></svg></button>
+          )}
+          <button
+            className="footer-icon" aria-label={ui("Plan")} aria-expanded={showPlanner}
+            onClick={event => { event.currentTarget.focus(); setShowPlanner(true) }}
+            disabled={!!aiLoading || !tasks.tasks.some(task => task.status !== 'done' && task.status !== 'stopped') || tasks.loading}
+            title={ui("Preview an AI plan for the selected date")}
+          ><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-12 4h5m-5 3h8"/></svg></button>
+          <button
+            aria-label={ui("Albums")} className={showAlbumRecommendations ? 'footer-icon active' : 'footer-icon'}
+            onClick={() => {
+              if (showAlbumRecommendations) {
+                setShowAlbumRecommendations(false)
+              } else if (!canFindAlbums || albumHistory.some(batch => batch.date === calendar.dateStr)) {
+                setShowAlbumRecommendations(true)
+              } else {
+                handleAlbumRecommendations()
+              }
+            }}
+            disabled={!canFindAlbums && !albumHistory.length && aiLoading !== 'albums'}
+            aria-expanded={showAlbumRecommendations}
+            title={albumTaskContext.length
+              ? ui("Recommend albums for the current tasks")
+              : ui("Add a task before finding albums")}
+          ><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></button>
+          <button className="workflow-entry" aria-current={archivePage === 'search' ? 'page' : undefined} aria-label={ui("Search tasks")} title={ui("Search tasks")} onClick={event => { if(!projectLeaveGuard.current())return; navigationRequest.current++; archiveOpener.current = event.currentTarget; goals.setSidebarCollapsed(true); calendar.setCalendarOpen(false); setShowAlbumRecommendations(false); setArchiveQuery(''); setActiveProject(null); setArchivePage('search') }}>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="5"/><path d="m12 12 5 5"/></svg>
+          </button>
+          <button className="workflow-entry" aria-current={archivePage === 'progress' ? 'page' : undefined} aria-label={ui("Progress")} title={ui("Progress")} onClick={event => { if(!projectLeaveGuard.current())return; navigationRequest.current++; archiveOpener.current = event.currentTarget; goals.setSidebarCollapsed(true); calendar.setCalendarOpen(false); setShowAlbumRecommendations(false); setActiveProject(null); setArchivePage('progress') }}>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3v14h14M7 14V9m4 5V5m4 9v-7"/></svg>
+          </button>
+          <button className="workflow-entry" aria-current={archivePage === 'finished' ? 'page' : undefined} aria-label={ui("Finished")} title={ui("Finished")} onClick={event => { if(!projectLeaveGuard.current())return; navigationRequest.current++; archiveOpener.current = event.currentTarget; goals.setSidebarCollapsed(true); calendar.setCalendarOpen(false); setShowAlbumRecommendations(false); setActiveProject(null); setArchivePage('finished') }}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg>
+          </button>
+          {!isCompactWindow && <div
+            className={`provider-quick-control ${
+              aiSettings && isProviderConfigured(aiSettings, aiSettings.provider)
+                ? 'configured'
+                : 'needs-setup'
+            }`}
+            title={aiSettings
+              ? isProviderConfigured(aiSettings, aiSettings.provider)
+                ? ui("AI provider: {0}", [PROVIDER_PRESETS[aiSettings.provider].label])
+                : ui("Set up {0}", [PROVIDER_PRESETS[aiSettings.provider].label])
+              : ui("Loading AI provider")}
+          >
+            <span className="provider-status-dot" aria-hidden="true" />
+            <select
+              value={
+                aiSettings && isProviderConfigured(aiSettings, aiSettings.provider)
+                  ? aiSettings.provider
+                  : ''
+              }
+              onChange={event => handleQuickProviderChange(event.target.value as Provider)}
+              disabled={!aiSettings || providerSwitching || Boolean(aiLoading)}
+              aria-label={ui("Active AI provider")}
+              aria-busy={providerSwitching}
+            >
+              {!aiSettings && <option value="">{ui("AI")}</option>}
+              {aiSettings && !isProviderConfigured(aiSettings, aiSettings.provider) && (
+                <option value="">{ui("Set up {0}", [PROVIDER_PRESETS[aiSettings.provider].shortLabel])}</option>
+              )}
+              {PROVIDER_ORDER.filter(provider => isTauri() || provider === 'diane').map(provider => (
+                <option key={provider} value={provider}>
+                  {aiSettings && !isProviderConfigured(aiSettings, provider)
+                    ? ui("Set up {0}", [PROVIDER_PRESETS[provider].shortLabel])
+                    : PROVIDER_PRESETS[provider].shortLabel}
+                </option>
+              ))}
+            </select>
+          </div>}
+          <button
+            className="gear settings-update-button footer-icon"
+            onClick={event => { event.currentTarget.focus(); openSettingsForProvider() }}
+            title={appUpdates.needsAttention ? ui("Settings · Update ready") : ui("Settings")}
+            aria-label={appUpdates.needsAttention ? ui("Settings, update ready") : ui("Settings")}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.2 3-.6 2.2-2 .9-2.1-.6-2 3.4L4 10.5v2.9L2.5 15l2 3.4 2.1-.6 2 .9.6 2.3h4.4l.6-2.3 2-.9 2.1.6 2-3.4-1.5-1.6v-2.9l1.5-1.6-2-3.4-2.1.6-2-.9-.6-2.2z"/><circle cx="11.4" cy="12" r="3"/></svg>
+            {appUpdates.needsAttention && <span className="update-dot settings-update-dot" aria-hidden="true" />}
+          </button>
+        </div>
+
+        {activeProject ? <ProjectPage missions={starFocus.missionHistory} assignments={assignments} ideas={ideas}
+          key={`${activeProject}:${aiSettings?.kbPath}`} goalId={activeProject} goals={goals.targets} folder={aiSettings?.kbPath??''}
+          flush={tasks.flushPendingSave} getGoal={goals.currentProject} saveGoal={goals.saveProject} reloadTasks={tasks.load}
+          onWriting={setProjectWriting} registerLeaveGuard={registerProjectLeaveGuard} onOpen={openArchiveTask} onBack={()=>{if(!projectWriting){const id=activeProject;setActiveProject(null);goals.setSidebarCollapsed(false);requestAnimationFrame(()=>document.querySelector<HTMLElement>(`[data-project-id="${CSS.escape(id)}"]`)?.focus())}}} /> : archivePage ? <ArchivePage goals={goals.targets} key={`${archivePage}:${aiSettings?.kbPath}`} folder={aiSettings?.kbPath ?? ''} initialQuery={archiveQuery} mode={archivePage} date={calendar.dateStr}
+          flush={tasks.flushPendingSave} missions={starFocus.missionHistory} onBack={closeArchive} onOpen={openArchiveTask} /> : <>
         {calendar.isCurrentDay && account.user && account.server === DIANE_SHARED_ORIGIN &&
           <MeetingMonitor key={account.user.uid} owner={account.user.uid} request={meetingRequest} onAdded={() => { if (account.enabled) void account.sync() }}/>}
         {firstRun && !showSettings && (
@@ -944,132 +1040,6 @@ export default function App() {
         )}
 
         </>}
-        <div className="action-bar">
-          <nav className="notebook-nav">
-            <button aria-current={!showTrackingStation && goals.sidebarCollapsed && !activeProject ? 'page' : undefined}
-              disabled={projectWriting} onClick={() => {
-                if (!projectLeaveGuard.current()) return
-                navigationRequest.current++
-                setActiveProject(null)
-                setReturnProject(null)
-                setArchivePage(null)
-                setArchiveTarget(null)
-                goals.setSidebarCollapsed(true)
-                starFocus.setSidebarCollapsed(true)
-                calendar.setCalendarOpen(false)
-                setShowAlbumRecommendations(false)
-              }}>{ui("Tasks")}</button>
-            <button ref={projectsEntry} aria-current={!showTrackingStation && (!goals.sidebarCollapsed || activeProject) ? 'page' : undefined}
-              aria-controls="goals-panel" aria-expanded={!goals.sidebarCollapsed}
-              onClick={event => {
-                event.currentTarget.focus()
-                handleToggleGoalsSidebar()
-                if (goals.sidebarCollapsed) requestAnimationFrame(() => {
-                  document.querySelector<HTMLButtonElement>('#goals-panel:not(.collapsed) .sidebar-toggle')?.focus()
-                })
-              }}>{ui("Projects")}</button>
-            <button aria-label={ui("Focus")} aria-expanded={showTrackingStation}
-              aria-current={showTrackingStation ? 'page' : undefined}
-              onClick={event => { event.currentTarget.focus(); goals.setSidebarCollapsed(true); setShowTrackingStation(true) }}
-              title={starFocus.activeSession?.pausedAt ? ui("Focus paused") : starFocus.activeSession ? ui("Focus session in progress") : ui("Open Focus Mode")}>
-              {ui("Focus")}
-              {starFocus.activeSnapshot && <span className="compact-focus-clock">
-                {starFocus.activeSession?.pausedAt ? 'Ⅱ ' : ''}{Math.floor(Math.ceil(starFocus.activeSnapshot.remainingMs / 1000) / 60)}:{String(Math.ceil(starFocus.activeSnapshot.remainingMs / 1000) % 60).padStart(2, '0')}
-              </span>}
-            </button>
-          </nav>
-          {isDevMode && (
-            <button
-              aria-label={ui("Dev")} title={ui("Dev")} aria-pressed={showDevTools}
-              className={`footer-icon dev-toggle ${showDevTools ? 'active' : ''}`}
-              onClick={() => setShowDevTools(value => !value)}
-            ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-14-2 18"/></svg></button>
-          )}
-          <button
-            className="footer-icon" aria-label={ui("Plan")} aria-expanded={showPlanner}
-            onClick={event => { event.currentTarget.focus(); setShowPlanner(true) }}
-            disabled={!!aiLoading || !tasks.tasks.some(task => task.status !== 'done' && task.status !== 'stopped') || tasks.loading}
-            title={ui("Preview an AI plan for the selected date")}
-          ><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-12 4h5m-5 3h8"/></svg></button>
-          <button
-            aria-label={ui("Albums")} className={showAlbumRecommendations ? 'footer-icon active' : 'footer-icon'}
-            onClick={() => {
-              if (showAlbumRecommendations) {
-                setShowAlbumRecommendations(false)
-              } else if (!canFindAlbums || albumHistory.some(batch => batch.date === calendar.dateStr)) {
-                setShowAlbumRecommendations(true)
-              } else {
-                handleAlbumRecommendations()
-              }
-            }}
-            disabled={!canFindAlbums && !albumHistory.length && aiLoading !== 'albums'}
-            aria-expanded={showAlbumRecommendations}
-            title={albumTaskContext.length
-              ? ui("Recommend albums for the current tasks")
-              : ui("Add a task before finding albums")}
-          ><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></button>
-          <button className="workflow-entry" aria-current={archivePage === 'search' ? 'page' : undefined} aria-label={ui("Search tasks")} title={ui("Search tasks")} onClick={event => { if(!projectLeaveGuard.current())return; navigationRequest.current++; archiveOpener.current = event.currentTarget; goals.setSidebarCollapsed(true); calendar.setCalendarOpen(false); setShowAlbumRecommendations(false); setArchiveQuery(''); setActiveProject(null); setArchivePage('search') }}>
-            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="5"/><path d="m12 12 5 5"/></svg>
-          </button>
-          <button className="workflow-entry" aria-current={archivePage === 'progress' ? 'page' : undefined} aria-label={ui("Progress")} title={ui("Progress")} onClick={event => { if(!projectLeaveGuard.current())return; navigationRequest.current++; archiveOpener.current = event.currentTarget; goals.setSidebarCollapsed(true); calendar.setCalendarOpen(false); setShowAlbumRecommendations(false); setActiveProject(null); setArchivePage('progress') }}>
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3v14h14M7 14V9m4 5V5m4 9v-7"/></svg>
-          </button>
-          <button className="workflow-entry" aria-current={archivePage === 'finished' ? 'page' : undefined} aria-label={ui("Finished")} title={ui("Finished")} onClick={event => { if(!projectLeaveGuard.current())return; navigationRequest.current++; archiveOpener.current = event.currentTarget; goals.setSidebarCollapsed(true); calendar.setCalendarOpen(false); setShowAlbumRecommendations(false); setActiveProject(null); setArchivePage('finished') }}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg>
-          </button>
-          <div className="spacer" />
-          <button className="sync-indicator" onClick={() => { setSettingsAccount(true); setSettingsProvider(undefined); setShowSettings(true) }}
-            title={ui("{0}. Open Account", [syncLabel])} aria-label={ui("{0}. Open Account", [syncLabel])}>
-            <span className={`sync-mark ${syncState}`} aria-hidden="true">{{ attention: '!', local: '−', offline: '−', syncing: '↻', synced: '✓', waiting: '·' }[syncState]}</span>
-          </button>
-          {!isCompactWindow && <div
-            className={`provider-quick-control ${
-              aiSettings && isProviderConfigured(aiSettings, aiSettings.provider)
-                ? 'configured'
-                : 'needs-setup'
-            }`}
-            title={aiSettings
-              ? isProviderConfigured(aiSettings, aiSettings.provider)
-                ? ui("AI provider: {0}", [PROVIDER_PRESETS[aiSettings.provider].label])
-                : ui("Set up {0}", [PROVIDER_PRESETS[aiSettings.provider].label])
-              : ui("Loading AI provider")}
-          >
-            <span className="provider-status-dot" aria-hidden="true" />
-            <select
-              value={
-                aiSettings && isProviderConfigured(aiSettings, aiSettings.provider)
-                  ? aiSettings.provider
-                  : ''
-              }
-              onChange={event => handleQuickProviderChange(event.target.value as Provider)}
-              disabled={!aiSettings || providerSwitching || Boolean(aiLoading)}
-              aria-label={ui("Active AI provider")}
-              aria-busy={providerSwitching}
-            >
-              {!aiSettings && <option value="">{ui("AI")}</option>}
-              {aiSettings && !isProviderConfigured(aiSettings, aiSettings.provider) && (
-                <option value="">{ui("Set up {0}", [PROVIDER_PRESETS[aiSettings.provider].shortLabel])}</option>
-              )}
-              {PROVIDER_ORDER.filter(provider => isTauri() || provider === 'diane').map(provider => (
-                <option key={provider} value={provider}>
-                  {aiSettings && !isProviderConfigured(aiSettings, provider)
-                    ? ui("Set up {0}", [PROVIDER_PRESETS[provider].shortLabel])
-                    : PROVIDER_PRESETS[provider].shortLabel}
-                </option>
-              ))}
-            </select>
-          </div>}
-          <button
-            className="gear settings-update-button footer-icon"
-            onClick={event => { event.currentTarget.focus(); openSettingsForProvider() }}
-            title={appUpdates.needsAttention ? ui("Settings · Update ready") : ui("Settings")}
-            aria-label={appUpdates.needsAttention ? ui("Settings, update ready") : ui("Settings")}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.2 3-.6 2.2-2 .9-2.1-.6-2 3.4L4 10.5v2.9L2.5 15l2 3.4 2.1-.6 2 .9.6 2.3h4.4l.6-2.3 2-.9 2.1.6 2-3.4-1.5-1.6v-2.9l1.5-1.6-2-3.4-2.1.6-2-.9-.6-2.2z"/><circle cx="11.4" cy="12" r="3"/></svg>
-            {appUpdates.needsAttention && <span className="update-dot settings-update-dot" aria-hidden="true" />}
-          </button>
-        </div>
-
         {appNotice && !showSettings && !showPlanner && !showTrackingStation && (
           <div
             className={`schedule-toast ${appNotice.kind}`}
@@ -1136,6 +1106,46 @@ export default function App() {
         onClearHistory={starFocus.clearHistory}
         onResetOrbitMap={starFocus.resetOrbitMap}
       />
+
+      <nav className="notebook-nav">
+        <button aria-label={ui("Tasks")} title={ui("Tasks")}
+          aria-current={!showTrackingStation && goals.sidebarCollapsed && !activeProject ? 'page' : undefined}
+          disabled={projectWriting} onClick={() => {
+            if (!projectLeaveGuard.current()) return
+            navigationRequest.current++
+            setActiveProject(null)
+            setReturnProject(null)
+            setArchivePage(null)
+            setArchiveTarget(null)
+            goals.setSidebarCollapsed(true)
+            starFocus.setSidebarCollapsed(true)
+            calendar.setCalendarOpen(false)
+            setShowAlbumRecommendations(false)
+          }}>
+          <span className="nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v10l-6 6H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path className="note-fold" fill="none" d="M15 21v-5a1 1 0 0 1 1-1h5"/></svg></span>
+        </button>
+        <button ref={projectsEntry} aria-label={ui("Projects")} title={ui("Projects")}
+          aria-current={!showTrackingStation && (!goals.sidebarCollapsed || activeProject) ? 'page' : undefined}
+          aria-controls="goals-panel" aria-expanded={!goals.sidebarCollapsed}
+          onClick={event => {
+            event.currentTarget.focus()
+            handleToggleGoalsSidebar()
+            if (goals.sidebarCollapsed) requestAnimationFrame(() => {
+              document.querySelector<HTMLButtonElement>('#goals-panel:not(.collapsed) .sidebar-toggle')?.focus()
+            })
+          }}>
+          <span className="nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 21V4h8l2 3h6v10h-8l-2-3H5"/></svg></span>
+        </button>
+        <button aria-label={ui("Focus")} aria-expanded={showTrackingStation}
+          aria-current={showTrackingStation ? 'page' : undefined}
+          onClick={event => { event.currentTarget.focus(); goals.setSidebarCollapsed(true); setShowTrackingStation(true) }}
+          title={starFocus.activeSession?.pausedAt ? ui("Focus paused") : starFocus.activeSession ? ui("Focus session in progress") : ui("Open Focus Mode")}>
+          <span className="nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg></span>
+          {starFocus.activeSnapshot && <span className="compact-focus-clock">
+            {starFocus.activeSession?.pausedAt ? 'Ⅱ ' : ''}{Math.floor(Math.ceil(starFocus.activeSnapshot.remainingMs / 1000) / 60)}:{String(Math.ceil(starFocus.activeSnapshot.remainingMs / 1000) % 60).padStart(2, '0')}
+          </span>}
+        </button>
+      </nav>
 
       {showTrackingStation && (
         <TrackingStationOverlay

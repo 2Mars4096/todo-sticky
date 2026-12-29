@@ -6,6 +6,8 @@ Dockit organizes proposals into dated tasks and nested steps on the web, Mac, An
 
 Use **Tasks** for daily work, **Projects** for progress and next actions, and **Focus** for timed work. Enter `Research: Check results` to link a new task when exactly one project is named Research and it is open. Ambiguous names stay unassigned. The full text stays editable.
 
+On web and Mac, use the note, flag and moon at the bottom for Tasks, Projects and Focus. Hover for labels. The shortcuts sit below task entry. Click the progress ring to jump to the next unfinished task.
+
 Open a Shiprite status to review work, reply or handle permissions in Shiprite. **Apply & focus** applies the whole plan and selects a human task. On web and Mac, press **Start focus**. On phones the timer starts immediately. Project time counts measured sessions, excluding pauses. Compatible sync hosts share these measurements. Older hosts keep them on this device. Finishing a session leaves the task open for review.
 
 Open the lightbulb in Tasks or a project to capture an idea on this device. Check the suggested project or clear it. Add it to a date when ready. Only the promoted task syncs. Explicit project names, bracketed names and distinctive single-project mentions can match offline. Recent activity shows up to five entries. Task dates refer to notebook dates.

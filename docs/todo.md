@@ -1,5 +1,7 @@
 # Todo
 
+- [x] [Plan 33](plans/33-tasks-projects-focus.md) — full-width icon navigation and a compact capture toolbar on web and Mac.
+
 - [x] [Plan 33](plans/33-tasks-projects-focus.md) — Tasks, Projects, Focus, short execution summaries, project capture and measured Focus time.
 - [x] Add linked Shiprite actions, project ideas, meeting matches, activity and measured Focus sync.
 - [ ] Exercise the installed app pair and deployed workspace with independent test accounts. [Plan 33](plans/33-tasks-projects-focus.md)

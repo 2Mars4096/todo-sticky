@@ -2,6 +2,8 @@
 
 ## Tasks, Projects and Focus
 
+The web and Mac shell has three workspace columns above one full-width navigation row. Compact drawers and their backdrop stay within the workspace row. The action bar sits below capture and remains mounted across archive and project navigation. Day progress and the list share the same selected-day filter.
+
 Projects retain target IDs and task `goalId` links. Web/Mac `projectSummary.ts` and Flutter `models/project_overview.dart` count dated project roots separately from plan steps. Quick capture links a unique open project by normalized first line when given an explicit project prefix. It keeps the original text.
 
 Web/Mac `ExecutionSummary` uses local Shiprite receipts and hosted assignments. Flutter `AssignmentActivity` uses hosted assignments. Bounded reads refresh existing receipts without dispatching. A hosted Ready assignment has yet to start. A local ready result awaits review. Only Shiprite handles replies and approvals.
