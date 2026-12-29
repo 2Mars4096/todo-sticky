@@ -1,3 +1,4 @@
+import { notebookLocation } from './notebookLocation'
 import { ui } from './interfaceLocale'
 import { requestNewAlbums, type AlbumIdentity } from './albumCuration'
 import { runSharedTodoAgent, usesDianeOpenRouter } from './cloudAccount'
@@ -33,7 +34,7 @@ export async function waitForPendingWrites(): Promise<void> {
 async function agentCall<T>(action: string, input: unknown, nativeCommand: string, nativeArgs: unknown): Promise<T> {
   const settings=await invoke<AppSettings>('get_settings')
   if(!usesDianeOpenRouter(settings.provider, settings.apiBase))return invoke<T>(nativeCommand,nativeArgs as Record<string,unknown>)
-  const folder=settings.kbPath||await invoke<string>('cloud_task_folder')
+  const folder=notebookLocation(settings).scope||await invoke<string>('cloud_task_folder')
   return runSharedTodoAgent<T>(action,input,folder)
 }
 

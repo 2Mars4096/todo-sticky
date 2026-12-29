@@ -17,6 +17,7 @@ const { launch, openHarness, screenshot } = require('../helpers/browser-fixture.
     assert.equal(await page.getByRole('button', { name: 'Add', exact: true }).count(), 0);
     await goal.fill('Publish a useful research note');
     await goal.press('Enter');
+    await page.locator('.capture-kind').selectOption('recurring');
     const routine = page.getByRole('textbox', { name: 'Add a routine', exact: true });
     await routine.fill('Review next week');
     await routine.press('Enter');
@@ -43,11 +44,34 @@ const { launch, openHarness, screenshot } = require('../helpers/browser-fixture.
     await page.getByRole('button', { name: 'Reactivate Share a research note', exact: true }).waitFor();
     await page.getByRole('button', { name: 'Delete Share a research note', exact: true }).click();
     await page.reload();
+    await page.locator('.capture-kind').selectOption('targets');
     await page.getByRole('textbox', { name: 'Add project', exact: true }).waitFor();
     assert.equal(await page.getByRole('button', { name: 'Share a research note', exact: true }).count(), 0);
     assert.equal(await page.getByRole('button', { name: 'Review next week', exact: true }).count(), 1);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.deepEqual(errors, []);
+    const notebook = await context.newPage();
+    await notebook.addInitScript(require('../helpers/browser-fixture.cjs').seedBridge);
+    await notebook.addInitScript(() => {
+      localStorage.setItem('todo-sticky-goals-v1',JSON.stringify({sidebarCollapsed:true,recurring:[],
+        targets:Array.from({length:60},(_,i)=>({id:'goal'+i,text:'Project '+i,done:false}))}));
+    });
+    await notebook.goto(require('../helpers/browser-fixture.cjs').testUrl);
+    await notebook.getByRole('button',{name:'Projects',exact:true}).click();
+    const field = notebook.locator('#quick-add-goal');
+    const bounds = await field.boundingBox();
+    await notebook.locator('.projects-page .sidebar-body').evaluate(el=>{el.scrollTop=el.scrollHeight});
+    assert.deepEqual(await field.boundingBox(),bounds,'capture remains fixed when the list scrolls');
+    await field.fill('Research draft');
+    await notebook.locator('.capture-kind').selectOption('recurring');
+    assert.equal(await field.inputValue(),'');
+    await notebook.locator('.capture-kind').selectOption('targets');
+    assert.equal(await field.inputValue(),'Research draft');
+    await notebook.getByRole('button',{name:'Add project',exact:true}).click();
+    await notebook.getByRole('button',{name:'Open project Research draft'}).waitFor();
+    assert.equal(await field.inputValue(),'');
+    assert.ok(await notebook.locator('.projects-page .sidebar-body').evaluate(el=>el.scrollTop < 24));
+    await notebook.close();
     console.log('PASS compact goal/routine entry, keyboard edit, cancel, complete, delete with Undo and reload persistence');
   } finally {
     await browser.close();

@@ -1,5 +1,15 @@
 # Bugs And Failed Approaches
 
+## 2026-12-29 — Notebook relocation
+
+- Moving the notebook path alone changes path-scoped account metadata. Preserve the prior scope for the migrated notebook and use the physical folder for write guards. Saved recovery copies are not unresolved conflicts.
+- The former Documents archive returned `TASK_ARCHIVE_CLOUD_ONLY`. It was not the configured notebook. Leave it separate from the verified active notebook.
+- The macOS accessibility check timed out. Check the app's authenticated reconciliation receipt as well as local task identity. The update-persistence test fixture also needs the notebook-location helper.
+
+## 2026-12-29 — Shared capture checks
+
+After Flutter text entry the plus button updates on the next frame. Pump before tapping in the widget test. Keep the composing-text guard in the app.
+
 ## 2026-12-29 — Page navigation
 
 - The old compact sidebar rule limited Projects to 272 px even after switching to a page. Removed the drawer positioning. Browser tests compare page width and navigation bounds at three sizes.

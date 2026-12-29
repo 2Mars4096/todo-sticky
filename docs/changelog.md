@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-29 — Mac Application Support storage
+
+- New Mac notebooks use Application Support. Preserved explicit overrides and the implicit Documents fallback for existing notebooks. Kept the existing account namespace during relocation.
+- Migrated the active notebook, native settings, Focus and sync preimages. Preserved the original data and previous app separately. [Storage verification](plans/4-9-data-history-recovery-and-merge.md#mac-notebook-relocation)
+
+## 2026-12-29 — Shared capture and notebook controls
+
+- Web and Mac. Reuse task capture above Projects. Add projects or routines without scrolling. Keep separate drafts when switching type. New entries appear first.
+- Web and Mac. Settings groups use icons, a stable footer, a language selector in Style and sync status in Storage. Focus follows the note material with a remaining-time ring. Reduced motion keeps the static state cues.
+- All clients. Remove separate Ideas capture from Tasks and Projects. Existing local-only drafts can be added to a day from Settings. No automatic upload.
+
 ## 2026-12-29 — Dockit menu in the footer
 
 - Web and Mac now keep the Dockit mark and sync badge at bottom left. Settings opens over the current page, including during Focus. The three tabs share the remaining width equally. Five browser workflows, 43 Node suites and strict translation checks passed.

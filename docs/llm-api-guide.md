@@ -44,7 +44,9 @@ The knowledge-base root resolves in this order:
 1. `--kb-path PATH`
 2. `STICKY_TODO_KB_PATH`
 3. Dockit's saved `kbPath`
-4. `~/Documents/Sticky Todo`
+4. The Mac app and CLI share `~/Library/Application Support/Dockit/notebooks/default`. If a preexisting implicit Documents notebook is present and the managed notebook does not exist, it remains active. Other desktops use `~/Documents/Sticky Todo`.
+
+Native `get_settings` returns the resolved `defaultKbPath` and, for relocated notebooks, an optional `defaultNotebookScope`. Use only the former for file access. The latter is an opaque namespace for existing local sync state.
 
 All successes are JSON on stdout. Errors are JSON on stderr with a nonzero exit code.
 

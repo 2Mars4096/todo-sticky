@@ -84,6 +84,9 @@ export interface AppSettings {
   preferDianeCredentials?: boolean
   dianeProviders?: Provider[]
   kbPath: string
+  // Native-only, computed on load. The default notebook may have been relocated.
+  defaultKbPath?: string
+  defaultNotebookScope?: string
   machines: { name: string; type: string; specs?: string; capabilities?: string[] }[]
 }
 

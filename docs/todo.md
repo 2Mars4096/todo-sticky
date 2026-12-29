@@ -1,5 +1,9 @@
 # Todo
 
+- [x] Mac Application Support default, active notebook cutover and identity preservation. [Storage verification](plans/4-9-data-history-recovery-and-merge.md#mac-notebook-relocation)
+
+- [x] [Plan 33](plans/33-tasks-projects-focus.md) — one task input for ideas, fixed project entry, consistent Settings and a notebook-style Focus timer.
+
 - [x] [Plan 33](plans/33-tasks-projects-focus.md) — bottom-left Dockit menu and sync badge across all three pages.
 
 - [x] [Plan 33](plans/33-tasks-projects-focus.md) — full-page Projects and Focus with persistent navigation, task selection and session continuity on web and Mac.

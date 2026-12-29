@@ -129,12 +129,8 @@ export function useGoals() {
     setState(prev => ({
       ...prev,
       [category]: [
+        { id: newGoalId(), text: trimmed, done: false },
         ...prev[category],
-        {
-          id: newGoalId(),
-          text: trimmed,
-          done: false,
-        },
       ],
     }))
   }, [])

@@ -6,6 +6,7 @@ import 'package:sticky_todo/app.dart';
 import 'package:sticky_todo/date_labels.dart';
 import 'package:sticky_todo/models/models.dart';
 import 'package:sticky_todo/screens/goal_plan_screen.dart';
+import 'package:sticky_todo/screens/ideas_screen.dart';
 import 'package:sticky_todo/services/ai_service.dart';
 import 'package:sticky_todo/services/persistence.dart';
 import 'package:sticky_todo/state/sticky_store.dart';
@@ -20,37 +21,28 @@ Future<StickyStore> open(MemoryPersistence disk) async {
 }
 
 void main() {
-  testWidgets('project lightbulb scopes the list and newly saved ideas', (
-    tester,
-  ) async {
-    final store = await open(MemoryPersistence());
-    store.goals.targets.add(GoalItem(id: 'g', text: 'Research'));
-    store.saveIdea('Elsewhere', null);
-    await tester.pumpWidget(
-      MaterialApp(
-        home: GoalPlanScreen(
-          store: store,
-          goalId: 'g',
-          ai: AiService(store.credentials),
-          openFocus: () {},
+  testWidgets(
+    'project planning keeps local drafts and has no separate idea button',
+    (tester) async {
+      final store = await open(MemoryPersistence());
+      store.goals.targets.add(GoalItem(id: 'g', text: 'Research'));
+      store.saveIdea('Elsewhere', null);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: GoalPlanScreen(
+            store: store,
+            goalId: 'g',
+            ai: AiService(store.credentials),
+            openFocus: () {},
+          ),
         ),
-      ),
-    );
-    await tester.tap(find.byTooltip('Ideas'));
-    await tester.pumpAndSettle();
-    expect(find.text('Elsewhere'), findsNothing);
-    await tester.enterText(find.byType(TextField).first, 'Try another cohort');
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Save idea'));
-    await tester.pumpAndSettle();
-    expect(store.ideas.first.goalId, 'g');
-    expect(find.text('Try another cohort'), findsOneWidget);
-    await tester.tap(find.byTooltip('Discard idea'));
-    await tester.pumpAndSettle();
-    expect(store.ideas.single.text, 'Elsewhere');
-    await tester.pumpWidget(const SizedBox());
-    store.dispose();
-  });
+      );
+      expect(find.byTooltip('Ideas'), findsNothing);
+      expect(store.ideas.single.text, 'Elsewhere');
+      await tester.pumpWidget(const SizedBox());
+      store.dispose();
+    },
+  );
 
   test(
     'a restored idea cannot duplicate an already synced promotion',
@@ -133,29 +125,36 @@ void main() {
         find.byType(TextField).first,
         'Research: Compare cohorts',
       );
-      await tester.tap(find.byTooltip('Ideas'));
+      expect(find.byTooltip('Ideas'), findsNothing);
       await tester.pumpAndSettle();
-      expect(find.text('On this device'), findsOneWidget);
-      await tester.tap(find.byTooltip('Save idea'));
+      await tester.tap(find.byTooltip('Add task'));
       await tester.pumpAndSettle();
-      expect(store.ideas.single.goalId, 'g');
-      expect(store.selectedTasks, isEmpty);
+      expect(store.selectedTasks.single.task.goalId, 'g');
+      expect(store.ideas, isEmpty);
+      final legacy = await open(MemoryPersistence());
+      legacy.goals.targets.add(GoalItem(id: 'g', text: 'Research'));
+      legacy.saveIdea('Research: Compare cohorts', 'g');
+      await tester.pumpWidget(
+        MaterialApp(home: LocalDraftsScreen(store: legacy)),
+      );
+      await tester.pumpAndSettle();
+      expect(legacy.ideas.single.goalId, 'g');
+      expect(legacy.selectedTasks, isEmpty);
       await tester.tap(find.byType(DropdownButton<String>).last);
       await tester.pumpAndSettle();
       await tester.tap(find.text('No project').last);
       await tester.pumpAndSettle();
-      expect(store.ideas.single.goalId, isNull);
-      await tester.tap(find.text('Add to ${dayLabel(store.selectedDate)}'));
+      expect(legacy.ideas.single.goalId, isNull);
+      await tester.tap(find.text('Add to ${dayLabel(legacy.selectedDate)}'));
       await tester.pumpAndSettle();
-      expect(store.selectedTasks.single.task.goalId, isNull);
-      expect(store.ideas, isEmpty);
+      expect(legacy.selectedTasks.single.task.goalId, isNull);
+      expect(legacy.ideas, isEmpty);
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
-      expect(store.ideas.single.text, 'Research: Compare cohorts');
-      expect(store.selectedTasks, isEmpty);
-      await tester.pageBack();
-      await tester.pumpAndSettle();
+      expect(legacy.ideas.single.text, 'Research: Compare cohorts');
+      expect(legacy.selectedTasks, isEmpty);
       await tester.pumpWidget(const SizedBox());
+      legacy.dispose();
       store.dispose();
     }, variant: TargetPlatformVariant.only(platform));
   }

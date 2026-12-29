@@ -90,3 +90,23 @@ Promise.all([verifyApprovalPopup(false), verifyApprovalPopup(true)]).catch(error
   console.error(error)
   process.exitCode = 1
 })
+
+
+// A folder move must reuse the exact old account key, with its pending writes and recovery.
+{
+  const locate = require('../helpers/load-typescript.cjs')('web/src/notebookLocation.ts').notebookLocation
+  const old = '/legacy/notebook', current = '/Library/Application Support/Dockit/notebooks/default'
+  const defaults = {defaultKbPath:current, defaultNotebookScope:old}
+  const meta = {pending:{a:{mutationId:'retry'}},baseline:{b:{revision:4}},conflicts:[{}]}
+  const state = new Map([[old,meta]])
+  for(const kbPath of ['',current]) {
+    const location = locate({...defaults,kbPath})
+    assert.equal(location.folder,current)
+    assert.equal(state.get(location.scope),meta)
+  }
+  assert.notEqual(locate({...defaults,kbPath:old}).scope, old)
+  assert.equal(locate({...defaults,kbPath:'/custom'}).scope,'/custom')
+  assert.equal(locate({kbPath:'',defaultKbPath:current}).folder,current)
+  assert.equal(locate({kbPath:'',defaultKbPath:current}).scope,'')
+  assert.equal(locate({kbPath:'browser'}).scope,'browser')
+}

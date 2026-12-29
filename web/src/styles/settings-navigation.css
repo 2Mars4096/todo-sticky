@@ -188,8 +188,8 @@
 .settings-overlay .settings-panel.settings-refined {
   box-sizing: border-box;
   width: calc(100% - 24px);
-  max-width: 450px;
-  height: min(600px, calc(100dvh - 24px));
+  max-width: 760px;
+  height: min(680px, calc(100dvh - 24px));
   max-height: calc(100dvh - 24px);
   overflow: hidden;
   padding: 14px;
@@ -346,3 +346,104 @@
 @media (prefers-reduced-motion: reduce) {
   .settings-panel.settings-refined button { transition: none; }
 }
+
+/* One sheet, fixed actions, one scrolling region. */
+.settings-overlay .settings-panel.settings-refined {
+  --sheet-gap: 16px;
+  border-radius: 14px;
+  padding: 0;
+  color: var(--text-primary);
+}
+.settings-refined .settings-dialog-header {
+  padding: 12px var(--sheet-gap) 8px;
+  margin: 0;
+  align-items: center;
+}
+.settings-refined .settings-dialog-header h2 { flex: 1; font-size: 18px; font-weight: var(--heading-weight); }
+.settings-panel.settings-refined .settings-close {
+  border: 0; background: transparent; border-radius: 50%; min-height: 34px; width: 34px;
+}
+.settings-panel.settings-refined .settings-section-nav {
+  padding: 0 var(--sheet-gap) 12px;
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(6, minmax(0,1fr));
+  border-bottom: 1px solid var(--sticky-border);
+}
+.settings-panel.settings-refined .settings-section-nav button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4px; padding: 6px 2px; border: 0; border-radius: 8px;
+  white-space: normal; overflow-wrap: anywhere; min-width: 0;
+  font-size: 12px; line-height: 1.25;
+}
+.settings-panel.settings-refined .settings-section-nav:not(:has(>button:nth-child(5))) {
+  grid-template-columns: repeat(4, minmax(0,1fr));
+}
+.settings-panel.settings-refined .settings-section-nav button[aria-pressed=true] {
+  box-shadow: none; background: #eadba5; color: var(--text-primary); font-weight: var(--heading-weight);
+}
+.settings-section-nav svg {
+  width: 18px; height: 18px; fill: none; stroke: currentColor;
+  stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round;
+}
+.settings-panel.settings-refined .settings-scroll {
+  padding: var(--sheet-gap); margin: 0; scrollbar-gutter: auto;
+}
+.settings-panel.settings-refined .settings-scroll .section-title {
+  font-size: 15px; font-weight: var(--heading-weight); margin: 0 0 8px;
+}
+.settings-panel.settings-refined .settings-details { margin-top: 12px; }
+.settings-panel.settings-refined .settings-details > summary { min-height: 36px; padding: 8px 0; font-size: 13px; }
+.settings-panel.settings-refined .settings-path { padding: 12px; border-radius: 8px; border-color: var(--sticky-border); }
+.settings-panel.settings-refined :is(input:not([type=checkbox]),select) { min-height: 36px; border-radius: 6px; }
+.settings-panel.settings-refined .input-row-btn { min-height: 36px; padding-inline: 10px; }
+.settings-panel.settings-refined .settings-error { border-inline-start: 3px solid var(--delete-color); padding: 8px 12px; background: #a0403010; }
+.settings-panel.settings-refined .btn-row {
+  flex-shrink: 0; margin: 0; padding: 12px var(--sheet-gap); gap: 8px; border-top: 1px solid var(--sticky-border);
+}
+.settings-panel.settings-refined .btn-row > button { min-height: 36px; min-width: 80px; border-radius: 8px; }
+.settings-panel.settings-refined .btn-row[data-edited=true] .primary { background: var(--sidebar-ink); color: var(--sticky-bg); }
+@media (max-width: 540px) {
+  .settings-overlay .settings-panel.settings-refined { --sheet-gap: 12px; }
+  .settings-panel.settings-refined .settings-section-nav:has(>button:nth-child(5)) { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .settings-panel.settings-refined .settings-section-nav button { flex-direction: row; min-height: 36px; gap: 6px; }
+  .settings-panel.settings-refined .settings-section-nav svg { width: 16px; height: 16px; flex-shrink: 0; }
+}
+@media (max-width: 399px) {
+  .settings-overlay .settings-panel.settings-refined { width: 100%; height: 100%; max-height: 100%; border-radius: 0; border: 0; }
+  .settings-panel.settings-refined .settings-section-nav button { flex-direction: column; padding: 4px 0; }
+  .settings-panel.settings-refined .settings-section-nav svg { display: none; }
+}
+@media (pointer: coarse) {
+  .settings-panel.settings-refined .settings-section-nav button,
+  .settings-panel.settings-refined .btn-row > button { min-height:44px; }
+}
+
+.settings-panel.settings-refined .storage-account,
+.settings-panel.settings-refined .display-language-field {
+  display: flex;
+  align-items: center;
+  text-align: start;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 0;
+  margin: 12px 0 0;
+  border: 0;
+  border-top: 1px solid var(--sticky-border);
+  border-radius: 0;
+  background: transparent;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+.settings-panel.settings-refined .storage-account span:first-child,
+.settings-panel.settings-refined .display-language-field span { flex: 1; font-weight: var(--heading-weight); }
+.settings-panel.settings-refined .storage-account span:nth-child(2) { color: var(--text-secondary); font-weight: 400; text-align: end; }
+.settings-panel.settings-refined .storage-account span:last-child { font-size: 20px; }
+.settings-panel.settings-refined .storage-account:hover { background: var(--sticky-bg-dark); }
+.settings-panel.settings-refined .display-language-field select { max-width: 56%; margin: 0; }
+.settings-panel.settings-refined .cloud-account.cloud-signin { width: 100%; background: transparent; padding: 0; }
+.settings-panel.settings-refined .cloud-signin .cloud-account-heading h3 { font-size: 16px; font-weight: var(--heading-weight); }
+.settings-panel.settings-refined .input-row .input-row-btn { padding: 4px 10px; min-width: 48px; }
+.settings-panel.settings-refined .settings-section-nav button:not([aria-pressed=true]):hover { background: rgb(104 79 20 / 8%); }
+.settings-panel.settings-refined .settings-section-nav button[aria-pressed=true] svg { stroke-width: 2; }

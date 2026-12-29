@@ -91,6 +91,7 @@ async function fixture(options = {}) {
   }
   render(); await flush()
   return { render, flush, advance, document, hooks, local, listeners, docListeners, timers, uploads, reads: () => reads, fullReads:()=>fullReads, conditionalReads:()=>conditionalReads, historyReads:()=>historyReads,
+    receipt: () => storage.get('dockit-relocation-v1:' + key),
     failPut: value => { failPut = value },
     applyRace: fn => { applyRace = fn },
     baseline: (k, payload) => { const meta = JSON.parse(storage.get(key)); meta.baseline[k] = { revision: 1, payload, deleted: payload === null }; storage.set(key, JSON.stringify(meta)) },
@@ -102,6 +103,21 @@ async function fixture(options = {}) {
 }
 const day = text => ({ date: '2026-11-07', tasks: [{ id: 'task', text, status: 'todo', subtasks: [] }] })
 async function main() {
+  const moved = await fixture()
+  moved.hooks.migratedFolder = '/fixture'
+  await moved.advance(900)
+  const receipt = moved.receipt()
+  assert.equal(JSON.parse(receipt).records, 1)
+  assert.equal(JSON.parse(receipt).changes, 0)
+  await moved.advance(15000)
+  assert.equal(moved.receipt(), receipt)
+  moved.dispose()
+  const mismatch = await fixture()
+  mismatch.hooks.migratedFolder = '/different'
+  await mismatch.advance(900)
+  assert.equal(mismatch.receipt(), undefined)
+  assert.equal(mismatch.reads(), 0)
+  mismatch.dispose()
   let f = await fixture()
   await f.advance(900); assert.equal(f.reads(), 1, 'Launch sync needs no manual click')
   f.remote('day:2026-11-07', day('From phone'))

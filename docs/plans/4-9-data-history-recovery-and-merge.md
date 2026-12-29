@@ -4,6 +4,15 @@
 **Status:** in-progress
 **Goal:** Recover prior task archives and app history into the configured local knowledge-base store without losing or duplicating current data.
 
+## Mac notebook relocation
+
+- [x] Verify the configured notebook against its active owner and last confirmed server baseline. Exclude historical accounts and unrelated archives.
+- [x] Stage and verify a private Application Support root. Preserve the old bundle, original data files and a WebKit backup before launching. Reuse the existing namespace without rewriting WebKit records.
+- [x] Compare GUI and CLI resolution, all task and step IDs, metadata, Focus, settings and recovery copies. Check the old location is no longer active.
+- [x] Confirm live sync after restart. On 2026-12-29 the authenticated comparison returned 170 records with zero changes. The installed CLI and original backup contained the same 50 unique task and step IDs across 12 populated dates. All 13 projects, one Focus session, 19 sync preimages and two recovery entries remained intact. No pending writes. The historical account and separate cloud-only Documents archive were excluded.
+
+Mac release executable `92902e1f6a26` passed signature verification. 50 Rust tests and 43 Node suites passed, along with TypeScript and strict translation checks. No changes to phone clients or browser storage paths. A live test edit was unnecessary.
+
 ## Tasks
 - [x] 1. Resolve the active knowledge-base path and inventory prior normal, isolated-launcher, repository, and WebKit stores.
 - [ ] 2. Materialize any cloud-only source archives before reading or merging them.

@@ -10,7 +10,13 @@ On web and Mac, the note, flag and moon at the bottom open full pages for Tasks,
 
 Open a Shiprite status to review work, reply or handle permissions in Shiprite. **Apply & focus** applies the whole plan and selects a human task. On web and Mac, press **Start focus**. On phones the timer starts immediately. Project time counts measured sessions, excluding pauses. Compatible sync hosts share these measurements. Older hosts keep them on this device. Finishing a session leaves the task open for review.
 
-Open the lightbulb in Tasks or a project to capture an idea on this device. Check the suggested project or clear it. Add it to a date when ready. Only the promoted task syncs. Explicit project names, bracketed names and distinctive single-project mentions can match offline. Recent activity shows up to five entries. Task dates refer to notebook dates.
+Use the task field for ideas too. Older local-only entries stay private until you add them to a day. Look under **Settings → Storage** on web and Mac or **Settings → Backups** on phones. The recovery list appears only when needed.
+
+In Projects on web and Mac, choose **Project** or **Routines** beside the top field. Press Enter or **+** to add. Shift+Enter adds a line. The field stays visible as you scroll and keeps a separate draft for each choice.
+
+The Style section includes display language and note material. Storage shows sync status and opens Account. The Focus ring shows remaining time. The pause label stays visible without motion.
+
+Explicit project names, bracketed names and distinctive single-project mentions can match offline. Recent activity shows up to five entries. Task dates refer to notebook dates.
 
 To verify sync locally, run `python -B scripts/check-focus-roundtrip.py` with Flutter, Node dependencies and the backend test environment available. The separate [native handoff check](docs/plans/33-1-live.md) consumes a signed-in Codex turn only when explicitly invoked.
 
@@ -68,7 +74,7 @@ Open **Settings** to configure tools by purpose:
 
 | Section | What it contains |
 |---------|------------------|
-| **Storage** | Current task folder and **Change task folder**. The default is `~/Documents/Sticky Todo`; task files live in `content/to-do/` inside it. |
+| **Storage** | Current task folder and **Change task folder**. New Mac notebooks use `~/Library/Application Support/Dockit/notebooks/default`. An existing implicit `~/Documents/Sticky Todo` notebook stays active until migrated. Other desktops keep their Documents default. Task files live in `content/to-do/` inside the selected folder. |
 | **AI** | Provider and key, with **Model and connection options** and **Scheduling machines (optional)** available on demand. |
 | **Integrations** | Optional Shiprite task handoff and reuse of matching local Shiprite credentials. |
 | **Account** | Optional Google sign-in and task sync in the current source/local build; requires a deployed sync service. |

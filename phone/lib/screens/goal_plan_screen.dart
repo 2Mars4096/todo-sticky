@@ -13,7 +13,6 @@ import '../services/ai_service.dart';
 import '../state/sticky_store.dart';
 import '../widgets/store_undo.dart';
 import 'archive_screen.dart';
-import 'ideas_screen.dart';
 import 'project_schedule_screen.dart';
 
 class GoalPlanScreen extends StatefulWidget {
@@ -255,28 +254,6 @@ class _GoalPlanScreenState extends State<GoalPlanScreen> {
         appBar: AppBar(
           title: Text(tr(context, "Project tasks")),
           actions: [
-            if (goal != null &&
-                !goal.done &&
-                RegExp(r'^[A-Za-z0-9_-]{1,128}$').hasMatch(goal.id))
-              IconButton(
-                tooltip: tr(context, 'Ideas'),
-                icon: Badge(
-                  isLabelVisible: widget.store.ideas.any(
-                    (idea) => idea.goalId == goal.id,
-                  ),
-                  child: const Icon(Icons.lightbulb_outline),
-                ),
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => IdeasScreen(
-                      store: widget.store,
-                      capture: capture,
-                      goalId: goal.id,
-                    ),
-                  ),
-                ),
-              ),
             if (goal != null)
               IconButton(
                 tooltip: tr(context, "Goal progress"),

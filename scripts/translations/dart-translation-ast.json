@@ -15,13 +15,13 @@
     "phone/lib/screens/albums_screen.dart": "589206ee90e00006857be5935d589444da49128cf61c390e866bed9019aee178",
     "phone/lib/screens/archive_screen.dart": "eaaeb324355920a6f45054e899d01d96e35468a9c7c24e648831c47c1df66da2",
     "phone/lib/screens/focus_screen.dart": "eabd524cb6b3ee10a0d85fb21fa1e191a7824da4316f1a8d9ec0c6f59a491ebe",
-    "phone/lib/screens/goal_plan_screen.dart": "630b99f956b3f7f3cb25deaacd089cf65c5e1a3aae80c756ba2be07bc6d6f18c",
+    "phone/lib/screens/goal_plan_screen.dart": "5180100bea8b6b378a99ed7c80e5d7f76cdbdf7607c66d8e2d12fba313ea5961",
     "phone/lib/screens/goals_screen.dart": "d9cd4ecd7f1ebb6d580a4df5bfd7c94ae877bdac210e4be94407377aa9a083ed",
-    "phone/lib/screens/home_screen.dart": "a43e597590708d05f91de78e3d39c15e6b35d3d822ea7f03aa8e4d2a8f155b77",
-    "phone/lib/screens/ideas_screen.dart": "336db176907f9233164ae081e47d6275a8fe43ab48d17ce58be59191675caa35",
+    "phone/lib/screens/home_screen.dart": "6feefe4454770f3f21c6ec603841a75b50cbf68121bbdc4433012d009d8ed377",
+    "phone/lib/screens/ideas_screen.dart": "e8018c76d43f940a093fef516d662329d61deed6f30d07234a7360e1215cfaab",
     "phone/lib/screens/plan_screen.dart": "9d1fd19e77926286513d2891355f76739918d77ffe5e86f144d99ec2d635bc22",
     "phone/lib/screens/project_schedule_screen.dart": "21b15700139dc54e9c8d95049a49e9bf4e67ad3604388dd22bc646bf972cae7c",
-    "phone/lib/screens/settings_screen.dart": "9795e956c6158fb2d48718b4b82808310e2531d5978b02a25d78dc8c43262191",
+    "phone/lib/screens/settings_screen.dart": "0d10e317e18b0a2b8f0a22d337666b3100b00e639fe217b8967409ccc8126ff1",
     "phone/lib/services/ai_service.dart": "1b69d3276c432fa38a65d18f5f115847fcf87c11eda9c454d4115cc2bca09ee4",
     "phone/lib/services/album_history.dart": "f554a21e8ef8472b946aa390deb37751d74e95f097dd72932ed7bd4af797c096",
     "phone/lib/services/cloud_sync.dart": "a852f14ed6fe1e47bab9f57d4dbba3566ae236a72e68affbd75cd445bb9aa4a4",
@@ -56,7 +56,7 @@
   "ast": {
     "schema": 1,
     "parser": "dart-analyzer",
-    "sdk": "3.11.5",
+    "sdk": "3.13.7",
     "callees": [
       "_report",
       "tr",
@@ -1236,7 +1236,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 52,
+        "line": 51,
         "column": 21,
         "key": "Today",
         "kind": "call",
@@ -1244,7 +1244,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 97,
+        "line": 96,
         "column": 29,
         "key": "This goal changed. Generate a fresh plan.",
         "kind": "call",
@@ -1252,7 +1252,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 136,
+        "line": 135,
         "column": 25,
         "key": "Tasks added to {0}: {1}",
         "kind": "call",
@@ -1260,7 +1260,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 144,
+        "line": 143,
         "column": 38,
         "key": "Open day",
         "kind": "call",
@@ -1268,7 +1268,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 159,
+        "line": 158,
         "column": 33,
         "key": "Edit step",
         "kind": "call",
@@ -1276,7 +1276,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 165,
+        "line": 164,
         "column": 62,
         "key": "Step",
         "kind": "call",
@@ -1284,7 +1284,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 170,
+        "line": 169,
         "column": 37,
         "key": "Cancel",
         "kind": "call",
@@ -1292,7 +1292,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 174,
+        "line": 173,
         "column": 37,
         "key": "Save",
         "kind": "call",
@@ -1300,7 +1300,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 256,
+        "line": 255,
         "column": 35,
         "key": "Project tasks",
         "kind": "call",
@@ -1308,15 +1308,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 262,
-        "column": 38,
-        "key": "Ideas",
-        "kind": "call",
-        "literal": "Ideas"
-      },
-      {
-        "file": "screens/goal_plan_screen.dart",
-        "line": 282,
+        "line": 259,
         "column": 38,
         "key": "Goal progress",
         "kind": "call",
@@ -1324,7 +1316,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 303,
+        "line": 280,
         "column": 50,
         "key": "This goal was removed.",
         "kind": "call",
@@ -1332,7 +1324,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 312,
+        "line": 289,
         "column": 55,
         "key": "Retry save",
         "kind": "call",
@@ -1340,7 +1332,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 332,
+        "line": 309,
         "column": 59,
         "key": "Plan across days",
         "kind": "call",
@@ -1348,7 +1340,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 349,
+        "line": 326,
         "column": 47,
         "key": "{0} linked tasks",
         "kind": "call",
@@ -1356,7 +1348,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 370,
+        "line": 347,
         "column": 35,
         "key": "{0} of {1} plan steps completed",
         "kind": "call",
@@ -1364,7 +1356,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 388,
+        "line": 365,
         "column": 55,
         "key": "Goal complete",
         "kind": "call",
@@ -1372,7 +1364,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 391,
+        "line": 368,
         "column": 55,
         "key": "{0}/{1} completed",
         "kind": "call",
@@ -1380,7 +1372,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 403,
+        "line": 380,
         "column": 61,
         "key": "Reopen goal",
         "kind": "call",
@@ -1388,7 +1380,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 424,
+        "line": 401,
         "column": 57,
         "key": "Generating…",
         "kind": "call",
@@ -1396,7 +1388,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 425,
+        "line": 402,
         "column": 57,
         "key": "Suggest steps",
         "kind": "call",
@@ -1404,7 +1396,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 438,
+        "line": 415,
         "column": 58,
         "key": "Add a step",
         "kind": "call",
@@ -1412,7 +1404,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 440,
+        "line": 417,
         "column": 58,
         "key": "Add plan step",
         "kind": "call",
@@ -1420,7 +1412,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 459,
+        "line": 436,
         "column": 55,
         "key": "Clear selection",
         "kind": "call",
@@ -1428,7 +1420,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 460,
+        "line": 437,
         "column": 55,
         "key": "Select all",
         "kind": "call",
@@ -1436,7 +1428,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 477,
+        "line": 454,
         "column": 54,
         "key": "Choose task date",
         "kind": "call",
@@ -1444,7 +1436,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 488,
+        "line": 465,
         "column": 55,
         "key": "Add to {0}",
         "kind": "call",
@@ -1452,7 +1444,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 491,
+        "line": 468,
         "column": 55,
         "key": "Add to {0} ({1})",
         "kind": "call",
@@ -1460,7 +1452,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 514,
+        "line": 491,
         "column": 23,
         "key": "Step completed",
         "kind": "call",
@@ -1468,7 +1460,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 516,
+        "line": 493,
         "column": 23,
         "key": "Step stopped",
         "kind": "call",
@@ -1476,7 +1468,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 517,
+        "line": 494,
         "column": 23,
         "key": "Step scheduled",
         "kind": "call",
@@ -1484,7 +1476,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 532,
+        "line": 509,
         "column": 42,
         "key": "Schedule {0}",
         "kind": "call",
@@ -1492,7 +1484,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 548,
+        "line": 525,
         "column": 75,
         "key": "Dates: {0}",
         "kind": "call",
@@ -1500,7 +1492,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 566,
+        "line": 543,
         "column": 36,
         "key": "Plan step actions",
         "kind": "call",
@@ -1508,7 +1500,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 578,
+        "line": 555,
         "column": 39,
         "key": "Open daily task",
         "kind": "call",
@@ -1516,7 +1508,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 579,
+        "line": 556,
         "column": 39,
         "key": "Edit step",
         "kind": "call",
@@ -1524,7 +1516,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 584,
+        "line": 561,
         "column": 43,
         "key": "Remove from plan",
         "kind": "call",
@@ -1532,7 +1524,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 623,
+        "line": 600,
         "column": 27,
         "key": "Review plan",
         "kind": "call",
@@ -1540,7 +1532,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 639,
+        "line": 616,
         "column": 48,
         "key": "Include step {0}",
         "kind": "call",
@@ -1548,7 +1540,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 649,
+        "line": 626,
         "column": 48,
         "key": "Step {0}",
         "kind": "call",
@@ -1556,7 +1548,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 667,
+        "line": 644,
         "column": 41,
         "key": "Discard",
         "kind": "call",
@@ -1564,7 +1556,7 @@
       },
       {
         "file": "screens/goal_plan_screen.dart",
-        "line": 681,
+        "line": 658,
         "column": 41,
         "key": "Add steps",
         "kind": "call",
@@ -1892,7 +1884,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 244,
+        "line": 243,
         "column": 28,
         "key": "Move {0} to Today",
         "kind": "call",
@@ -1900,7 +1892,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 246,
+        "line": 245,
         "column": 43,
         "key": "Move to Today",
         "kind": "call",
@@ -1908,7 +1900,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 251,
+        "line": 250,
         "column": 32,
         "key": "Drag to Today",
         "kind": "call",
@@ -1916,7 +1908,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 323,
+        "line": 322,
         "column": 30,
         "key": "Choose a date",
         "kind": "call",
@@ -1924,7 +1916,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 343,
+        "line": 342,
         "column": 41,
         "key": "Today",
         "kind": "call",
@@ -1932,7 +1924,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 384,
+        "line": 383,
         "column": 40,
         "key": "Search tasks",
         "kind": "call",
@@ -1940,7 +1932,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 389,
+        "line": 388,
         "column": 38,
         "key": "Previous day",
         "kind": "call",
@@ -1948,7 +1940,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 407,
+        "line": 406,
         "column": 38,
         "key": "Next day",
         "kind": "call",
@@ -1956,7 +1948,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 415,
+        "line": 414,
         "column": 40,
         "key": "Progress",
         "kind": "call",
@@ -1964,31 +1956,23 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 430,
-        "column": 37,
+        "line": 426,
+        "column": 31,
         "key": "What needs doing?",
         "kind": "call",
         "literal": "What needs doing?"
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 431,
-        "column": 44,
+        "line": 427,
+        "column": 38,
         "key": "Add task",
         "kind": "call",
         "literal": "Add task"
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 437,
-        "column": 38,
-        "key": "Ideas",
-        "kind": "call",
-        "literal": "Ideas"
-      },
-      {
-        "file": "screens/home_screen.dart",
-        "line": 473,
+        "line": 449,
         "column": 43,
         "key": "Today",
         "kind": "call",
@@ -1996,7 +1980,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 477,
+        "line": 453,
         "column": 35,
         "key": "Hide completed tasks",
         "kind": "call",
@@ -2004,7 +1988,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 478,
+        "line": 454,
         "column": 35,
         "key": "Show completed tasks",
         "kind": "call",
@@ -2012,7 +1996,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 503,
+        "line": 479,
         "column": 41,
         "key": "Plan",
         "kind": "call",
@@ -2020,7 +2004,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 506,
+        "line": 482,
         "column": 38,
         "key": "Music for this work",
         "kind": "call",
@@ -2028,7 +2012,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 578,
+        "line": 554,
         "column": 55,
         "key": "No tasks yet",
         "kind": "call",
@@ -2036,7 +2020,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 602,
+        "line": 578,
         "column": 43,
         "key": "No open tasks on this day",
         "kind": "call",
@@ -2044,7 +2028,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 612,
+        "line": 588,
         "column": 55,
         "key": "Show finished tasks",
         "kind": "call",
@@ -2052,7 +2036,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 700,
+        "line": 676,
         "column": 53,
         "key": "Earlier tasks ({0})",
         "kind": "call",
@@ -2060,7 +2044,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 768,
+        "line": 744,
         "column": 48,
         "key": "Undo",
         "kind": "call",
@@ -2068,7 +2052,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 796,
+        "line": 772,
         "column": 33,
         "key": "Open focus",
         "kind": "call",
@@ -2076,7 +2060,7 @@
       },
       {
         "file": "screens/home_screen.dart",
-        "line": 970,
+        "line": 946,
         "column": 31,
         "key": "{0} of {1} complete",
         "kind": "call",
@@ -2084,7 +2068,7 @@
       },
       {
         "file": "screens/ideas_screen.dart",
-        "line": 75,
+        "line": 33,
         "column": 25,
         "key": "No project",
         "kind": "call",
@@ -2092,7 +2076,7 @@
       },
       {
         "file": "screens/ideas_screen.dart",
-        "line": 95,
+        "line": 52,
         "column": 46,
         "key": "Ideas",
         "kind": "call",
@@ -2100,7 +2084,7 @@
       },
       {
         "file": "screens/ideas_screen.dart",
-        "line": 107,
+        "line": 64,
         "column": 23,
         "key": "Ideas need recovery. Existing data has been kept.",
         "kind": "call",
@@ -2108,23 +2092,7 @@
       },
       {
         "file": "screens/ideas_screen.dart",
-        "line": 129,
-        "column": 39,
-        "key": "This goal was removed.",
-        "kind": "call",
-        "literal": "This goal was removed."
-      },
-      {
-        "file": "screens/ideas_screen.dart",
-        "line": 132,
-        "column": 29,
-        "key": "Project completed. Reopen it in Projects to edit.",
-        "kind": "call",
-        "literal": "Project completed. Reopen it in Projects to edit."
-      },
-      {
-        "file": "screens/ideas_screen.dart",
-        "line": 148,
+        "line": 89,
         "column": 42,
         "key": "On this device",
         "kind": "call",
@@ -2132,7 +2100,7 @@
       },
       {
         "file": "screens/ideas_screen.dart",
-        "line": 155,
+        "line": 94,
         "column": 56,
         "key": "Retry",
         "kind": "call",
@@ -2140,23 +2108,7 @@
       },
       {
         "file": "screens/ideas_screen.dart",
-        "line": 161,
-        "column": 45,
-        "key": "New idea",
-        "kind": "call",
-        "literal": "New idea"
-      },
-      {
-        "file": "screens/ideas_screen.dart",
-        "line": 162,
-        "column": 52,
-        "key": "Save idea",
-        "kind": "call",
-        "literal": "Save idea"
-      },
-      {
-        "file": "screens/ideas_screen.dart",
-        "line": 206,
+        "line": 123,
         "column": 51,
         "key": "Added to Dockit",
         "kind": "call",
@@ -2164,7 +2116,7 @@
       },
       {
         "file": "screens/ideas_screen.dart",
-        "line": 211,
+        "line": 128,
         "column": 47,
         "key": "Add to {0}",
         "kind": "call",
@@ -2172,7 +2124,7 @@
       },
       {
         "file": "screens/ideas_screen.dart",
-        "line": 217,
+        "line": 134,
         "column": 50,
         "key": "Discard idea",
         "kind": "call",
@@ -2604,7 +2556,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 42,
+        "line": 43,
         "column": 35,
         "key": "Restore this notebook?",
         "kind": "call",
@@ -2612,7 +2564,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 46,
+        "line": 47,
         "column": 15,
         "key": "This replaces the tasks, goals and focus history on this device. If sync is on, newer synced days come back and differences are shown for review. API keys and account credentials are not imported.",
         "kind": "call",
@@ -2620,7 +2572,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 52,
+        "line": 53,
         "column": 39,
         "key": "Cancel",
         "kind": "call",
@@ -2628,7 +2580,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 56,
+        "line": 57,
         "column": 39,
         "key": "Restore",
         "kind": "call",
@@ -2636,7 +2588,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 65,
+        "line": 66,
         "column": 48,
         "key": "Notebook restored",
         "kind": "call",
@@ -2644,7 +2596,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 78,
+        "line": 79,
         "column": 46,
         "key": "Settings",
         "kind": "call",
@@ -2652,7 +2604,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 83,
+        "line": 84,
         "column": 42,
         "key": "Personal account",
         "kind": "call",
@@ -2660,7 +2612,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 86,
+        "line": 87,
         "column": 39,
         "key": "Account & sync",
         "kind": "call",
@@ -2668,7 +2620,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 100,
+        "line": 101,
         "column": 40,
         "key": "YOUR NOTEBOOK",
         "kind": "call",
@@ -2676,7 +2628,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 109,
+        "line": 110,
         "column": 39,
         "key": "Display language",
         "kind": "call",
@@ -2684,7 +2636,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 112,
+        "line": 113,
         "column": 33,
         "key": "System default",
         "kind": "call",
@@ -2692,7 +2644,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 120,
+        "line": 121,
         "column": 27,
         "key": "NOTE MATERIAL",
         "kind": "call",
@@ -2700,7 +2652,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 134,
+        "line": 135,
         "column": 46,
         "key": "Paper",
         "kind": "call",
@@ -2708,7 +2660,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 135,
+        "line": 136,
         "column": 48,
         "key": "Frosted glass",
         "kind": "call",
@@ -2716,7 +2668,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 136,
+        "line": 137,
         "column": 47,
         "key": "Liquid glass",
         "kind": "call",
@@ -2724,7 +2676,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 148,
+        "line": 149,
         "column": 40,
         "key": "Plan",
         "kind": "call",
@@ -2732,7 +2684,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 151,
+        "line": 152,
         "column": 37,
         "key": "AI assistance",
         "kind": "call",
@@ -2740,7 +2692,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 154,
+        "line": 155,
         "column": 33,
         "key": "pipedreams account",
         "kind": "call",
@@ -2748,7 +2700,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 171,
+        "line": 172,
         "column": 37,
         "key": "Planning machines",
         "kind": "call",
@@ -2756,7 +2708,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 174,
+        "line": 175,
         "column": 33,
         "key": "No machines added.",
         "kind": "call",
@@ -2764,7 +2716,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 188,
+        "line": 189,
         "column": 40,
         "key": "Backups",
         "kind": "call",
@@ -2772,7 +2724,23 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 191,
+        "line": 193,
+        "column": 39,
+        "key": "Ideas",
+        "kind": "call",
+        "literal": "Ideas"
+      },
+      {
+        "file": "screens/settings_screen.dart",
+        "line": 194,
+        "column": 42,
+        "key": "On this device",
+        "kind": "call",
+        "literal": "On this device"
+      },
+      {
+        "file": "screens/settings_screen.dart",
+        "line": 205,
         "column": 37,
         "key": "Export a backup",
         "kind": "call",
@@ -2780,7 +2748,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 192,
+        "line": 206,
         "column": 40,
         "key": "Excludes credentials",
         "kind": "call",
@@ -2788,7 +2756,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 207,
+        "line": 221,
         "column": 37,
         "key": "Restore a backup",
         "kind": "call",
@@ -2796,7 +2764,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 212,
+        "line": 226,
         "column": 37,
         "key": "Export this day as Markdown",
         "kind": "call",
@@ -2804,7 +2772,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 231,
+        "line": 245,
         "column": 37,
         "key": "Import Markdown checklist",
         "kind": "call",
@@ -2812,7 +2780,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 326,
+        "line": 340,
         "column": 13,
         "key": "Could not open secure key storage. Retry before saving a replacement.",
         "kind": "call",
@@ -2820,7 +2788,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 362,
+        "line": 376,
         "column": 37,
         "key": "Connected. Save to use this provider.",
         "kind": "call",
@@ -2828,7 +2796,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 390,
+        "line": 404,
         "column": 13,
         "key": "Settings could not be saved. Your edits remain here. Please retry.",
         "kind": "call",
@@ -2836,7 +2804,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 401,
+        "line": 415,
         "column": 44,
         "key": "AI assistance",
         "kind": "call",
@@ -2844,7 +2812,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 406,
+        "line": 420,
         "column": 23,
         "key": "Suggestions send task text to this provider.",
         "kind": "call",
@@ -2852,7 +2820,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 413,
+        "line": 427,
         "column": 62,
         "key": "Provider",
         "kind": "call",
@@ -2860,7 +2828,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 443,
+        "line": 457,
         "column": 15,
         "key": "Uses the OpenRouter key saved in your pipedreams account.",
         "kind": "call",
@@ -2868,7 +2836,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 453,
+        "line": 467,
         "column": 64,
         "key": "API key",
         "kind": "call",
@@ -2876,7 +2844,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 460,
+        "line": 474,
         "column": 64,
         "key": "Model",
         "kind": "call",
@@ -2884,7 +2852,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 465,
+        "line": 479,
         "column": 37,
         "key": "Connection details",
         "kind": "call",
@@ -2892,7 +2860,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 473,
+        "line": 487,
         "column": 42,
         "key": "HTTPS API base URL",
         "kind": "call",
@@ -2900,7 +2868,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 491,
+        "line": 505,
         "column": 37,
         "key": "Retry secure key storage",
         "kind": "call",
@@ -2908,7 +2876,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 499,
+        "line": 513,
         "column": 41,
         "key": "Test connection",
         "kind": "call",
@@ -2916,7 +2884,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 512,
+        "line": 526,
         "column": 40,
         "key": "Save",
         "kind": "call",
@@ -2924,7 +2892,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 547,
+        "line": 561,
         "column": 25,
         "key": "Import to {0}",
         "kind": "call",
@@ -2932,7 +2900,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 556,
+        "line": 570,
         "column": 37,
         "key": "- [ ] Task\n  - [ ] First step",
         "kind": "call",
@@ -2940,7 +2908,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 576,
+        "line": 590,
         "column": 41,
         "key": "Paste",
         "kind": "call",
@@ -2948,7 +2916,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 583,
+        "line": 597,
         "column": 48,
         "key": "No checklist tasks found",
         "kind": "call",
@@ -2956,7 +2924,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 594,
+        "line": 608,
         "column": 41,
         "key": "Add tasks",
         "kind": "call",
@@ -2964,7 +2932,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 618,
+        "line": 632,
         "column": 33,
         "key": "Add a machine",
         "kind": "call",
@@ -2972,7 +2940,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 624,
+        "line": 638,
         "column": 66,
         "key": "Name",
         "kind": "call",
@@ -2980,7 +2948,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 630,
+        "line": 644,
         "column": 40,
         "key": "Type or capabilities",
         "kind": "call",
@@ -2988,7 +2956,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 638,
+        "line": 652,
         "column": 37,
         "key": "Cancel",
         "kind": "call",
@@ -2996,7 +2964,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 650,
+        "line": 664,
         "column": 37,
         "key": "Add",
         "kind": "call",
@@ -3004,7 +2972,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 671,
+        "line": 685,
         "column": 44,
         "key": "Planning machines",
         "kind": "call",
@@ -3012,7 +2980,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 682,
+        "line": 696,
         "column": 36,
         "key": "Remove machine",
         "kind": "call",
@@ -3020,7 +2988,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 695,
+        "line": 709,
         "column": 35,
         "key": "Add machine",
         "kind": "call",
@@ -6078,7 +6046,7 @@
       },
       {
         "file": "screens/settings_screen.dart",
-        "line": 243,
+        "line": 257,
         "column": 25,
         "value": "Dockit",
         "widget": "Text",
@@ -6218,7 +6186,7 @@
       {
         "candidate": {
           "file": "screens/settings_screen.dart",
-          "line": 243,
+          "line": 257,
           "column": 25,
           "value": "Dockit",
           "widget": "Text",

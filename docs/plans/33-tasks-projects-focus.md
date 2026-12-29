@@ -16,17 +16,24 @@
 - [x] 6-1. Verify [native execution](33-1-live.md) and the [hosted workflow](33-2-hosted.md) using isolated data.
 - [x] 6-2. Open verified permission and reply requests in Shiprite. Recover the creator's assignments across devices. Confirm local and hosted states independently.
 - [ ] 6-3. Prove the local and hosted execution paths in [Plan 32](32-proposal-to-run.md). Exercise a clarification, permission decision, disconnect, reconnect, result review and independent task completion. Confirm no duplicate dispatch.
-- [x] 7. Extend capture to standalone ideas and meeting proposals. Carry the source and project ID through acceptance. Match unique explicit labels first. Keep uncertain matches unassigned. Offer correction and Undo. Promote an idea once without duplicating evidence.
+- [x] 7. Use shared task capture for new ideas. Keep old device-only drafts recoverable through Settings. Preserve the source and project ID on meeting acceptance.
+- [x] 7-1. Reuse the task composer above Projects, preserve project and routine drafts, and show newly created entries first.
+- [x] 7-2. Refine Settings navigation, language access, sync status and section switching. Match Focus to the selected notebook material and show remaining time on the dial.
 - [x] 8. Add a negotiated sync capability for measured time and project identity. Verify legacy clients, reassignment, clock changes, duplicate receipts and two-device reconciliation before enabling writes.
 - [x] 9. Build a short project activity history using verified completions and results. Keep human time separate from agent duration. Surface a concrete blocker only with supporting evidence.
 
 ## Decisions
 
+- The phone's top capture field and the [Linear interface review](https://linear.app/now/behind-the-latest-design-refresh) informed the fixed Projects input and quiet Settings tabs. A fixed field uses one row of height but stays reachable in a long list.
+- The Focus ring follows the timer. The selected duration, remaining time and pause state remain readable without animation. The map keeps its own dark surface.
+
 - Show a short status and action. Keep logs and approval context in Shiprite per [Plan 6](6-diane-handoff.md). Local attention may mean several things. A hosted receipt supplies state and revision, with no permission details.
 - Web and Mac summarize the selected task list. Phones show pending assignments in Today. The selected workspace can recover creator-owned receipt summaries. Local runs stay on the original machine. Cached status may lag until refresh. No AI or network call gates the notebook.
-- Keep task and project storage unchanged. Negotiate optional Focus fields. Ideas remain local until promoted. Undo covers reassignment and discard. Web promotion is final to protect later edits. Do not estimate historical project time from planned durations.
+- Keep task and project storage unchanged. Negotiate optional Focus fields. Only legacy drafts remain local until promoted. Entering an idea in Tasks creates a normal task. Undo covers reassignment and discard. Web promotion is final to protect later edits. Do not estimate historical project time from planned durations.
 
 ## Verification
+
+Shared capture pass. The web production build, TypeScript, strict translation checks, 43 Node suites and 27 browser checks passed. Rechecked five affected browser workflows after adjusting alignment and sync status. Checked ten languages at 340, 460, 541 and 1000 px, motion preferences, and project entry with 60 rows. The production frontend used synthetic data. Android ARM64 debug and iPhone simulator builds passed. Flutter analysis was clean with 312 passing tests and 11 skipped. No phone installation or physical-device check.
 
 Full pages. All 27 browser checks, 43 Node suites, TypeScript and the strict language checks passed. Verified the three tabs across 340, 460 and 1000 px, switching during a session, keyboard return and WebGL recovery. A Chinese production fixture preserved a draft and session across page changes. Reinstalled Mac 3.0.0 with ad-hoc signing. Verified the visible window, binary `c4fa48c9`, signature, unchanged notes and settings. Shared catalog changes only on iPhone and Android. No mobile builds or installs for this pass.
 

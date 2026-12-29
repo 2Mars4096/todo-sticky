@@ -13,6 +13,7 @@ function fixture() {
   const apiExports={}
   vm.runInNewContext(transpile('web/src/api.ts'), {exports:apiExports,require:name => { if (name.endsWith('/interfaceLocale')) return testedInterface;
     if(name==='./albumCuration') return albumCuration
+    if(name==='./notebookLocation') return require('../helpers/load-typescript.cjs')('web/src/notebookLocation.ts')
     if(name==='./aiStream') return aiStream
     if(name==='@tauri-apps/api/core') return {isTauri:()=>true}
     if(name==='./notebookCommand') return {invoke:(command,payload)=>new Promise((resolve,reject)=>writes.push({command,payload,resolve,reject}))}
