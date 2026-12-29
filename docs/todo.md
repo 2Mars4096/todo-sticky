@@ -1,5 +1,7 @@
 # Todo
 
+- [x] [Plan 33](plans/33-tasks-projects-focus.md) — bottom-left Dockit menu and sync badge across all three pages.
+
 - [x] [Plan 33](plans/33-tasks-projects-focus.md) — full-page Projects and Focus with persistent navigation, task selection and session continuity on web and Mac.
 
 - [x] [Plan 33](plans/33-tasks-projects-focus.md) — align web and Mac with the released phone's header, daily actions and Dockit menu.

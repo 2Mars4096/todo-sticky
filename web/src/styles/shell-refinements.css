@@ -104,7 +104,18 @@
   .day-progress-label { display: none; }
   .day-progress-short { display: inline; }
 }
-.app-shell .action-bar .notebook-menu-trigger { position: relative; }
+.notebook-menu-trigger {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  min-height: 48px;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.notebook-mark { position: relative; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; }
+.notebook-menu-trigger:enabled:hover .notebook-mark { background: rgb(91 70 22 / 9%); }
+.app-shell .notebook-menu-trigger:focus-visible { outline-offset: -4px; }
 .notebook-menu-trigger img { border-radius: 6px; }
 .notebook-badge {
   position: absolute;
@@ -182,11 +193,15 @@
   color: var(--text-primary);
   background: var(--sticky-bg-dark);
 }
-.app-shell .notebook-nav {
+.notebook-footer {
   grid-area: 2 / 1 / 3 / -1;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: 48px minmax(0, 1fr);
   border-top: 1px solid var(--sticky-border);
+}
+.notebook-nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .notebook-nav button {
   display: flex;

@@ -3,6 +3,7 @@ import { ui } from '../interfaceLocale'
 import { InterfaceLanguage } from './InterfaceLanguage'
 
 interface Props {
+  disabled: boolean
   syncLabel: string
   syncState: 'attention' | 'offline' | 'local' | 'synced' | 'syncing' | 'waiting'
   updateReady: boolean
@@ -11,7 +12,7 @@ interface Props {
   onAccount: () => void
 }
 
-export function NotebookMenu({ syncLabel, syncState, updateReady, onSettings, onFinished, onAccount }: Props) {
+export function NotebookMenu({ disabled, syncLabel, syncState, updateReady, onSettings, onFinished, onAccount }: Props) {
   const trigger = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLDialogElement>(null)
   const select = (action: () => void) => {
@@ -22,11 +23,13 @@ export function NotebookMenu({ syncLabel, syncState, updateReady, onSettings, on
   const settings = updateReady ? ui("Settings · Update ready") : ui("Settings")
   const badge = {attention: '!', offline: '−', local: '', synced: '✓', syncing: '↻', waiting: '·'}[syncState]
   return <>
-    <button type="button" ref={trigger} className="notebook-menu-trigger" data-archive-entry="finished"
+    <button type="button" disabled={disabled} ref={trigger} className="notebook-menu-trigger" data-archive-entry="finished"
       aria-label="Dockit" aria-haspopup="dialog" title={['Dockit', syncLabel, updateReady && settings].filter(Boolean).join(' · ')}
       onClick={event => { event.currentTarget.focus(); panel.current?.showModal() }}>
-      <img src={`${import.meta.env.BASE_URL}brand/pipedreams-ink/icon-48.png`} width="24" height="24" alt="" />
-      {(updateReady || syncState !== 'local') && <span className={`notebook-badge ${syncState}`} aria-hidden="true">{updateReady && !['attention', 'offline'].includes(syncState) ? '↑' : badge}</span>}
+      <span className="notebook-mark">
+        <img src={`${import.meta.env.BASE_URL}brand/pipedreams-ink/icon-48.png`} width="24" height="24" alt="" />
+        {(updateReady || syncState !== 'local') && <span className={`notebook-badge ${syncState}`} aria-hidden="true">{updateReady && !['attention', 'offline'].includes(syncState) ? '↑' : badge}</span>}
+      </span>
     </button>
     <dialog className="notebook-menu" aria-label="Dockit" ref={panel}
       onClick={event => { if (event.target === event.currentTarget) panel.current?.close() }}>

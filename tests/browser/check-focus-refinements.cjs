@@ -105,8 +105,10 @@ function writeReport() {
     assert.equal(await nav.locator('[aria-current]').getAttribute('aria-label'), 'Focus')
     await dialog.locator('button:enabled').last().focus()
     await page.keyboard.press('Tab')
+    assert.equal(await page.locator('.notebook-menu-trigger').evaluate(element => element === document.activeElement), true)
+    await page.keyboard.press('Tab')
     assert.equal(await nav.evaluate(element => element.contains(document.activeElement)), true,
-      'Keyboard navigation can leave the Focus page for the bottom tabs')
+      'Keyboard navigation can leave Focus for the menu and bottom tabs')
 
     const originalTask = await page.evaluate(() => structuredClone(window.__review.sections[window.__review.today].find(task => task.id === 'release')))
     await page.getByRole('button', { name: 'Start focus', exact: true }).click()

@@ -821,10 +821,6 @@ export default function App() {
 
         </>}
         <div className="action-bar">
-          <NotebookMenu syncLabel={syncLabel} syncState={syncState} updateReady={appUpdates.needsAttention}
-            onSettings={() => openSettingsForProvider()}
-            onAccount={() => { setSettingsAccount(true); setSettingsProvider(undefined); setShowSettings(true) }}
-            onFinished={() => openArchive('finished')} />
           {!activeProject && !archivePage && !tasks.loading && !tasks.loadError && <DayProgress tasks={listedTasks} />}
           <div className="spacer" />
           {isDevMode && (
@@ -1029,31 +1025,6 @@ export default function App() {
             onFocusTask={starFocus.activeSession ? undefined : handleFocusTask}
             onApply={handleApplyPlan} onClose={() => setShowPlanner(false)} />
         )}
-        {showSettings && (
-          <SettingsPanel
-            account={account}
-            initialAccount={settingsAccount}
-            noteMaterial={noteMaterial.material}
-            onNoteMaterial={noteMaterial.choose}
-            materialSaveError={noteMaterial.error}
-            appUpdates={appUpdates}
-            updateBlockedReason={updateBlockedReason}
-            onClose={() => {
-              setAssignmentKey(undefined)
-              setShowSettings(false)
-              dismissIntro()
-              setSettingsProvider(undefined)
-            }}
-            onBeforeSave={tasks.flushPendingSave}
-            onSaved={settings => {
-              const folderChanged = aiSettings?.kbPath !== settings.kbPath
-              setAiSettings(settings)
-              if (folderChanged) { tasks.dismissUndo(); void tasks.load() }
-            }}
-            firstRun={firstRun}
-            initialProvider={settingsProvider}
-          />
-        )}
       </div>
 
       {showFocus && (
@@ -1085,28 +1056,58 @@ export default function App() {
           onResetOrbitMap={starFocus.resetOrbitMap}
         />
       )}
-      <nav className="notebook-nav">
-        <button aria-label={ui("Tasks")} title={ui("Tasks")}
-          aria-current={page === 'tasks' ? 'page' : undefined}
-          disabled={projectWriting} onClick={() => switchPage('tasks')}>
-          <span className="nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v10l-6 6H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path className="note-fold" fill="none" d="M15 21v-5a1 1 0 0 1 1-1h5"/></svg></span>
-        </button>
-        <button ref={projectsEntry} aria-label={ui("Projects")} title={ui("Projects")}
-          aria-current={showProjects ? 'page' : undefined} disabled={projectWriting}
-          onClick={() => switchPage('projects')}>
-          <span className="nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 21V4h8l2 3h6v10h-8l-2-3H5"/></svg></span>
-        </button>
-        <button ref={focusEntry} aria-label={ui("Focus")} disabled={projectWriting}
-          aria-current={showFocus ? 'page' : undefined}
-          onClick={() => { if (!showFocus) { returnToSelection.current = false; switchPage('focus') } }}
-          title={starFocus.activeSession?.pausedAt ? ui("Focus paused") : starFocus.activeSession ? ui("Focus session in progress") : ui("Open Focus Mode")}>
-          <span className="nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg></span>
-          {starFocus.activeSnapshot && <span className="compact-focus-clock">
-            {starFocus.activeSession?.pausedAt ? 'Ⅱ ' : ''}{Math.floor(Math.ceil(starFocus.activeSnapshot.remainingMs / 1000) / 60)}:{String(Math.ceil(starFocus.activeSnapshot.remainingMs / 1000) % 60).padStart(2, '0')}
-          </span>}
-        </button>
-      </nav>
-
+      <footer className="notebook-footer">
+        <NotebookMenu disabled={projectWriting} syncLabel={syncLabel} syncState={syncState} updateReady={appUpdates.needsAttention}
+          onSettings={() => openSettingsForProvider()}
+          onAccount={() => { setSettingsAccount(true); setSettingsProvider(undefined); setShowSettings(true) }}
+          onFinished={() => openArchive('finished')} />
+        <nav className="notebook-nav">
+          <button aria-label={ui("Tasks")} title={ui("Tasks")}
+            aria-current={page === 'tasks' ? 'page' : undefined}
+            disabled={projectWriting} onClick={() => switchPage('tasks')}>
+            <span className="nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v10l-6 6H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path className="note-fold" fill="none" d="M15 21v-5a1 1 0 0 1 1-1h5"/></svg></span>
+          </button>
+          <button ref={projectsEntry} aria-label={ui("Projects")} title={ui("Projects")}
+            aria-current={showProjects ? 'page' : undefined} disabled={projectWriting}
+            onClick={() => switchPage('projects')}>
+            <span className="nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 21V4h8l2 3h6v10h-8l-2-3H5"/></svg></span>
+          </button>
+          <button ref={focusEntry} aria-label={ui("Focus")} disabled={projectWriting}
+            aria-current={showFocus ? 'page' : undefined}
+            onClick={() => { if (!showFocus) { returnToSelection.current = false; switchPage('focus') } }}
+            title={starFocus.activeSession?.pausedAt ? ui("Focus paused") : starFocus.activeSession ? ui("Focus session in progress") : ui("Open Focus Mode")}>
+            <span className="nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg></span>
+            {starFocus.activeSnapshot && <span className="compact-focus-clock">
+              {starFocus.activeSession?.pausedAt ? 'Ⅱ ' : ''}{Math.floor(Math.ceil(starFocus.activeSnapshot.remainingMs / 1000) / 60)}:{String(Math.ceil(starFocus.activeSnapshot.remainingMs / 1000) % 60).padStart(2, '0')}
+            </span>}
+          </button>
+        </nav>
+      </footer>
+      {showSettings && (
+        <SettingsPanel
+          account={account}
+          initialAccount={settingsAccount}
+          noteMaterial={noteMaterial.material}
+          onNoteMaterial={noteMaterial.choose}
+          materialSaveError={noteMaterial.error}
+          appUpdates={appUpdates}
+          updateBlockedReason={updateBlockedReason}
+          onClose={() => {
+            setAssignmentKey(undefined)
+            setShowSettings(false)
+            dismissIntro()
+            setSettingsProvider(undefined)
+          }}
+          onBeforeSave={tasks.flushPendingSave}
+          onSaved={settings => {
+            const folderChanged = aiSettings?.kbPath !== settings.kbPath
+            setAiSettings(settings)
+            if (folderChanged) { tasks.dismissUndo(); void tasks.load() }
+          }}
+          firstRun={firstRun}
+          initialProvider={settingsProvider}
+        />
+      )}
     </div>{account.applying && !account.background && <div className="cloud-sync-applying"><div>{account.progress ? <SyncProgressView progress={account.progress} /> : ui("Updating your notes…")}</div></div>}</TaskCitationContext.Provider></AssignmentEntry.Provider></CitationLookup.Provider>
   )
 }

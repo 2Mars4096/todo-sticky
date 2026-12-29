@@ -22353,7 +22353,7 @@
     "Updating your notes…": {
       "meaning": "Reviewed range endpoints, provider configuration, device scope, numeric counters and units in source consumers. Preserve command names/API-key examples as machine literals, authored arguments and completed-versus-pending meaning.",
       "consumers": {
-        "web/src/App.tsx": "fd9e7fc1cd61bb7fd2fea3c2d3b7f9307f5392f54ac8236d721d2ae089f90402"
+        "web/src/App.tsx": "d6a1484f9c48e6e18a5cc97dece747e3d4aaccdd4b044a64a7488d18c6bc26fa"
       },
       "translations": {
         "zh-Hans": "a636b2fc26d4ff32a6245b3d495a3278112944ef4147935876fd8444b448cafb",
@@ -25522,7 +25522,7 @@
       "consumers": {
         "phone/lib/app.dart": "2e083ad853e97d36b0fe32510b578fa4995790e0f0bf561438ed4298a4c1512e",
         "phone/lib/screens/goals_screen.dart": "5932232f267da252eb6737200b338607601f2c6046978a8fbb87c61916aa55d6",
-        "web/src/App.tsx": "26f6e2ba88cc79e55235237ee6abe253e9bde54260134948ea9ffbf694180278"
+        "web/src/App.tsx": "7d41d96400920583d30e6f2b58d214c46f3e717cc49f23ade68c9929456eab19"
       },
       "translations": {
         "zh-Hans": "5253040db8643c857d0bd7823551422f0c2f91855d0d3656b4efd8b30b3edb95",
@@ -26041,7 +26041,7 @@
     "src-tauri/src/screenshot.rs": "0b45699b4898e531400804b053320007fa4450576554e229a636c4665e14226f",
     "src-tauri/src/screenshot_ocr.m": "614fe56a2aae010fa9fc2da3cf3a0c5cb861fb5a482aa86c0f24ba341f07a349",
     "src-tauri/src/task_api.rs": "2883bc89202b2335c8bca7088d2ce4063f47094b710e40a72602b002c189b9f5",
-    "web/src/App.tsx": "1a8c1f8698b12a5d70159a49e8bde7b2f022c420a75e98812bc4327eb6e5f320",
+    "web/src/App.tsx": "ba3fa31eddcb39d239723e7c438e0fecb94e6b1d57b6fff8c97419a4f640a1c1",
     "web/src/aiErrors.ts": "c8c26ffcf14ecf3992280265c31f21f2546b3c96fd2227d4a41853ac41ea9faf",
     "web/src/aiStream.ts": "71b6ce60456e26741e92ad4d14d85b871a17387f56bd55e9b138ac0b33d10190",
     "web/src/albumCuration.ts": "38ac6404c4587cec1040576e9aef41d8a1a6ea1162c5388aed34bf9c4db4bae2",
@@ -26074,7 +26074,7 @@
     "web/src/components/MiniCalendar.tsx": "dad1730a48824878707bcbb8bbb6271d765a20aec7f537bc0293ca5f873a8359",
     "web/src/components/MissionControlSidebar.tsx": "28fc70dd1b735aeae3f12c3ee4fdc2d4a52e7e8a3b06711d0b4a26da3f3df1a2",
     "web/src/components/MynitCitation.tsx": "f7460355d6fc9d6b4fdc8626ca5e9ecbb0c7a489b051585b0cb4b063f5b71c28",
-    "web/src/components/NotebookMenu.tsx": "5e903735f78add985cbd266efe87c13535d80bf3041a5dd546b1d85b3aa9956d",
+    "web/src/components/NotebookMenu.tsx": "d4aadf257911cdf55588a32757e2bc79c936df607397ca276a5884208bc4a0b3",
     "web/src/components/ParagraphInput.tsx": "905a548d2de2dfa3fdf061504f975a3fb5f54aa656ba8221957e9211b39ee12c",
     "web/src/components/ProjectPage.tsx": "f39834bd483cd5973c057f47bbe4054a1e781a4bf99931742b870bc01790d4dd",
     "web/src/components/ScheduleView.tsx": "a693e4231dc113b6fa4bc77720c3976dabf55cfbb7346a4e4c91948d3933ba63",
@@ -26127,10 +26127,10 @@
     "web/src/styles/day-planning.css": "64019a3c881f967b3c7db0e917675305c5c9859b9d49a17d547684e0db9cba22",
     "web/src/styles/focus-refinements.css": "de4b7f25bd0d027c583c82aacd421434e292357f2f70946d2c37461ae94f4f7f",
     "web/src/styles/ink-and-paper.css": "9e022dc6d9192acb697175b3dd705b28847f12aabc759e67268e73d6b813acb3",
-    "web/src/styles/note-materials.css": "f902f7595660e3536475ea67f7cbaf3fde77cf058f84701d96bb6847e88a6017",
+    "web/src/styles/note-materials.css": "92ebc87f83acc7e4e697e3088b425be525c848c1c3db2c93204022f34407ab70",
     "web/src/styles/project-planning.css": "7a77f1ea42d592ac39120acf8419fbccf057dc59a8a1dde68423cdc242ccb788",
     "web/src/styles/settings-navigation.css": "c6f7f6bea1a4e4fd331fdcd438c4a7adb4894d2058fe2e33a3d4c47bc63a5daa",
-    "web/src/styles/shell-refinements.css": "ce9976391deb5a05dd5e9443bcf177ce7099e6212b363baffd442361d407b7fc",
+    "web/src/styles/shell-refinements.css": "fd2d85e3589cd88c3a3b846db11afab168ab5d4c2bdfe0c3a510cbf21225dd9d",
     "web/src/styles/sticky.css": "e5167e17da22e59ac2f99f52ec3c6742b90449ce771c52cc1bb5f6286cea2ac2",
     "web/src/styles/task-brief.css": "db47095a6dc3d5a176bc6b1171b55a292376d7f664cf7bc404a7c6642613c78c",
     "web/src/styles/task-interactions.css": "b795fb2b696d9349adc314c26bc72997f610c280d64f22c065581148d048e608",

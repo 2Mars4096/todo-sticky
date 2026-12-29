@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29 — Dockit menu in the footer
+
+- Web and Mac now keep the Dockit mark and sync badge at bottom left. Settings opens over the current page, including during Focus. The three tabs share the remaining width equally. Five browser workflows, 43 Node suites and strict translation checks passed.
+
 ## 2026-12-29 — Full-page Projects and Focus
 
 - Replaced the project drawer, Mission Control rail and modal Focus screen on web and Mac. All three tabs remain visible and keyboard accessible. Project details stay under Projects. Preserve capture drafts between top-level pages.

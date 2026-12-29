@@ -8,6 +8,7 @@
   - [x] 1-1. Match the phone's three icons in a full-width bottom row. Group status and shortcuts below capture. Check 340, 460, 760, 761 and 1000 px, sidebar access, Chinese labels and enlarged text.
   - [x] 1-2. Move search and progress to the date header, group secondary commands in the Dockit menu and add closed-task visibility. Align capture and daily icons across languages.
   - [x] 1-3. Replace the desktop rails, compact drawers and Focus modal with full pages. Keep all three tabs visible, start from the Focus task chooser and retain the active timer across tabs.
+  - [x] 1-4. Move the Dockit menu and badge to the bottom left. Verify equal tab widths, keyboard access and opening Settings from every page.
 - [x] 2. Link explicit project prefixes at capture. Keep task text. Ignore ambiguous, closed and invalid project matches. Preserve inherited step links.
 - [x] 3. Summarize execution from real receipts. Prioritize blockers and reviews. Open the linked Shiprite destination. Read pending assignments only for the current owner and workspace.
 - [x] 4. Show progress and one next action. Count dated project roots separately from milestones. Prioritize review, then available work. Keep details reachable.

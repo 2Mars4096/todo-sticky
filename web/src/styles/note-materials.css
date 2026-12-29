@@ -28,7 +28,7 @@
 }
 .app-shell[data-material='frosted'] .sticky-container,
 .app-shell[data-material='liquid'] .sticky-container { background: transparent; }
-.app-shell:is([data-material='frosted'], [data-material='liquid']) :is(.sticky-header, .notebook-nav) {
+.app-shell:is([data-material='frosted'], [data-material='liquid']) :is(.sticky-header, .notebook-footer) {
   background: oklch(98% .018 90 / .55);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
@@ -71,7 +71,7 @@
 }
 .today-drop-zone.is-target { border-color: var(--accent-hover); background: oklch(90% .06 90 / .4); color: var(--text-primary); }
 @media (prefers-reduced-transparency: reduce) {
-  .app-shell:is([data-material='frosted'], [data-material='liquid']) :is(.sticky-header, .notebook-nav, .settings-panel, .add-task-row input) {
+  .app-shell:is([data-material='frosted'], [data-material='liquid']) :is(.sticky-header, .notebook-footer, .settings-panel, .add-task-row input) {
     background: var(--sticky-bg); -webkit-backdrop-filter: none; backdrop-filter: none;
   }
 }

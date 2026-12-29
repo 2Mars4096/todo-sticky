@@ -5,7 +5,7 @@ const delay = page => page.waitForTimeout(400)
 async function shellMetrics(page) {
   return page.evaluate(() => {
     const bounds = node => { const r = node.getBoundingClientRect(); return { x: r.x, y: r.y, right: r.right, bottom: r.bottom, width: r.width, height: r.height } }
-    const buttons = [...document.querySelectorAll('.action-bar > button, .notebook-nav button, .provider-quick-control select')].filter(button => button.getClientRects().length)
+    const buttons = [...document.querySelectorAll('.action-bar > button, .notebook-menu-trigger, .notebook-nav button, .provider-quick-control select')].filter(button => button.getClientRects().length)
     const boxes = buttons.map(button => ({ name: button.getAttribute('aria-label') || button.textContent.trim(), ...bounds(button) }))
     const overlap = boxes.some((a, i) => boxes.slice(i + 1).some(b => Math.min(a.right, b.right) - Math.max(a.x, b.x) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.y, b.y) > 1))
     return { width: innerWidth, height: innerHeight, documentWidth: document.documentElement.scrollWidth,
@@ -84,7 +84,9 @@ const block = (action, time = '09:00', endTime = '09:30', taskId = 'figures') =>
       assert.deepEqual(tabs.map(t => t.label), ['Tasks', 'Projects', 'Focus'])
       assert.ok(tabs.every(t => t.icon && t.height >= 48 && Math.abs(t.width - tabs[0].width) < 1))
       const bar = await nav.boundingBox()
-      assert.ok(bar.x <= 1 && size.width - bar.width <= 2 && size.height - bar.y - bar.height <= 1)
+      const menu = await page.locator('.notebook-menu-trigger').boundingBox()
+      assert.ok(menu.x <= 1 && menu.width === 48 && menu.x + menu.width === bar.x)
+      assert.ok(size.width - bar.x - bar.width <= 1 && size.height - bar.y - bar.height <= 1)
       assert.equal(await nav.locator('[aria-current="page"]').getAttribute('aria-label'), 'Tasks')
       report.sizes.push(metrics)
       await screenshot(page, `shell-${size.width}`)
@@ -110,7 +112,19 @@ const block = (action, time = '09:00', endTime = '09:30', taskId = 'figures') =>
         assert.ok(panel.width >= width - 2 && panel.y + panel.height <= bar.y + 1)
         assert.equal(await page.locator('.notebook-nav button:visible').count(),3)
         assert.equal(await page.locator('.task-list:visible').count(),name==='Tasks'?1:0)
+        const menu = page.getByRole('button', {name:'Dockit',exact:true})
+        const mark = await menu.boundingBox()
+        assert.ok(mark.x <= 1 && mark.y === bar.y && mark.x + mark.width === bar.x)
+        await page.waitForTimeout(150)
         await screenshot(page, 'page-' + name + '-' + width)
+        if (width === 460 && name !== 'Tasks') {
+          await menu.click()
+          await page.getByRole('button', {name:'Settings',exact:true}).click()
+          await page.getByRole('dialog', {name:'Settings',exact:true}).waitFor()
+          await page.keyboard.press('Escape')
+          await menu.waitFor()
+          assert.equal(await tab(name).getAttribute('aria-current'), 'page')
+        }
       }
     }
     await tab('Focus').click()
