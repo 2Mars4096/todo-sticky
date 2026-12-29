@@ -2,6 +2,8 @@
 
 ## 2026-12-29 — Tasks, Projects and Focus
 
+- [test] Aligned Dart formatting with Flutter 3.47.8 and refreshed the source inventories after the first Android CI check.
+
 - [feature] All four clients show project progress, a next action and concise Shiprite status. Explicit project prefixes link captured tasks. Follow-up and approvals open in Shiprite.
 - [feature] Apply a daily plan and focus on a human task. Retained sessions measure active time on this device. [Plan and verification](plans/33-tasks-projects-focus.md)
 

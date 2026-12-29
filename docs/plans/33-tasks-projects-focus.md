@@ -29,4 +29,4 @@
 | iPhone | Debug simulator app built | iOS widget variants passed. Physical-device and live account checks pending. |
 | Android | ARM64 debug APK built | Android widget variants passed. Physical-device and live account checks pending. |
 
-Shared checks include Flutter analysis, 296 passing Flutter tests with 11 skipped, 43 Node suites and ten interface languages. No release or live agent job.
+Shared checks include Flutter analysis, 296 passing Flutter tests with 11 skipped, 43 Node suites and ten interface languages. All 26 browser checks passed across the initial run and targeted reruns of nested steps and Focus. The first Android CI run flagged two files. Formatting all 96 Dart files with the pinned SDK now reports zero changes. No release or live agent job.

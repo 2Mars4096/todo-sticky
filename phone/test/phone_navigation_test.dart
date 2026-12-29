@@ -112,7 +112,9 @@ void main() {
         await tester.pageBack();
         await tester.pumpAndSettle();
         expect(find.text('Meeting review draft'), findsOneWidget);
-        await tester.tap(find.widgetWithText(NavigationDestination, 'Projects'));
+        await tester.tap(
+          find.widgetWithText(NavigationDestination, 'Projects'),
+        );
         await tester.pumpAndSettle();
         verifyFooter(tester, 1);
         await tester.tap(find.byTooltip('Open navigation menu'));
