@@ -8,14 +8,21 @@
   --meeting-focus: #8c6b20;
 }
 .meeting-line {
-  display: flex; align-items: center; gap: 8px; flex: none;
-  width: calc(100% - 12px); min-height: 32px; margin: -4px 6px 6px; padding: 4px 6px;
+  display: grid;
+  grid-template-columns: var(--notebook-control, 38px) minmax(0, 1fr) var(--notebook-control, 38px);
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  margin: 4px var(--notebook-gutter, 12px) 0;
+  padding: 4px 0;
+  min-height: 36px;
   border: 0; border-radius: 4px; background: transparent; color: var(--meeting-action);
   font: inherit; font-size: 12px; line-height: 16px; text-align: start; cursor: pointer;
 }
-.meeting-line > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.meeting-line .meeting-line-icon { width: 14px; height: 14px; flex: none; }
-.meeting-line .meeting-line-chevron { flex: none; color: var(--meeting-quiet); }
+.meeting-line > span { min-width: 0; overflow-wrap: anywhere; }
+.meeting-line .meeting-line-icon { width: 16px; height: 16px; justify-self: center; }
+.meeting-line .meeting-line-chevron { justify-self: center; color: var(--meeting-quiet); }
+.meeting-line + .task-list { padding-top: 2px; }
 .meeting-line:hover { background: var(--meeting-hover); color: var(--meeting-ink); }
 .meeting-line:focus-visible { outline: 2px solid var(--meeting-focus); outline-offset: 1px; }
 

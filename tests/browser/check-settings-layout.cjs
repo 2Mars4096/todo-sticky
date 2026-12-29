@@ -6,6 +6,7 @@ const { seedBridge, launch, testUrl, screenshot } = require('../helpers/browser-
     const page = await browser.newPage({ locale: 'en-US' })
     await page.addInitScript(seedBridge)
     await page.goto(testUrl)
+    await page.getByRole('button', { name: 'Dockit', exact: true }).click()
     await page.getByRole('button', { name: 'Settings', exact: true }).click()
     const dialog = page.getByRole('dialog', { name: 'Settings', exact: true })
     for (const [width, height] of [[340, 440], [460, 640], [1000, 800]]) {

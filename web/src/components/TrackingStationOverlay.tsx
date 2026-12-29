@@ -1,8 +1,10 @@
 import { journeyStopLabel } from '../starFocusLabels'
 import { formatLanguage } from '../interfaceLocale'
 import { ui } from '../interfaceLocale'
-import { Component, Suspense, lazy, useRef, useState, type ReactNode } from 'react'
-import type { StarFocusMissionRecord, StarFocusSession } from '../types'
+import { Component, Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react'
+import { focusTask } from '../focusHistory'
+import { effectiveProject } from '../projectPlanning'
+import type { AggregatedTask, GoalItem, StarFocusMissionRecord, StarFocusSession } from '../types'
 import {
   STAR_FOCUS_ARCHIVE_LIMIT_OPTIONS,
   STAR_FOCUS_PHASES,
@@ -14,7 +16,7 @@ import {
   type StarFocusJourneyLeg,
 } from '../starFocusJourney'
 import { StarFocusOrbitalMap } from './StarFocusOrbitalMap'
-import { useDialogFocus } from '../hooks/useDialogFocus'
+import { skippedRoutine } from '../routines'
 import '../styles/focus-refinements.css'
 
 const TrackingStationOrbitalMap3D = lazy(async () => {
@@ -36,8 +38,10 @@ class FocusMapBoundary extends Component<{ children: ReactNode; fallback: ReactN
 }
 
 interface Props {
-  collapsed: boolean
-  taskCount: number
+  projects: GoalItem[]
+  tasks: AggregatedTask[]
+  selectedTaskId: string | null
+  onSelectTask: (id: string, text: string) => void
   selectedTaskText: string | null
   sessionDurationMinutes: number
   archiveRetentionLimit: number
@@ -142,8 +146,8 @@ function PhaseRoute({ activeSnapshot }: { activeSnapshot: StarFocusSnapshot | nu
   )
 }
 
-export function TrackingStationOverlay({
-  taskCount,
+export function FocusPage({
+  tasks, projects, selectedTaskId, onSelectTask,
   selectedTaskText,
   sessionDurationMinutes,
   archiveRetentionLimit,
@@ -167,15 +171,17 @@ export function TrackingStationOverlay({
   onResetOrbitMap,
 }: Props) {
   const [archiveView, setArchiveView] = useState<'recent' | 'full'>('recent')
+  const [showAllTasks, setShowAllTasks] = useState(false)
   const [mapUnavailable, setMapUnavailable] = useState(false)
   const [mapAttempt, setMapAttempt] = useState(0)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
-  const dialogRef = useDialogFocus(onClose, {
-    initialFocusRef: closeButtonRef,
-    // The selected task's contextual Focus action disappears when the modal opens.
-    // Its stable title is the nearest meaningful place to resume keyboard work.
-    returnFocus: () => document.querySelector<HTMLElement>('.task-item.selected-for-focus .task-text[role="button"]'),
-  })
+  const scroller = useRef<HTMLDivElement>(null)
+  useEffect(() => { closeButtonRef.current?.focus({preventScroll:true}) }, [])
+  useEffect(() => { scroller.current?.scrollTo(0, 0) }, [activeSession?.taskId, selectedTaskId, latestCompletedMission?.id])
+  const available = tasks.filter(task => !skippedRoutine(task) && task.status !== 'done' && task.status !== 'stopped')
+  const choices = showAllTasks ? available : available.slice(0, 4)
+  const projectName = (id?: string) => id ? projects.find(project => project.id === id)?.text.split('\n')[0] : undefined
+  const currentProject = projectName(activeSession ? activeSession.goalId : selectedTaskId ? focusTask(tasks, projects, selectedTaskId)?.goalId : undefined)
   const orbitCount = missionHistory.length
   const canBrowseFullArchive = missionHistory.length > RECENT_ARCHIVE_MISSION_COUNT
   const effectiveArchiveView = canBrowseFullArchive ? archiveView : 'recent'
@@ -228,19 +234,9 @@ export function TrackingStationOverlay({
   )
 
   return (
-    <div className="tracking-overlay" onClick={onClose}>
-      <div
-        ref={dialogRef}
-        className={`tracking-station focus-refined ${phaseTheme}`}
-        onClick={event => event.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label={ui("Star Focus Mode")}
-        tabIndex={-1}
-      >
-        <header className="tracking-header">
-          <div className="tracking-heading">
-            <span className="mission-kicker">{ui("Star Focus · Solar Route")}</span>
+    <section className={`tracking-station focus-refined focus-page ${phaseTheme}`} aria-label={ui("Star Focus Mode")}>
+        <header className="tracking-header" data-tauri-drag-region>
+          <div className="tracking-heading" data-tauri-drag-region>
             <strong>{ui("Focus Mode")}</strong>
             <span className="tracking-route-summary">{ui("{0} → {1} · Tour {2}, leg {3} of {4}", [journeyStopLabel(displayLeg.origin), journeyStopLabel(displayLeg.destination), displayLeg.tour, displayLeg.legNumber, displayLeg.legCount])}</span>
           </div>
@@ -248,12 +244,107 @@ export function TrackingStationOverlay({
             <span className={`tracking-live-chip ${activeSession ? activeSnapshot?.isPaused ? 'paused' : 'live' : completedLeg ? 'complete' : selectedTaskText ? 'armed' : 'idle'}`}>
               {stateLabel}
             </span>
-            <button ref={closeButtonRef} className="tracking-close-btn" onClick={onClose} aria-label={ui("Close Focus Mode")}>×</button>
+            <button ref={closeButtonRef} className="tracking-close-btn" onClick={onClose} aria-label={ui("Close Focus Mode")} title={ui("Back to tasks")}>‹</button>
           </div>
         </header>
 
-        <div className="tracking-scroll-area">
+        <div className="tracking-scroll-area" ref={scroller}>
           <main className="tracking-main">
+            <section className="tracking-focus-console" aria-label={ui("Focus session controls")}>
+              <div className="tracking-section-head">
+                <span className="mission-section-label">{ui("Focus session")}</span>
+                {restoredSession && activeSession && <span className="focus-recovered-chip">{ui("Recovered")}</span>}
+              </div>
+
+              {activeSession && activeSnapshot ? (
+                <div className="focus-session active">
+                  <div className="focus-task-block">
+                    <span>{currentProject || ui("Current task")}</span>
+                    <h2>{activeSession.taskText}</h2>
+                  </div>
+                  <div className="focus-clock-block" aria-label={ui("{0} remaining", [formatClock(activeSnapshot.remainingMs)])}>
+                    <strong>{formatClock(activeSnapshot.remainingMs)}</strong>
+                    <span>{activeSnapshot.isPaused ? ui("{0} paused", [liveLabel]) : phaseCopy[activeSnapshot.phase]}</span>
+                  </div>
+                  <div
+                    className="focus-progress-shell"
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={Math.round(activeSnapshot.progress * 100)}
+                    aria-label={ui("Focus session progress")}
+                  >
+                    <div className="focus-progress-fill" style={{ transform: `translateX(${Math.round(activeSnapshot.progress * 100) - 100}%)` }} />
+                  </div>
+                  <PhaseRoute activeSnapshot={activeSnapshot} />
+                  <div className="focus-primary-actions">
+                    <button className="focus-btn secondary" onClick={activeSnapshot.isPaused ? onResume : onPause}>
+                      {activeSnapshot.isPaused ? ui("Resume") : ui("Pause")}
+                    </button>
+                    <button className="focus-btn primary" onClick={onComplete}>{ui("Finish session")}</button>
+                  </div>
+                  <button className="focus-cancel-btn" onClick={onCancel}>{ui("Cancel session")}</button>
+                </div>
+              ) : latestCompletedMission && completedLeg ? (
+                <div className="focus-session complete">
+                  <div className="focus-arrival-mark" aria-hidden="true">✓</div>
+                  <span className="focus-eyebrow">{ui("Session saved · Arrived")}</span>
+                  <h2>{journeyStopLabel(completedLeg.destination)}</h2>
+                  <p className="focus-complete-task">{latestCompletedMission.taskText}</p>
+                  <div className="focus-complete-meta">
+                    <span>{latestCompletedMission.focusedMs == null ? ui("{0} planned", [formatDuration(latestCompletedMission.durationMinutes)]) : formatClock(latestCompletedMission.focusedMs)}</span>
+                    <span>{formatCompletedAt(latestCompletedMission.completedAt)}</span>
+                  </div>
+                  {onReviewTask && <button className="focus-btn primary wide" onClick={onReviewTask}>{ui("Review task")}</button>}
+                  <button className="focus-cancel-btn" onClick={onClose}>{ui("Back to tasks")}</button>
+                  <button className="focus-cancel-btn" onClick={onDismissCompletion}>{ui("Another session")}</button>
+                </div>
+              ) : selectedTaskText ? (
+                <div className="focus-session armed">
+                  <div className="focus-task-block">
+                    <span>{currentProject || ui("Task for this session")}</span>
+                    <h2>{selectedTaskText}</h2>
+                  </div>
+                  <div className="focus-duration-field">
+                    <span>{ui("Duration")}</span>
+                    <div className="focus-duration-options" role="group" aria-label={ui("Focus duration")}>
+                      {durationOptions.map(option => (
+                        <button
+                          key={option}
+                          className={sessionDurationMinutes === option ? 'active' : ''}
+                          onClick={() => onSelectDuration(option)}
+                          aria-pressed={sessionDurationMinutes === option}
+                        >
+                          {formatDuration(option)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <button className="focus-btn primary wide" onClick={onLaunch}>{ui("Start focus")}</button>
+                  <button className="focus-cancel-btn" onClick={onClearSelection}>{ui("Choose another task")}</button>
+                </div>
+              ) : (
+                <div className="focus-session idle">
+                  {available.length ? <>
+                    <h2>{ui("Choose a task")}</h2>
+                    <div className="focus-choices">
+                      {choices.map(task => <button type="button" key={task.id} title={task.text}
+                        onClick={() => onSelectTask(task.id, task.text)}>
+                        <span>{task.text}<small>{projectName(effectiveProject(task, projects))}</small></span><span aria-hidden="true">›</span>
+                      </button>)}
+                    </div>
+                    {available.length > 4 && <button type="button" className="focus-cancel-btn"
+                      aria-expanded={showAllTasks} onClick={() => setShowAllTasks(!showAllTasks)}>
+                      {showAllTasks ? ui("Show less") : ui("Show more ({0})", [available.length - 4])}
+                    </button>}
+                  </> : <>
+                    <p>{ui("Add a task to start a focus session.")}</p>
+                    <button className="focus-btn primary wide" onClick={onClose}>{ui("Back to tasks")}</button>
+                  </>}
+                </div>
+              )}
+            </section>
+
             <section className="tracking-map-surface" aria-label={ui("Interactive solar route map")}>
               <div className="tracking-section-head">
                 <span className="mission-section-label">{ui("Tracking Station")}</span>
@@ -283,92 +374,6 @@ export function TrackingStationOverlay({
                   <strong>{activeSnapshot ? `${Math.round(activeSnapshot.progress * 100)}%` : completedLeg ? ui("Arrived") : ui("Next leg")}</strong>
                 </div>
               </div>
-            </section>
-
-            <section className="tracking-focus-console" aria-label={ui("Focus session controls")}>
-              <div className="tracking-section-head">
-                <span className="mission-section-label">{ui("Focus session")}</span>
-                {restoredSession && activeSession && <span className="focus-recovered-chip">{ui("Recovered")}</span>}
-              </div>
-
-              {activeSession && activeSnapshot ? (
-                <div className="focus-session active">
-                  <div className="focus-task-block">
-                    <span>{ui("Current task")}</span>
-                    <h2>{activeSession.taskText}</h2>
-                  </div>
-                  <div className="focus-clock-block" aria-label={ui("{0} remaining", [formatClock(activeSnapshot.remainingMs)])}>
-                    <strong>{formatClock(activeSnapshot.remainingMs)}</strong>
-                    <span>{activeSnapshot.isPaused ? ui("{0} paused", [liveLabel]) : phaseCopy[activeSnapshot.phase]}</span>
-                  </div>
-                  <div
-                    className="focus-progress-shell"
-                    role="progressbar"
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={Math.round(activeSnapshot.progress * 100)}
-                    aria-label={ui("Focus session progress")}
-                  >
-                    <div className="focus-progress-fill" style={{ transform: `translateX(${Math.round(activeSnapshot.progress * 100) - 100}%)` }} />
-                  </div>
-                  <PhaseRoute activeSnapshot={activeSnapshot} />
-                  <div className="focus-primary-actions">
-                    <button className="focus-btn secondary" onClick={activeSnapshot.isPaused ? onResume : onPause}>
-                      {activeSnapshot.isPaused ? ui("Resume") : ui("Pause")}
-                    </button>
-                    <button className="focus-btn primary" onClick={onComplete}>{ui("Finish session")}</button>
-                  </div>
-                  <p className="focus-outcome-note">{ui("Record your focus session here. Review the task outcome in your task list.")}</p>
-                  <button className="focus-cancel-btn" onClick={onCancel}>{ui("Cancel session")}</button>
-                </div>
-              ) : latestCompletedMission && completedLeg ? (
-                <div className="focus-session complete">
-                  <div className="focus-arrival-mark" aria-hidden="true">✓</div>
-                  <span className="focus-eyebrow">{ui("Session saved · Arrived")}</span>
-                  <h2>{journeyStopLabel(completedLeg.destination)}</h2>
-                  <p className="focus-complete-task">{latestCompletedMission.taskText}</p>
-                  <div className="focus-complete-meta">
-                    <span>{latestCompletedMission.focusedMs == null ? ui("{0} planned", [formatDuration(latestCompletedMission.durationMinutes)]) : formatClock(latestCompletedMission.focusedMs)}</span>
-                    <span>{formatCompletedAt(latestCompletedMission.completedAt)}</span>
-                  </div>
-                  <p className="focus-outcome-note">{ui("Review the task outcome in your task list when you are ready.")}</p>
-                  {onReviewTask && <button className="focus-btn primary wide" onClick={onReviewTask}>{ui("Review task")}</button>}
-                  <button className="focus-cancel-btn" onClick={onClose}>{ui("Back to tasks")}</button>
-                  <button className="focus-cancel-btn" onClick={onDismissCompletion}>{ui("Another session")}</button>
-                </div>
-              ) : selectedTaskText ? (
-                <div className="focus-session armed">
-                  <div className="focus-task-block">
-                    <span>{ui("Task for this session")}</span>
-                    <h2>{selectedTaskText}</h2>
-                  </div>
-                  <div className="focus-duration-field">
-                    <span>{ui("Duration")}</span>
-                    <div className="focus-duration-options" role="group" aria-label={ui("Focus duration")}>
-                      {durationOptions.map(option => (
-                        <button
-                          key={option}
-                          className={sessionDurationMinutes === option ? 'active' : ''}
-                          onClick={() => onSelectDuration(option)}
-                          aria-pressed={sessionDurationMinutes === option}
-                        >
-                          {formatDuration(option)}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  <button className="focus-btn primary wide" onClick={onLaunch}>{ui("Start focus")}</button>
-                  <button className="focus-cancel-btn" onClick={onClearSelection}>{ui("Choose another task")}</button>
-                </div>
-              ) : (
-                <div className="focus-session idle">
-                  <div className="focus-idle-orbit" aria-hidden="true"><span /></div>
-                  <span className="focus-eyebrow">{ui("Next destination")}</span>
-                  <h2>{journeyStopLabel(displayLeg.destination)}</h2>
-                  <p>{taskCount === 0 ? ui("Add a task to start a focus session.") : taskCount === 1 ? ui("Choose your task, then start a focus session.") : ui("Choose one of your {0} tasks, then start a focus session.", [taskCount])}</p>
-                  <button className="focus-btn primary wide" onClick={onClose}>{ui("Choose a task")}</button>
-                </div>
-              )}
             </section>
           </main>
 
@@ -435,7 +440,7 @@ export function TrackingStationOverlay({
                 </div>
               </div>
               <div className="tracking-maintenance-row">
-                <button onClick={onClearHistory} disabled={!missionHistory.length}>{ui("Clear log")}</button>
+                <button onClick={onClearHistory} disabled={Boolean(activeSession) || !missionHistory.length}>{ui("Clear log")}</button>
                 <button
                   onClick={onResetOrbitMap}
                   disabled={Boolean(activeSession) || (!missionHistory.length && !selectedTaskText && !latestCompletedMission)}
@@ -445,7 +450,6 @@ export function TrackingStationOverlay({
             </section>
           </div>
         </div>
-      </div>
-    </div>
+    </section>
   )
 }

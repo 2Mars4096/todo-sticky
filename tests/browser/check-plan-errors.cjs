@@ -26,6 +26,7 @@ const { seedBridge, launch, testUrl } = require('../helpers/browser-fixture.cjs'
     assert.equal(await page.getByRole('button', { name: 'Apply plan', exact: true }).isDisabled(), true)
     assert.equal(await page.evaluate(() => window.__review.writes.length), 0)
     await page.getByRole('button', { name: 'Close day plan', exact: true }).click()
+    await page.getByRole('button', { name: 'Dockit', exact: true }).click()
     await page.getByRole('button', { name: 'Settings', exact: true }).click()
     await page.getByRole('button', { name: 'AI', exact: true }).click()
     await page.getByLabel('Dockit API key', { exact: true }).fill('synthetic-new-key')

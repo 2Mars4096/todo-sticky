@@ -2,6 +2,8 @@
 
 ## Tasks, Projects and Focus
 
+Web and Mac share one workspace above a persistent footer. The Dockit menu occupies the first 48 px. Three equal tabs fill the remaining width. Settings mounts outside the pages so it can open above any tab. App.tsx selects Tasks, Projects or Focus. Inactive task and project views use hidden containers to preserve drafts. The Focus page mounts only when selected, so its renderer stops on exit. The app-level timer keeps running. The action bar sits below capture and remains mounted across archive and project navigation. Day progress counts the whole selected date even with closed tasks hidden. The visibility preference is device-local. Opening a hidden archive result reveals it. DateHeader hosts the Search and Progress controls on task days. The toolbar reuses them in archives and projects. NotebookMenu uses a native dialog with an explicit focus return before opening other views.
+
 Projects retain target IDs and task `goalId` links. Web/Mac `projectSummary.ts` and Flutter `models/project_overview.dart` count dated project roots separately from plan steps. Quick capture links a unique open project by normalized first line when given an explicit project prefix. It keeps the original text.
 
 Web/Mac `ExecutionSummary` uses local Shiprite receipts and hosted assignments. Flutter `AssignmentActivity` uses hosted assignments. Bounded reads refresh existing receipts without dispatching. A hosted Ready assignment has yet to start. A local ready result awaits review. Only Shiprite handles replies and approvals.
@@ -219,11 +221,11 @@ See [folder guide](folder-guide.md) for hidden directories, script purposes and 
 
 ## Star Focus Modules
 
-- [ ] `web/src/App.tsx`: app-shell coordination for compact window widths, rail exclusivity, and Tracking Station auto-open behavior for restored sessions.
+- [ ] `web/src/App.tsx`: page selection, keyboard return, persistent bottom navigation and restoring Focus once for recovered sessions.
 - [ ] `web/src/hooks/useStarFocus.ts`: Star Focus state, pause/resume lifecycle, reload-safe active sessions, configurable local archive-retention presets, dev-only mission time-scale simulation, mission numbering, migration from legacy localStorage, and native-backed persistence saves.
 - [ ] `web/src/starFocusJourney.ts`: deterministic Earth/Moon/Venus/Mars/Saturn route projection derived from retained mission orbit indexes without adding persisted state.
-- [ ] `web/src/components/MissionControlSidebar.tsx`: right-sidebar Mission Control shell, next-destination route readout, lightweight orbital telemetry, session controls, mission-history UI, and maintenance controls.
-- [ ] `web/src/components/TrackingStationOverlay.tsx`: expanded responsive Focus Mode with task-first controls, a dominant true 3D Tracking Station map, compact-first ordering, named route progress, travel-log browsing, archive-cap controls, and projected-SVG fallback.
+- [ ] `web/src/components/MissionControlSidebar.tsx`: legacy sidebar implementation. The current shell uses the Focus page instead.
+- [ ] `web/src/components/TrackingStationOverlay.tsx`: full-width FocusPage with a task picker, timer controls, interactive 3D map, route progress, travel log, archive limits and SVG fallback.
 - [ ] `web/src/components/StarFocusOrbitalMap.tsx`: lighter SVG/CSS orbital-scene renderer retained for Mission Control and as the Tracking Station fallback, with projected celestial bodies, fine-grained surface textures and microtextures, scene-aware lighting, restrained body motion, moon/ring detail, layered atmosphere shells and scattering, phase-responsive material tuning, locked weather-layer motion, stronger spherical limb falloff, live trajectory, archive markers, telemetry HUD readouts, and local orbit-camera zoom/tilt controls.
 - [ ] `web/src/components/StarFocusOrbitalMap3D.tsx`: true WebGL/Three.js orbital scene for Tracking Station with real meshes, camera orbit controls, layered procedural surface/bump/roughness materials, shader-driven front atmosphere haze, Earth/Venus cloud-shadow coupling beneath shader-driven cloud shells, alpha-aware solar shadow interaction for cloud shells and rings, color-separated atmosphere scattering, shadow-enabled lighting, richer sun flare and solar scatter structure, inner-body phase rims, Earth dark-side lights, Earth ocean glint, Earth-Moon eclipse/transit cues, Moon Earthshine, Saturn ring-shadow detail, Saturn ring scattering, textured rings, layered starfield depth, nebula veils and dust-haze background depth, archive markers, and a live mission craft path.
 - [ ] `web/src/components/TaskList.tsx` and `web/src/components/TaskItem.tsx`: explicit task-to-Mission-Control handoff plus active-session selection locking.

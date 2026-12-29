@@ -46,6 +46,7 @@ async function dragToTodayZone(page, source) {
       const page = await context.newPage()
       const errors = []; page.on('pageerror', e => errors.push(String(e)))
       await page.goto(testUrl)
+      await page.getByRole('button', { name: 'Dockit', exact: true }).click()
       await page.getByRole('button', { name:'Settings', exact:true }).click()
       await page.getByRole('button', { name:'Style', exact:true }).click()
       for (const [material,label] of [['paper','Paper'],['frosted','Frosted glass'],['liquid','Liquid glass']]) {
@@ -56,7 +57,7 @@ async function dragToTodayZone(page, source) {
         await screenshot(page, `material-${material}-settings-${size.width}`)
         await page.getByRole('button', {name:'Close settings', exact:true}).click()
         await screenshot(page, `material-${material}-note-${size.width}`)
-        await page.getByRole('button', { name:size.width <= 760 ? 'Projects' : 'Open projects', exact:true }).click()
+        await page.getByRole('button', { name:'Projects', exact:true }).click()
         const surfaces = await page.evaluate(() => ({
           note:getComputedStyle(document.querySelector('.app-shell')).backgroundImage,
           goals:getComputedStyle(document.querySelector('.goals-sidebar')).backgroundImage,
@@ -70,6 +71,7 @@ async function dragToTodayZone(page, source) {
         await page.reload()
         await page.locator('.app-shell').waitFor()
         assert.equal(await page.locator('.app-shell').getAttribute('data-material'),material)
+        await page.getByRole('button', { name: 'Dockit', exact: true }).click()
         await page.getByRole('button', {name:'Settings',exact:true}).click()
         await page.getByRole('button', {name:'Style',exact:true}).click()
       }

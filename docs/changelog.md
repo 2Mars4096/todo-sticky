@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-12-29 — Dockit menu in the footer
+
+- Web and Mac now keep the Dockit mark and sync badge at bottom left. Settings opens over the current page, including during Focus. The three tabs share the remaining width equally. Five browser workflows, 43 Node suites and strict translation checks passed.
+
+## 2026-12-29 — Full-page Projects and Focus
+
+- Replaced the project drawer, Mission Control rail and modal Focus screen on web and Mac. All three tabs remain visible and keyboard accessible. Project details stay under Projects. Preserve capture drafts between top-level pages.
+- Choose work directly in Focus. Keep the timer and session actions above the orbital map. Leaving the page preserves the session. Refined Chinese Focus messages and retired old overlay prompts from the shared catalogs.
+
+## 2026-12-29 — Phone-style daily controls
+
+- Mac reinstalled and reopened. [Verification](plans/33-tasks-projects-focus.md#verification). The previous bundle and data are in `~/Library/Application Support/Dockit Install Backups/3.0.0-20261229-164702`.
+
+- Web and Mac. Search and Progress flank the date. The Dockit menu groups Settings, Finished, Account & sync, display language and app switching. The eye toggles closed tasks. Keep Plan, Music, Ideas, screenshot capture and the active timer.
+- Set consistent outer margins and control gaps. Align meeting labels with task titles, soften the Liquid reflections and give Add a fixed-size plus icon. Phone clients unchanged.
+
+## 2026-12-29 — Compact notebook navigation
+
+- Web and Mac use the released phone's note, flag and moon icons. Three equal targets span the bottom edge. The active timer stays visible. The secondary actions sit just below capture or above the archive and project views.
+- The progress ring shows the day's count and still jumps to the first unfinished task. Ideas and screenshot controls share one size. No Flutter changes.
+
 ## 2026-12-29 — Project activity and linked work
 
 - [fix] Restore keyboard focus as the archive closes so immediate task input keeps the next keystroke.

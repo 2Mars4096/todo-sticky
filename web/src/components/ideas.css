@@ -1,15 +1,3 @@
-.app-shell .add-task-row .ideas-trigger {
-  display: grid;
-  place-items: center;
-  flex: none;
-  min-width: 30px;
-  min-height: 32px;
-  padding: 0 4px;
-  background: transparent;
-  color: var(--text-secondary);
-}
-.app-shell .add-task-row .ideas-trigger:hover:enabled { color: var(--text-primary); background: var(--sticky-bg-dark); }
-.app-shell .add-task-row .ideas-trigger:focus-visible,
 .ideas-panel :is(textarea, select):focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 1px; }
 .ideas-panel :is(textarea, select) {
   box-sizing: border-box;

@@ -1,5 +1,13 @@
 # Todo
 
+- [x] [Plan 33](plans/33-tasks-projects-focus.md) — bottom-left Dockit menu and sync badge across all three pages.
+
+- [x] [Plan 33](plans/33-tasks-projects-focus.md) — full-page Projects and Focus with persistent navigation, task selection and session continuity on web and Mac.
+
+- [x] [Plan 33](plans/33-tasks-projects-focus.md) — align web and Mac with the released phone's header, daily actions and Dockit menu.
+
+- [x] [Plan 33](plans/33-tasks-projects-focus.md) — full-width icon navigation and a compact capture toolbar on web and Mac.
+
 - [x] [Plan 33](plans/33-tasks-projects-focus.md) — Tasks, Projects, Focus, short execution summaries, project capture and measured Focus time.
 - [x] Add linked Shiprite actions, project ideas, meeting matches, activity and measured Focus sync.
 - [ ] Exercise the installed app pair and deployed workspace with independent test accounts. [Plan 33](plans/33-tasks-projects-focus.md)

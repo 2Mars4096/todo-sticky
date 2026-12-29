@@ -131,7 +131,7 @@ const {seedBridge,launch,testUrl,screenshot}=require('../helpers/browser-fixture
   await page.getByRole('button',{name:'‹ Tasks',exact:true}).click()
   for(const width of [340,460,1000]){
    await page.setViewportSize({width,height:width===340?440:760});await page.waitForTimeout(250)
-   if(width<=760)await open();else{await page.getByRole('button',{name:'Open projects',exact:true}).click();await page.getByRole('button',{name:/^Open project Research project/}).click()}
+   await open()
    await page.waitForTimeout(250);await screenshot(page,`mac-project-${width}`)
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
    await page.getByRole('button',{name:'‹ Projects',exact:true}).click();await page.getByRole('button',{name:'Close projects',exact:true}).click()

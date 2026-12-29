@@ -6,6 +6,8 @@ Dockit organizes proposals into dated tasks and nested steps on the web, Mac, An
 
 Use **Tasks** for daily work, **Projects** for progress and next actions, and **Focus** for timed work. Enter `Research: Check results` to link a new task when exactly one project is named Research and it is open. Ambiguous names stay unassigned. The full text stays editable.
 
+On web and Mac, the note, flag and moon at the bottom open full pages for Tasks, Projects and Focus. The three tabs stay visible during a session. Search and Progress flank the date. Press **+** to add a task. The Dockit icon at bottom left opens Settings, Finished, Account & sync, language and app switching. The ring jumps to the next open task. The eye hides or shows finished tasks. The calendar and headphones open Plan and Music.
+
 Open a Shiprite status to review work, reply or handle permissions in Shiprite. **Apply & focus** applies the whole plan and selects a human task. On web and Mac, press **Start focus**. On phones the timer starts immediately. Project time counts measured sessions, excluding pauses. Compatible sync hosts share these measurements. Older hosts keep them on this device. Finishing a session leaves the task open for review.
 
 Open the lightbulb in Tasks or a project to capture an idea on this device. Check the suggested project or clear it. Add it to a date when ready. Only the promoted task syncs. Explicit project names, bracketed names and distinctive single-project mentions can match offline. Recent activity shows up to five entries. Task dates refer to notebook dates.
@@ -132,7 +134,7 @@ Record what finished means and save a due date. Both remain visible when you sel
 
 ### Focus on one task
 
-Start a Star Focus session, pause and resume, then finish the session and return to your tasks. Finishing a session does not complete the task for you.
+Open Focus and choose a task or start from the task itself. Pick a duration and press **Start focus**. Switch to Tasks or Projects without stopping the timer. Return to Focus to pause, resume or finish. Finishing a session does not complete the task for you.
 
 <img src="assets/demo/focus.gif" width="600" alt="Start, pause, resume and finish a Star Focus session for the fictional postcard task">
 
@@ -230,7 +232,7 @@ npm run dev
 ```
 
 This starts Vite on port 5173 and launches the Tauri window.
-In development builds, a `Dev` button appears in the bottom action bar so you can seed sample tasks, clear the current day, reload task state, and slow down or fast-forward Star Focus mission time.
+In development builds, a `Dev` button appears in the task action bar so you can seed sample tasks, clear the current day, reload task state, and slow down or fast-forward Star Focus mission time.
 
 | Command | Description |
 |---------|-------------|

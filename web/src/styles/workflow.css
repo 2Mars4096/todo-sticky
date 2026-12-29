@@ -33,11 +33,6 @@
 .workflow-error { color:var(--danger, #853a2d); }
 .action-bar .workflow-entry { padding:4px 7px; min-width:28px; }
 .action-bar .workflow-entry svg { width:16px; height:16px; display:block; fill:none; stroke:currentColor; stroke-width:1.5; }
-.action-bar .sync-indicator { min-width:28px; padding:5px; display:inline-flex; align-items:center; justify-content:center; }
-.sync-mark { display:inline-flex; align-items:center; justify-content:center; width:12px; height:12px; border-radius:50%; font-size:10px; line-height:1; border:1px solid currentColor; color:var(--text-secondary); }
-.sync-mark.synced { color:oklch(46% .08 140); }
-.sync-mark.waiting, .sync-mark.syncing { color:oklch(48% .09 80); }
-.sync-mark.attention { color:oklch(46% .12 30); }
 .carried-attention { width:6px; height:6px; border-radius:50%; background:var(--accent); flex-shrink:0; }
 .routine-options { margin:0 0 8px 26px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:12px; color:var(--text-secondary); }
 .routine-symbol { display:inline-flex; align-items:center; justify-content:center; width:18px; flex-shrink:0; color:var(--text-secondary); }
