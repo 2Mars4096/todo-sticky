@@ -1,9 +1,5 @@
 /* The compact note uses its full width; secondary tools open by name. */
 :root { --text-muted: #756747; --focus-ring: #856519; }
-.app-shell.is-compact .goals-sidebar.collapsed,
-.app-shell.is-compact .mission-sidebar.collapsed { display: none; }
-.app-shell.is-compact .goals-sidebar:not(.collapsed) { left: 0; background: var(--note-material-surface, linear-gradient(180deg, #f3e5af, #e9d384)); }
-.app-shell.is-compact .mission-sidebar:not(.collapsed) { right: 0; }
 .app-shell { --notebook-gutter: 12px; --notebook-control: 38px; }
 .app-shell .add-task { padding: 8px var(--notebook-gutter) 0; }
 .app-shell .add-task-row { gap: 4px; }
@@ -36,15 +32,42 @@
 }
 .app-shell .add-task-row input::placeholder { color: #796b4c; }
 .app-shell .compact-date-header .date-title-label { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2; }
-/* The phone's three destinations span the whole window, including the side rails. */
+/* Only the active page occupies the workspace. The tab row never scrolls. */
 .app-shell {
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
 }
-.app-shell > .goals-sidebar { grid-area: 1 / 1; min-height: 0; }
-.app-shell > .sticky-container { grid-area: 1 / 2; min-height: 0; }
-.app-shell > .mission-sidebar { grid-area: 1 / 3; min-height: 0; }
-.app-shell.is-compact > :is(.goals-sidebar, .mission-sidebar, .sidebar-backdrop) { grid-area: 1 / 1 / 2 / -1; }
+.app-shell > :is(.projects-page, .sticky-container, .focus-page) {
+  grid-area: 1 / 1;
+  min-height: 0;
+  min-width: 0;
+}
+.app-shell > [hidden] { display: none; }
+.app-shell .projects-page .goals-sidebar {
+  position: static;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  box-shadow: none;
+  background: var(--note-material-surface, linear-gradient(180deg, #fff9e0, #f8eec4));
+}
+.projects-page .sidebar-top { padding: 12px 16px; justify-content: flex-end; flex-direction: row-reverse; gap: 12px; }
+.projects-page .sidebar-top .goals-heading { margin: 0; flex: 1; }
+.projects-page .sidebar-top .sidebar-toggle { min-width: 32px; height: 32px; background: transparent; border: 0; }
+.projects-page .sidebar-top .goals-close-label { font-size: 26px; line-height: 1; }
+.projects-page .goals-heading { font-size: 18px; font-weight: var(--heading-weight); }
+.projects-page .sidebar-body {
+  width: 100%;
+  max-width: 840px;
+  margin-inline: auto;
+  padding: 16px;
+}
+.projects-page .goal-section-header h2 { font-size: 15px; }
+.projects-page .goal-section-header span { font-size: 12px; }
+.projects-page .goal-row { padding-block: 6px; align-items: center; }
+.projects-page .goal-row .goal-text { font-size: 15px; line-height: 1.45; }
+.projects-page .goal-composer-input { min-height: 36px; font-size: 14px; }
+.projects-page .goal-section + .goal-section { margin-top: 24px; padding-top: 20px; }
 .app-shell .action-bar {
   container-type: inline-size;
   padding: 4px var(--notebook-gutter);
@@ -189,8 +212,8 @@
 .compact-focus-clock { font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .notebook-nav button:has(.compact-focus-clock) .nav-symbol { width: 32px; }
 @media (hover: hover) {
-  .app-shell .action-bar > button:enabled:hover,
-  .notebook-nav button:enabled:not([aria-current]):hover .nav-symbol { background: rgb(91 70 22 / 9%); color: var(--text-primary); }
+  .notebook-nav button:enabled:not([aria-current]):hover .nav-symbol { color: var(--text-primary); }
+  .app-shell .action-bar > button:enabled:hover { background: rgb(91 70 22 / 9%); color: var(--text-primary); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .nav-symbol { transition: background-color 120ms ease, transform 120ms ease; }

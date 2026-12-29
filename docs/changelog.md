@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29 — Full-page Projects and Focus
+
+- Replaced the project drawer, Mission Control rail and modal Focus screen on web and Mac. All three tabs remain visible and keyboard accessible. Project details stay under Projects. Preserve capture drafts between top-level pages.
+- Choose work directly in Focus. Keep the timer and session actions above the orbital map. Leaving the page preserves the session. Refined Chinese Focus messages and retired old overlay prompts from the shared catalogs.
+
 ## 2026-12-29 — Phone-style daily controls
 
 - Mac reinstalled and reopened. [Verification](plans/33-tasks-projects-focus.md#verification). The previous bundle and data are in `~/Library/Application Support/Dockit Install Backups/3.0.0-20261229-164702`.

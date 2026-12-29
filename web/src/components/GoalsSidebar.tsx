@@ -315,8 +315,8 @@ export function GoalsSidebar({
   const openTargets = targets.filter(item => !item.done).length
   const openRoutines = recurring.filter(item => routines?.schedules[item.id] && routines.schedules[item.id].cadence !== 'manual' ? !routines.schedules[item.id].paused : !item.done).length
   return (
-    <aside id="goals-panel" className={`goals-sidebar ${collapsed ? 'collapsed' : ''}`} aria-label={ui("Projects and routines")}>
-      <div className="sidebar-top">
+    <section id="goals-panel" className={`goals-sidebar ${collapsed ? 'collapsed' : ''}`} aria-label={ui("Projects and routines")}>
+      <div className="sidebar-top" data-tauri-drag-region>
         {collapsed ? <div className="sidebar-spacer" /> : <span className="goals-heading">{ui("Projects")}</span>}
         <button
           className="sidebar-toggle"
@@ -325,7 +325,7 @@ export function GoalsSidebar({
           aria-label={collapsed ? ui("Open projects") : ui("Close projects")}
           aria-expanded={!collapsed}
         >
-          {collapsed ? '›' : <span className="goals-close-label">{ui("Close")}</span>}
+          {collapsed ? '›' : <span className="goals-close-label" aria-hidden="true">‹</span>}
         </button>
       </div>
 
@@ -382,6 +382,6 @@ export function GoalsSidebar({
           />
         </div>
       )}
-    </aside>
+    </section>
   )
 }

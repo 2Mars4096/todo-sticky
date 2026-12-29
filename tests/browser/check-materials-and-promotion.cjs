@@ -57,7 +57,7 @@ async function dragToTodayZone(page, source) {
         await screenshot(page, `material-${material}-settings-${size.width}`)
         await page.getByRole('button', {name:'Close settings', exact:true}).click()
         await screenshot(page, `material-${material}-note-${size.width}`)
-        await page.getByRole('button', { name:size.width <= 760 ? 'Projects' : 'Open projects', exact:true }).click()
+        await page.getByRole('button', { name:'Projects', exact:true }).click()
         const surfaces = await page.evaluate(() => ({
           note:getComputedStyle(document.querySelector('.app-shell')).backgroundImage,
           goals:getComputedStyle(document.querySelector('.goals-sidebar')).backgroundImage,

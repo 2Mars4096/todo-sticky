@@ -1,5 +1,10 @@
 # Bugs And Failed Approaches
 
+## 2026-12-29 — Page navigation
+
+- The old compact sidebar rule limited Projects to 272 px even after switching to a page. Removed the drawer positioning. Browser tests compare page width and navigation bounds at three sizes.
+- A closed app switcher still has aria-modal. Counting closed dialogs as active blocked Escape during Focus. Only open native dialogs and active custom modals should prevent page navigation.
+
 ## 2026-12-29 — Daily control alignment
 
 - The former Add label displaced Ideas and Screenshot in languages with longer verbs. Use a fixed-size plus with the translated accessible name. The meeting line now shares control columns instead of using a negative top margin.

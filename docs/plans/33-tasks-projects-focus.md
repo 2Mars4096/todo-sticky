@@ -7,6 +7,7 @@
 - [x] 1. Keep the notebook layout. Surface Tasks, Projects and Focus at compact and wide widths. Retain date controls, keyboard access and the active timer.
   - [x] 1-1. Match the phone's three icons in a full-width bottom row. Group status and shortcuts below capture. Check 340, 460, 760, 761 and 1000 px, sidebar access, Chinese labels and enlarged text.
   - [x] 1-2. Move search and progress to the date header, group secondary commands in the Dockit menu and add closed-task visibility. Align capture and daily icons across languages.
+  - [x] 1-3. Replace the desktop rails, compact drawers and Focus modal with full pages. Keep all three tabs visible, start from the Focus task chooser and retain the active timer across tabs.
 - [x] 2. Link explicit project prefixes at capture. Keep task text. Ignore ambiguous, closed and invalid project matches. Preserve inherited step links.
 - [x] 3. Summarize execution from real receipts. Prioritize blockers and reviews. Open the linked Shiprite destination. Read pending assignments only for the current owner and workspace.
 - [x] 4. Show progress and one next action. Count dated project roots separately from milestones. Prioritize review, then available work. Keep details reachable.
@@ -25,6 +26,8 @@
 - Keep task and project storage unchanged. Negotiate optional Focus fields. Ideas remain local until promoted. Undo covers reassignment and discard. Web promotion is final to protect later edits. Do not estimate historical project time from planned durations.
 
 ## Verification
+
+Full pages. All 27 browser checks, 43 Node suites, TypeScript and the strict language checks passed. Verified the three tabs across 340, 460 and 1000 px, switching during a session, keyboard return and WebGL recovery. A Chinese production fixture preserved a draft and session across page changes. Reinstalled Mac 3.0.0 with ad-hoc signing. Verified the visible window, binary `c4fa48c9`, signature, unchanged notes and settings. Shared catalog changes only on iPhone and Android. No mobile builds or installs for this pass.
 
 Phone-style controls. Web and Mac shared frontend passed 27 browser checks. After final spacing and plus-icon changes, five affected suites passed again, as did 43 Node suites, TypeScript and strict translation checks. The production fixture checked Account and icon alignment at 340 and 460 px in ten languages. Mac 3.0.0 was reinstalled with the existing ad-hoc signing configuration. Verified signature, executable `b43c29a6`, visible window and unchanged settings and notes. Android 3.0.11 source supplied the layout reference. No iPhone or Android edits or installs.
 

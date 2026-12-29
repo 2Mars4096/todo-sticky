@@ -1,5 +1,7 @@
 # Todo
 
+- [x] [Plan 33](plans/33-tasks-projects-focus.md) — full-page Projects and Focus with persistent navigation, task selection and session continuity on web and Mac.
+
 - [x] [Plan 33](plans/33-tasks-projects-focus.md) — align web and Mac with the released phone's header, daily actions and Dockit menu.
 
 - [x] [Plan 33](plans/33-tasks-projects-focus.md) — full-width icon navigation and a compact capture toolbar on web and Mac.

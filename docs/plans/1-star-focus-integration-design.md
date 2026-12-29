@@ -16,7 +16,7 @@
 
 ## Decisions
 
-- 2026-12-29. [Plan 33](33-tasks-projects-focus.md) makes Tasks, Projects and Focus primary at every width. Keep desktop columns, expanded Focus and manual outcome review. A human plan block can open Focus.
+- 2026-12-29. Owner revision in [Plan 33](33-tasks-projects-focus.md) supersedes the earlier three-column and overlay decisions below. Tasks, Projects and Focus each occupy the full workspace at every width. All three navigation buttons remain below the active page. Preserve the timer, route, history and manual task review. A human plan block can open Focus.
 
 - The authorized [4-44](4-44-ui-interaction-refinement.md) refinement replaces idle compact rails with a named Focus entry and visible active timer. Controls use Start focus / Pause / Resume / Finish session; finishing a session remains separate from task outcome review. Existing expanded Focus Mode and SVG/WebGL rendering decisions remain in force.
 

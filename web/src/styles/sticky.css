@@ -443,39 +443,6 @@ select:focus-visible {
   padding: 6px 0;
 }
 
-.sidebar-backdrop {
-  display: none;
-}
-
-.app-shell.is-compact .goals-sidebar:not(.collapsed),
-.app-shell.is-compact .mission-sidebar:not(.collapsed) {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  z-index: 32;
-  width: min(272px, calc(100% - 52px));
-  box-shadow: 14px 0 30px rgba(72, 53, 17, 0.22);
-}
-
-.app-shell.is-compact .goals-sidebar:not(.collapsed) {
-  left: 0;
-}
-
-.app-shell.is-compact .mission-sidebar:not(.collapsed) {
-  right: 0;
-  box-shadow: -14px 0 30px rgba(20, 14, 8, 0.3);
-}
-
-.app-shell.is-compact .sidebar-backdrop {
-  display: block;
-  position: absolute;
-  inset: 0;
-  z-index: 24;
-  border: 0;
-  background: rgba(59, 46, 21, 0.18);
-  cursor: default;
-}
-
 .mission-link-btn {
   padding: 4px 8px;
 }

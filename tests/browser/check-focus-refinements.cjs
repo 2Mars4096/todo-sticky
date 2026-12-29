@@ -59,7 +59,7 @@ async function withFocusCase(name, options, check) {
     await page.goto(testUrl)
     await page.getByRole('button', { name: taskTitle, exact: true }).click()
     await page.getByRole('button', { name: /^(Focus on|Focused task:) Share the first usable todo-sticky release$/ }).click()
-    const dialog = page.getByRole('dialog', { name: 'Star Focus Mode' })
+    const dialog = page.getByRole('region', { name: 'Star Focus Mode' })
     await dialog.waitFor()
     const result = await check({ page, dialog, warnings })
     assert.deepEqual(pageErrors, [], `${name} must not produce uncaught application errors`)
@@ -100,16 +100,13 @@ function writeReport() {
 
     const close = page.getByRole('button', { name: 'Close Focus Mode', exact: true })
     assert.equal(await close.evaluate(element => element === document.activeElement), true)
-    const controlCount = await dialog.locator('button:not([disabled])').count()
-    for (let index = 0; index < controlCount + 2; index += 1) {
-      await page.keyboard.press('Tab')
-      assert.equal(await dialog.evaluate(element => element.contains(document.activeElement)), true,
-        'Tab stays within Focus, including after the last control')
-    }
-    await close.focus()
-    await page.keyboard.press('Shift+Tab')
-    assert.equal(await dialog.evaluate(element => element.contains(document.activeElement)), true,
-      'Shift+Tab wraps within Focus')
+    const nav = page.locator('.notebook-nav')
+    assert.equal(await nav.getByRole('button').count(), 3)
+    assert.equal(await nav.locator('[aria-current]').getAttribute('aria-label'), 'Focus')
+    await dialog.locator('button:enabled').last().focus()
+    await page.keyboard.press('Tab')
+    assert.equal(await nav.evaluate(element => element.contains(document.activeElement)), true,
+      'Keyboard navigation can leave the Focus page for the bottom tabs')
 
     const originalTask = await page.evaluate(() => structuredClone(window.__review.sections[window.__review.today].find(task => task.id === 'release')))
     await page.getByRole('button', { name: 'Start focus', exact: true }).click()
@@ -149,7 +146,7 @@ function writeReport() {
       'The recreated renderer stops drawing when Focus closes')
     assert.deepEqual(warnings.filter(message => /Shader Error|shader could not|redefinition|undeclared|Buffer size too small/i.test(message)), [],
       'Normal and recovered renderers compile their shaders and draw the live route without buffer errors')
-    return { shaderCompilation: true, keyboardContainment: true, contextLossFallback: true, retry3D: true,
+    return { shaderCompilation: true, keyboardNavigation: true, contextLossFallback: true, retry3D: true,
       pauseResume: true, taskOutcomeIndependent: true, focusRestoration: true, rendererCleanup: true }
   })
 
@@ -195,7 +192,7 @@ function writeReport() {
   })
 
   writeReport()
-  console.log('PASS Focus shader rendering, graphics fallbacks and retry, modal keyboard access, independent session completion, reduced motion, and cleanup')
+  console.log('PASS Focus shader rendering, graphics fallbacks and retry, page keyboard access, independent session completion, reduced motion, and cleanup')
 })().catch(error => {
   report.error = error.stack
   writeReport()
