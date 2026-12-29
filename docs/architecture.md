@@ -1,5 +1,13 @@
 # Architecture
 
+## Tasks, Projects and Focus
+
+Projects retain target IDs and task `goalId` links. Web/Mac `projectSummary.ts` and Flutter `models/project_overview.dart` count dated project roots separately from plan steps. Quick capture links a unique open project by normalized first line when given an explicit project prefix. It keeps the original text.
+
+Web/Mac `ExecutionSummary` uses local Shiprite receipts and hosted assignments. Flutter `AssignmentActivity` uses hosted assignments. Bounded reads refresh existing receipts without dispatching. A hosted Ready assignment has yet to start. A local ready result awaits review. Only Shiprite handles replies and approvals.
+
+Focus snapshots the effective project at launch. Optional `goalId` and `focusedMs` on retained missions stay on the device because current sync validators accept only the original mission shape. Old records contribute no inferred minutes. See [Plan 33](plans/33-tasks-projects-focus.md).
+
 ## Task nesting, checklists and diagrams
 
 `web/src/taskNesting.ts` holds pure nest/move-out operations used by `useTasks.nestTask` and `moveTaskOut`; `StickyStore.nestTask`, `indentTask` and `outdentTask` do the same on the phone with cycle and depth checks. `formatChecklist` (web `taskTransfer.ts`, phone `services/files.dart`) writes the importer's checklist marks. `MermaidDiagram.tsx` lazy-loads the bundled `mermaid` package (separate chunk); `splitMermaid` exists on both clients. Background sync failures classified by `connectionProblem` (web) and `_transient` (phone) back off instead of raising errors.

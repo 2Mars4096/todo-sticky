@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../app.dart';
+import '../models/models.dart' show MissionRecord;
 import '../state/sticky_store.dart';
 import '../widgets/store_undo.dart';
 
@@ -26,6 +27,24 @@ class _FocusScreenState extends State<FocusScreen> {
   bool allHistory = false;
   String? reviewId;
   String? reviewText;
+
+  String _sessionDetails(MissionRecord mission) {
+    final date = DateFormat.MMMd().add_Hm().format(
+      DateTime.fromMillisecondsSinceEpoch(mission.completedAt),
+    );
+    final destination = focusDestinationLabel(mission.orbitLabel);
+    final ms = mission.focusedMs;
+    if (ms == null) {
+      return tr(context, "{0} · {1} min planned\n{2}", [
+        destination,
+        mission.durationMinutes,
+        date,
+      ]);
+    }
+    final seconds = (ms ~/ 1000 % 60).toString().padLeft(2, '0');
+    return '$destination · ${ms ~/ 60000}:$seconds\n$date';
+  }
+
   @override
   void initState() {
     super.initState();
@@ -46,6 +65,9 @@ class _FocusScreenState extends State<FocusScreen> {
     final store = widget.store;
     final focus = store.focus;
     final session = focus.activeSession;
+    final project = store.goals.targets
+        .where((goal) => goal.id == session?.goalId)
+        .firstOrNull;
     final tasks = store.planningTasks;
     if (!tasks.any((t) => '${t.date}/${t.task.id}' == selected)) {
       selected = tasks.isEmpty
@@ -116,6 +138,13 @@ class _FocusScreenState extends State<FocusScreen> {
                 ),
                 if (session != null) ...[
                   const SizedBox(height: 24),
+                  if (project != null)
+                    Text(
+                      project.text,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Color(0xffd9c98b)),
+                    ),
                   Text(
                     session.taskText,
                     textAlign: TextAlign.center,
@@ -336,15 +365,7 @@ class _FocusScreenState extends State<FocusScreen> {
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.public, color: amber),
               title: Text(mission.taskText),
-              subtitle: Text(
-                tr(context, "{0} · {1} min planned\n{2}", [
-                  focusDestinationLabel(mission.orbitLabel),
-                  mission.durationMinutes,
-                  DateFormat.MMMd().add_Hm().format(
-                    DateTime.fromMillisecondsSinceEpoch(mission.completedAt),
-                  ),
-                ]),
-              ),
+              subtitle: Text(_sessionDetails(mission)),
               isThreeLine: true,
               trailing: Text(
                 mission.vehicleCode,

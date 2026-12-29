@@ -198,7 +198,7 @@ void main() {
       store.tasksFor(store.selectedDate).single.subtasks.single.text,
       'Write the outline',
     );
-    await tester.tap(find.byTooltip('Goals'));
+    await tester.tap(find.byTooltip('Projects'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'Submit a paper');
     await tester.testTextInput.receiveAction(TextInputAction.done);

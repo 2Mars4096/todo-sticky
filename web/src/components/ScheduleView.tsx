@@ -13,10 +13,11 @@ interface Props {
   tasksLoading: boolean
   machines: AppSettings['machines']
   onApply: (schedule: PlannedBlock[], date: string, taskKey: string) => void
+  onFocusTask?: (taskId: string, taskText: string) => void
   onClose: () => void
 }
 
-export function ScheduleView({ date, tasks, tasksLoading, machines, onApply, onClose }: Props) {
+export function ScheduleView({ date, tasks, tasksLoading, machines, onApply, onFocusTask, onClose }: Props) {
   const dialogRef = useDialogFocus(onClose)
   const titleId = useId()
   const [preferences] = useState(() => {
@@ -56,6 +57,11 @@ export function ScheduleView({ date, tasks, tasksLoading, machines, onApply, onC
   const deferred = earlier.filter(task => !scheduledIds.has(task.id))
   const coverage = proposal ? dayPlanCoverage(proposal.result.schedule, proposal.context.tasks, proposal.context.date) : null
   const canApply = Boolean(proposal && coverage?.complete && !contextChanged && !loading && !tasksLoading)
+  // Focus is attached to the parent task, even when the plan splits it across several blocks.
+  const firstHumanBlock = new Map<string, PlannedBlock>()
+  for (const block of proposal?.result.schedule ?? []) {
+    if (block.assignedTo === 'human' && !firstHumanBlock.has(block.taskId)) firstHumanBlock.set(block.taskId, block)
+  }
 
   useEffect(() => {
     if (!proposal) return
@@ -173,8 +179,16 @@ export function ScheduleView({ date, tasks, tasksLoading, machines, onApply, onC
                 {proposal.result.schedule.map((block, index) => (
                   <li key={`${block.taskId}:${block.time}:${index}`}>
                     <span className="day-plan-time">{block.time}–{block.endTime}</span>
-                    <div><strong>{block.parentTask}</strong><p>{block.action}</p>
+                    <div><strong id={`${titleId}-parent-${index}`}>{block.parentTask}</strong><p>{block.action}</p>
                       {block.assignedTo !== 'human' && <span className="day-plan-assignee">{block.assignedTo}</span>}
+                      {onFocusTask && firstHumanBlock.get(block.taskId) === block && (
+                        <button type="button" disabled={!canApply} aria-describedby={`${titleId}-parent-${index}`}
+                          onClick={() => {
+                            if (!canApply) return
+                            onApply(proposal.result.schedule, proposal.context.date, proposal.taskKey)
+                            onFocusTask(block.taskId, block.parentTask)
+                          }}>{ui("Apply & focus")}</button>
+                      )}
                     </div>
                   </li>
                 ))}

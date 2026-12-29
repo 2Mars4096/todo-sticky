@@ -121,6 +121,7 @@ export interface GoalsState {
 export type StarFocusPhase = 'ignition' | 'ascent' | 'heating' | 'staging' | 'orbit'
 
 export interface StarFocusSession {
+  goalId?: string
   taskId: string
   taskText: string
   durationMinutes: number
@@ -130,6 +131,8 @@ export interface StarFocusSession {
 }
 
 export interface StarFocusMissionRecord {
+  goalId?: string
+  focusedMs?: number
   id: string
   taskId: string
   taskText: string

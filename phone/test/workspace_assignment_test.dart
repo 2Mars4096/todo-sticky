@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:sticky_todo/app.dart';
+import 'package:sticky_todo/widgets/assignment_entry.dart';
 import 'package:sticky_todo/models/models.dart';
 import 'package:sticky_todo/screens/account_screen.dart';
 import 'package:sticky_todo/services/cloud_sync.dart';
@@ -30,10 +31,15 @@ void main() {
       );
       await store.initialize();
       final writes = <http.Request>[];
+      final opened = <Uri>[];
+      bool offline = false;
       final account =
           CloudSyncController(
               store: store,
-              openBrowser: (_) async => false,
+              openBrowser: (uri) async {
+                opened.add(uri);
+                return true;
+              },
               transport: CloudTransport(
                 client: MockClient((request) async {
                   if (request.url.path == '/api/connected-apps/workspaces') {
@@ -47,7 +53,7 @@ void main() {
                     );
                   }
                   writes.add(request);
-                  if (writes.length == 1) {
+                  if (writes.length == 1 || offline) {
                     return http.Response('{"detail":"Try again."}', 503);
                   }
                   return http.Response(
@@ -183,6 +189,40 @@ void main() {
       );
       expect(moved.revision, 3);
       expect(writes.last.url, asked);
+      // A locally confirmed assignment remains visible on Today after a move.
+      // Refresh is GET-only and the shortcut opens that exact assignment.
+      store.selectDate(store.today);
+      final key = 'dockit-assignment:${account.session!.owner}:${task.id}';
+      store.syncMetadata[key]['state'] = 'working';
+      store.syncMetadata[key]['revision'] = 2;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      expect(account.pendingAssignmentIds, [task.id]);
+      final before = writes.length;
+      await tester.pumpWidget(
+        AssignmentEntry(
+          account: account,
+          open: (_, _) => fail('Expected a direct Shiprite link'),
+          child: StickyApp(store: store),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Open in Shiprite'), findsOneWidget);
+      expect(writes.length, before + 1);
+      expect(writes.last.method, 'GET');
+      expect(writes.last.url, asked);
+      expect(find.text('Shiprite · Awaiting review'), findsOneWidget);
+      await tap(find.byTooltip('Open in Shiprite'));
+      expect(opened.single, moved.url);
+      offline = true;
+      await tester.pump(const Duration(seconds: 31));
+      await tester.pumpAndSettle();
+      expect(find.text('Last known: Awaiting review'), findsOneWidget);
+      expect(account.assignmentOf(task.id)?.label, 'Awaiting review');
+      await account.chooseWorkspace('elsewhere');
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Open in Shiprite'), findsNothing);
+      expect(account.pendingAssignmentIds, isEmpty);
+      expect(writes.length, before + 2);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
       account.dispose();

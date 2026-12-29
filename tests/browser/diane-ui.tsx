@@ -3,6 +3,7 @@ import { AddTask } from '../../web/src/components/AddTask'
 import type { Task } from '../../web/src/types'
 import { createRoot } from 'react-dom/client'
 import { DianeProvider } from '../../web/src/components/DianeAction'
+import { ExecutionSummary } from '../../web/src/components/ExecutionSummary'
 import { TaskItem } from '../../web/src/components/TaskItem'
 import '../../web/src/styles/sticky.css'
 const failure = new URLSearchParams(location.search).get('failure')
@@ -41,6 +42,7 @@ function Fixture() {
  useEffect(() => { localStorage.setItem('fixture-tasks', JSON.stringify(tasks)) }, [tasks])
  const edit = (id: string, patch: Partial<Task>) => setTasks(rows => rows.map(row => row.id === id ? { ...row, ...patch } : row))
  return <div style={{width:440,padding:12}}><DianeProvider enabled={failure !== 'disabled'} date="2026-10-10" kbPath="test">
+  <ExecutionSummary tasks={tasks.map(task => ({...task, todaySubtasks:task.subtasks, otherSubtasks:[]}))}/>
   <AddTask inline onAdd={text => setTasks(rows => [...rows, { id:crypto.randomUUID(), text, status:'todo', subtasks:[] }])}/>
   {tasks.map(task => <TaskItem key={task.id} id={new URLSearchParams(location.search).has('carried') ? '2026-10-10:'+task.id : task.id} sourceDate={new URLSearchParams(location.search).has('carried') ? '2026-10-10' : undefined} text={task.text} status={task.status} viewMode="today" moveTargetLabel="tomorrow"
    onToggle={() => edit(task.id, {status:task.status === 'done' ? 'todo' : 'done'})}

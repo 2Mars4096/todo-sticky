@@ -935,9 +935,7 @@
     "Add a goal": {
       "meaning": "Inspected short control/status vocabulary in the linked consumers. Preserve action versus completed/pending state, goal/project/task distinction and numbered arguments. Focus uses journey metaphors; music albums are audio albums, machine means a worker computer, API key is a credential, and authored task text stays verbatim.",
       "consumers": {
-        "phone/lib/screens/goals_screen.dart": "1ef96cf9a2d2ac77ed60433c795f897ba26ae1366920534abe52fd3e444b7a5d",
-        "plugin/src/components/GoalsSidebar.tsx": "38375cbe5bdd9066e7ff24792dd53184e1925bdafe127b9da8b52f72c5a29845",
-        "web/src/components/GoalsSidebar.tsx": "38375cbe5bdd9066e7ff24792dd53184e1925bdafe127b9da8b52f72c5a29845"
+        "plugin/src/components/GoalsSidebar.tsx": "38375cbe5bdd9066e7ff24792dd53184e1925bdafe127b9da8b52f72c5a29845"
       },
       "translations": {
         "zh-Hans": "e157145c546d2ec33bf0cc33a0db642ef5c5f40b394be0f595589185ee678a93",
@@ -968,27 +966,10 @@
         "pt": "bf27dbfa2cae0e12c3cde3676ef827e5b066aac22f0122e7497605106eae8ca3"
       }
     },
-    "Add a project under Goals first.": {
-      "meaning": "Empty project menu: tells the user to create a project in the Goals tab, so Goals matches the tab name.",
-      "consumers": {
-        "phone/lib/widgets/task_tile.dart": "00dea34c0413e0cb035cfd8836f18b4c8eb0893c16909eca0891116ba5082769"
-      },
-      "translations": {
-        "zh-Hans": "e8ec8ee19472915de141f3276ba4fb9984d028ff1056cae558de58059564ace5",
-        "zh-Hant": "8484b39defef9ccf36dc9083b38196edb8cc9c745e42051a3d6b24b7caba1bcc",
-        "yue": "7b748aae7cf251f68e80babcbfb82c09bef1161e35b7d2e638f6bd7a5d8bc62c",
-        "ja": "6a53ca3a502f4228baff93af08eac8a25bc95ccea8392c476c42d930ff5cf000",
-        "ko": "f448394d86e56637f8e0432d9192756c78b1ec6c3c90303b37ae975f89f5ec20",
-        "fr": "49b50d7af2bb66e76e7b57ae5d2c70a4fe13d92f6ff13e8bb61b07bba550005f",
-        "de": "d79c11968dcf20f15ae9d69f02a49da23d44c07fc2b54100f362d3e4be56a1c4",
-        "es": "08250ad7940307fe3c3558331e99944691bcfc9d8aeb88e4a13d709203481d78",
-        "pt": "70b7b1dcc1a21e1bdd0b2db48bdd9b177a60a711bacfb6b15ba1fca9a466d9c3"
-      }
-    },
     "Add a routine": {
       "meaning": "Inspected short control/status vocabulary in the linked consumers. Preserve action versus completed/pending state, goal/project/task distinction and numbered arguments. Focus uses journey metaphors; music albums are audio albums, machine means a worker computer, API key is a credential, and authored task text stays verbatim.",
       "consumers": {
-        "phone/lib/screens/goals_screen.dart": "be2abfa2a93f28bf0aaca7a3fa6b78cbcc94995d96f2b11d9615df144f02ef02",
+        "phone/lib/screens/goals_screen.dart": "0159f04d9900d17ea045c95ffea32962f7c34fc550508ad80f0171fca7d6af3d",
         "plugin/src/components/GoalsSidebar.tsx": "b041d5a32f03cbefcca2b840435175c16284e556b1f850d26bf66117e46c5725",
         "web/src/components/GoalsSidebar.tsx": "b041d5a32f03cbefcca2b840435175c16284e556b1f850d26bf66117e46c5725"
       },
@@ -1010,7 +991,7 @@
         "phone/lib/screens/goal_plan_screen.dart": "1b8e9548e950c71cac066aa016f7af241fe201ef52a762051befbb1d616d3f97",
         "phone/lib/widgets/task_tile.dart": "b0905c5248602a5ab5f35216faae80c265ec2b27807cccf06bbc7e613f2b2d11",
         "plugin/src/components/ProjectPage.tsx": "4c0a91858b928e1b7048eadc7e4861aa9666c70eb2b29f3ead285d5cbc8791ac",
-        "web/src/components/ProjectPage.tsx": "3b7c57fb0209fda5eb8bf1e8e42d4559b302b92187082ca4f115d97e9d39134a"
+        "web/src/components/ProjectPage.tsx": "2fe9257b2bb4c1453a4dac090848d978d8f5d3d2bb540ee03f78ecf6b56ca05f"
       },
       "translations": {
         "zh-Hans": "f2ee4d080167fc44fd76f68afb9245048a6bccc125f892170bf3a12a7d54361f",
@@ -1167,23 +1148,6 @@
         "pt": "5f5365c05a918e8b3f88a3f9a2ccfc562b9de81760f458c67d23671aba6bee84"
       }
     },
-    "Add goal": {
-      "meaning": "Inspected short control/status vocabulary in the linked consumers. Preserve action versus completed/pending state, goal/project/task distinction and numbered arguments. Focus uses journey metaphors; music albums are audio albums, machine means a worker computer, API key is a credential, and authored task text stays verbatim.",
-      "consumers": {
-        "phone/lib/screens/goals_screen.dart": "f4a99b04e022ced2bbc513adb618a50fc69099038b32e70243867e05f031e9f2"
-      },
-      "translations": {
-        "zh-Hans": "e157145c546d2ec33bf0cc33a0db642ef5c5f40b394be0f595589185ee678a93",
-        "zh-Hant": "9f50555c2f016c7779037fc10a6b2a5475abef59df801559f2519b92e4b59fb0",
-        "yue": "9f50555c2f016c7779037fc10a6b2a5475abef59df801559f2519b92e4b59fb0",
-        "ja": "52ea0299f7ee966d5cb211997f27e11892e9268f7a5f0d8ce70aaaf7a384db3c",
-        "ko": "13c5d1efba11dae1fe9134fe841e5c29ec99b271078ac1063a929e6f397d70a0",
-        "fr": "ed9f5fc15b8c5501251fb50e91dd9b4fdb87f77302abb33078fc00f4d4727dbd",
-        "de": "ec6ebb75aa5ea73e78d63dd2b68ceb9368ffc676ae6babd62c47abebc4eaabb4",
-        "es": "16fb8dce19a1405db221579edffa81d81f0df5da9a61add3924355e760f55dc3",
-        "pt": "fd857060b9e25a44abc02c05e3ea50377b2002f0d78a0bee187da1aa325ee107"
-      }
-    },
     "Add machine": {
       "meaning": "Inspected short control/status vocabulary in the linked consumers. Preserve action versus completed/pending state, goal/project/task distinction and numbered arguments. Focus uses journey metaphors; music albums are audio albums, machine means a worker computer, API key is a credential, and authored task text stays verbatim.",
       "consumers": {
@@ -1240,7 +1204,7 @@
     "Add routine": {
       "meaning": "Inspected short control/status vocabulary in the linked consumers. Preserve action versus completed/pending state, goal/project/task distinction and numbered arguments. Focus uses journey metaphors; music albums are audio albums, machine means a worker computer, API key is a credential, and authored task text stays verbatim.",
       "consumers": {
-        "phone/lib/screens/goals_screen.dart": "dd9e3e5826179284e75d4c7e3f0ac42e32c7cbce8d68531d703ac3f07c9f3022"
+        "phone/lib/screens/goals_screen.dart": "7a350a48b42699e5a492a87d0b2ec767b43265f7d68be6edff543d92777362a6"
       },
       "translations": {
         "zh-Hans": "35fa4289f33d1ceca3d8f56b52cabc24e4921b2b1d98ae8c12980a85d5b77365",
@@ -1600,6 +1564,7 @@
     "All projects": {
       "meaning": "Inspected short control/status vocabulary in the linked consumers. Preserve action versus completed/pending state, goal/project/task distinction and numbered arguments. Focus uses journey metaphors; music albums are audio albums, machine means a worker computer, API key is a credential, and authored task text stays verbatim.",
       "consumers": {
+        "phone/lib/screens/goals_screen.dart": "61fedc418f4c067aa033a091049c2164b6b7c1bc23ba3eb267638105653a8e65",
         "plugin/src/components/ArchivePage.tsx": "89ad80777a358fc3e9fb093f3cb80182522b2f16a51e251454662f1962f695c4",
         "web/src/components/ArchivePage.tsx": "89ad80777a358fc3e9fb093f3cb80182522b2f16a51e251454662f1962f695c4"
       },
@@ -1793,7 +1758,7 @@
     "Apply plan": {
       "meaning": "Accept proposed schedule into local notebook. Does not execute the tasks or send them to an agent.",
       "consumers": {
-        "phone/lib/screens/plan_screen.dart": "901ebfa65caa4a85b5cd7f99a1777f71292aa610afe417884c8eb1c33b6a4d3b",
+        "phone/lib/screens/plan_screen.dart": "16883d9e5fa5fa2692412275475d3a0e7b9f4857283263885fd0982724ab6517",
         "plugin/src/components/ScheduleView.tsx": "b618ed1e78c302e6cbdd14e4c55bcc4a19b5d16e5222e71b8a81f5cbacba3602",
         "web/src/components/ScheduleView.tsx": "e06ba98279edc8262c289511d342b0fbad951c1c96d5462a2693798798cbc127"
       },
@@ -2097,8 +2062,8 @@
     "Awaiting review": {
       "meaning": "Inspected short control/status vocabulary in the linked consumers. Preserve action versus completed/pending state, goal/project/task distinction and numbered arguments. Focus uses journey metaphors; music albums are audio albums, machine means a worker computer, API key is a credential, and authored task text stays verbatim.",
       "consumers": {
-        "phone/lib/services/workspace_assignment.dart": "951341a349dddfba44c1d35928fb5df2b9816238ffec4daeaa01c25fe8d165dd",
-        "web/src/suiteWorkspace.ts": "bcdb1eefdaf85f1a548506677d7af8b45a694bb035d8a4ddf7a7936af621edeb"
+        "web/src/components/GoalsSidebar.tsx": "951f2b284e9ea8446b94ad9af76b0db558db263db7440e5048e24361eef8ab79",
+        "web/src/components/ProjectPage.tsx": "80d95a48189de8c5affcc6ced87ee9c494a340489e3ef9454194d1c548bb9741"
       },
       "translations": {
         "zh-Hans": "dd14b5c4efbb5d135011a3b1f4160bee203c0a91dcda1cb5d38e1f96b8b3f42b",
@@ -3865,8 +3830,7 @@
       "meaning": "Close the goals panel without completing or stopping any goal.",
       "consumers": {
         "plugin/src/TodoPort.tsx": "8d85f6b53a38cdfe42db527b53a925ca94590059662b83ee32e4c59bf69d2cf0",
-        "plugin/src/components/GoalsSidebar.tsx": "bfa4ea303f4b9255674c217e4ee5b3b33b8b00647af4a978bbc14811a8f13083",
-        "web/src/components/GoalsSidebar.tsx": "bfa4ea303f4b9255674c217e4ee5b3b33b8b00647af4a978bbc14811a8f13083"
+        "plugin/src/components/GoalsSidebar.tsx": "bfa4ea303f4b9255674c217e4ee5b3b33b8b00647af4a978bbc14811a8f13083"
       },
       "translations": {
         "zh-Hans": "d635df5536966236f5df611f54fc50065568d0f35559cdd5bcc7d85781b9f164",
@@ -4100,7 +4064,7 @@
         "plugin/src/components/ProjectPage.tsx": "175d0ac04b96ba41a4333beb0bf8d7ce9eb1d5313fe49ca38d635b86de2c0c04",
         "web/src/components/ArchivePage.tsx": "1dc103cda4ff2e324b4cb0bd862757e4016d9ff506749c684306655a8a64db42",
         "web/src/components/MissionControlSidebar.tsx": "87e68351eae7460de03d887cb65ef7c996331776e91d04f5387d69cb6ea51774",
-        "web/src/components/ProjectPage.tsx": "175d0ac04b96ba41a4333beb0bf8d7ce9eb1d5313fe49ca38d635b86de2c0c04"
+        "web/src/components/ProjectPage.tsx": "ec820009bd3b86e25748c7c2a7754ade3510e642f7d01d2c85db2df74c8418e0"
       },
       "translations": {
         "zh-Hans": "f28461bb49c8564716309d575f90f72cf15b5c4667e40c2d037434bedb54a01a",
@@ -4846,6 +4810,7 @@
     "Could not open Shiprite.": {
       "meaning": "Inspected connection, recovery, deadline and task-control wording against linked source consumers. Failed-operation messages report failure rather than instructing the operation. API keys are credentials; connection pending/completed states remain distinct; task/goal hierarchy and authored arguments are preserved.",
       "consumers": {
+        "phone/lib/widgets/assignment_activity.dart": "95a967ea9b8ac5a9f857fb2f3f953b9f3e91ed5d0d87c0052c5bbceb316afa6c",
         "phone/lib/widgets/workspace_assignments.dart": "a12418d8a6c5cce308db2b20b6d9f81e5bf95448f0073224fe399d4d6f32cf5f"
       },
       "translations": {
@@ -5404,23 +5369,6 @@
         "pt": "8b19518ff49b2e29b07838e572247a491b4c344d3f6eab61985585d29d06aae6"
       }
     },
-    "Delete goal": {
-      "meaning": "Reviewed deletion/recovery/proposal control and its consumers. Distinguish saved data from unsaved operations; preserve explicit retained-data guarantees and whether the text is a command, confirmation question or completed-state receipt. Removal refers to the named item; backup restore and import/export retain their specific directions.",
-      "consumers": {
-        "phone/lib/screens/goals_screen.dart": "a05bf4a8703b8c7d92fa15693cac12040d9bf97d49926cc7f7309457157e1d20"
-      },
-      "translations": {
-        "zh-Hans": "b528ac824f74c1add229b2f9cd8105f3d48b90b4a2351c23a4edffd42fe4405e",
-        "zh-Hant": "27e646b0bbbf81b4935ca6d8337e80956438629b5260977a66693bc5dd0d35b9",
-        "yue": "27e646b0bbbf81b4935ca6d8337e80956438629b5260977a66693bc5dd0d35b9",
-        "ja": "be73c45025b8e27b03ee8a90dbc79b76ffa88f272babc291be063e2bd024dd79",
-        "ko": "78c84eba921476623a499d4af1fdccb1c21f90ba5b6619b66a5a988024fb9ae9",
-        "fr": "281c3afe6c7a8311e75853ed3fb8a373ce9c5abc7d996a0096c64d117c3d912e",
-        "de": "8bdcac9e3b338bb1265e8e7fe5588fd20b1a41406b07079775a4c6a80eb6ce7e",
-        "es": "fb2a8bbf878d7896243111c325280d15e099b6915c90aa57a828c8f4e297d2ef",
-        "pt": "78b8527fa939300e47702de7cdf1c5b2719e4b9eb4e4b8f5635fddf660c4635f"
-      }
-    },
     "Delete item": {
       "meaning": "Reviewed deletion/recovery/proposal control and its consumers. Distinguish saved data from unsaved operations; preserve explicit retained-data guarantees and whether the text is a command, confirmation question or completed-state receipt. Removal refers to the named item; backup restore and import/export retain their specific directions.",
       "consumers": {
@@ -5647,7 +5595,7 @@
       "meaning": "Discard the remainder of an interrupted project storage operation; acknowledged writes remain saved.",
       "consumers": {
         "plugin/src/components/ProjectPage.tsx": "0f7f1d83fedef5d383b77538de82c0461a4e203c198cf55e0e51be7e56744a13",
-        "web/src/components/ProjectPage.tsx": "0f7f1d83fedef5d383b77538de82c0461a4e203c198cf55e0e51be7e56744a13"
+        "web/src/components/ProjectPage.tsx": "a565a0c51d4057c3aff367f7af924e2fe15c44d99aeacf1dda69d5d4943c9eb1"
       },
       "translations": {
         "zh-Hans": "b3986af4ae23052385385317b017e2c4d49bad85c430659a73c6fad4608a4ec6",
@@ -6083,7 +6031,7 @@
       "meaning": "Inspected connection, recovery, deadline and task-control wording against linked source consumers. Failed-operation messages report failure rather than instructing the operation. API keys are credentials; connection pending/completed states remain distinct; task/goal hierarchy and authored arguments are preserved.",
       "consumers": {
         "plugin/src/components/GoalsSidebar.tsx": "3f6226788fb5db1a00318f3eda221a587a35875e171048d141301209a715d550",
-        "web/src/components/GoalsSidebar.tsx": "3f6226788fb5db1a00318f3eda221a587a35875e171048d141301209a715d550"
+        "web/src/components/GoalsSidebar.tsx": "e094d5ef95cbfa5dc984d9f5d5d094f9feb6046da91b573590cc7e1345faf63e"
       },
       "translations": {
         "zh-Hans": "a48e492fa4a564de3ea468ff5bc4a4300c7ffee19a5a85fe1e0f8e3a1fcea3ef",
@@ -6610,26 +6558,10 @@
         "pt": "59750c9f3e6be3d21d37a88a2099169ec78d7b1618c79c78b975264ab67edd98"
       }
     },
-    "Edit goal": {
-      "meaning": "Reviewed editing, export, focus and goal controls at listed source consumers. Preserve nested step versus parent project, expected outcome versus task output, action versus completed-state receipt, and focus-session flight metaphor. Parameter values and authored content stay verbatim.",
-      "consumers": {
-        "phone/lib/screens/goals_screen.dart": "7db94991a56b590520fbc90eeb0772f5708ff868630b736bcc62479653cf853c"
-      },
-      "translations": {
-        "zh-Hans": "127636b82d8bcadf29453d4722c5bffc20a13f2ea7899b00d41954e2f8e69002",
-        "zh-Hant": "13fe68f4d6b0a5120dd964d43c703fcacf7062c83ffb96d156de2aec977fe4a7",
-        "yue": "13fe68f4d6b0a5120dd964d43c703fcacf7062c83ffb96d156de2aec977fe4a7",
-        "ja": "f73c18c1404ff3b45c61725b0b95456778ac5b9951878ecce9dfac461b8d676c",
-        "ko": "92e9064e5432e203ab369fc8d0d54b0abeb59059003840d5bb66054a9e812644",
-        "fr": "ceb55d068c79db47114e7a487fdfbe93a9c6826aa6cb70e7cf84b800c154f9db",
-        "de": "9e8ff09492752601018a42fa000786c9e37ec09a095fdfcfdedcbc4c9c7d6218",
-        "es": "70bfbcfe03781957093c6e68e8063c53c2153ff412d3188765e863228906f3f4",
-        "pt": "65c63016475fac15c98d4a0b705350c8d816b114f9ef3af4941868926bf9d516"
-      }
-    },
     "Edit project": {
       "meaning": "Reviewed editing, export, focus and goal controls at listed source consumers. Preserve nested step versus parent project, expected outcome versus task output, action versus completed-state receipt, and focus-session flight metaphor. Parameter values and authored content stay verbatim.",
       "consumers": {
+        "phone/lib/screens/goals_screen.dart": "b3f05907537b1a7c8cdf2713c1f7ea1c77e96ba672409afec94ecf501fc48b9f",
         "plugin/src/components/ProjectPage.tsx": "c8c6b50052f8aec4eefb48a1a7ce3261f8bfe07e1d7ded4c55618b1495fd99ca",
         "web/src/components/ProjectPage.tsx": "c8c6b50052f8aec4eefb48a1a7ce3261f8bfe07e1d7ded4c55618b1495fd99ca"
       },
@@ -6667,7 +6599,7 @@
       "meaning": "Edit one step inside a project, not the whole project.",
       "consumers": {
         "plugin/src/components/ProjectPage.tsx": "a524c5db8c851b2b1da61bf4ae6497d9154566b8946f8ee251b5f8db9a1637a7",
-        "web/src/components/ProjectPage.tsx": "a524c5db8c851b2b1da61bf4ae6497d9154566b8946f8ee251b5f8db9a1637a7"
+        "web/src/components/ProjectPage.tsx": "ec103c851d988e711821bf5d500ff0ef06262ba8ed14547215a844895f47eea5"
       },
       "translations": {
         "zh-Hans": "ca88e7b14a4e44cae79cc8a86375cca9bf56bf0b066170464b2e1c8c028eb3fd",
@@ -6701,7 +6633,7 @@
     "Edit routine": {
       "meaning": "Reviewed editing, export, focus and goal controls at listed source consumers. Preserve nested step versus parent project, expected outcome versus task output, action versus completed-state receipt, and focus-session flight metaphor. Parameter values and authored content stay verbatim.",
       "consumers": {
-        "phone/lib/screens/goals_screen.dart": "a83c7a36b2cc900b523b364f743244e5f7c812200f3975bf0aea21f7c53da44e"
+        "phone/lib/screens/goals_screen.dart": "f01312c5b604bd463a8888626bccb3ccda613b82daeaaf35f98d91c7e4533ca7"
       },
       "translations": {
         "zh-Hans": "6b6ec9a057fd3eda2e12470521a3fb357531d64b20f8ccd4e8569a762eda97cf",
@@ -6756,7 +6688,7 @@
       "consumers": {
         "phone/lib/screens/goal_plan_screen.dart": "af4e613cfef0e2af992e4586f1599c2580b7dbcc3daf007b810f839139b73079",
         "plugin/src/components/ProjectPage.tsx": "7ffaacf479186e5ce5504500d18f93addbf2c5b80fe27c898aa8b8a825ee6bfd",
-        "web/src/components/ProjectPage.tsx": "7ffaacf479186e5ce5504500d18f93addbf2c5b80fe27c898aa8b8a825ee6bfd"
+        "web/src/components/ProjectPage.tsx": "38c116f6c78d3c31ea921ec3d5f9feeecac91df90c648bce524a2167d175ffb4"
       },
       "translations": {
         "zh-Hans": "0992bec6b711d2a2d58c3aff99765535fc70a579cef2eb83b4ad073de07019fe",
@@ -6832,7 +6764,7 @@
         "plugin/src/components/ProjectPage.tsx": "7ffaacf479186e5ce5504500d18f93addbf2c5b80fe27c898aa8b8a825ee6bfd",
         "plugin/src/components/TaskFinish.tsx": "daf2d151d71e02921181589dc3c9d00faa443429370a93f9dfb10e472a2a34cb",
         "web/src/components/GoalsSidebar.tsx": "13369326265cc09e2e3d709cfb8eb0201a78ce1bae0a2d88520e3ed2bcaf06ca",
-        "web/src/components/ProjectPage.tsx": "7ffaacf479186e5ce5504500d18f93addbf2c5b80fe27c898aa8b8a825ee6bfd"
+        "web/src/components/ProjectPage.tsx": "38c116f6c78d3c31ea921ec3d5f9feeecac91df90c648bce524a2167d175ffb4"
       },
       "translations": {
         "zh-Hans": "8235371183214b84191dacf98f7b8ce1968a4620d86aa47767e0477007097c60",
@@ -7337,6 +7269,7 @@
     "Finish the current focus session first": {
       "meaning": "Reviewed editing, export, focus and goal controls at listed source consumers. Preserve nested step versus parent project, expected outcome versus task output, action versus completed-state receipt, and focus-session flight metaphor. Parameter values and authored content stay verbatim.",
       "consumers": {
+        "phone/lib/screens/plan_screen.dart": "95e3a73003474070feaa61e7edce53f3f4dd32661a9f797b10d0a2c23f38b8b7",
         "phone/lib/state/sticky_store.dart": "72937305c6bc547de428303947bac22037bc90d4544b986e4b6aff28c0730986"
       },
       "translations": {
@@ -7528,8 +7461,8 @@
       "meaning": "Reviewed editing, export, focus and goal controls at listed source consumers. Preserve nested step versus parent project, expected outcome versus task output, action versus completed-state receipt, and focus-session flight metaphor. Parameter values and authored content stay verbatim.",
       "consumers": {
         "phone/lib/app.dart": "ac8fdb10da20a0a9ab30aa5e034a1221bcbec9eda6bb905962f785ce34b59b2f",
-        "web/src/App.tsx": "2989436c605c7d3cfd460a54c902fc84ea3c60b0427d8a2bd480a0ce8fcd03ee",
-        "web/src/components/MissionControlSidebar.tsx": "d8cd2bf94b21f0510670796cb494bfa70b9dde79e265a53782a425befb17fb4b",
+        "web/src/App.tsx": "7e3496143db25c16b3750f67f3f67a0af8122d9d5dd9bc4e5ee31c429244c408",
+        "web/src/components/MissionControlSidebar.tsx": "ee6d1488dbd5eecb4a970c1dfa30dbc235d705c16c261ded7a7c54dcb3488c24",
         "web/src/components/TaskItem.tsx": "c187d6f7dd2038d4359adc11201b44e0951473ad82732b33e64846adc04d78b9"
       },
       "translations": {
@@ -7651,7 +7584,7 @@
     "Focus paused": {
       "meaning": "Reviewed editing, export, focus and goal controls at listed source consumers. Preserve nested step versus parent project, expected outcome versus task output, action versus completed-state receipt, and focus-session flight metaphor. Parameter values and authored content stay verbatim.",
       "consumers": {
-        "web/src/App.tsx": "316ab2621a9fd27da52e59eaef4288bc79ea793e610fa0461e67b8b5b0a270ab"
+        "web/src/App.tsx": "77bf442fb0caff97aa9310b168f316a36de4b4c676b481607b796778667e6d24"
       },
       "translations": {
         "zh-Hans": "f280ca9631eb45bf1e59758464af9deff3542b3b38027f4c949d894c5a2df94b",
@@ -7704,7 +7637,7 @@
     "Focus session in progress": {
       "meaning": "Reviewed editing, export, focus and goal controls at listed source consumers. Preserve nested step versus parent project, expected outcome versus task output, action versus completed-state receipt, and focus-session flight metaphor. Parameter values and authored content stay verbatim.",
       "consumers": {
-        "web/src/App.tsx": "316ab2621a9fd27da52e59eaef4288bc79ea793e610fa0461e67b8b5b0a270ab"
+        "web/src/App.tsx": "77bf442fb0caff97aa9310b168f316a36de4b4c676b481607b796778667e6d24"
       },
       "translations": {
         "zh-Hans": "7b779913d60f80230ec7a90df20c784c6bb84ea726d1642b2d603f2535b3b7b6",
@@ -8077,23 +8010,6 @@
         "pt": "b7b7e50687269f5120a49be8916d335f7a540ea32588a61362321eb9dc9d37af"
       }
     },
-    "Goal actions": {
-      "meaning": "Reviewed editing, export, focus and goal controls at listed source consumers. Preserve nested step versus parent project, expected outcome versus task output, action versus completed-state receipt, and focus-session flight metaphor. Parameter values and authored content stay verbatim.",
-      "consumers": {
-        "phone/lib/screens/goals_screen.dart": "3f9e89192eb72949633ab2437386ff62fefdd276f54e96e90ba6966c0b4175e0"
-      },
-      "translations": {
-        "zh-Hans": "0843c60f021017b076de3e01c41510d9e81f7fa500613be5d2beeb82d447e48a",
-        "zh-Hant": "321f3b5ec2041dad6496f2d9efbc041b1fec9f50d8d6c8dd78a8dc98398bf87c",
-        "yue": "8ec3e011b53e52a5d5f9857b00e4a2fc632a67b8f6287c55919516a8cb38b8bb",
-        "ja": "ce121b589f173a6f246cf4d8e94408ed956ba421cd1cd3023d63b6c1601f85da",
-        "ko": "4bda6409279f0ff5a97698780c6684139cbd047be12e42ca8db2066672f1ebbb",
-        "fr": "8d0151aa6a873fc157215862fc50160fe56709eb710c9a576b9652a014c53718",
-        "de": "5cc1876366c8b9a83e40e2429a0aa2b0c672aa37a09216780fecbd19bfeed768",
-        "es": "010052901a448de3bdbc709c06a09b3f3ec0ce55d3ebe99b747bf5f7d49ca775",
-        "pt": "c950ec791fd1dae53cf3a9c4e951eea3f3b9d3a08f5c62e650c5949016873437"
-      }
-    },
     "Goal complete": {
       "meaning": "Reviewed editing, export, focus and goal controls at listed source consumers. Preserve nested step versus parent project, expected outcome versus task output, action versus completed-state receipt, and focus-session flight metaphor. Parameter values and authored content stay verbatim.",
       "consumers": {
@@ -8148,10 +8064,7 @@
     "Goals": {
       "meaning": "Reviewed editing, export, focus and goal controls at listed source consumers. Preserve nested step versus parent project, expected outcome versus task output, action versus completed-state receipt, and focus-session flight metaphor. Parameter values and authored content stay verbatim.",
       "consumers": {
-        "phone/lib/app.dart": "638201997e3cc185607ee8bcb7cc7158e6394746f478e39fea4aa136d7404c77",
         "plugin/src/components/GoalsSidebar.tsx": "97a862b2e1400ddb35ff74b5e6319f15b145b51d67c69465da61a648c10a644b",
-        "web/src/App.tsx": "5dbcdbe1f4debd6643cd9406f3f4fa71c66214b3d710155d09ef6a30a8bba1a4",
-        "web/src/components/GoalsSidebar.tsx": "97a862b2e1400ddb35ff74b5e6319f15b145b51d67c69465da61a648c10a644b",
         "web/src/syncConflicts.ts": "0123d8b8336c5850c7b9a4d222bd0bfdea6ef4321f5b630cd44c8aeb5f09b1a7"
       },
       "translations": {
@@ -8188,7 +8101,6 @@
       "consumers": {
         "phone/lib/services/sync_display.dart": "7165bb1595e2c7a0f44ba8974796343d2dd6501f22e9f46ed4decb7a3a6a5054",
         "plugin/src/components/GoalsSidebar.tsx": "7ac9317142beab6a94b5cdafeb832f7b4ebbbc592ab955f1417f21b54bce2ce9",
-        "web/src/components/GoalsSidebar.tsx": "7ac9317142beab6a94b5cdafeb832f7b4ebbbc592ab955f1417f21b54bce2ce9",
         "web/src/syncDisplay.ts": "df776cae1f903b160ef52c5cedfdf3ca036669ae65c827cac3abe9608510d06e"
       },
       "translations": {
@@ -8645,6 +8557,8 @@
         "plugin/src/components/TaskItem.tsx": "b3744938f94049ea3d5be2a7b6a964e596e90ce133d06d2a22c36ad7b9680060",
         "plugin/src/interfaceLocale.ts": "1666150160258ab4b6cc47fa3604d7fe7e1eefbe5d0d3979f2a9a1a0e68736ee",
         "web/src/components/ArchivePage.tsx": "9823cfd84e88fc47426a2c94bc1decedb95bd978f31328cd26aff5a9eeac42fc",
+        "web/src/components/GoalsSidebar.tsx": "951f2b284e9ea8446b94ad9af76b0db558db263db7440e5048e24361eef8ab79",
+        "web/src/components/ProjectPage.tsx": "80d95a48189de8c5affcc6ced87ee9c494a340489e3ef9454194d1c548bb9741",
         "web/src/components/TaskItem.tsx": "b3744938f94049ea3d5be2a7b6a964e596e90ce133d06d2a22c36ad7b9680060",
         "web/src/interfaceLocale.ts": "1666150160258ab4b6cc47fa3604d7fe7e1eefbe5d0d3979f2a9a1a0e68736ee"
       },
@@ -8922,7 +8836,7 @@
     "Invalid mission ID": {
       "meaning": "Reviewed native/provider, loading, validation, retention and task-movement copy against source consumers. Invalid reports malformed data, not unverified data; Keep preserves selected records; API/model names describe software credentials/models. Local means this device, and moving dates does not alter task deadlines.",
       "consumers": {
-        "phone/lib/state/sticky_store.dart": "02006006ef13801f51a0506ed106ee2e7cf8bb330788edc7b985501387fabc35"
+        "phone/lib/state/sticky_store.dart": "a5821aa4caafb11c3d508426de18b4d8d7dee6581cd04d87768c4f90954e6b1d"
       },
       "translations": {
         "zh-Hans": "530ba3e4f063032feb2c8653c4491cfce599d9e000d7239737708f818d463357",
@@ -9251,7 +9165,8 @@
     "Last checked {0}": {
       "meaning": "Reviewed native/provider, loading, validation, retention and task-movement copy against source consumers. Invalid reports malformed data, not unverified data; Keep preserves selected records; API/model names describe software credentials/models. Local means this device, and moving dates does not alter task deadlines.",
       "consumers": {
-        "web/src/components/DianeAction.tsx": "b7e84d58d9ef4c291d07bba28e8636e1a9595249db32a0d88badb84e80a3dd4b"
+        "web/src/components/DianeAction.tsx": "b7e84d58d9ef4c291d07bba28e8636e1a9595249db32a0d88badb84e80a3dd4b",
+        "web/src/components/ExecutionSummary.tsx": "7800f40d106e74d2f3aff972714c21a5a589b27738e5b7fe446d696dc9742f6c"
       },
       "translations": {
         "zh-Hans": "f791cfaf2a2fc3d3556417f20fce44944c0ec8c085e23132e7fb44abca141787",
@@ -9268,6 +9183,7 @@
     "Last known: {0}{1}": {
       "meaning": "Reviewed native/provider, loading, validation, retention and task-movement copy against source consumers. Invalid reports malformed data, not unverified data; Keep preserves selected records; API/model names describe software credentials/models. Local means this device, and moving dates does not alter task deadlines.",
       "consumers": {
+        "phone/lib/widgets/assignment_activity.dart": "483e367e3feecc6d3eabf143426051eb229957ab46aa4726d625fdb9e6ca3f90",
         "plugin/src/TaskWorkflowStatus.tsx": "4895128cb4193fccfe0829814bec375751313bd06c0da0fb84f2ee19fad2ca7f"
       },
       "translations": {
@@ -9742,7 +9658,6 @@
     "Long-term": {
       "meaning": "Reviewed native/provider, loading, validation, retention and task-movement copy against source consumers. Invalid reports malformed data, not unverified data; Keep preserves selected records; API/model names describe software credentials/models. Local means this device, and moving dates does not alter task deadlines.",
       "consumers": {
-        "phone/lib/screens/goals_screen.dart": "5400060e1e354f790966caed4985773a75deef02261182c25e1c40cdc908c84c",
         "plugin/src/components/GoalsSidebar.tsx": "a544b5169c260b17b3a726c7b8a565dd2b9d0f0caaaca94412814f8e033bc1d6",
         "web/src/components/GoalsSidebar.tsx": "80d5a0373833eac4abbc09cc028a734c877d87c30af10067a18c6b2573e82ad5"
       },
@@ -9986,23 +9901,6 @@
         "de": "9bdb90554e41197e74c4b6cdc83709fc124dbcf1046905d03ed6a1000dcd69df",
         "es": "137d1903616e07aab43e453668c55affc5838484fa452b726cbfdcf4ed0ff358",
         "pt": "0fd3a9fdd881c3bba5a5fdc4e1bad809494bfc3bc7fc1a9ef4e2a42542a980da"
-      }
-    },
-    "Mark goal complete": {
-      "meaning": "Reviewed native/provider, loading, validation, retention and task-movement copy against source consumers. Invalid reports malformed data, not unverified data; Keep preserves selected records; API/model names describe software credentials/models. Local means this device, and moving dates does not alter task deadlines.",
-      "consumers": {
-        "phone/lib/screens/goals_screen.dart": "ad14711e8aede154ec637e5edff3dd78eaef163d22c5ca8889e65f40e3cf324b"
-      },
-      "translations": {
-        "zh-Hans": "394949a41861c223521f31442eac46d1d154af441e33cc29208afeffaaf0f2b3",
-        "zh-Hant": "6741264428a6368789da52146904ebb22978e22941f72d59a8076282c42e4f63",
-        "yue": "d2e2548c8c326139dc8ebe9d69f37c9fe80ef2b8fe48d01a430a6356ad37c410",
-        "ja": "7a2600f02000a4b449d997b7d9a868332d5ad80873241548bc0b8bd2f9852e4a",
-        "ko": "f9ad4a6e469d736bc65cd0f63d28cd7e1cbd5ff70329387d766adaf355765644",
-        "fr": "88b6b6b0072119d65420057a9575e88bdf82eb194688c829f58ccac12b6180fc",
-        "de": "9392e62f743cfb19e77a41220a0806445bf1082ec66f6a93aaf7400caa5b9139",
-        "es": "ecedbaea5d5d81cf986e095498995aecab62be0db62cc4be3d375424b2a92fae",
-        "pt": "76528f0f2f9330defd404b8fd930653680b5d7066953f0f52921a26488905356"
       }
     },
     "Mark partly done": {
@@ -10797,7 +10695,7 @@
       "meaning": "Reviewed navigation, empty states, provenance and planning labels in the linked consumers. Open is an action; status receipts indicate completed actions. Session refers to focus history, source refers to meeting evidence, and numbered parameters retain the original task/title/date/count meaning.",
       "consumers": {
         "plugin/src/components/ProjectPage.tsx": "4c0a91858b928e1b7048eadc7e4861aa9666c70eb2b29f3ead285d5cbc8791ac",
-        "web/src/components/ProjectPage.tsx": "3b7c57fb0209fda5eb8bf1e8e42d4559b302b92187082ca4f115d97e9d39134a"
+        "web/src/components/ProjectPage.tsx": "2fe9257b2bb4c1453a4dac090848d978d8f5d3d2bb540ee03f78ecf6b56ca05f"
       },
       "translations": {
         "zh-Hans": "76544fba4c2501866128cfe070b7ff4a25ebbcfecda8214d1802365e9790dd03",
@@ -10885,6 +10783,7 @@
       "meaning": "Reviewed navigation, empty states, provenance and planning labels in the linked consumers. Open is an action; status receipts indicate completed actions. Session refers to focus history, source refers to meeting evidence, and numbered parameters retain the original task/title/date/count meaning.",
       "consumers": {
         "web/src/components/MissionControlSidebar.tsx": "9d20b8b637e9e99df195385b30a4c7ed5d4945149f09a13a0f33f63bc9226993",
+        "web/src/components/ProjectPage.tsx": "c65a1f166a7e78bcc749f2a2f2cdff57b82a85894fc5bee90ee7ddd552a1ef31",
         "web/src/components/TaskItem.tsx": "b163c4a62566bde89bcce26932ab6635c6492afce7b3fa953771f05a6c0c816b"
       },
       "translations": {
@@ -11181,23 +11080,6 @@
         "pt": "6ebbb3fb8b03976b2fa16205b877e9c8592f4d28ab87945205309a8bea7d217c"
       }
     },
-    "No goals yet": {
-      "meaning": "Reviewed navigation, empty states, provenance and planning labels in the linked consumers. Open is an action; status receipts indicate completed actions. Session refers to focus history, source refers to meeting evidence, and numbered parameters retain the original task/title/date/count meaning.",
-      "consumers": {
-        "phone/lib/screens/goals_screen.dart": "ac0c54c4bc8b343648638bc908b2c289f0c7ab6df0eaf0c4fe4c0cc912f0eed2"
-      },
-      "translations": {
-        "zh-Hans": "97d8e3142640defee52e3e0c6f629f1bc1d718ce077fab14711ee7ddcd12ee00",
-        "zh-Hant": "36b7050173d629b3619442b3d2f29ac4e797300ea534c367e1108f08373746fb",
-        "yue": "1282cab1b0187a255c54a855d262b32b052a804b1175d2efff755f040fd75dd7",
-        "ja": "fb76f7645f8775e00d6938e236c701f8d7f84ea72c2afa33f006e06c13a10222",
-        "ko": "ae90d591fc549b32faf132a93883d0f95428c08d66917eff1489b1f9680ff8a3",
-        "fr": "d06456d4aad2b0530d63df0be4ed14110c16d793680574b89c6323b8e67e3645",
-        "de": "3b46262bed92685717d674b1ac0142febc0a051bb68eeb998378b960099e60d4",
-        "es": "230b893aa47ce0696d2ca01284b20d2c5d9d4d9c5258fcfb510a646be1588ceb",
-        "pt": "7dcc239e1e51e94e64e52c8dcfc82889f59a472da06e58d402e117d828006dbd"
-      }
-    },
     "No machines added.": {
       "meaning": "Reviewed navigation, empty states, provenance and planning labels in the linked consumers. Open is an action; status receipts indicate completed actions. Session refers to focus history, source refers to meeting evidence, and numbered parameters retain the original task/title/date/count meaning.",
       "consumers": {
@@ -11324,7 +11206,7 @@
     "No routines yet": {
       "meaning": "Reviewed navigation, empty states, provenance and planning labels in the linked consumers. Open is an action; status receipts indicate completed actions. Session refers to focus history, source refers to meeting evidence, and numbered parameters retain the original task/title/date/count meaning.",
       "consumers": {
-        "phone/lib/screens/goals_screen.dart": "5be02c89229e29599ae7457eef311c771b00acc92f853aeb1a7f8b31d6a54fe3"
+        "phone/lib/screens/goals_screen.dart": "5777e9299a2df9c9f2a1091afa5611fde5f536bc385d9af36f539ee7f1b0ea36"
       },
       "translations": {
         "zh-Hans": "b8df78878f6cf6ae660fb65cec64084e5259eb0edd3450fc3c293fc2fb9adfd1",
@@ -11353,23 +11235,6 @@
         "de": "b4606e6af95fda885274f2fbf143a39fc45db9d448d9d75d9adf7685e93f1a53",
         "es": "3764f0988f54ed51d6006553e8689dbd98dbe821ed1efe5d6c80a20ee3f703b5",
         "pt": "4d8a41b0569658439ee4916d1d0ffb428366fa0c9e9af5e051234736de9221e9"
-      }
-    },
-    "No steps yet": {
-      "meaning": "Project plan has no steps yet.",
-      "consumers": {
-        "phone/lib/screens/goals_screen.dart": "fc4ddd14c56f3cef72e8c4837d2fc00925fe4ab98d818b11f5dcac2842de4116"
-      },
-      "translations": {
-        "zh-Hans": "065dcc63f6d0580ea36f2951a246adb77728b5d20ebf974597825acf746dab8a",
-        "zh-Hant": "b70c5de335ebcc6c7a89fef5a354dccf2e49a340897a7d5d42af91c749f63d84",
-        "yue": "42f8a0d026132b74c264569b2f225bee765bb64d8e0d26dae530091405f2377c",
-        "ja": "85b86e8fd9a68d433a2e8363422bcc03eab3db6f7f71b88a6dd0e30e9927aeb2",
-        "ko": "8b4ac49c35d901262d353c29079fbb02bb58c5ab3e7a0fe4c3ac68bc278d362c",
-        "fr": "41c23aac942a9f744e6364049951c3f4cc6043b994267acd7e277c78b6bc5a44",
-        "de": "0a9f8c5c5a8c3507a9b11a64b2bf9fe1267e4e6b11bfaec6f4f07a7a551f068e",
-        "es": "1e889b6f903574023c0402c4356ef497ff903cb97a3929df79898447b0b44d7b",
-        "pt": "85807e69c75200212b3ba90be389271c7f2bba0d2b33a67665db14aa210426a4"
       }
     },
     "No tasks for today": {
@@ -11429,6 +11294,7 @@
     "No tasks yet": {
       "meaning": "Reviewed navigation, empty states, provenance and planning labels in the linked consumers. Open is an action; status receipts indicate completed actions. Session refers to focus history, source refers to meeting evidence, and numbered parameters retain the original task/title/date/count meaning.",
       "consumers": {
+        "phone/lib/screens/goals_screen.dart": "3c79733f168953556b936619bf65f780e5b7a2aac595e67f9651c53d8be3dd80",
         "phone/lib/screens/home_screen.dart": "a1d4837213cb64b7b4456c43744c8486044a6aeda1a8cefdeae616140308ba1a",
         "web/src/components/TaskList.tsx": "1277fb4cb1b2918f4067ad1c87527f588694aec45334386fc9c8b5a9ce024684"
       },
@@ -11544,23 +11410,6 @@
         "de": "ec4a0b21a071c095e5dfb7c75d7911cd8dbb943d59c37fdc77a0828037fc14bd",
         "es": "05a1f3fd52fc9adf69438deb289883d05b113c8f74eba30f7b30f83e40d27c3d",
         "pt": "7a9c169db088d41250ca77ae28f68572fa063ca5a7977727bffea768587e3c30"
-      }
-    },
-    "Notes": {
-      "meaning": "Reviewed navigation, empty states, provenance and planning labels in the linked consumers. Open is an action; status receipts indicate completed actions. Session refers to focus history, source refers to meeting evidence, and numbered parameters retain the original task/title/date/count meaning.",
-      "consumers": {
-        "phone/lib/app.dart": "a760008c0dd68ca79b026c341e95f9f19a99cd026000368d4ad9798950db54c6"
-      },
-      "translations": {
-        "zh-Hans": "6374c187518df28b16eca1c6a91ac32d7457f1eca4b60d44cacd42152c13b2ab",
-        "zh-Hant": "393369a443715db662e43c7051b8fedcef54c777bbf66dfcb62b459424360db9",
-        "yue": "a6125863e20ebba30efc816b3374bae0b604e3c1e12a9400a4a5c10069e104e8",
-        "ja": "f476f0590332ecdafd3047a76e17466199b5ea54932ec2ad692d52f00cde1d5b",
-        "ko": "a34b4d0aafc9ecfd9f737c4e70fed936a3e1753d132838c568206ffa5354c60c",
-        "fr": "8a7525b1492fb84833f5c4a69b30f4bfbb134f9b666b61a2c1872d63d234c085",
-        "de": "7800bd538c3766af1c2ac479ceb94ad4da9bdaa3e325de55cf3ea8895d04808b",
-        "es": "8a6172e21a8758f7768bc353ffdbdb0b4daa4180ee5c82077de9ead26980ee61",
-        "pt": "8a6172e21a8758f7768bc353ffdbdb0b4daa4180ee5c82077de9ead26980ee61"
       }
     },
     "Offline. Changes are saved here and sync when you reconnect.": {
@@ -11707,7 +11556,7 @@
     "Open Focus Mode": {
       "meaning": "Reviewed navigation, empty states, provenance and planning labels in the linked consumers. Open is an action; status receipts indicate completed actions. Session refers to focus history, source refers to meeting evidence, and numbered parameters retain the original task/title/date/count meaning.",
       "consumers": {
-        "web/src/App.tsx": "316ab2621a9fd27da52e59eaef4288bc79ea793e610fa0461e67b8b5b0a270ab",
+        "web/src/App.tsx": "77bf442fb0caff97aa9310b168f316a36de4b4c676b481607b796778667e6d24",
         "web/src/components/MissionControlSidebar.tsx": "763f83aadedb562209c17afe598182d84e92a381ce115d65849e89f49b6647a4"
       },
       "translations": {
@@ -11844,8 +11693,7 @@
     "Open goals": {
       "meaning": "Reviewed navigation, empty states, provenance and planning labels in the linked consumers. Open is an action; status receipts indicate completed actions. Session refers to focus history, source refers to meeting evidence, and numbered parameters retain the original task/title/date/count meaning.",
       "consumers": {
-        "plugin/src/components/GoalsSidebar.tsx": "bfa4ea303f4b9255674c217e4ee5b3b33b8b00647af4a978bbc14811a8f13083",
-        "web/src/components/GoalsSidebar.tsx": "bfa4ea303f4b9255674c217e4ee5b3b33b8b00647af4a978bbc14811a8f13083"
+        "plugin/src/components/GoalsSidebar.tsx": "bfa4ea303f4b9255674c217e4ee5b3b33b8b00647af4a978bbc14811a8f13083"
       },
       "translations": {
         "zh-Hans": "2466935ac0f5b94923b474e0fba4a62ebcec7199d5c2ab44b2cd4006a4f0b5af",
@@ -11880,8 +11728,10 @@
     "Open in Shiprite": {
       "meaning": "Reviewed navigation, empty states, provenance and planning labels in the linked consumers. Open is an action; status receipts indicate completed actions. Session refers to focus history, source refers to meeting evidence, and numbered parameters retain the original task/title/date/count meaning.",
       "consumers": {
+        "phone/lib/widgets/assignment_activity.dart": "97a8c5e2369a9bb29fbe205ba254777302e165c5492196b6c43eae3395408d49",
         "phone/lib/widgets/workspace_assignments.dart": "06ba7d69a3e3d72237c5d40f6dc35bf15918082f57e92d359ab529ecc1074d28",
         "web/src/components/DianeAction.tsx": "d63f01a257a9c38be0de61d848b61b6ab0ff5305da4c9168fbec43d41b51c460",
+        "web/src/components/ExecutionSummary.tsx": "0054702f4f4f37102c2c1f6f8dfd349d663b80e597b0fada7fda6ad9572794af",
         "web/src/components/WorkspaceAssignments.tsx": "dcf8addaccf78277b9eb1bc4799e1fd4a852be9bb1a10d9f9c057c24b8ad646c"
       },
       "translations": {
@@ -11936,7 +11786,7 @@
       "consumers": {
         "plugin/src/components/GoalsSidebar.tsx": "3f6226788fb5db1a00318f3eda221a587a35875e171048d141301209a715d550",
         "plugin/src/components/TaskItem.tsx": "269ba42e4238e73f35e54c3cc637a875582af379ccce77e0df49d5a1a0d470a5",
-        "web/src/components/GoalsSidebar.tsx": "3f6226788fb5db1a00318f3eda221a587a35875e171048d141301209a715d550",
+        "web/src/components/GoalsSidebar.tsx": "e094d5ef95cbfa5dc984d9f5d5d094f9feb6046da91b573590cc7e1345faf63e",
         "web/src/components/TaskItem.tsx": "caee9ae5711edd0ace3c5d3b42cb630200831989cc033a5c4b6f12c4d98e3e90"
       },
       "translations": {
@@ -12618,7 +12468,7 @@
         "phone/lib/screens/goal_plan_screen.dart": "36942342f3aa30779aaafee454d262486a0a9b881d67854a20c591512147932b",
         "phone/lib/screens/project_schedule_screen.dart": "dd6eb316a0c210559b9531a76643db3bdbed70dd14426e2097ddce51f0f92731",
         "plugin/src/components/ProjectPage.tsx": "081c08bf36a7d9cb4f61e37641109a907248a818adbe44399fc0a1e2067f2872",
-        "web/src/components/ProjectPage.tsx": "f1ebe402d41d2b03fe184ed9246467798c4a348dde502357ed0ca3cfbe4392ab"
+        "web/src/components/ProjectPage.tsx": "043c7b81633acb55d7367931678dd74fecfbf59ef4fe799ced4e96fbbb62dc1b"
       },
       "translations": {
         "zh-Hans": "f9a6ce8eb2c02bd3fd9713d431851d896eb8a3757ede6815ad8949006d53f1b6",
@@ -12724,7 +12574,7 @@
     "Planned duration": {
       "meaning": "Reviewed navigation, empty states, provenance and planning labels in the linked consumers. Open is an action; status receipts indicate completed actions. Session refers to focus history, source refers to meeting evidence, and numbered parameters retain the original task/title/date/count meaning.",
       "consumers": {
-        "web/src/components/MissionControlSidebar.tsx": "dfb315fe3435ed3e73f3107dc68aa6352c5f24c0ebe2977ccb7006bffb7ebeb4"
+        "web/src/components/MissionControlSidebar.tsx": "8fb469b6ff03f7539c0b0fb9029a83c728690fb1d044424773577e601eaad190"
       },
       "translations": {
         "zh-Hans": "ce244dffa3c71608a62308675510a0575b961659e3f15215b7aabe19e1ffac20",
@@ -13014,7 +12864,7 @@
         "phone/lib/services/sync_display.dart": "c93988b3e7cb39d4bf6bc702861b456e77358e4f0e8016c8f68dc473e40a8f74",
         "plugin/src/components/ProjectPage.tsx": "5fb6ced5f35de16aec40a8eadd98a5aec89102763fc5d5cd7bde186efdbba438",
         "plugin/src/components/TaskItem.tsx": "269ba42e4238e73f35e54c3cc637a875582af379ccce77e0df49d5a1a0d470a5",
-        "web/src/components/ProjectPage.tsx": "5fb6ced5f35de16aec40a8eadd98a5aec89102763fc5d5cd7bde186efdbba438",
+        "web/src/components/ProjectPage.tsx": "42fbbabbb72cf2ffd83ddcd538a8a1b5376655638cca54932bcdcfc5b0878a2f",
         "web/src/components/TaskItem.tsx": "fa404263b0e6483d37a7568c4fd3b06cf026d8edf87374de41b95d0585cd2b0b",
         "web/src/syncDisplay.ts": "051e43b789596e0bd430391c8b5a4b6df7f86c8a35af1f5fa00b025b4e3557b6"
       },
@@ -13050,8 +12900,7 @@
     "Project completed. Reopen it in Goals to edit.": {
       "meaning": "Reviewed project lifecycle, AI preview and recovery notices. Completed/stopped states are distinct, proposals are not applied automatically, pending preparation does not justify resending, and preserved local files/edits must not be described as lost or overwritten.",
       "consumers": {
-        "plugin/src/components/ProjectPage.tsx": "0bb627a512220bd42907443e4356a13023324f2518e4d9e71de940ccabcf90ad",
-        "web/src/components/ProjectPage.tsx": "2aa45cb726fb6737d6a500de77dee5f2a2e03a42d8f4f8e20179a9293953f6e5"
+        "plugin/src/components/ProjectPage.tsx": "0bb627a512220bd42907443e4356a13023324f2518e4d9e71de940ccabcf90ad"
       },
       "translations": {
         "zh-Hans": "769ab6eafc8cc30c50adeba8896098f051120f278e4f1b117cc25ed74f59fb18",
@@ -13230,7 +13079,8 @@
     "Project tasks": {
       "meaning": "Reviewed proposal, recovery, review and execution controls at their source boundaries. Review commands do not claim review completion; refresh/reload fetches current content rather than cleaning or restoring backups. Routine is recurring work, and execution run is a software job.",
       "consumers": {
-        "phone/lib/screens/goal_plan_screen.dart": "351abe968faaad60f76fb07679a7132022c7bc566803765eee83d284ae4c4539"
+        "phone/lib/screens/goal_plan_screen.dart": "351abe968faaad60f76fb07679a7132022c7bc566803765eee83d284ae4c4539",
+        "web/src/components/ProjectPage.tsx": "3895610aad77f2481d5884a571dbb4fa8d018759d3bd21a8a2ffc1f8b3518ff5"
       },
       "translations": {
         "zh-Hans": "326fee743deca8e6539dcfe38cd8a4f8ac087d31d344bfb6c11322f2f69b4b7e",
@@ -13686,6 +13536,7 @@
       "meaning": "Reviewed proposal, recovery, review and execution controls at their source boundaries. Review commands do not claim review completion; refresh/reload fetches current content rather than cleaning or restoring backups. Routine is recurring work, and execution run is a software job.",
       "consumers": {
         "phone/lib/services/workspace_assignment.dart": "e44c5304837a0000a3c55f0841abefafa52fa76153c9ef740fdfda68c362cd11",
+        "phone/lib/widgets/assignment_activity.dart": "9bd27a5d66eb1d73d340b2218257d21a3ccdb83b939e7aecaf15490ee87725e8",
         "web/src/suiteWorkspace.ts": "bcdb1eefdaf85f1a548506677d7af8b45a694bb035d8a4ddf7a7936af621edeb"
       },
       "translations": {
@@ -13967,7 +13818,7 @@
       "meaning": "Reviewed proposal, recovery, review and execution controls at their source boundaries. Review commands do not claim review completion; refresh/reload fetches current content rather than cleaning or restoring backups. Routine is recurring work, and execution run is a software job.",
       "consumers": {
         "plugin/src/components/ProjectPage.tsx": "4ce4444681ccd2d54561ca34372ebe5b96a4bef914d026ce8a1f7e676cfc62a5",
-        "web/src/components/ProjectPage.tsx": "4ce4444681ccd2d54561ca34372ebe5b96a4bef914d026ce8a1f7e676cfc62a5"
+        "web/src/components/ProjectPage.tsx": "f795f553a390d96635e482668f673574ac4d3262261004abe68c9e6853e6b678"
       },
       "translations": {
         "zh-Hans": "db71582baf3438e9a81609dee2ea97f8456e0cfd19243cd0789c032c3c7efc3c",
@@ -14361,8 +14212,7 @@
     "Reopen goal": {
       "meaning": "Reviewed proposal, recovery, review and execution controls at their source boundaries. Review commands do not claim review completion; refresh/reload fetches current content rather than cleaning or restoring backups. Routine is recurring work, and execution run is a software job.",
       "consumers": {
-        "phone/lib/screens/goal_plan_screen.dart": "ffcb7f5f7faa2183a32cdc5c411aa7e87f23a75b00377d9e619748a78b59a2b6",
-        "phone/lib/screens/goals_screen.dart": "e8a4bcd81a0080ea1e7de8f8dc6e08b7cdd47edb3efa4cf36c056ce25949d548"
+        "phone/lib/screens/goal_plan_screen.dart": "ffcb7f5f7faa2183a32cdc5c411aa7e87f23a75b00377d9e619748a78b59a2b6"
       },
       "translations": {
         "zh-Hans": "4d9f6bc01dd52cdc552a5966b17d1d684ab9417170a8a52719339b7527c84e54",
@@ -14505,7 +14355,7 @@
       "meaning": "Reviewed proposal, recovery, review and execution controls at their source boundaries. Review commands do not claim review completion; refresh/reload fetches current content rather than cleaning or restoring backups. Routine is recurring work, and execution run is a software job.",
       "consumers": {
         "plugin/src/components/GoalsSidebar.tsx": "291f156ce61a0bc6098628b0902fa982b8201ff1e7271434b51d9ebf784260f2",
-        "web/src/components/GoalsSidebar.tsx": "291f156ce61a0bc6098628b0902fa982b8201ff1e7271434b51d9ebf784260f2"
+        "web/src/components/GoalsSidebar.tsx": "9fcadd23821c3483ad1c3dcedae4606a93188b3ec0fbd720fb4daf313f9318cf"
       },
       "translations": {
         "zh-Hans": "c12bef82839925c8b8a5765ee03b75d22a94af0f51d6fbfb99828369ef9f3bf6",
@@ -14910,7 +14760,7 @@
         "plugin/src/components/ProjectPage.tsx": "e1c4c4155f1fffb996fa397435440250b90ea9801af3ca560c3a174cbe43ed8a",
         "web/src/App.tsx": "22d1776e9d4e068e435561a17a3da80fc4a2d975bcfd04a115f878461ed96d09",
         "web/src/components/GoalsSidebar.tsx": "16da69ccb725d13423cbe2791d25a648616ce44bef9044700c73a827b4c8bb1d",
-        "web/src/components/ProjectPage.tsx": "e1c4c4155f1fffb996fa397435440250b90ea9801af3ca560c3a174cbe43ed8a"
+        "web/src/components/ProjectPage.tsx": "207592402dc63709044b8b2b124601a96e71ab1079baf2f78ccdbd8e58740701"
       },
       "translations": {
         "zh-Hans": "917e75040547cc9fa8ab0d2e4a08695c15fceb8ee69802c6159d02af64b040aa",
@@ -16012,7 +15862,7 @@
       "meaning": "Reviewed saving, scheduling, display, focus and suggestion controls. Preserve pending-versus-completed states, local scheduling scope, software-run semantics and numbered arguments. Star Focus is a feature name; solar/rocket phases refer to its flight visualization.",
       "consumers": {
         "plugin/src/components/ProjectPage.tsx": "8c2342d110cc8371c78f5ed7c6fb9081aac9a54c3a7ad051031b6ab8350c59cb",
-        "web/src/components/ProjectPage.tsx": "8c2342d110cc8371c78f5ed7c6fb9081aac9a54c3a7ad051031b6ab8350c59cb"
+        "web/src/components/ProjectPage.tsx": "d4fdb18483568c7078c41265f378aea0080e5efadd925331257f65fcdf9ae980"
       },
       "translations": {
         "zh-Hans": "7ad924a1c328e13c5d8bc69ed9c485a3c8197e42ed00fc92c32fcc58e094fd0c",
@@ -16065,7 +15915,7 @@
       "meaning": "Reviewed saving, scheduling, display, focus and suggestion controls. Preserve pending-versus-completed states, local scheduling scope, software-run semantics and numbered arguments. Star Focus is a feature name; solar/rocket phases refer to its flight visualization.",
       "consumers": {
         "plugin/src/components/ProjectPage.tsx": "8c2342d110cc8371c78f5ed7c6fb9081aac9a54c3a7ad051031b6ab8350c59cb",
-        "web/src/components/ProjectPage.tsx": "8c2342d110cc8371c78f5ed7c6fb9081aac9a54c3a7ad051031b6ab8350c59cb"
+        "web/src/components/ProjectPage.tsx": "9ad14bc6a66125660f1438f9b58702ac537f47884dc414d37625dcd0b02287b3"
       },
       "translations": {
         "zh-Hans": "2fcab8f67ceeae3eea96c9c1b748bcba890af51655f4fed2725b0b521a1a58c0",
@@ -16830,7 +16680,8 @@
     "Shiprite task details": {
       "meaning": "Reviewed saving, scheduling, display, focus and suggestion controls. Preserve pending-versus-completed states, local scheduling scope, software-run semantics and numbered arguments. Star Focus is a feature name; solar/rocket phases refer to its flight visualization.",
       "consumers": {
-        "web/src/components/DianeAction.tsx": "f2e2f4486df017cff5196453e78e02d3b4a70fbe41255cae76711a9c0409bafa"
+        "web/src/components/DianeAction.tsx": "f2e2f4486df017cff5196453e78e02d3b4a70fbe41255cae76711a9c0409bafa",
+        "web/src/components/ExecutionSummary.tsx": "b68d856b33b7dce82c8a9e7443befd358963743e6e42efc01787dfee35b19bfd"
       },
       "translations": {
         "zh-Hans": "619181a65f5ae1d95c0e840dbd1cb4bc3a4173425fab07d88eab647de4f5c5b6",
@@ -16916,8 +16767,11 @@
     "Shiprite · {0}": {
       "meaning": "Reviewed remaining compact counters, source/task links and embedded-client labels. Counts preserve completed/total roles; raw titles, paths, product names and technical IDs stay intact. Placeholder values are inserted once and are never retranslated.",
       "consumers": {
+        "phone/lib/widgets/assignment_activity.dart": "8154f0ecfde452d9263a17c670648439682db880038d88111a9b2ae0d6542d76",
         "phone/lib/widgets/task_tile.dart": "ab40d58ce39d1ff899844692d9a130aba4553b555268d3c89fd19617f781c430",
         "plugin/src/TaskWorkflowStatus.tsx": "4895128cb4193fccfe0829814bec375751313bd06c0da0fb84f2ee19fad2ca7f",
+        "web/src/components/ExecutionSummary.tsx": "c362cae9dc30751fe9932c700ef3292731a5937c83ea0b868085a3de9360e79c",
+        "web/src/components/ProjectPage.tsx": "80d95a48189de8c5affcc6ced87ee9c494a340489e3ef9454194d1c548bb9741",
         "web/src/components/TaskItem.tsx": "33e49954fcbf1e8af690e92b2a71c547ade5cd30763a7cfcba85618f018c17d8"
       },
       "translations": {
@@ -17021,6 +16875,7 @@
       "meaning": "Collapses a long note again.",
       "consumers": {
         "phone/lib/widgets/task_tile.dart": "cf7a1b4baf1488763c4da822c690a90a35573a213639f7288e21848201c2dc49",
+        "web/src/components/ExecutionSummary.tsx": "e3edafe2c4e9ec020bb39d503f78eb8b43de04ac27c15e2cf7d88a13bb99c819",
         "web/src/components/TaskItem.tsx": "68bb6bcfda8f7afa95f4807fd6adc21a9a2595a7244e0ed3e8ea912450bc9849"
       },
       "translations": {
@@ -17060,7 +16915,8 @@
       "consumers": {
         "phone/lib/screens/archive_screen.dart": "b14f7ea09b4a4d0a85b62b69b85a694031bfb16a52c4766ce34df584d6de1318",
         "plugin/src/components/ArchivePage.tsx": "15960d2e635847fd939447219815cf6eb102daa01e25b9c791255f8135daf48d",
-        "web/src/components/ArchivePage.tsx": "15960d2e635847fd939447219815cf6eb102daa01e25b9c791255f8135daf48d"
+        "web/src/components/ArchivePage.tsx": "15960d2e635847fd939447219815cf6eb102daa01e25b9c791255f8135daf48d",
+        "web/src/components/ExecutionSummary.tsx": "e3edafe2c4e9ec020bb39d503f78eb8b43de04ac27c15e2cf7d88a13bb99c819"
       },
       "translations": {
         "zh-Hans": "67fb72226ac308ba2320b674d294d82e98ee1fb49d827dc5d6acc778c9573401",
@@ -18479,7 +18335,7 @@
       "consumers": {
         "phone/lib/screens/goal_plan_screen.dart": "e9121bb95daedea2cfb00f2dcff014d4927092a55c33d60b12be4bbb68f423b7",
         "plugin/src/components/ProjectPage.tsx": "081c08bf36a7d9cb4f61e37641109a907248a818adbe44399fc0a1e2067f2872",
-        "web/src/components/ProjectPage.tsx": "f1ebe402d41d2b03fe184ed9246467798c4a348dde502357ed0ca3cfbe4392ab"
+        "web/src/components/ProjectPage.tsx": "043c7b81633acb55d7367931678dd74fecfbf59ef4fe799ced4e96fbbb62dc1b"
       },
       "translations": {
         "zh-Hans": "2cc1f60c77350631544cd21dbaf9594163dd4ceabc12afb58925809c0c777d50",
@@ -19881,6 +19737,7 @@
     "Tasks changed while this plan was open. Generate a fresh plan.": {
       "meaning": "Reviewed sync recovery, statistics methodology, stale-write guards and settings notices. Preserve off/paused/stopped versus completed states, minimum and maximum bounds, stored revision information and the fact that applying a proposal is not submitting an application.",
       "consumers": {
+        "phone/lib/screens/plan_screen.dart": "63bd08ee376f27b82c11634442f8809095a086dcf62e5a76f74b3f2861c95dec",
         "phone/lib/state/sticky_store.dart": "211a74c7c8de3368d8448e2aa1289eaf5ece45bd1cf06128369455b00d2b4cac"
       },
       "translations": {
@@ -22319,6 +22176,7 @@
     "Unscheduled": {
       "meaning": "Reviewed sync, task metadata, validators and timer controls in their consumers. Distinguish enabled, ready, requested, busy and completed states. Nested tasks are a hierarchy, time budgets are minutes, and authored names/IDs remain unchanged.",
       "consumers": {
+        "phone/lib/screens/goals_screen.dart": "fcd6425018e1033f5e09b9ab9a6ec666c093b7ddb6b67f773cb696fc12b038ea",
         "phone/lib/screens/plan_screen.dart": "3da741af5f3c5a146a04e443569f79e5006bdb7c1715be90a958291ce80ccbcc"
       },
       "translations": {
@@ -24147,7 +24005,7 @@
       "meaning": "Count of enabled recurring routines, not jobs currently executing.",
       "consumers": {
         "plugin/src/components/GoalsSidebar.tsx": "492c4b8f276dc5c10f24eb1bce31aa01691fbd5151f5225c8c5cbd7ff784a4b3",
-        "web/src/components/GoalsSidebar.tsx": "492c4b8f276dc5c10f24eb1bce31aa01691fbd5151f5225c8c5cbd7ff784a4b3"
+        "web/src/components/GoalsSidebar.tsx": "ee2500d4c1ecec76c5ca4b807182057b960e1c2536d2a6a4875256aa0cb19cdb"
       },
       "translations": {
         "zh-Hans": "26ef65a40572b8cad574b2465ce9a1be40f0e4166606bf6b4264928c7551d91e",
@@ -24165,7 +24023,7 @@
       "meaning": "Count of enabled recurring routines, not jobs currently executing.",
       "consumers": {
         "plugin/src/components/GoalsSidebar.tsx": "492c4b8f276dc5c10f24eb1bce31aa01691fbd5151f5225c8c5cbd7ff784a4b3",
-        "web/src/components/GoalsSidebar.tsx": "492c4b8f276dc5c10f24eb1bce31aa01691fbd5151f5225c8c5cbd7ff784a4b3"
+        "web/src/components/GoalsSidebar.tsx": "ee2500d4c1ecec76c5ca4b807182057b960e1c2536d2a6a4875256aa0cb19cdb"
       },
       "translations": {
         "zh-Hans": "26ef65a40572b8cad574b2465ce9a1be40f0e4166606bf6b4264928c7551d91e",
@@ -24533,8 +24391,8 @@
     "{0} planned": {
       "meaning": "Reviewed range endpoints, provider configuration, device scope, numeric counters and units in source consumers. Preserve command names/API-key examples as machine literals, authored arguments and completed-versus-pending meaning.",
       "consumers": {
-        "web/src/components/MissionControlSidebar.tsx": "fc72d14b1e8fc630038fe45db2d4df70e59c2f7485e4b31c0c460550a04f8cec",
-        "web/src/components/TrackingStationOverlay.tsx": "659ef078373151f6584adc2e74db693a95b5d7cafacdc2d1b8d04797c61ca22c"
+        "web/src/components/MissionControlSidebar.tsx": "86d6ba1ce38f1cf1cf9043ccb217dbb03669dd19195970cffda64a12ba80f02f",
+        "web/src/components/TrackingStationOverlay.tsx": "749057f9f9c51cfd8a2eb82142e161e00971851e6126629c1d01f0c3d02ebcc8"
       },
       "translations": {
         "zh-Hans": "c372973d167b46a9d9744894d082619317dae835cbc2e434e19e7832de574c59",
@@ -24616,23 +24474,6 @@
         "de": "e300ad28a500a58eecb42670bc9d301f3bcd1904b9bf4bfa07f9c4c75404be6c",
         "es": "583096e67ee1af1bbd2493b06f8a08f06a360480e13c290ce1125c7378679f78",
         "pt": "440985283b30e01fd2eab6734cbcc142abcf3948533a6d1ef8d3670c3f1dd573"
-      }
-    },
-    "{0} scheduled": {
-      "meaning": "Count of project steps placed on a date and not finished.",
-      "consumers": {
-        "phone/lib/screens/goals_screen.dart": "059f9310b60b5e812ee5ca2cf2bd3bcbc655e1b53331591234964566a60be35b"
-      },
-      "translations": {
-        "zh-Hans": "ff1327c6e11fe1ee18670bd46f25455a2f3332fc8c4bb3648d95d8ee03182e0b",
-        "zh-Hant": "2955b9c6343dd0bee2d3068ad02c52f081ee1769b30ff9b3579c96c72b6da480",
-        "yue": "346d4755991f6614fc6889de5a778beb0cf95b971df15fa68641dd6cb36de715",
-        "ja": "687735608cde03c1baffd57b91efaf99fd742e1dbd427d40e4cbb150a48bc9d7",
-        "ko": "c2cc18e544479742302a27d5061d2f3320c1bff7400bfbe2cf49132f33c915c0",
-        "fr": "fafb4e8ee9b0b5c68dfe385de984fe550a010e4cae92da05cbb7edf0d9bded8d",
-        "de": "0c6ab28eb74d23e91c17436c54b6535842e4017363eccf4ec64f89f89bcfe32e",
-        "es": "15078fd192509d2aa1ecb4054888855d09dd7548e0468bf8401e66e62e2a7c93",
-        "pt": "013b982ed2454cfa37921eaa533d4c1a3ff1c6f783c9281dcb7dbaaf56dee475"
       }
     },
     "{0} steps": {
@@ -24766,8 +24607,7 @@
     "{0} unfinished goal": {
       "meaning": "Reviewed remaining compact counters, source/task links and embedded-client labels. Counts preserve completed/total roles; raw titles, paths, product names and technical IDs stay intact. Placeholder values are inserted once and are never retranslated.",
       "consumers": {
-        "plugin/src/components/GoalsSidebar.tsx": "aa451a8be9b6754b12c04eda953c334dcec82a4a77223b50f37e4befb72380f7",
-        "web/src/components/GoalsSidebar.tsx": "aa451a8be9b6754b12c04eda953c334dcec82a4a77223b50f37e4befb72380f7"
+        "plugin/src/components/GoalsSidebar.tsx": "aa451a8be9b6754b12c04eda953c334dcec82a4a77223b50f37e4befb72380f7"
       },
       "translations": {
         "zh-Hans": "bbee93078e3914bb9a4cbd77b46be1b7f5284185b01896351223a38131030339",
@@ -24784,8 +24624,7 @@
     "{0} unfinished goals": {
       "meaning": "Reviewed remaining compact counters, source/task links and embedded-client labels. Counts preserve completed/total roles; raw titles, paths, product names and technical IDs stay intact. Placeholder values are inserted once and are never retranslated.",
       "consumers": {
-        "plugin/src/components/GoalsSidebar.tsx": "aa451a8be9b6754b12c04eda953c334dcec82a4a77223b50f37e4befb72380f7",
-        "web/src/components/GoalsSidebar.tsx": "aa451a8be9b6754b12c04eda953c334dcec82a4a77223b50f37e4befb72380f7"
+        "plugin/src/components/GoalsSidebar.tsx": "aa451a8be9b6754b12c04eda953c334dcec82a4a77223b50f37e4befb72380f7"
       },
       "translations": {
         "zh-Hans": "bbee93078e3914bb9a4cbd77b46be1b7f5284185b01896351223a38131030339",
@@ -24872,7 +24711,7 @@
     "{0} · {1} min planned\n{2}": {
       "meaning": "Reviewed remaining compact counters, source/task links and embedded-client labels. Counts preserve completed/total roles; raw titles, paths, product names and technical IDs stay intact. Placeholder values are inserted once and are never retranslated.",
       "consumers": {
-        "phone/lib/screens/focus_screen.dart": "84a6be1accaf46464fcb4267dd91f5c029c3023734f295aac7f8b215a347649c"
+        "phone/lib/screens/focus_screen.dart": "e78176a819e8c727410f78fea52974729d4c846d276769d277bedc84b1a32944"
       },
       "translations": {
         "zh-Hans": "8812c0624bf4d8177723ce56cfc138876d49fb06f1b61bbd784a501fcfe7283d",
@@ -24993,7 +24832,9 @@
     "{0}/{1} completed": {
       "meaning": "Reviewed remaining compact counters, source/task links and embedded-client labels. Counts preserve completed/total roles; raw titles, paths, product names and technical IDs stay intact. Placeholder values are inserted once and are never retranslated.",
       "consumers": {
-        "phone/lib/screens/goal_plan_screen.dart": "862221a076249302a2818e970919b739df366b757ca7e7d0a3f0b138f04edc94"
+        "phone/lib/screens/goal_plan_screen.dart": "862221a076249302a2818e970919b739df366b757ca7e7d0a3f0b138f04edc94",
+        "web/src/components/GoalsSidebar.tsx": "b16adbd42b00be437194ae80aba4e672d50fa7a250a052723609164b026120b9",
+        "web/src/components/ProjectPage.tsx": "3895610aad77f2481d5884a571dbb4fa8d018759d3bd21a8a2ffc1f8b3518ff5"
       },
       "translations": {
         "zh-Hans": "3f70057770d0c6f30bc6548d0ca7145a5668d6f7a2b628ec9338cb65705e1545",
@@ -25007,27 +24848,10 @@
         "pt": "9ccf87a00f0a65362160acb9d946d3ab75eb6573427db7e93a7346c1418d36cf"
       }
     },
-    "{0}/{1} completed{2}": {
-      "meaning": "Reviewed remaining compact counters, source/task links and embedded-client labels. Counts preserve completed/total roles; raw titles, paths, product names and technical IDs stay intact. Placeholder values are inserted once and are never retranslated.",
-      "consumers": {
-        "phone/lib/screens/goals_screen.dart": "e958f6f1ba120537b47bcbbae47ae2818e2ab02de102e9e1d33a07f51f519076"
-      },
-      "translations": {
-        "zh-Hans": "83c799b36607754a5e88e70fb8ad37e09b3ff42d4a1e1b59446a73899ebe59fe",
-        "zh-Hant": "83c799b36607754a5e88e70fb8ad37e09b3ff42d4a1e1b59446a73899ebe59fe",
-        "yue": "83c799b36607754a5e88e70fb8ad37e09b3ff42d4a1e1b59446a73899ebe59fe",
-        "ja": "8e5cec0578bc31a76ff1258f79aadfaf6a1d4aa57803b81cc205647281f46caf",
-        "ko": "b2cdae9aa915ba06302e8aae713f7ea14e1128495950a2795b11a5eba9747f05",
-        "fr": "ea39200265cf49163838c17b478f57fb174ff60d06376f1694e882968b7229de",
-        "de": "528ab9f947b3bc699f79bfe6de7e8c393fbe07b191fc3b17a04ec61b39743d67",
-        "es": "9689fccb05599cd07743e38beb269b2035a8d661c4f7655319ebc326ecda62da",
-        "pt": "d00e14013ba357b13916cf6c3d3e472d191c3fe3190582b0d39798b6c2d01962"
-      }
-    },
     "{0}/{1} steps": {
       "meaning": "Reviewed remaining compact counters, source/task links and embedded-client labels. Counts preserve completed/total roles; raw titles, paths, product names and technical IDs stay intact. Placeholder values are inserted once and are never retranslated.",
       "consumers": {
-        "web/src/components/ProjectPage.tsx": "f1ebe402d41d2b03fe184ed9246467798c4a348dde502357ed0ca3cfbe4392ab"
+        "web/src/components/ProjectPage.tsx": "febd5c00c42da0030e87cbadde9d83fa38f34d98b741e3a09fdc977ea0b4f13c"
       },
       "translations": {
         "zh-Hans": "f690090f4575b8f7b8e0054536e43e0dc6ba402ba711ec6fce6e520ae0ad71a4",
@@ -25062,6 +24886,7 @@
     "{0}/{1} steps done": {
       "meaning": "Reviewed remaining compact counters, source/task links and embedded-client labels. Counts preserve completed/total roles; raw titles, paths, product names and technical IDs stay intact. Placeholder values are inserted once and are never retranslated.",
       "consumers": {
+        "phone/lib/screens/goals_screen.dart": "8715efa99ff212fac5d679357ffe5990c987f1ba43f3d49811575b22344fe5ab",
         "plugin/src/components/TaskItem.tsx": "e82a4709ad83626df8b07c0ffd864e42d0c435ecd2aee362f1e25643930db319",
         "web/src/components/TaskItem.tsx": "44c468699b26255701bd491d079383381464473696d0b053c73c30968b7d62e9"
       },
@@ -25097,8 +24922,7 @@
     "‹ Goals": {
       "meaning": "Reviewed remaining compact counters, source/task links and embedded-client labels. Counts preserve completed/total roles; raw titles, paths, product names and technical IDs stay intact. Placeholder values are inserted once and are never retranslated.",
       "consumers": {
-        "plugin/src/components/ProjectPage.tsx": "5ea9b7d5e27e90dd2ac7e4684088dba7043c8fc6d3318c282bdf440fff2d13c8",
-        "web/src/components/ProjectPage.tsx": "5ea9b7d5e27e90dd2ac7e4684088dba7043c8fc6d3318c282bdf440fff2d13c8"
+        "plugin/src/components/ProjectPage.tsx": "5ea9b7d5e27e90dd2ac7e4684088dba7043c8fc6d3318c282bdf440fff2d13c8"
       },
       "translations": {
         "zh-Hans": "b368d1770c8c15ba216b71916b1639a7ce9da4bbd44e31a40f396e5109b25730",
@@ -25500,6 +25324,336 @@
         "es": "7d5b3c37a5bd8ab84bf7dc3c8170f7d975eca936ca45f2b409b37617c6bc2537",
         "pt": "cb6edbeb88041339837033ec5217d247bc71cd2172ba8e6045dda5d43c5613dd"
       }
+    },
+    "Add a project first.": {
+      "meaning": "No existing project is available for task assignment.",
+      "consumers": {
+        "phone/lib/widgets/task_tile.dart": "e2b6b02926e6e3c751c2d497a9c23e029f8fa6a81d04d075de41801201f7b0c8"
+      },
+      "translations": {
+        "zh-Hans": "f302301cbbc859f6a1740c78c3e51ae673b36ee78245eb241e8ab24dfcc23491",
+        "zh-Hant": "61fe0c4cceb68425fcb2780294d43401cb0eb6c1befa3c4b9f15dee691f02d2d",
+        "yue": "61fe0c4cceb68425fcb2780294d43401cb0eb6c1befa3c4b9f15dee691f02d2d",
+        "ja": "f42087df448f6b521f2a717456e55ee7e06deee9c2ee8c29f6cdda4845e00623",
+        "ko": "0c5ba1217ef18402c7874f0fd71bc43b43e501196ac9c36d2667f719b4e3b678",
+        "fr": "f465eb3c7b8a2f20d7d9b23f7fce72870beeec684c443449ac0f8d2f93ddf3a1",
+        "de": "d3d9f8811998f7c38c06ab51e970cde6866d5a439ac363766636ff789cd3c6ff",
+        "es": "7df209effa011047d65bc2bbb4497dfdf9476ace06492561f1e5806b639b837e",
+        "pt": "0c626c5c675c3410f9c319792799396622be87cea8e43c893a6a02f692f14803"
+      }
+    },
+    "Add project": {
+      "meaning": "Action on a single project, distinct from its tasks and steps.",
+      "consumers": {
+        "phone/lib/screens/goals_screen.dart": "f3f903cb88da426f4e172c519c6bd70b39cc7c0ff52d72f57da253b982b4f1d7",
+        "web/src/components/GoalsSidebar.tsx": "18b7d0a380daa1a79f79bfdd85d80cb5e87ea18aa48588872b5b6ae497abb7f6"
+      },
+      "translations": {
+        "zh-Hans": "8964f53ac30f0bbdb3d44139a14cf459418f6e5d9305bea7ac09fd29cd39aa24",
+        "zh-Hant": "4efd9b7b67565d92f0eb5a21476f18055883a8ce8a3733d7ab45e3a6a11a2670",
+        "yue": "4efd9b7b67565d92f0eb5a21476f18055883a8ce8a3733d7ab45e3a6a11a2670",
+        "ja": "1f03a58562c7b0d4d6ec8adbcb5f6833f8ebc534a0a25f33ea13b8616a557810",
+        "ko": "e70fcaa747405a6b3d3ba5c54918692eb48d8cb296934c8ca4bb01d42176093e",
+        "fr": "8f270511bdfadc59ebe50393a51e38f2d08c74be46ddf1c3ccbb6c05f67162b3",
+        "de": "4fa2d0afa57f46c9455e6c4cee7f44b714c46ca2ef3ca5fd787cd7ab6fc0b978",
+        "es": "3c7faccf6fe4829a059af7eba3d2a5580c206a10b26124624155514cdb234fb2",
+        "pt": "2b878014cfd5411c26a784777932ec04798be8b76fbd65e663570c10b6d0537b"
+      }
+    },
+    "Apply & focus": {
+      "meaning": "Apply the proposed daily schedule and enter Focus for the selected task.",
+      "consumers": {
+        "phone/lib/screens/plan_screen.dart": "a1ba2d4956f77b6a6530a6877c095b24a49010f6185d678da3cfd87e0c415987",
+        "web/src/components/ScheduleView.tsx": "4266e1f3bdddc1d086f111ebe6945d58e35e567fdd233ac414822fa93cb43ab4"
+      },
+      "translations": {
+        "zh-Hans": "6ec468fec8b2ce7e2a1f21f0ae4393da8f67840014f468e2fbe3403edffa122e",
+        "zh-Hant": "8526f0bf3081ab5ed6f5a75542dca2bc8d1cff78faf99f232e72dd4b1f7ba960",
+        "yue": "8526f0bf3081ab5ed6f5a75542dca2bc8d1cff78faf99f232e72dd4b1f7ba960",
+        "ja": "3a817d7201d3b67360f0cdecc87f9e6520d09dd8b1f7efe92c0f24195a587cf4",
+        "ko": "8ce0dcfcf30d08d67f56ccb987da41c7544d750144d65445a10ce55cc27712bc",
+        "fr": "1d727b93a2a5d8af9b5cf742d54613979d6dce70ed436481251582799a3c9aca",
+        "de": "839e95a4088510e5c43fc848d87500dc1eb472f7010ea615bf9cd60b13be07c9",
+        "es": "b4376027d699afb2957205f1c0e55cdbef0dfa11f02e4f5cf62a7a7bf615c1cb",
+        "pt": "ce57fe36b7ef2d6d0b45c3152c2956c297ff631d2fb6761c9775d2a565877fa5"
+      }
+    },
+    "Close projects": {
+      "meaning": "Collapse the projects panel.",
+      "consumers": {
+        "web/src/components/GoalsSidebar.tsx": "c035795045b8c674f938f035646094cb120daba5b521fd2a36884561ab940f97"
+      },
+      "translations": {
+        "zh-Hans": "21cc26e21731d303e1784208722472aeb75b2c2e8ff9efe2c4bf8012cbfb2ac4",
+        "zh-Hant": "e642581df698f8d2df7b3772c9a22b11a8121417a534f60dd0283da20153c38b",
+        "yue": "e642581df698f8d2df7b3772c9a22b11a8121417a534f60dd0283da20153c38b",
+        "ja": "434924547bd325018178b1541cb87980ff59746d6e8a38817315e19cc152febc",
+        "ko": "f19d28a82a3abbbd45c52d91f5b6381a6adbb6cfd56f0e96e3570d283abafca8",
+        "fr": "acf8b25cc23face4bbaa69d9db0c6cf1a89983f373821b51f9e8bc8372dad3b3",
+        "de": "6ab82f5cfef1e7872d35a3ab49c3d35ece11c8b6b6a9217424bc66b0cb2fa929",
+        "es": "821ea4341333742a6ce1ab8f81ce5e939e6a6ca5c617d6d73a14f9efa4dcb3d4",
+        "pt": "4da41d0b8250fcdc4008eaa0ab81a3f20c0e1f0a536215ec8a6e339fbd10b0aa"
+      }
+    },
+    "Delete project": {
+      "meaning": "Action on a single project, distinct from its tasks and steps.",
+      "consumers": {
+        "phone/lib/screens/goals_screen.dart": "a459772e7311b1737b992fb521d61503c268cccbf337e8f7d4b86ad7daa22b1c"
+      },
+      "translations": {
+        "zh-Hans": "f6dc6a110d09321f2f0f2b64e2577c2e56419ff1919e47062bed376a18e2eeca",
+        "zh-Hant": "43b1e0edec7f4f9f0c77d58dac67e9ad5744c25123e611d79612dac6128a4fbb",
+        "yue": "43b1e0edec7f4f9f0c77d58dac67e9ad5744c25123e611d79612dac6128a4fbb",
+        "ja": "f7f7f0698440585aea79aed1ddfc92feb779a5e5885555a1aa668bdd7e969f6c",
+        "ko": "5c8b9e497d6755e5c0742f493039904dcb6cc02b29c248ef7fcb26aeed2ca9e5",
+        "fr": "ea065a3e2c330fb735675904129d5c38460063f8911efc11eeb20fa21feb79f9",
+        "de": "836e196fdf1432e0a559b832fdaacfb52d7315d7eaf5b2cca293392a0fe4bd54",
+        "es": "ba2474a559b3ba4721f8cfe2d10032c492425953d494b125bd8953f55238c9f3",
+        "pt": "ba218a7351377aced74001897197a21c73e53c1c5dda5535d4852927c4062f6c"
+      }
+    },
+    "Focus on this device · {0} min": {
+      "meaning": "Measured active focus minutes for a project on this device. Excludes pauses and old sessions without measurements.",
+      "consumers": {
+        "phone/lib/screens/goals_screen.dart": "7df15fe19091572cc0ac37c9cfda0d1cdd849f77c05c219acf573154d69f2029",
+        "web/src/components/ProjectPage.tsx": "abe33fe80f004cfa0a955e1ec0038558b4c0f00f09e677510223a21783f6f89f"
+      },
+      "translations": {
+        "zh-Hans": "e2e2867aef0ac25929dea5582e7ced14023dcc12df99574b73b7cebcdb4dd06d",
+        "zh-Hant": "0a5efab03ed036e4d2426f539f49201186a325be8ba9fe21f9a0d53575fb1990",
+        "yue": "0a5efab03ed036e4d2426f539f49201186a325be8ba9fe21f9a0d53575fb1990",
+        "ja": "bbda7facc4cf39e0e4744f7a4484d0d11a07056a5262339cf5f8d78751cd3aa4",
+        "ko": "eccad40680f7b839d5a708eb8a84d9d7ab2c4d854b5a8410bcdf8ee287296899",
+        "fr": "46b215162ab992d771ed47758830e884f821fb749607052bd49c4c76123c5039",
+        "de": "baa291f852173043109274ffd87b31a7d4eb613a3719daa2740a0125349fe3f1",
+        "es": "8285d56033e259ac27e25c703d9a6bdc97ea0444c1c7cc4bb123eba7b7321768",
+        "pt": "6cd0908002b3c71db07f4711899f5b728a9900fde2256cf99159898b1bb2fc91"
+      }
+    },
+    "Mark project complete": {
+      "meaning": "Action on a single project, distinct from its tasks and steps.",
+      "consumers": {
+        "phone/lib/screens/goals_screen.dart": "0d4df7670b42a5f24b8d726dec200215a8e3594405b4e3dd41947fc8a88115a0"
+      },
+      "translations": {
+        "zh-Hans": "c6b5984670c3bc4d658dca0aa466884877d994eab748fd0df5cd7ee2d87ab8c2",
+        "zh-Hant": "3fd85ccecb10a7e93d7457c27a1c0d8f563f368db78b573a19a34f6bba77d5cd",
+        "yue": "3fd85ccecb10a7e93d7457c27a1c0d8f563f368db78b573a19a34f6bba77d5cd",
+        "ja": "c20190751bc56e0aa8ff056ff73938d81cdd745ded2871cb165f71f98260c92d",
+        "ko": "04c3e59566e3890ef1acb565dadd83effb4d52588f2eb8349bb70a4841273548",
+        "fr": "153b7a14efaa69d55959bf8dc49434585f733d53089bb3f57d9b999b6ae994fc",
+        "de": "7e0a1e46c50f42ae34a95a1b6c9eef887065b740f6d31387a7b5016c021944aa",
+        "es": "de64a669f5d693bb9b8676e53c2a8be887b20883822d5ed4792e27bc6025af19",
+        "pt": "8e54ee46ab0155745f7904d8c6143a5b12a9073edeadeb15f96ec0c339f03d46"
+      }
+    },
+    "Needs attention": {
+      "meaning": "A Shiprite run requires a user response. It need not be an approval.",
+      "consumers": {
+        "web/src/components/ExecutionSummary.tsx": "7164d43da42c8d08b8ac62e361cb8fbd4a8dcf42ac4f9eede86213631c4dc492"
+      },
+      "translations": {
+        "zh-Hans": "b7e3e715f18b9bace69fef102c98a2f7b43e0b95923692c81cc887d4aee6e7cd",
+        "zh-Hant": "fc61e6b72a632a0f9bfc5ebcccd357127ac7d037477fb1b67dc224f1390588dc",
+        "yue": "fc61e6b72a632a0f9bfc5ebcccd357127ac7d037477fb1b67dc224f1390588dc",
+        "ja": "568bbd01e3de11e10172f32e5722825d7dc69b7f80f738e35a2ccf15d844761a",
+        "ko": "84dd6e381dca36d81eda5139158d8ffa127b575093b679ce4b4f7228f33e187c",
+        "fr": "03a088312dad261f9ef92a40f432f13718cc40d40bdc6ea56900b7f22b847cf9",
+        "de": "c17c8828c79dfdfbae7ac28d17446c573d1ae32420108d325266a958bc69a578",
+        "es": "5d265f2433957c4ddab4fb0b32478bfe8bb85c1e79f8137f911573b094375b55",
+        "pt": "d4a130d9fe77b4273871297b5f8f35d716e7021d2918eb825f64eaf205c317c8"
+      }
+    },
+    "No projects yet": {
+      "meaning": "Empty state for the project list.",
+      "consumers": {
+        "phone/lib/screens/goals_screen.dart": "b32e36c9193a29297c254c1e7873398e59c877f33e6aa7974970dddfe2f28535"
+      },
+      "translations": {
+        "zh-Hans": "4550442e55f8e8503d454f5278a20fe6e4a8f7c194a5120b1a0dfea848a3ace1",
+        "zh-Hant": "517448a022c59f485ed62a78f42cd94b9cb9932504264a3308812d371656466a",
+        "yue": "2999e167ecd0384fb1215d61d4dcb656f4fd16811ed47ed0b77d443ad6e5a195",
+        "ja": "c59245518a428a932bd7c3138dd8f921b7d6857e9f5b393f862368bd96d06a61",
+        "ko": "601926cb96d1c29468a15ab5e62e6f13c5cd28181696fd7cabe18cb407bbebb4",
+        "fr": "d6fca5d90c2166174e4eaaea99c592ebc037d369b8810995fabb7a209f12863a",
+        "de": "eb4029c0325a2f4bb8ef0b61aa09f63b37502f608509c7b19a77213dd93e2e22",
+        "es": "42f64032ab229cf90885eda19e5ee32fa05b540929940fd437795d8b6f844bba",
+        "pt": "9a53e8f9c7a32f7655919fde99f4376f3afcc6107cb1ab23e5a6b00d7b9ff652"
+      }
+    },
+    "Open projects": {
+      "meaning": "Expand the projects panel.",
+      "consumers": {
+        "web/src/components/GoalsSidebar.tsx": "c035795045b8c674f938f035646094cb120daba5b521fd2a36884561ab940f97"
+      },
+      "translations": {
+        "zh-Hans": "c565a6aa55bd3ccf532ed854ae8cf506e477f830a02e1245b70d840b9105496e",
+        "zh-Hant": "c5c7496ee1243fd1fbf26f24d83719e82098a9d4ff1f768887e31e051744c7a5",
+        "yue": "c5c7496ee1243fd1fbf26f24d83719e82098a9d4ff1f768887e31e051744c7a5",
+        "ja": "1d25ade4db272e4f2beaa5e4e02e33843caeaf64f2e0da840d6d0671eb732efc",
+        "ko": "083cf01c719e420e7eadefb75b70621aecb610415fa7f47ebfcf5f413fcc33f9",
+        "fr": "d016722180beaef8c997f67e5fec803266d564026f400011a3604f8445fedebe",
+        "de": "6a6ed0720c5b7cb8977718572aabf525a67df6278ffefd7c259bcffcbef7504d",
+        "es": "12166de7c2206c4f55d66c94bfb75cdba3db0a537269c1c01c02e1bb3815c620",
+        "pt": "79104454f0f364fa4895ff3ed7369276d56b547ff83230b4140dad39b90f2d14"
+      }
+    },
+    "Project actions": {
+      "meaning": "Accessible label for the menu controlling a single project.",
+      "consumers": {
+        "phone/lib/screens/goals_screen.dart": "e5ebf853f22bcedd28f297bdfb269836ccf2e5ac6fb3298626bbeb447f2cf094"
+      },
+      "translations": {
+        "zh-Hans": "adf049f032799b15709e4aca1b21b6e5932705c2ddabb14fa7f3bde907a27a84",
+        "zh-Hant": "1d1a415aa0bb50ffe99092ef6dd6cc923ece140ca57735151acbd78cc69b6707",
+        "yue": "1d1a415aa0bb50ffe99092ef6dd6cc923ece140ca57735151acbd78cc69b6707",
+        "ja": "31285b8eaf037ff36ef42379318198ecfe1e57f2e013d3d685388b2de243293e",
+        "ko": "9640c221e7e9a70e33ab9477265516e05e4b4a5cf7730e16def5d07ddc4c1c9a",
+        "fr": "9203c87cc1456d40193b93c9c03279007bbe80b2f0e3295033d8e2f7ccd63551",
+        "de": "0d45dd72f38c8e6912f73c517436a1895b06510e2866956d477608645546d409",
+        "es": "2377c4bae058273c7d72f7fd9a4e8abe272d5734e4e2b93150d8e28c46443065",
+        "pt": "c536fbb5368ddd707f981f908a1337b85a6027cf8394cfdecf4c25f48c075db6"
+      }
+    },
+    "Project completed. Reopen it in Projects to edit.": {
+      "meaning": "Read-only project message. Projects names the navigation destination for reopening it.",
+      "consumers": {
+        "web/src/components/ProjectPage.tsx": "8d9f27a24b6f006eddcf468e6316600525ae16590306aedb1df8479c64902742"
+      },
+      "translations": {
+        "zh-Hans": "f2df6c56ccadc2a194d629abbea81bd662c399b64452aa111e22704979ab0815",
+        "zh-Hant": "78d8f06ab18cea036b17d7b63e47e256aa4f85aac5775d2405884429a27f9ab9",
+        "yue": "cb418cfdc12a3fd3a0b5690344a096b540f77a2fb005af9f13cac5266168a1dc",
+        "ja": "aede9a504e49bf8a10826fc2c3cb4f965d48c50a0d77a177ef5379347935ca5b",
+        "ko": "6d07b5d6f68b541faa29ecd02fbaf3e43523976847ed0fe21d549d40879af566",
+        "fr": "5b69bd90c708502c0075507714aa3431370e83276a2da29de29e28ea0b7ae144",
+        "de": "f922100d336f50f37e9fa1ac3ba01a714d3054a597bce1211ad16adc6de9dd71",
+        "es": "119d211f585fa14b87dcfd38971c09a56df40182629ccec00abc467cd0ba5ea4",
+        "pt": "724aa6f5f6e06e158983c8d5b42c47221b87eafff83ff5d629024d70e6da45b9"
+      }
+    },
+    "Projects": {
+      "meaning": "Navigation to the projects list. This label also titles the web and Mac project panel.",
+      "consumers": {
+        "phone/lib/app.dart": "66629ccaac4230a3aed563bab50104b9871a4e1002c3f42ff5e69f130c17cdff",
+        "web/src/App.tsx": "2962fe7b2a55cfc9e1f4dba36e02122a41b10e7616193795d8d3f54e15b14e7a",
+        "web/src/components/GoalsSidebar.tsx": "23ecac13fbeef84b7fd1cec543a9023cc99006fb03a7f99550578ad8b5d7c77b"
+      },
+      "translations": {
+        "zh-Hans": "79f326be4409d51fe60f4edc03b20c4b94de952d626e1616790e7b2384f08f00",
+        "zh-Hant": "e564b916b12e6460fccbab116bf172af2fc5521b30abb5541a7243ccd78c7aa6",
+        "yue": "e564b916b12e6460fccbab116bf172af2fc5521b30abb5541a7243ccd78c7aa6",
+        "ja": "61bc332bf3a689db00889febcc20889f8ae6335badb8c3d9657a2c532a97c9ec",
+        "ko": "f05481bea1ddf15be9c492b3a42a74ede650f129c5e899e52746ab2e915f574c",
+        "fr": "0dad61b6318ac60d1f423636d8ba6ce9f4ce0a3a18b0816f592a2ece8d328fe1",
+        "de": "df87bfa7519bb406db71792f7ac863b0c686312b5f35a50068109e03ee6dbcb8",
+        "es": "3c83b0107d0ecb99200bde4a10f5dc203dd6345204c6192f09404c2684dc5b66",
+        "pt": "05009c102f2690dae5c94ab07375c53c3a60a6f40b25327cf2d71e44c11e9262"
+      }
+    },
+    "Projects and routines": {
+      "meaning": "Accessible label for the panel containing both project and routine lists.",
+      "consumers": {
+        "web/src/components/GoalsSidebar.tsx": "c0c6c006aeac1c1e92e002b640403432056dc870ec0fe25345c61857812daeed"
+      },
+      "translations": {
+        "zh-Hans": "2d81d90e75c1f07066c588268a59f8817d796fff01f912be871762dbe52922be",
+        "zh-Hant": "eae340d1562ceab827d980ad80527762ae8ffb8a1ce6f41e21c9474fb9f70325",
+        "yue": "4aa965b66f74ff09f164e979d2f8e5a8399b5a4239e1378c78291917fb6aef94",
+        "ja": "268d570e71085cf2f2be977be27b23c168f38090262bf69f9b35d9b11588135a",
+        "ko": "9104c5d608aba6fa29486a9a8a3fd74250dce9ba25bf14127015191b389d75ef",
+        "fr": "33fc5b85b01385b3896d4218f75077807542f9aa4382f9b2d453d641e741b7ad",
+        "de": "92b7bb1803c510e428a40b43deb07da48e064b25cb999563825fd17dc9388f22",
+        "es": "199a0bf9dcccab975c5173d454dfa7464758e4aed30dcf09c3da875b4f93aea3",
+        "pt": "3dde4aa3425cf1fd0f233926792e49e2612a4ee9436597f8571a9a3000c08569"
+      }
+    },
+    "Reopen project": {
+      "meaning": "Action on a single project, distinct from its tasks and steps.",
+      "consumers": {
+        "phone/lib/screens/goals_screen.dart": "c76bfa2498e953c670c390150cf57cd5139c824d32b9077f0d28e8f7be184fdd"
+      },
+      "translations": {
+        "zh-Hans": "ce180a61a30df9dd7d008460a8d6e401123675081c55bc583c8b5660d1561ab7",
+        "zh-Hant": "52efceaf3e043ac5bd1cbd570b14ef30203743cd5e345d9750bbbab0d73b1e63",
+        "yue": "52efceaf3e043ac5bd1cbd570b14ef30203743cd5e345d9750bbbab0d73b1e63",
+        "ja": "9fb2d2cbea3ae092e9339bf2c3dd08b5a10a350e30c81da6d9e2bd42cbd6c0db",
+        "ko": "b133d5ba5afe7c6cf9dd7be75668ac3b1d73a27181df39360efcef4430f3ff8c",
+        "fr": "20b9e2bfa10eee6cf8a67e091b852505f27d02c1b9b7a4311f4b5f0397b77840",
+        "de": "bac0e3a5204a91ab70cbd182b6c7066fcd5d58d95d4a7026b6ced8ed8d5fdd70",
+        "es": "93eb315665f6a599339faeeda8b49997591ee153f13e0f1cf2c8a2858db7992f",
+        "pt": "7eae3df998b8f8abeb89fd5e9ed9ab696539374762f3f6f053c5ab3f6e9fa2ea"
+      }
+    },
+    "Tasks": {
+      "meaning": "Primary task navigation and task totals. Excludes project steps counted separately.",
+      "consumers": {
+        "phone/lib/app.dart": "2e083ad853e97d36b0fe32510b578fa4995790e0f0bf561438ed4298a4c1512e",
+        "phone/lib/screens/goals_screen.dart": "76bd843e3dcffe06a19685ef14bf80aec016d09720361c6371f2e4eda8ae67db",
+        "web/src/App.tsx": "af06d028ca88003a15d2ad6413c57e971ad0f04a440a8f9edfe1fa3bea3d86e0"
+      },
+      "translations": {
+        "zh-Hans": "5253040db8643c857d0bd7823551422f0c2f91855d0d3656b4efd8b30b3edb95",
+        "zh-Hant": "c72c7750015b06ecafa073d3224cdbe39aec1635163598dda56ab4d17e1c1a09",
+        "yue": "c72c7750015b06ecafa073d3224cdbe39aec1635163598dda56ab4d17e1c1a09",
+        "ja": "bfde2580bd828333071d2e57573da7544f133653684be27b28280187ab5b8780",
+        "ko": "01dfd369cfa718dda5f1906bbfe64d4dbd50dd2c62251854cd300a6c0d1e789e",
+        "fr": "8c7e07ce9d89c682557c0973efe79ceb170dc562f4f9430df25cf77aaaa9f48b",
+        "de": "1351ad2fb58aee4bbd8fbaaf3a3aafae9aafbf66fbe9a871947c3f3bd7f8f75d",
+        "es": "ab434464d1900142e553ba01f55ca2fbcbcb0113e10cd0986be12e9efecaabc1",
+        "pt": "4b2b8ace4d3742f1e96bf4f68f8d431ee1ba6c5c3fb643393fce261c65b79c1e"
+      }
+    },
+    "{0} unfinished project": {
+      "meaning": "Count of unfinished projects, with the number in {0}.",
+      "consumers": {
+        "web/src/components/GoalsSidebar.tsx": "bb9b43474201aed776f5902abc0a6fc911f3fc1507cd97bb9982238263b185c6"
+      },
+      "translations": {
+        "zh-Hans": "5676f52d2003afffb229cd09c61fd3004d9503b9b64d6dbfc99452b26d32c61d",
+        "zh-Hant": "07dab44d0e165b8260195176e580e3f5ada2be9e7c79a49d28da62107a726cb8",
+        "yue": "07dab44d0e165b8260195176e580e3f5ada2be9e7c79a49d28da62107a726cb8",
+        "ja": "77daa8c25ced60e2647376e91650190e6eec80e3d916b762472296c1893d0272",
+        "ko": "80b290ee7fd26ba39ad26341eb5263bfaac3b8414af63cc31e902608cb80a5a4",
+        "fr": "c143ee450d7f28f97c53fb7ebe04afaebc10a0c0db99130d5d43cec8f697e7d6",
+        "de": "30e3a82ef6f58dd32d28aaafc398142b2cdaefe4c43adec69d7ad26499aa3181",
+        "es": "3b256cce2eee0539694413076cda4847fcc56e30ef8cd3b2699b82eb9d0bb5f7",
+        "pt": "5b2cf75867b885390587e92b6d04faea27eb4dafd9137914e2fcd638855e1c54"
+      }
+    },
+    "{0} unfinished projects": {
+      "meaning": "Count of unfinished projects, with the number in {0}.",
+      "consumers": {
+        "web/src/components/GoalsSidebar.tsx": "bb9b43474201aed776f5902abc0a6fc911f3fc1507cd97bb9982238263b185c6"
+      },
+      "translations": {
+        "zh-Hans": "5676f52d2003afffb229cd09c61fd3004d9503b9b64d6dbfc99452b26d32c61d",
+        "zh-Hant": "07dab44d0e165b8260195176e580e3f5ada2be9e7c79a49d28da62107a726cb8",
+        "yue": "07dab44d0e165b8260195176e580e3f5ada2be9e7c79a49d28da62107a726cb8",
+        "ja": "77daa8c25ced60e2647376e91650190e6eec80e3d916b762472296c1893d0272",
+        "ko": "80b290ee7fd26ba39ad26341eb5263bfaac3b8414af63cc31e902608cb80a5a4",
+        "fr": "c1888f2b1d00ba8714ff762059933bfa7695a7fd798322cb94d57f2d817444ad",
+        "de": "2e2fced8a9e0f3bbf93fc494df7ccb359808f26005ce9460e7e9925647a83f41",
+        "es": "5b37e8fe8a744f8dc5d5f795310cdb92d5b7c12d166a047403929dc18f62a816",
+        "pt": "15f042eb9b4f86b41d29748409c4ee3b0057272df1e53c838181655e01f56d97"
+      }
+    },
+    "‹ Projects": {
+      "meaning": "Return to the project list. Keep the navigation mark.",
+      "consumers": {
+        "web/src/components/ProjectPage.tsx": "d0206a7eef7fe7ea44650a60d1d09169cc6d9be41fb9490c942014da1c6a1817"
+      },
+      "translations": {
+        "zh-Hans": "7d6cbd4331284884cdebf0043f0bfc12d0b6eaf757fc1e0c2e191ba8626641a0",
+        "zh-Hant": "54327c9220448512da032bb6e150cd8f9982bbffb945384e13c4dfe3c747b95e",
+        "yue": "54327c9220448512da032bb6e150cd8f9982bbffb945384e13c4dfe3c747b95e",
+        "ja": "a253e1a432ad3cbf77ef4430793d1027290af5033213794828ddb2cfda98d363",
+        "ko": "f52748ba787645a906d111edad9e9a3736f99fd90a0c553d2f23ef7156933374",
+        "fr": "4febc1eaa3fd61835a490d93db828ce1218dc7393278779399cc8b0dfe081544",
+        "de": "5f3c5e9d466e05b0e7d51bd04986e97cb45ac4725c8a22eff411e970e356aecc",
+        "es": "3db2946b50d8f47261c9a8710fbeb7bc0738ea835b9d0dc0fdb61cb88a7cd06f",
+        "pt": "3df3e78a2186b5e29e0ed7ab6bd3bb371471cf12e8ccb06c4ce4fc15ef8e62f0"
+      }
     }
   },
   "sourceInventoryKind": "Production file inventory for raw-text drift; not semantic approval.",
@@ -25520,34 +25674,36 @@
     "phone/android/app/src/main/res/xml/dockit_locales.xml": "32a3ab399206566ba2518eaf4f189a95267af256395043b64a71264fce7c9678",
     "phone/ios/Runner/AppDelegate.swift": "34634cb136a00640a09b186064128b598e06ab54bd95d63fa9d3f86b8d888a09",
     "phone/ios/Runner/SceneDelegate.swift": "3777f0bfd7eed98284d75d4c92a7b55163051334e96c5ab2e496bd5e6c88b591",
-    "phone/lib/app.dart": "8845e0ca2d80b1a58544e6d40b97042bc3d0d475e081bee7db32d7e37e38d409",
+    "phone/lib/app.dart": "a847601a00f58e3f71873ea037990aa2807f5906892cab849f361a4e0ccfd1e6",
     "phone/lib/date_labels.dart": "adcb5228d0d7c051aec349dfc24b893e49e01f43756834ef9ab354bbaa677d8e",
     "phone/lib/interface_locale.dart": "23bfac0c0b4277b06193483d74711f8e953fc623c5e2f316326c9c28bd36d05f",
     "phone/lib/main.dart": "f6d32d9b1012704e28a6d2f41621f19282d2ef05aa6ebfbb211ff0647d18b6a3",
     "phone/lib/models/goal_progress.dart": "eaf1d65d549a306ac411f1c211e87a13a727149b40bf1181eaf8f28bcfe280d1",
-    "phone/lib/models/models.dart": "39a10e45d37282c7ad8f3387a730658070bb542e406b49593bc9d8718838cffc",
+    "phone/lib/models/models.dart": "f64291b7348a697d2bed24ad66f636821ad06de7d005b75d04e539a1ce0c4f30",
+    "phone/lib/models/project_overview.dart": "c095559fb4b4283c0bc6a865bc085059e46832da4900315836b6e2f21a0a3ac1",
     "phone/lib/models/project_plan.dart": "ca7d6de07883b9e3e245fcd11faf91d2d62f68941c49e57e10c2567d20de3850",
     "phone/lib/models/workflow.dart": "fff61fbd9895c3e75e3325f0a0b65116ac9acedf3c9ed69566eb98975437d85b",
     "phone/lib/screens/account_screen.dart": "c5fae913695f942948560bb1feee1842dbcd4817855b6ea6a9be043c77c6dc8b",
     "phone/lib/screens/albums_screen.dart": "589206ee90e00006857be5935d589444da49128cf61c390e866bed9019aee178",
     "phone/lib/screens/archive_screen.dart": "eaaeb324355920a6f45054e899d01d96e35468a9c7c24e648831c47c1df66da2",
-    "phone/lib/screens/focus_screen.dart": "ed7c1ccd61acd07d03e04af1deced26b995f17dde88ad1befe814e0279806469",
+    "phone/lib/screens/focus_screen.dart": "eabd524cb6b3ee10a0d85fb21fa1e191a7824da4316f1a8d9ec0c6f59a491ebe",
     "phone/lib/screens/goal_plan_screen.dart": "5180100bea8b6b378a99ed7c80e5d7f76cdbdf7607c66d8e2d12fba313ea5961",
-    "phone/lib/screens/goals_screen.dart": "58a68509a42661232b9f6a517e714b05efe09fce877688716a5a82e0590a4f89",
-    "phone/lib/screens/home_screen.dart": "f81bcaa5e8bcb9b60fa9c585b952d12a9c5c50f9ae26dd136d8ec01e37a27451",
-    "phone/lib/screens/plan_screen.dart": "d8f4fa081ed4396af63ae141413b2ac8650bee475a5eef30162e03fad7f713c6",
+    "phone/lib/screens/goals_screen.dart": "6b11ddab6364c6aee65add5ec72d11967b8a909fb1c4e40dc6a7ef6c70e20659",
+    "phone/lib/screens/home_screen.dart": "76075f4025c03d98a1f9a1a5f2746ce6d3a3abb3def8f7c073e4865ed4bad544",
+    "phone/lib/screens/plan_screen.dart": "9d1fd19e77926286513d2891355f76739918d77ffe5e86f144d99ec2d635bc22",
     "phone/lib/screens/project_schedule_screen.dart": "21b15700139dc54e9c8d95049a49e9bf4e67ad3604388dd22bc646bf972cae7c",
     "phone/lib/screens/settings_screen.dart": "9795e956c6158fb2d48718b4b82808310e2531d5978b02a25d78dc8c43262191",
     "phone/lib/services/ai_service.dart": "1b69d3276c432fa38a65d18f5f115847fcf87c11eda9c454d4115cc2bca09ee4",
     "phone/lib/services/album_history.dart": "f554a21e8ef8472b946aa390deb37751d74e95f097dd72932ed7bd4af797c096",
-    "phone/lib/services/cloud_sync.dart": "27984d696edab25e5b106cd8897f51a3f4b2722fee0296e3d7b22bd1d7ce381c",
+    "phone/lib/services/cloud_sync.dart": "10304ffb81dd1c017895cdea62b96a83e4ccd27f7227d8e78d0b247aeef97bbf",
     "phone/lib/services/files.dart": "6206f3aa6a108b65171c4bbf5be2b9efda4759ad9b4994d29ef4d2e34a561960",
     "phone/lib/services/persistence.dart": "702af4a6338be0c9604e6b31e815c34f4a94b3a95996d27a40103b426679275a",
     "phone/lib/services/sync_display.dart": "a2c7d70df9aba35ed2fea8600db3a51e00c2c665c6d9ed0d3be0ace8b2c08e54",
     "phone/lib/services/sync_merge.dart": "ff97519c25f490b6df766810848b7de4c2299a6e9c9de73b2c00c6baa0d2ca99",
-    "phone/lib/services/workspace_assignment.dart": "6496c854c9bdeab7075ea01f2fc9c04971cc3debe4efabb377a9294cc5038719",
-    "phone/lib/state/sticky_store.dart": "cfa38da6c8a0ff3a1ddd052b1fe6fd2eae34d6d01306bdef53db2a8df0b4cd4f",
+    "phone/lib/services/workspace_assignment.dart": "192a1a88c011dd1a2dd92a1b8ad1a4926d2740f584d5ca1f8863a9ac48e34e4f",
+    "phone/lib/state/sticky_store.dart": "defd20b51840862aabf9cb7d40ed9b2e6d3187e1933be5496787fad061324d26",
     "phone/lib/suite_destination_label.dart": "c91a64028c8cbd8fcdb9b063268ba4548602059c8cea515637a05a88538e770d",
+    "phone/lib/widgets/assignment_activity.dart": "99c7d8b18730a9170c63bbfed530beca6ac271e77434ab56c1e301fec99f178e",
     "phone/lib/widgets/assignment_entry.dart": "fc049261b7a8535b5c634f0ea7e13735bb59195d84efa022008b5ac4164001a8",
     "phone/lib/widgets/cloud_sync_button.dart": "6a92b2a02ef072ca6b3fd5c9421f74a077151b570bdbabdb841a6949ec8f6114",
     "phone/lib/widgets/conflict_items.dart": "e0400ef25bbd2b69a766f92a0de16311ad75e3eb07d76ca3be0772ae28e0baec",
@@ -25562,7 +25718,7 @@
     "phone/lib/widgets/sync_progress.dart": "233176621c711ba0141e5ff5919e069d442892d8555ad7643b35f7099c997646",
     "phone/lib/widgets/task_brief.dart": "c339985c376483a1000f18c3d3ca1860248d22eea98ba9c5248de0f2a2b33431",
     "phone/lib/widgets/task_grip.dart": "28fd7cc9ff02cf2ba0d3b18f97f4afd33dd7dc476ee2e11beeeeb2c4ad38095a",
-    "phone/lib/widgets/task_tile.dart": "dc25b587219924d76bf1c803da6f648dbb644940e01ec9605e58a0e2c3e4382c",
+    "phone/lib/widgets/task_tile.dart": "9cf5308dd7327378b085872ed7bffe75b3164dc5b2aece00540237779fc39b81",
     "phone/lib/widgets/tree_drag.dart": "f3523aac65bb8409d1289d04f8842f19428303589e054759bbd68f134f13d37e",
     "phone/lib/widgets/workspace_assignments.dart": "21b2bb060c3ed7186a9561402b2671c50b981c3eeaef76a357473fed0c9d03c8",
     "plugin/src/BackupTools.tsx": "f7d924c16351d7ad936931a093167205709bc757f7a4c2e35ff0c1d0781f6abc",
@@ -25634,7 +25790,7 @@
     "src-tauri/src/cli.rs": "4da348852eec859c6047347ebdde6095d8fcf6ade894b0ff4a40031e01325336",
     "src-tauri/src/cloud_sync.rs": "1c8efce4f2103f160b5b868006314066ab36fb3ffe85b4296b87b2c2637c6222",
     "src-tauri/src/commands.rs": "2f955debab445a943053cff8df7342ccee612f2bc726854f4f0f5cc2a8ca36d6",
-    "src-tauri/src/config.rs": "9e4cc3401ff13233a592c347c9bc07ee552bd311742b651307ae43843eb9feb7",
+    "src-tauri/src/config.rs": "2fc51139b254a15c3382b41508c2d8deec239da194cfc6b2e257d44f9a3ae303",
     "src-tauri/src/diane.rs": "206b662ff2ef50d56128ff63a15d6855eee5b1d56322444b5d5faa064c7e0940",
     "src-tauri/src/diane_credentials.rs": "13bae3b2f9dae6691ea8cb9b0f6d5897f8e785a3d7501a7447e8f1c5bf6db704",
     "src-tauri/src/file_sync.rs": "98aa6b2d1c252570b81d91d4b7143ae0aec417841e5ef18e9c5658911e5fe998",
@@ -25646,7 +25802,7 @@
     "src-tauri/src/screenshot.rs": "0b45699b4898e531400804b053320007fa4450576554e229a636c4665e14226f",
     "src-tauri/src/screenshot_ocr.m": "614fe56a2aae010fa9fc2da3cf3a0c5cb861fb5a482aa86c0f24ba341f07a349",
     "src-tauri/src/task_api.rs": "2883bc89202b2335c8bca7088d2ce4063f47094b710e40a72602b002c189b9f5",
-    "web/src/App.tsx": "89d25774e52cf0c10c76e8df78c67b703ebee98c26fe72bd6dda419246bc1f42",
+    "web/src/App.tsx": "e3f164daebb7713f77a2bb541e38ed5035fc8853fcae21ceb6a97c90fa8f1229",
     "web/src/aiErrors.ts": "c8c26ffcf14ecf3992280265c31f21f2546b3c96fd2227d4a41853ac41ea9faf",
     "web/src/aiStream.ts": "71b6ce60456e26741e92ad4d14d85b871a17387f56bd55e9b138ac0b33d10190",
     "web/src/albumCuration.ts": "38ac6404c4587cec1040576e9aef41d8a1a6ea1162c5388aed34bf9c4db4bae2",
@@ -25669,17 +25825,18 @@
     "web/src/components/DateHeader.tsx": "93280e2f81aa9e98f72e6572f23e911a5501042b5313ab26a0d9ad054df79b81",
     "web/src/components/DeleteAction.tsx": "94f00af103f5cc26cc1888d17a60c5c1d19a21480caffdb0f1ef4fa1f88a51a6",
     "web/src/components/DevToolsPanel.tsx": "8271c58726bf6b83209f6af8a145df65b48d14a6957f1ce969cd6899bf6a6592",
-    "web/src/components/DianeAction.tsx": "bfb7cd9519eff14699b375dba3e5e4882b737dd013294c3b0772c49d52a4dd29",
-    "web/src/components/GoalsSidebar.tsx": "91050ac87d001ad6914407f85bf29b64d1cac1f0ffdd2e8b5dbdc2bb99d536e4",
+    "web/src/components/DianeAction.tsx": "c2fedbafdbff3f844224ab705ec5d5a95cdba195c80e3e13dd3b4d8564515506",
+    "web/src/components/ExecutionSummary.tsx": "33addbd6211678331c52b14ae54d0b6052f170a53099ddcf342a1308f9a94980",
+    "web/src/components/GoalsSidebar.tsx": "143f2ca534015aed02e195755b5db28057a85f37d6053004729cadbed65f6a54",
     "web/src/components/InterfaceLanguage.tsx": "34f8c2495e2c87dfc3edc8d6182d487d7dd78559553937ac4104d015cc1a92df",
     "web/src/components/MeetingMonitor.tsx": "233ecec805352b67bfe044e0f1b7ef4fa0d115cf9101a74ac2f30234e36c0908",
     "web/src/components/MermaidDiagram.tsx": "e5b558d6397fe5f8ba5fc4eba1a9941616b1b017ea0ed572003198c7cf99a83d",
     "web/src/components/MiniCalendar.tsx": "dad1730a48824878707bcbb8bbb6271d765a20aec7f537bc0293ca5f873a8359",
-    "web/src/components/MissionControlSidebar.tsx": "e256b41d81277ef232aca416f5cd0d2cbbd9fccebde9630a6158ad0d06b09298",
+    "web/src/components/MissionControlSidebar.tsx": "28fc70dd1b735aeae3f12c3ee4fdc2d4a52e7e8a3b06711d0b4a26da3f3df1a2",
     "web/src/components/MynitCitation.tsx": "f7460355d6fc9d6b4fdc8626ca5e9ecbb0c7a489b051585b0cb4b063f5b71c28",
     "web/src/components/ParagraphInput.tsx": "905a548d2de2dfa3fdf061504f975a3fb5f54aa656ba8221957e9211b39ee12c",
-    "web/src/components/ProjectPage.tsx": "7facd4cd7610edfaabbfc6b5abbb957549415dc83603a66f3199508513028a8e",
-    "web/src/components/ScheduleView.tsx": "a411e08126a9aa292f910541e9c21c24fe30bc20f9e22fcd2df973036994c0d0",
+    "web/src/components/ProjectPage.tsx": "e06b60d8686ee202ddba34f20a4ba096c9daff9ee071c93e50e28ed083463780",
+    "web/src/components/ScheduleView.tsx": "a693e4231dc113b6fa4bc77720c3976dabf55cfbb7346a4e4c91948d3933ba63",
     "web/src/components/ScreenshotTask.tsx": "66e7d0f891c88c19f4d7a274ecc5829f0522e74d3f99bc688ad93368b7702143",
     "web/src/components/SentScreenshots.tsx": "57775ebf9de585eee46ab682f56ff9e9842368ba2471a2b7709ab21ce845d686",
     "web/src/components/SettingsPanel.tsx": "e2e83a0cdc5547044a241fbb7cb2c8fc1f388bb9b67c77a57acb1c7da5ef7b16",
@@ -25691,21 +25848,24 @@
     "web/src/components/TaskFinish.tsx": "7306f2fbbdf8b2307a2d0353c7b2336e3c8cf06c41ac6e1a95adbac147ee1848",
     "web/src/components/TaskItem.tsx": "4038ca0c72964951413de79c6d21cbda589a6060a860fe74ac8f40097742666f",
     "web/src/components/TaskList.tsx": "ec010fbcf68eaae9693d778410c701133d9020125107da6f47dce507a1a3e12c",
-    "web/src/components/TrackingStationOverlay.tsx": "6676c343cdc7424d01098be99e088afbf7f94ef6e507a4e621b6c57da8c6910a",
+    "web/src/components/TrackingStationOverlay.tsx": "bd3187da6c6ce64f4da5ecd1ba3e63e6e3cfde6b7e1bbdc8daf689521b91b973",
     "web/src/components/WindowResizeHandles.tsx": "20008004ffd453de002079847ed609f3bf5847fdf7e1b850cf2ce42ee7ac432d",
     "web/src/components/WorkspaceAssignments.tsx": "ed0788fcd1de79b2bcf71a68ef305d3b26c1e45f784198b732c4ac270e35e654",
+    "web/src/components/execution-summary.css": "76f2117100f2082e43acc5a8d1e0c0c16ee18a89c17d90821c6700e2e1a8e01d",
     "web/src/components/meeting-monitor.css": "5146b93b6406a35d33755841e0b4989ce9cce74dbe3ee7c9c234eb5cf55a51aa",
     "web/src/diane.ts": "1e9a055fd04e1f79099a5682a000830b5d4b163ae620509273c1c56ccb2883fb",
     "web/src/dianePreparation.ts": "0c964b15fafe52c4ad092abf2bb4e96eb12f6da6943c6686f441e59e4bd4fea8",
     "web/src/dianeWorkspace.ts": "aa9aee8a22a67682416e7fb7a2abc94a1f29905eed0e60e4001c74f3b1cb8981",
+    "web/src/execution.ts": "49335d2840badf2f38d8bec1dcfc514464168e1833d8d6bc64d0b2f6c5237d4e",
+    "web/src/focusHistory.ts": "c3657b3131a61df2fb46be343c0a78ada712a1cc2022911ec98cdbfac7c5db6d",
     "web/src/hooks/useAppUpdates.ts": "85f7dacb544a9a308269d6a7ffb037a492b23b555b4d3aba92e934f79007e32b",
     "web/src/hooks/useCalendar.ts": "96ef4ab0585595a17944195db3a844f27164736984b020850f74189f135e2fca",
-    "web/src/hooks/useCloudSync.ts": "2785831c89ed3eb93ed8cbc70f3fa2dc59fd678c38ac126030ff85d2b7658601",
+    "web/src/hooks/useCloudSync.ts": "5a66011426d19644fa0a717b0356daa3d452649db2e25d556ccd72312e15c43b",
     "web/src/hooks/useDialogFocus.ts": "820bd16336a743ab2b9cbcf30217d3596bf02967285e488ff060f2de652c1ac3",
     "web/src/hooks/useGoals.ts": "ca9c8155a434b9445269f12e2554c2d2f3f758cdd8b1f6a5a26eb949b7fdeed3",
     "web/src/hooks/useRoutines.ts": "850f07e938e21158e86f11798b8f47ed84a2e695ff70391029d809c4ef229938",
-    "web/src/hooks/useStarFocus.ts": "08e1d2ec06411e9e9696823a2801f07433b9d2db5fe0d518a2268d74a411849a",
-    "web/src/hooks/useTasks.ts": "6140256f1d09bfb028bf112aeb0785ae375b999f78ea2fee1431c0d95cd4ec92",
+    "web/src/hooks/useStarFocus.ts": "50e2116f1481b3e52dd1f471321b5ff5963ee6349dc8f1a408889fe1bfbf0eca",
+    "web/src/hooks/useTasks.ts": "2b49490dcab949e3ff65ae22521fad9a5758c0da5130b2fb12ae17171e541dde",
     "web/src/interfaceLocale.ts": "11cc6c3c3e179eb0e5d862fea6d55b1fd3ec65663d59bd138ad687186b6595e9",
     "web/src/llmProviders.ts": "d57941a60de70ba4c46e694ea04a2fcedc805ddc4dfd58f064d30285bbdb50f8",
     "web/src/main.tsx": "f2bdf1b80417af2d20db059552a45216ae6248f50af8029c97cbcdcbb78c2cd3",
@@ -25714,19 +25874,20 @@
     "web/src/mynitSource.ts": "2dd7deb8a4df49609ff29304d9f79008317164385610ad43e8746b8d1c41d625",
     "web/src/noteMaterial.ts": "246095030a5f19a229d730baa3cb87f0f805aa2ddb708b03b9abf57b3e3fe3cf",
     "web/src/notebookCommand.ts": "e37334f687a3f4f2aa0fc5a6f4a675a26d828b65b6429ca395cf740b64c02d14",
-    "web/src/projectPlanning.ts": "c4702bd443cbca81063f8e3e4283ffd461499e0828ea4520ecc35506b754b780",
+    "web/src/projectPlanning.ts": "439da09032e34287a2907e96b6055955459c4c03da0d66e7454f509cd20a8336",
     "web/src/projectStorage.ts": "48fa633db5d39093083b5a6c795428244d147a3db641cba499f04be0df957bc6",
+    "web/src/projectSummary.ts": "fc23e9887e1e32029ecabf1b31f923d3012e6c230b7757aeece1c60ca429adbb",
     "web/src/routines.ts": "52cdc7c3ed1f2b3289f3920678ed05745c7d9479e1cdfbaa9c74df724aabc217",
     "web/src/starFocusJourney.ts": "27218d6943153553a284b81fd0b84b238ac5e6ee50d303665e67599023af9d11",
     "web/src/starFocusLabels.ts": "77030827571b2fce4448a576d6621502bd59c74f0645fa19bb560fd2aad6da33",
     "web/src/styles/cloud-account.css": "c03cccaacb753041d4def27d5d8ef7063b45e37c27577e3311b1d4f3f2821915",
-    "web/src/styles/day-planning.css": "572be728fdff5a0c2d6dc8a5d138ceb70d54168a4f9a27200b46a29db6c18bfb",
+    "web/src/styles/day-planning.css": "64019a3c881f967b3c7db0e917675305c5c9859b9d49a17d547684e0db9cba22",
     "web/src/styles/focus-refinements.css": "fcf531a4c0fd2c17a2328ff57f1812728a2cd939d06ad562d96231ec8cc9fad8",
     "web/src/styles/ink-and-paper.css": "9e022dc6d9192acb697175b3dd705b28847f12aabc759e67268e73d6b813acb3",
     "web/src/styles/note-materials.css": "73f9b428314763547bbe3c33788235160209492f594091c6cc1bc5f0bc7dc299",
-    "web/src/styles/project-planning.css": "d5bd47964e5fa41297a563fd01dae2e51d74e451abcbb51cabc65ab4e18a80f3",
+    "web/src/styles/project-planning.css": "e38fe649810d00727590ec4c197205c309411bef9bf49a58ab5090199f3fd1f9",
     "web/src/styles/settings-navigation.css": "c6f7f6bea1a4e4fd331fdcd438c4a7adb4894d2058fe2e33a3d4c47bc63a5daa",
-    "web/src/styles/shell-refinements.css": "cb2fddcee6a998a2fa36451dadcae9b7274d854975584704d0702db85dba0cee",
+    "web/src/styles/shell-refinements.css": "b920fba292adba78d37e1cfaf3f7d8c61e6c6a22c5d45fb2845e185f5abf2a86",
     "web/src/styles/sticky.css": "0d7b969b5b7965b9fdcbfbc3147584084cfc74b42352e9135d312e0e801705e2",
     "web/src/styles/task-brief.css": "db47095a6dc3d5a176bc6b1171b55a292376d7f664cf7bc404a7c6642613c78c",
     "web/src/styles/task-interactions.css": "273fb717c010282769ceffb87d9fc732c956a14a6704fb88abd067e95f71b12f",
@@ -25736,7 +25897,7 @@
     "web/src/syncDisplay.ts": "39b90f680cd68ed094b206d9b47e91d13c62b82bd982d928cc392fb44eb7fe8c",
     "web/src/syncMerge.ts": "9f5ad5c2d249ca28959b872788cbc7fc50eafdb147d701a26323c0cb493c04ec",
     "web/src/syncProgress.ts": "2959e75d7b9367384da366f26943ef5e036a4493ea73ad07952029ee66303696",
-    "web/src/taskArchive.ts": "eadcdabd108f9b3e6a23d6cc46d657c410ff960d4c38adc9968a27ddf93c220f",
+    "web/src/taskArchive.ts": "3aa0324b7433c522709ef53c293b849dd91d45334f3decae0c0c312a8917f31b",
     "web/src/taskArchiveReader.ts": "ed75fa603bb70c9e8d2213ad9f133ac8e25d4ab9a65a08a6c965adb19d87e43c",
     "web/src/taskBrief.ts": "beea661023bda583766ce356e0145edb75a0fd7766137cf8df43b8e8bf053d0b",
     "web/src/taskCarryForward.ts": "de8bd9296bc33318d259cf504591ea0fc2ba2169c3f715863d41911e636a19f7",
@@ -25745,7 +25906,7 @@
     "web/src/taskPlanning.ts": "95ca3cc8d191c9bc8eb349d76e3a4b116c66b80a5343fa25ed7863d093653ed4",
     "web/src/taskRollover.ts": "01b18d049f12eaba0263b3962735eb8f5391c217d5b274c4b069533d77f25ddf",
     "web/src/taskTransfer.ts": "caf48d54549221ef9912c601691bb883c36ea81ac8076e54784c9fb6a76026b8",
-    "web/src/types.ts": "fa0873aa08d9f316c5f8cebdb0ecc8d4ed373804a1c372ed006e87bf88c61038",
+    "web/src/types.ts": "8e4b4d025f8dd28a28b89755620944b3afcc8671df1e19e0327dbf9228a8ff56",
     "web/src/vite-env.d.ts": "ae0580eeb36bfabe7053522bb4c758728a051f29d76af3d8f02a20f175f1bb0c"
   }
 }

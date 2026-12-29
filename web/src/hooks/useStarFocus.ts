@@ -1,12 +1,15 @@
 import { ui } from '../interfaceLocale'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type {
+  AggregatedTask,
+  GoalItem,
   StarFocusMissionRecord,
   StarFocusPhase,
   StarFocusSession,
   StarFocusState,
 } from '../types'
 import { api } from '../api'
+import { focusTask, focusedTime, resumedSession } from '../focusHistory'
 
 const LEGACY_STORAGE_KEY = 'todo-sticky-star-focus-v1'
 const DEFAULT_DURATION_MINUTES = 25
@@ -24,11 +27,6 @@ export const STAR_FOCUS_PHASES: { id: StarFocusPhase; label: string; cutoff: num
   { id: 'staging', get label() { return ui("Staging") }, cutoff: 0.82 },
   { id: 'orbit', get label() { return ui("Orbit") }, cutoff: 1 },
 ]
-
-interface FocusTaskRef {
-  id: string
-  text: string
-}
 
 export interface StarFocusSnapshot {
   progress: number
@@ -77,6 +75,7 @@ function normalizeSession(value: unknown): StarFocusSession | null {
   }
 
   return {
+    goalId: typeof candidate.goalId === 'string' ? candidate.goalId : undefined,
     taskId: candidate.taskId,
     taskText: candidate.taskText,
     durationMinutes: candidate.durationMinutes,
@@ -106,6 +105,9 @@ function normalizeMission(value: unknown): StarFocusMissionRecord | null {
 
   return {
     id: candidate.id,
+    goalId: typeof candidate.goalId === 'string' ? candidate.goalId : undefined,
+    focusedMs: typeof candidate.focusedMs === 'number' && Number.isSafeInteger(candidate.focusedMs) && candidate.focusedMs >= 0
+      ? candidate.focusedMs : undefined,
     taskId: candidate.taskId,
     taskText: candidate.taskText,
     durationMinutes: candidate.durationMinutes,
@@ -229,6 +231,8 @@ function buildMissionRecord(
 
   return {
     id: newMissionId(),
+    goalId: session.goalId,
+    focusedMs: focusedTime(session, completedAt),
     taskId: session.taskId,
     taskText: session.taskText,
     durationMinutes: session.durationMinutes,
@@ -282,7 +286,7 @@ function getSimulatedMissionNow(clock: StarFocusDebugClock, realNow: number, tim
   return clock.simulatedNow + Math.max(0, realNow - clock.realNow) * timeScale
 }
 
-export function useStarFocus(tasks: FocusTaskRef[]) {
+export function useStarFocus(tasks: AggregatedTask[], goals: GoalItem[]) {
   const [state, setState] = useState<StarFocusState>(defaultState)
   const stateRef = useRef(state)
   stateRef.current = state
@@ -396,7 +400,7 @@ export function useStarFocus(tasks: FocusTaskRef[]) {
     setState(prev => {
       if (!prev.selectedTaskId) return prev
 
-      const selectedTask = tasks.find(task => task.id === prev.selectedTaskId)
+      const selectedTask = focusTask(tasks, goals, prev.selectedTaskId)
       if (!selectedTask) {
         if (prev.activeSession?.taskId === prev.selectedTaskId) return prev
         return { ...prev, selectedTaskId: null, selectedTaskText: null }
@@ -405,7 +409,7 @@ export function useStarFocus(tasks: FocusTaskRef[]) {
       if (prev.selectedTaskText === selectedTask.text) return prev
       return { ...prev, selectedTaskText: selectedTask.text }
     })
-  }, [tasks])
+  }, [tasks, goals])
 
   const selectTask = useCallback((taskId: string, taskText: string) => {
     setState(prev => {
@@ -489,6 +493,7 @@ export function useStarFocus(tasks: FocusTaskRef[]) {
         ...prev,
         activeSession: {
           taskId: prev.selectedTaskId,
+          goalId: focusTask(tasks, goals, prev.selectedTaskId)?.goalId,
           taskText: prev.selectedTaskText,
           durationMinutes: prev.sessionDurationMinutes,
           startedAt,
@@ -501,11 +506,11 @@ export function useStarFocus(tasks: FocusTaskRef[]) {
 
     setRestoredSession(false)
     setNow(Date.now())
-  }, [])
+  }, [tasks, goals])
 
   const pauseSession = useCallback(() => {
     const pausedRealNow = Date.now()
-    const pausedAt = getSimulatedMissionNow(debugClockRef.current, pausedRealNow, debugTimeScale)
+    const pausedAt = Math.floor(getSimulatedMissionNow(debugClockRef.current, pausedRealNow, debugTimeScale))
     debugClockRef.current = {
       realNow: pausedRealNow,
       simulatedNow: pausedAt,
@@ -530,7 +535,7 @@ export function useStarFocus(tasks: FocusTaskRef[]) {
     const resumedAt = Date.now()
     debugClockRef.current = {
       realNow: resumedAt,
-      simulatedNow: debugClockRef.current.simulatedNow,
+      simulatedNow: resumedAt,
     }
 
     setState(prev => {
@@ -538,10 +543,7 @@ export function useStarFocus(tasks: FocusTaskRef[]) {
 
       return {
         ...prev,
-        activeSession: {
-          ...prev.activeSession,
-          pausedAt: null,
-        },
+        activeSession: resumedSession(prev.activeSession, resumedAt),
       }
     })
 

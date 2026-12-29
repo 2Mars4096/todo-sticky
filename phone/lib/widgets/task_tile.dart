@@ -217,7 +217,7 @@ class _TaskTileState extends State<TaskTile> {
         .where((goal) => !goal.done)
         .toList();
     if (goals.isEmpty) {
-      showError(context, ui('Add a project under Goals first.'));
+      showError(context, ui('Add a project first.'));
       return;
     }
     final id = await showNoteSheet<String>(

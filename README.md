@@ -4,9 +4,13 @@ Dockit is part of pipedreams by Liberate AI.
 
 Dockit organizes proposals into dated tasks and nested steps on the web, Mac, Android and iPhone. [Open the live Dockit notebook](https://dockit.pipedreams.work/app/). Add a task, open its actions and choose **Add step**. In **Account → Workspace assignments**, choose an editor workspace, task and optional assignee UID, then select **Assign in Shiprite**. The web stores tasks in this browser, the Mac uses Markdown, and the phones use their app-private notebooks.
 
-On phones, tap the Dockit icon beside the bottom tabs to open **Account & sync** and sign in, or choose **Settings** for account status, language, notebook material, planning tools and backups. The shared account opens pipedreams.work. After Google approval, return to Dockit to finish. Notes, Goals and Focus remain available offline. Long-press a bottom icon to see its name.
+Use **Tasks** for daily work, **Projects** for progress and next actions, and **Focus** for timed work. Enter `Research: Check results` to link a new task when exactly one project is named Research and it is open. Ambiguous names stay unassigned. The full text stays editable.
 
-In Search and Progress, swipe through task states. The goal filter and sort controls stay beside the strip. Sort the archive by newest date, oldest date or task title. Pull Notes, Search or Progress to refresh the device notebook or run its enabled account sync.
+Open a Shiprite status to review work, reply or handle permissions in Shiprite. **Apply & focus** applies the whole plan and selects a human task. On web and Mac, press **Start focus**. On phones the timer starts immediately. Project time counts retained sessions measured on this device, excluding pauses. Finishing a session leaves the task open for review.
+
+On phones, tap the Dockit icon beside the bottom tabs to open **Account & sync** and sign in, or choose **Settings** for account status, language, notebook material, planning tools and backups. The shared account opens pipedreams.work. After Google approval, return to Dockit to finish. Tasks, Projects and Focus remain available offline. Long-press a bottom icon to see its name.
+
+In Search and Progress, swipe through task states. The goal filter and sort controls stay beside the strip. Sort the archive by newest date, oldest date or task title. Pull Tasks, Search or Progress to refresh the device notebook or run its enabled account sync.
 
 Run the browser client with `npm run dev:vite`. For a production preview, run `npm run build:frontend` followed by `npm run preview`. See [phone build instructions](phone/README.md) and [per-client build, install and workflow evidence](docs/plans/23-dockit-transfer.md).
 

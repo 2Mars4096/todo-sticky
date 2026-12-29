@@ -3,6 +3,7 @@ const path = require('node:path')
 
 const root = path.resolve(__dirname, '..')
 const suites = [
+  'focus-history',
   'translation-literals', 'translation-display', 'personal-assignment', 'interface-locale', 'browser-notebook', 'workspace-matching', 'diane-preparation', 'plugin-preparation', 'shared-account', 'shared-agent', 'album-history', 'conditional-sync', 'finish-dates', 'app-updates', 'app-updates-auto', 'update-persistence',
   'update-manifest', 'task-loading', 'task-rollover', 'task-completion',
   'calendar-rollover', 'task-save-recovery', 'task-history', 'day-planning',

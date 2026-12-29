@@ -40,6 +40,7 @@
 .day-plan-time { color: var(--text-secondary); font-variant-numeric: tabular-nums; font-size: 12px; }
 .day-plan-timeline strong { font-weight: 600; overflow-wrap: anywhere; }
 .day-plan-timeline p { margin: 3px 0 0; overflow-wrap: anywhere; }
+.day-plan-timeline button { margin-top: 6px; max-width: 100%; overflow-wrap: anywhere; }
 .day-plan-assignee { color: var(--text-secondary); font-size: 12px; }
 .day-plan-proposal details { margin-bottom: 12px; }
 .day-plan-proposal summary { min-height: 28px; cursor: pointer; color: var(--text-secondary); }

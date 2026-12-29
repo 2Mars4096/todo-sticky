@@ -89,7 +89,7 @@ void main() {
           tester
               .widgetList<NavigationDestination>(destinations)
               .map((d) => d.label),
-          ['Notes', 'Goals', 'Focus'],
+          ['Tasks', 'Projects', 'Focus'],
         );
         expect(find.byType(AppBar), findsNothing);
         expect(find.text('Sign in'), findsNothing);
@@ -112,7 +112,7 @@ void main() {
         await tester.pageBack();
         await tester.pumpAndSettle();
         expect(find.text('Meeting review draft'), findsOneWidget);
-        await tester.tap(find.widgetWithText(NavigationDestination, 'Goals'));
+        await tester.tap(find.widgetWithText(NavigationDestination, 'Projects'));
         await tester.pumpAndSettle();
         verifyFooter(tester, 1);
         await tester.tap(find.byTooltip('Open navigation menu'));

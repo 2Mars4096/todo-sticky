@@ -326,9 +326,10 @@ export function useTasks(dateStr: string, isCurrentDay = false) {
     return () => { clearTimeout(timer); stop() }
   }, [load])
 
-  const addTask = useCallback((text: string) => {
+  const addTask = useCallback((text: string, goalId?: string) => {
     const task: AggregatedTask = {
       id: newId(),
+      ...(goalId ? { goalId } : {}),
       text,
       status: 'todo',
       todaySubtasks: [],

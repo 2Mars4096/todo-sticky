@@ -35,12 +35,14 @@ const {seedBridge,launch,testUrl,screenshot}=require('../helpers/browser-fixture
   })
   const page=await context.newPage();page.setDefaultTimeout(10000);const errors=[];page.on('pageerror',error=>errors.push(String(error)))
   await page.goto(testUrl)
-  const open=async()=>{await page.getByRole('button',{name:'Goals',exact:true}).click();await page.getByRole('button',{name:/^Open project Research project/}).click();await page.getByRole('button',{name:'Refresh project',exact:true}).waitFor();await page.waitForFunction(()=>!document.querySelector('.project-page').textContent.includes('Loading project…'))}
+  const open=async()=>{await page.getByRole('button',{name:'Projects',exact:true}).click();await page.getByRole('button',{name:/^Open project Research project/}).click();await page.getByRole('button',{name:'Refresh project',exact:true}).waitFor();await page.waitForFunction(()=>!document.querySelector('.project-page').textContent.includes('Loading project…'))}
   await open()
   await page.locator('.project-description p').filter({hasText:'Description from my phone.'}).waitFor()
   assert.equal(await page.locator('.project-steps').getByText('Read the literature',{exact:true}).count(),1)
   assert.equal(await page.locator('.project-steps').getByText('Draft the introduction',{exact:true}).count(),1)
   assert.equal(await page.getByText('1/2 steps',{exact:true}).count(),1)
+  await page.locator('.project-next').filter({hasText:'Draft the introduction'}).click()
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'project-step-phone_next')
   await screenshot(page,'mac-project-phone-content')
   await page.getByRole('button',{name:'Edit project description',exact:true}).click()
   await page.getByLabel('Project title and description',{exact:true}).fill('Discard this description')
@@ -84,6 +86,9 @@ const {seedBridge,launch,testUrl,screenshot}=require('../helpers/browser-fixture
   await page.getByRole('checkbox',{name:'Schedule Draft the introduction',exact:true}).check()
   await page.getByRole('button',{name:'Add to daily tasks (1)',exact:true}).click()
   await page.waitForFunction(()=>__review.sections[__review.today].some(task=>task.id==='phone_next'&&task.goalId==='g1'&&task.goalStepId==='phone_next'))
+  await page.locator('.project-next').filter({hasText:'Next'}).click()
+  await page.waitForFunction(()=>document.activeElement?.textContent==='Draft the introduction')
+  await page.getByRole('button',{name:'Back to project Research project',exact:true}).click()
   await page.getByRole('button',{name:'Suggest steps',exact:true}).click()
   await page.getByRole('button',{name:'Add steps',exact:true}).click()
   await page.getByText('Review citations',{exact:true}).waitFor()
@@ -122,10 +127,10 @@ const {seedBridge,launch,testUrl,screenshot}=require('../helpers/browser-fixture
   await page.getByRole('button',{name:'‹ Tasks',exact:true}).click()
   for(const width of [340,460,1000]){
    await page.setViewportSize({width,height:width===340?440:760});await page.waitForTimeout(250)
-   if(width<=760)await open();else{await page.getByRole('button',{name:'Open goals',exact:true}).click();await page.getByRole('button',{name:/^Open project Research project/}).click()}
+   if(width<=760)await open();else{await page.getByRole('button',{name:'Open projects',exact:true}).click();await page.getByRole('button',{name:/^Open project Research project/}).click()}
    await page.waitForTimeout(250);await screenshot(page,`mac-project-${width}`)
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
-   await page.getByRole('button',{name:'‹ Goals',exact:true}).click();await page.getByRole('button',{name:'Close goals',exact:true}).click()
+   await page.getByRole('button',{name:'‹ Projects',exact:true}).click();await page.getByRole('button',{name:'Close projects',exact:true}).click()
   }
   await page.setViewportSize({width:340,height:640});await open()
   await page.evaluate(()=>{const sizes=[...document.querySelectorAll('.project-page *')].map(node=>[node,parseFloat(getComputedStyle(node).fontSize)]);sizes.forEach(([node,size])=>node.style.fontSize=`${size*1.5}px`)})
@@ -133,7 +138,7 @@ const {seedBridge,launch,testUrl,screenshot}=require('../helpers/browser-fixture
   await page.evaluate(()=>{__review.projectDelayMs=500})
   const before=await page.evaluate(()=>JSON.parse(localStorage.getItem('todo-sticky-goals-v1')).targets[0].plan.length)
   await page.getByRole('button',{name:'Suggest steps',exact:true}).click()
-  await page.getByRole('button',{name:'‹ Goals',exact:true}).click()
+  await page.getByRole('button',{name:'‹ Projects',exact:true}).click()
   await page.waitForTimeout(700)
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('todo-sticky-goals-v1')).targets[0].plan.length),before,'Leaving an AI request does not save a late response')
   assert.deepEqual(errors,[])

@@ -212,9 +212,9 @@ void main() {
     await phone(tester, store);
     await tester.enterText(find.byType(TextField).first, 'Half a thought');
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Goals'));
+    await tester.tap(find.byTooltip('Projects'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Notes'));
+    await tester.tap(find.byTooltip('Tasks'));
     await tester.pumpAndSettle();
     expect(find.text('Half a thought'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());

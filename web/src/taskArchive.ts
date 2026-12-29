@@ -2,7 +2,7 @@ import { effectiveProject } from './projectPlanning'
 import type { ExtractedTaskDate, Task, GoalItem } from './types'
 
 export interface ArchiveRow { date: string; rootId: string; task: Task; parents: string[]; goalId?: string; parentGoalId?: string }
-export function archiveRows(dates: ExtractedTaskDate[], goals: GoalItem[] = []): ArchiveRow[] {
+export function archiveRows(dates: Pick<ExtractedTaskDate, 'date' | 'tasks'>[], goals: GoalItem[] = []): ArchiveRow[] {
   const rows: ArchiveRow[] = []
   const seenDates = new Set<string>()
   for (const section of [...dates].sort((a, b) => b.date.localeCompare(a.date))) {

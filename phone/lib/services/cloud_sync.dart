@@ -281,8 +281,9 @@ class SyncRecord {
   factory SyncRecord.fromJson(Map<String, dynamic> j) {
     final key = j['key'];
     if (key is! String ||
-        !RegExp(r'^(day:\d{4}-\d{2}-\d{2}|goals|focus:[A-Za-z0-9_-]{1,128})$')
-            .hasMatch(key) ||
+        !RegExp(
+          r'^(day:\d{4}-\d{2}-\d{2}|goals|focus:[A-Za-z0-9_-]{1,128})$',
+        ).hasMatch(key) ||
         j['revision'] is! int ||
         (j['revision'] as int) < 1 ||
         j['deleted'] is! bool ||
@@ -697,7 +698,8 @@ List<SyncAction> reconcileRecords(
       if (action.merge!.issues.isEmpty && valid(action.merge!.payload)) {
         action.kind = SyncKind.merge;
       } else if (action.merge!.issues.isEmpty) {
-        action.mergeProblem = 'Combined changes exceed sync limits. Shorten the affected list or plan before syncing.';
+        action.mergeProblem =
+            'Combined changes exceed sync limits. Shorten the affected list or plan before syncing.';
       }
     }
     actions.add(action);
@@ -1660,6 +1662,76 @@ class CloudSyncController extends ChangeNotifier {
           );
   }
 
+  // Limit passive receipt reads to the active account and workspace. A
+  // corrupt local selection should never prevent opening the notebook.
+  ({String owner, String workspace})? get assignmentScope {
+    final current = session;
+    if (current == null ||
+        current.origin != dianeSharedOrigin ||
+        current.projectId != 'dear-diane-202610' ||
+        (store.syncMetadata['owner'] ?? current.owner) != current.owner) {
+      return null;
+    }
+    final workspace = store.syncMetadata['dockit-workspace:${current.owner}'];
+    if (workspace is! String || !workspaceSlug.hasMatch(workspace)) return null;
+    return (owner: current.owner, workspace: workspace);
+  }
+
+  Iterable<String> get pendingAssignmentIds sync* {
+    final scope = assignmentScope;
+    if (scope == null) return;
+    final prefix = 'dockit-assignment:${scope.owner}:';
+    for (final key in store.syncMetadata.keys) {
+      if (!key.startsWith(prefix)) continue;
+      final id = key.substring(prefix.length);
+      if (pendingAssignment(id) != null) yield id;
+    }
+  }
+
+  WorkspaceAssignment? pendingAssignment(String taskId) {
+    final scope = assignmentScope;
+    if (scope == null) return null;
+    final saved = _savedAssignment(scope.owner, taskId);
+    if (saved == null ||
+        saved['workspace'] != scope.workspace ||
+        saved['revision'] is! int ||
+        (saved['revision'] as int) < 1 ||
+        !const {'ready', 'working', 'review'}.contains(saved['state'])) {
+      return null;
+    }
+    final id = WorkspaceAssignment.identity(
+      session!.uid,
+      scope.workspace,
+      saved['date'] as String,
+      taskId,
+      saved['assigneeUid'] as String,
+    );
+    return WorkspaceAssignment(id, scope.workspace, const {});
+  }
+
+  Future<void> refreshAssignment(String taskId) async {
+    final scope = assignmentScope, assignment = pendingAssignment(taskId);
+    if (!_active || scope == null || assignment == null) return;
+    final response = await _workspaceRequest(
+      '${assignment.path}/${assignment.id}/receipt',
+    );
+    final result = assignment.receipt(response);
+    // Another device or a foreground action may have changed the assignment
+    // while this request was outstanding. Never revert a newer receipt.
+    if (assignmentScope != scope ||
+        pendingAssignment(taskId)?.id != assignment.id) {
+      return;
+    }
+    final saved = _savedAssignment(scope.owner, taskId)!;
+    if (result.revision <= (saved['revision'] as int)) return;
+    store.syncMetadata['dockit-assignment:${scope.owner}:$taskId'] = {
+      ...saved,
+      'state': response['state'],
+      'revision': result.revision,
+    };
+    store.changed();
+  }
+
   Future<Map<String, dynamic>> requestAgent(
     String action,
     Map<String, dynamic> input,
@@ -1882,9 +1954,9 @@ class CloudSyncController extends ChangeNotifier {
     if (value) _schedule();
   }
 
-  Map<String, Map<String, dynamic>> _snapshot() =>
-      object(jsonDecode(jsonEncode(store.syncRecords())))
-          .map((key, value) => MapEntry(key, object(value)));
+  Map<String, Map<String, dynamic>> _snapshot() => object(
+    jsonDecode(jsonEncode(store.syncRecords())),
+  ).map((key, value) => MapEntry(key, object(value)));
   Future<void> synchronize({
     String? resolveKey,
     bool useCloud = false,

@@ -224,8 +224,8 @@ export function MissionControlSidebar({
                     <strong>{formatCompletedAt(latestCompletedMission.completedAt)}</strong>
                   </div>
                   <div>
-                    <span className="mission-metric-label">{ui("Planned duration")}</span>
-                    <strong>{formatDuration(latestCompletedMission.durationMinutes)}</strong>
+                    <span className="mission-metric-label">{latestCompletedMission.focusedMs == null ? ui("Planned duration") : ui("Focus")}</span>
+                    <strong>{latestCompletedMission.focusedMs == null ? formatDuration(latestCompletedMission.durationMinutes) : formatClock(latestCompletedMission.focusedMs)}</strong>
                   </div>
                 </div>
                 <div className="mission-action-row">
@@ -316,7 +316,7 @@ export function MissionControlSidebar({
                     <div className="mission-history-copy">
                       <div className="mission-history-task">{mission.taskText}</div>
                       <div className="mission-history-meta">
-                        <span>{ui("{0} planned", [formatDuration(mission.durationMinutes)])}</span>
+                        <span>{mission.focusedMs == null ? ui("{0} planned", [formatDuration(mission.durationMinutes)]) : formatClock(mission.focusedMs)}</span>
                         <span>{formatCompletedAt(mission.completedAt)}</span>
                       </div>
                     </div>

@@ -6,6 +6,12 @@ const {archiveRows,archiveSummary}=load('web/src/taskArchive.ts')
 const plain=value=>JSON.parse(JSON.stringify(value))
 const task=(id,extra={})=>({id,text:id,status:'todo',subtasks:[],...extra})
 const goal={id:'g',text:'Research\nFull description from phone',done:false,plan:[{id:'a',text:'Read inputs'},{id:'b',text:'Write result'}]}
+assert.equal(p.captureProject(' research ： Check inputs', [goal]), 'g')
+assert.equal(p.captureProject('Research: Check', [goal, {...goal,id:'g2'}]), undefined)
+assert.equal(p.captureProject('Research: Check', [{...goal,done:true}]), undefined)
+for (const text of ['Research:', 'Research notes: Check', 'Check Research', 'Note\nResearch: Check']) {
+  assert.equal(p.captureProject(text, [goal]), undefined)
+}
 const day=(date,tasks)=>({date,tasks,filePath:'fixture',weekStart:date,revision:'1'})
 const days=[day('2026-11-02',[task('a',{goalId:'g',goalStepId:'a',status:'done'})]),day('2026-11-03',[task('a',{goalId:'g',goalStepId:'a',status:'todo'})])]
 const rows=archiveRows(days,[goal])
@@ -15,6 +21,17 @@ assert.equal(p.projectProgress(goal,archiveRows(days,[goal])).completed,1)
 const assigned=p.assignTaskProject(task('root',{goalId:'old',goalStepId:'s',subtasks:[task('child'),task('other',{goalId:'different'})]}),'g','old')
 assert.equal(assigned.goalId,'g');assert.equal(assigned.goalStepId,undefined);assert.equal(assigned.subtasks[0].goalId,'g');assert.equal(assigned.subtasks[1].goalId,'different')
 const nested=archiveRows([day('2026-11-02',[assigned])],[goal])
+const {projectSummary,projectMinutes}=load('web/src/projectSummary.ts')
+const snapshot=projectSummary(archiveRows([
+  day('2026-11-04',[task('later',{goalId:'g'}),task('complete',{goalId:'g',status:'done'})]),
+  day('2026-11-02',[task('stopped',{goalId:'g',status:'stopped'}),task('running',{goalId:'g'}),assigned]),
+], [goal]),'g', id=>({child:'review',other:'review',running:'working'})[id])
+assert.equal(snapshot.open,3)
+assert.equal(snapshot.completed,1)
+assert.equal(snapshot.review.task.id,'child','Nested reviews surface without inflating task counts')
+assert.equal(snapshot.working.task.id,'running')
+assert.equal(snapshot.next.task.id,'root','Earliest unassigned work comes first')
+assert.equal(projectMinutes([{goalId:'g',focusedMs:120000},{goalId:'other',focusedMs:180000},{durationMinutes:10}], 'g'),2)
 assert.equal(p.projectUnits(nested,'g').length,1)
 assert.equal(archiveSummary(nested,'2026-11-02','2026-11-02','different').roots.length,1)
 const window={from:'2026-11-02',until:'2026-11-08',minutesPerDay:60,weekdaysOnly:true}

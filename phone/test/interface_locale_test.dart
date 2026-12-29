@@ -67,7 +67,7 @@ void main() {
       expect(find.byTooltip(globeNames[tag]!), findsOneWidget);
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
-      expect(find.text(translateLabel(tag, 'Notes', [])), findsWidgets);
+      expect(find.text(translateLabel(tag, 'Tasks', [])), findsWidgets);
       expect(store.tasksFor(store.today).single.text, 'Delete');
       expect(find.text('Delete'), findsOneWidget);
       expect(tester.takeException(), isNull, reason: tag);

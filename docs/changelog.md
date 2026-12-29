@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29 — Tasks, Projects and Focus
+
+- [feature] All four clients show project progress, a next action and concise Shiprite status. Explicit project prefixes link captured tasks. Follow-up and approvals open in Shiprite.
+- [feature] Apply a daily plan and focus on a human task. Retained sessions measure active time on this device. [Plan and verification](plans/33-tasks-projects-focus.md)
+
 ## 2026-12-26 — Escape closes the Shiprite panel
 
 - [fix] Web/Mac: Escape closes the Shiprite panel and returns focus to its button after Open in Shiprite, Stop or Reconnect. Those buttons are disabled while they work, which sent focus to the page. [Cause](bugs.md#2026-12-26--shiprite-panel-focus)

@@ -57,6 +57,7 @@ async function fixture(options = {}) {
       fullReads++;return { schemaVersion: 1, records: [...remote.values()], nextCursor: null, ...(generation?{generation}:{}) }
     } },
     '../cloudSync': load('web/src/cloudSync.ts', {}, { URL }), '../syncConflicts': load('web/src/syncConflicts.ts'),
+    '../focusHistory': load('web/src/focusHistory.ts'),
     '../syncProgress': { ...load('web/src/syncProgress.ts'), yieldSyncUi: async () => {} },
     '../meetingFollowups': { forgetMeetingFollowups() {} },
   }

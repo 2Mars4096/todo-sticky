@@ -5,9 +5,13 @@ import 'package:flutter/material.dart';
 
 import '../app.dart';
 import '../models/models.dart';
+import '../models/project_overview.dart';
+import '../models/workflow.dart';
 import '../services/ai_service.dart';
 import '../state/sticky_store.dart';
+import '../widgets/assignment_entry.dart';
 import '../widgets/store_undo.dart';
+import 'archive_screen.dart';
 import 'goal_plan_screen.dart';
 
 class GoalsScreen extends StatefulWidget {
@@ -28,6 +32,110 @@ class GoalsScreen extends StatefulWidget {
 
 class _GoalsScreenState extends State<GoalsScreen> {
   bool routines = false;
+  int _revision = -1;
+  StickyStore? _indexedStore;
+  Map<String, ProjectOverview> _projects = {};
+
+  Widget _overview(BuildContext context, GoalItem goal) {
+    final store = widget.store;
+    if (_indexedStore != store || _revision != store.revision) {
+      _indexedStore = store;
+      _revision = store.revision;
+      _projects = projectOverviews(
+        store.goals.targets,
+        store.days,
+        store.focus.missionHistory,
+      );
+    }
+    final project = _projects[goal.id]!;
+    final entry = AssignmentEntry.of(context);
+    Widget summary() {
+      final next = goal.done
+          ? null
+          : project.next((id) => entry?.account.assignmentOf(id)?.label);
+      final unplanned = goal.done
+          ? null
+          : project.steps.values.where((step) => !step.scheduled).firstOrNull;
+      final tasks = project.tasks.length;
+      final steps = project.steps.length;
+      final minutes = project.focusedMs ~/ Duration.millisecondsPerMinute;
+      final stats = [
+        if (tasks > 0) '${tr(context, "Tasks")} ${project.completed}/$tasks',
+        if (steps > 0)
+          tr(context, "{0}/{1} steps done", [
+            project.steps.values.where((s) => s.done).length,
+            steps,
+          ]),
+        if (minutes > 0)
+          tr(context, "Focus on this device · {0} min", [minutes]),
+      ];
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            stats.isEmpty ? tr(context, "No tasks yet") : stats.join(' · '),
+            style: const TextStyle(color: mutedInk, fontSize: 12),
+          ),
+          if (next != null)
+            InkWell(
+              onTap: () {
+                final dated = next.row;
+                if (entry != null &&
+                    next.state != null &&
+                    store.tasksFor(dated.date).contains(dated.task)) {
+                  entry.open(dated.date, dated.task.id);
+                  return;
+                }
+                final row = archiveRows(store.days)
+                    .where(
+                      (r) => r.date == dated.date && r.task.id == dated.task.id,
+                    )
+                    .firstOrNull;
+                if (row != null) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => TaskReviewScreen(
+                        store: store,
+                        ai: widget.ai,
+                        row: row,
+                        openFocus: widget.openFocus,
+                      ),
+                    ),
+                  );
+                }
+              },
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    '${tr(context, next.state ?? "Next")} · ${next.row.task.text.trim()}',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: ink),
+                  ),
+                ),
+              ),
+            )
+          else if (unplanned != null)
+            Text(
+              '${tr(context, "Unscheduled")} · ${unplanned.step.text.trim()}',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+        ],
+      );
+    }
+
+    return entry == null
+        ? summary()
+        : ListenableBuilder(
+            listenable: entry.account,
+            builder: (context, _) => summary(),
+          );
+  }
+
   final capture = TextEditingController();
   final captureFocus = FocusNode();
   @override
@@ -52,7 +160,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(
-          routines ? tr(context, "Edit routine") : tr(context, "Edit goal"),
+          routines ? tr(context, "Edit routine") : tr(context, "Edit project"),
         ),
         content: TextField(
           controller: controller,
@@ -92,7 +200,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
               ButtonSegment(
                 value: false,
                 icon: Icon(Icons.flag_outlined),
-                label: Text(tr(context, "Long-term")),
+                label: Text(tr(context, "All projects")),
               ),
               ButtonSegment(
                 value: true,
@@ -115,11 +223,11 @@ class _GoalsScreenState extends State<GoalsScreen> {
             decoration: InputDecoration(
               hintText: routines
                   ? tr(context, "Add a routine")
-                  : tr(context, "Add a goal"),
+                  : tr(context, "Add project"),
               suffixIcon: IconButton(
                 tooltip: routines
                     ? tr(context, "Add routine")
-                    : tr(context, "Add goal"),
+                    : tr(context, "Add project"),
                 onPressed: add,
                 icon: const Icon(Icons.add),
               ),
@@ -196,7 +304,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                     child: Text(
                       routines
                           ? tr(context, "No routines yet")
-                          : tr(context, "No goals yet"),
+                          : tr(context, "No projects yet"),
                       textAlign: TextAlign.center,
                       style: const TextStyle(fontSize: 18, color: mutedInk),
                     ),
@@ -217,9 +325,6 @@ class _GoalsScreenState extends State<GoalsScreen> {
                         : null;
                     final scheduled =
                         schedule != null && schedule.cadence != 'manual';
-                    final progress = routines
-                        ? null
-                        : widget.store.goalProgress(item);
                     return ListTile(
                       key: ValueKey(item.id),
                       titleAlignment: ListTileTitleAlignment.top,
@@ -249,21 +354,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                         ),
                       ),
                       subtitle: !routines
-                          ? Text(
-                              progress!.total == 0
-                                  ? tr(context, "No steps yet")
-                                  : tr(context, "{0}/{1} completed{2}", [
-                                      progress.completed,
-                                      progress.total,
-                                      progress.scheduled > progress.completed
-                                          ? ' · ${tr(context, "{0} scheduled", [progress.scheduled - progress.completed])}'
-                                          : '',
-                                    ]),
-                              style: const TextStyle(
-                                color: mutedInk,
-                                fontSize: 12,
-                              ),
-                            )
+                          ? _overview(context, item)
                           : Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -346,7 +437,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                             ),
                       trailing: !routines
                           ? PopupMenuButton<String>(
-                              tooltip: tr(context, "Goal actions"),
+                              tooltip: tr(context, "Project actions"),
                               icon: const Icon(Icons.more_horiz),
                               // A closing menu hands focus back to the add
                               // field, whose keyboard would cover the receipt.
@@ -367,19 +458,19 @@ class _GoalsScreenState extends State<GoalsScreen> {
                               itemBuilder: (_) => [
                                 PopupMenuItem(
                                   value: 'edit',
-                                  child: Text(tr(context, "Edit goal")),
+                                  child: Text(tr(context, "Edit project")),
                                 ),
                                 PopupMenuItem(
                                   value: 'done',
                                   child: Text(
                                     item.done
-                                        ? tr(context, "Reopen goal")
-                                        : tr(context, "Mark goal complete"),
+                                        ? tr(context, "Reopen project")
+                                        : tr(context, "Mark project complete"),
                                   ),
                                 ),
                                 PopupMenuItem(
                                   value: 'delete',
-                                  child: Text(tr(context, "Delete goal")),
+                                  child: Text(tr(context, "Delete project")),
                                 ),
                               ],
                             )

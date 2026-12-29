@@ -11,7 +11,7 @@ const { launch, openHarness, screenshot } = require('../helpers/browser-fixture.
     const errors = [];
     page.on('pageerror', error => errors.push(String(error)));
     await openHarness(page, 'goals-ui');
-    const goal = page.getByRole('textbox', { name: 'Add a goal', exact: true });
+    const goal = page.getByRole('textbox', { name: 'Add project', exact: true });
     await goal.waitFor();
     await screenshot(page, 'goals-empty');
     assert.equal(await page.getByRole('button', { name: 'Add', exact: true }).count(), 0);
@@ -43,7 +43,7 @@ const { launch, openHarness, screenshot } = require('../helpers/browser-fixture.
     await page.getByRole('button', { name: 'Reactivate Share a research note', exact: true }).waitFor();
     await page.getByRole('button', { name: 'Delete Share a research note', exact: true }).click();
     await page.reload();
-    await page.getByRole('textbox', { name: 'Add a goal', exact: true }).waitFor();
+    await page.getByRole('textbox', { name: 'Add project', exact: true }).waitFor();
     assert.equal(await page.getByRole('button', { name: 'Share a research note', exact: true }).count(), 0);
     assert.equal(await page.getByRole('button', { name: 'Review next week', exact: true }).count(), 1);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
