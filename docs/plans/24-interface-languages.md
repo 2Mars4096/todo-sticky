@@ -29,7 +29,7 @@ The 0.1.19 baseline tarball SHA-256 is `c7dbf208c3088c60b63518824b0d1d6bc4cfe278
 
 The source audit reports zero missing, extra, empty or invalid-placeholder values for every target locale and zero known model-instruction artifacts. Some entries legitimately match the English spelling (for example product names, file paths and international technical abbreviations). No runtime translator is needed.
 
-All 33 Node suites, 75 embedded tests and 153 Flutter tests passed; one existing Flutter test remained skipped. TypeScript, the plugin typecheck and the focused Flutter analyzer passed. The final Android preview APK SHA-256 is `8df70f3f071167af88e38a5fffc3fa2e04b962ed54124cd26b04a5c617024a15`. Reopening it in French used a newly captured accessibility tree and a painted notebook screenshot after force-stop. [APK](../../output/clients/Dockit-debug.apk) · [Mac app](../../output/clients/Dockit.app).
+All 33 Node suites, 75 embedded tests and 153 Flutter tests passed; one existing Flutter test remained skipped. TypeScript, the plugin typecheck and the focused Flutter analyzer passed. The final Android preview APK SHA-256 is `8df70f3f071167af88e38a5fffc3fa2e04b962ed54124cd26b04a5c617024a15`. Reopening it in French used a newly captured accessibility tree and a painted notebook screenshot after force-stop. APK · [Mac app](../../output/clients/Dockit.app).
 
 ## Contextual follow-up — 2026-11-26
 

@@ -33,6 +33,8 @@
 
 ## Verification
 
+Android test delivery. Built `7d2f5c7` with the ARM64 split release command in phone/README.md and `--build-name=3.0.12 --build-number=59` (APK code 2059). No source version change. Verified the package ID, matching 3.0.11 signing certificate, unchanged permissions, archive integrity and 16 KB alignment. Delivered APK SHA-256 `41769a7cb63368a3f5db66b1a3fabea33afda81c6e4b1c7a140d916341cf778d`. No device installation or store submission.
+
 Shared capture pass. The web production build, TypeScript, strict translation checks, 43 Node suites and 27 browser checks passed. Rechecked five affected browser workflows after adjusting alignment and sync status. Checked ten languages at 340, 460, 541 and 1000 px, motion preferences, and project entry with 60 rows. The production frontend used synthetic data. Android ARM64 debug and iPhone simulator builds passed. Flutter analysis was clean with 312 passing tests and 11 skipped. No phone installation or physical-device check.
 
 Full pages. All 27 browser checks, 43 Node suites, TypeScript and the strict language checks passed. Verified the three tabs across 340, 460 and 1000 px, switching during a session, keyboard return and WebGL recovery. A Chinese production fixture preserved a draft and session across page changes. Reinstalled Mac 3.0.0 with ad-hoc signing. Verified the visible window, binary `c4fa48c9`, signature, unchanged notes and settings. Shared catalog changes only on iPhone and Android. No mobile builds or installs for this pass.

@@ -1,5 +1,7 @@
 # Todo
 
+- [x] [Plan 33](plans/33-tasks-projects-focus.md#verification) — build and verify the signed Android 3.0.12 (2059) test APK in the pipedreams root.
+
 - [x] Mac Application Support default, active notebook cutover and identity preservation. [Storage verification](plans/4-9-data-history-recovery-and-merge.md#mac-notebook-relocation)
 
 - [x] [Plan 33](plans/33-tasks-projects-focus.md) — one task input for ideas, fixed project entry, consistent Settings and a notebook-style Focus timer.
@@ -27,13 +29,13 @@
 
 - [x] Shorter meeting follow-ups, skips synced across devices, 14-day expiry, and the first instant-reaction fixes on phone, web, Mac and plugin. [Plan 31](plans/31-meeting-followups-and-smoothness.md)
 - [x] Deploy Mynit plan 100 to the shared host (live since 2026-12-13), then release web and Android 3.0.9 (2056). [Plan 31](plans/31-meeting-followups-and-smoothness.md#tasks)
-- [ ] Rebuild and install the Mac app with plan 31 and the account line (needs the local signing keychain unlocked by the owner).
+- [x] Rebuild and install the Mac app with plan 31 and the account line (ad-hoc signed; installed 2026-12-29).
 - [x] Fix the remaining smoothness findings on phone, web, Mac and plugin. [Plan 31](plans/31-meeting-followups-and-smoothness.md#tasks)
 - [ ] Stream step suggestions and plans as they are written (needs streaming in the AI bridge and shared agent).
 - [ ] Exercise plan 31 by touch on a phone and in the Mac app (Undo receipts, tab state, folding rows, keyboard header).
 
 - [x] Repair the 24 browser checks and run them in CI, and stop stray errors after start from replacing the notebook. [Plan 30](history/releases-and-upkeep.md#30-browser-checks-in-ci)
-- [ ] Stop the boot error screen from replacing a running notebook on a benign ResizeObserver notice, then confirm `npm run test:browser` passes 24/24. [Bug](bugs.md#2026-12-12--browser-checks)
+- [x] Stop the boot error screen from replacing a running notebook on a benign ResizeObserver notice. All 27 browser checks passed on 2026-12-29. [Bug](bugs.md#2026-12-12--browser-checks)
 
 - [x] Release review: fix the four P0 cross-device bugs, add completion Undo on web and Mac, light the Focus scene, and bring the phone's ink-and-paper notebook to web and Mac. [Plan 29](plans/29-release-review-december.md)
 - [ ] Public-release gates: real-account and two-device sync, Mac Developer ID and notarization, iPhone signing and app links, Android app bundle and app links, in-app deletion and a Dockit privacy policy. [P0](plans/29-release-review-december.md#p0-before-public-release)
@@ -125,7 +127,7 @@
 - [x] Review Dockit transfer labels and destinations. Web and Mac builds verified — [transfer review](history/shiprite-and-plugin.md#23-dockit-transfer-naming-review).
 - [ ] Verify the Android build and workflows with the pinned Flutter SDK, and verify iPhone when its runner is available — [phone verification](history/shiprite-and-plugin.md#verification-1).
 
-- [x] Remove obsolete local installers and plugin packages with verified Trash recovery copies — [Plan 9](plans/9-folder-cleanup.md).
+- [x] Remove obsolete local installers and plugin packages with verified Trash recovery copies — [Plan 9](history/releases-and-upkeep.md#9-folder-cleanup).
 
 - [x] Install Sticky Todo with a persistent local signing identity and configure subsequent native builds — [capture integration](plans/22-screenshot-task.md).
 
@@ -137,7 +139,7 @@
 - [x] Bundle Flameshot with its existing settings and verify a live OCR draft from the installed camera — [screenshot plan](plans/22-screenshot-task.md).
 - [ ] Verify automated region-only drag on a two-display Mac — [screenshot plan](plans/22-screenshot-task.md).
 
-- [x] Audit repository scaffolding, remove Finder metadata, consolidate cleanup history and repair the roadmap link — [Plan 9](plans/9-folder-cleanup.md).
+- [x] Audit repository scaffolding, remove Finder metadata, consolidate cleanup history and repair the roadmap link — [Plan 9](history/releases-and-upkeep.md#9-folder-cleanup).
 
 - [x] One-tap removal of meeting follow-ups on Mac and Android — [Plan 21](history/shiprite-and-plugin.md#21-meeting-follow-ups-in-todo).
 
@@ -199,14 +201,14 @@
 
 - [x] Simplify account sync to one Sync button; explicit Sync enables the existing guarded folder binding — [17-1](plans/17-1-canonical-sync.md).
 
-- [x] Remove stale empty directories, Python packaging leftovers and empty build logs; retain required tooling markers — [9-folder-cleanup](plans/9-folder-cleanup.md).
+- [x] Remove stale empty directories, Python packaging leftovers and empty build logs; retain required tooling markers — [9-folder-cleanup](history/releases-and-upkeep.md#9-folder-cleanup).
 
-- [x] Second cleanup pass: remove 404 disposable local files, 20 empty directories and retired demo seeder — [9-folder-cleanup](plans/9-folder-cleanup.md).
+- [x] Second cleanup pass: remove 404 disposable local files, 20 empty directories and retired demo seeder — [9-folder-cleanup](history/releases-and-upkeep.md#9-folder-cleanup).
 
 - [x] Deliver signed shared-service Android 2.1.16+24 (Android versionCode 2024); preserve original signer and replace previous root APK — [17-1-canonical-sync.md](plans/17-1-canonical-sync.md).
 
 
-- [x] Repository-wide consolidation — 120 fewer tracked files, merged history and corrected phone CI; Node/Rust/Flutter checks pass — [9-folder-cleanup](plans/9-folder-cleanup.md).
+- [x] Repository-wide consolidation — 120 fewer tracked files, merged history and corrected phone CI; Node/Rust/Flutter checks pass — [9-folder-cleanup](history/releases-and-upkeep.md#9-folder-cleanup).
 
 - [x] [18-hosted-task-execution](history/shiprite-and-plugin.md#18-hosted-task-execution-controls) — product-owned Run/Open/Review, compact project binding and bounded saved-session retrieval; 34 tests, strict types/build/package/host-contract checks pass. Standalone apps unchanged; host integration/live acceptance tracked separately.
 
@@ -273,10 +275,10 @@
 
 - [x] [7-3-concise-mobile-copy](history/phone.md#7-3-concise-android-copy) — remove repetitive Android descriptions; deliver verified 19.36 MB +3 APK with the same update-compatible release key.
 
-- [x] Two-level folder structure for tests, scripts, plans and assets. [Plan 9](plans/9-folder-cleanup.md#december-26-two-level-structure)
+- [x] Two-level folder structure for tests, scripts, plans and assets. [Plan 9](history/releases-and-upkeep.md#december-26-two-level-structure)
 - [x] Keep Escape working in the Shiprite panel after Open in Shiprite, Stop or Reconnect. [Cause](bugs.md#2026-12-26--shiprite-panel-focus)
 
-- [x] [9-folder-cleanup](plans/9-folder-cleanup.md) — remove disposable caches; preserve unmerged work/data and document hidden folders and scripts.
+- [x] [9-folder-cleanup](history/releases-and-upkeep.md#9-folder-cleanup) — remove disposable caches; preserve unmerged work/data and document hidden folders and scripts.
 
 - [x] [7-2-small-release-apk](history/phone.md#7-2-smaller-android-release-apk) — deliver verified 19.36 MB ARM64 release at `release/todo-sticky.apk`, with live sync URL prefilled.
 

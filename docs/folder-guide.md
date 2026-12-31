@@ -23,6 +23,7 @@ One canonical home per product surface. Run npm commands from the repository roo
 | `content/` | Local task files, including a history-recovery source. Never treat as build output. |
 | `output/account-sync/` | Downloaded artifacts and deployment/verification evidence. Keep while delivery work is active. |
 | `output/playwright/` | Disposable local browser intermediates; old screenshots, recordings and logs have been removed. Retained fixture source is not a build artifact. |
+| `~/Library/Application Support/Dockit Install Backups/` | Outside the repository. Previous Mac apps and data, one folder per install. Store each app as `<name>.app.previous`; a copy ending in `.app` can be opened by mistake. |
 | `node_modules/`, `backend/.venv/` | Installed dependencies. Retained so local development still works. Recreate with the documented install steps if removed. |
 | `dist/` | Generated frontend build; retained for preview. Recreate with `npm run build:frontend`. |
 | `src-tauri/target/` | Rust build output including the current native bundle. August rollback bundles were moved to Trash on November 20. Review build outputs individually before cleanup. |
@@ -58,6 +59,6 @@ Shared identity, data and quota cutover is tracked in [the shared-app plan](plan
 
 When a plan has nothing open, move its text into the matching `docs/history/` file and update links to it; active plans stay separate. The Star Focus design lock remains small and separate from implementation history. Update an existing document before adding one. Historical release evidence and changelog entries remain available.
 
-Keep Cargo lock files and build completion markers even when empty. The [folder cleanup plan](plans/9-folder-cleanup.md) records previous removals and their verification.
+Keep Cargo lock files and build completion markers even when empty. The [folder cleanup plan](history/releases-and-upkeep.md#9-folder-cleanup) records previous removals and their verification.
 
-The November 20 package cleanup moved obsolete installers to a checksum-verified Trash recovery folder recorded in [Plan 9](plans/9-folder-cleanup.md). Historical receipts and account-sync setup notes retain their original paths and describe past deliveries. The current Android installer is `Dockit.apk` in the adjacent pipedreams folder.
+The November 20 package cleanup moved obsolete installers to a checksum-verified Trash recovery folder recorded in [Plan 9](history/releases-and-upkeep.md#9-folder-cleanup). Historical receipts and account-sync setup notes retain their original paths and describe past deliveries. The current Android installer is `Dockit.apk` in the adjacent pipedreams folder.

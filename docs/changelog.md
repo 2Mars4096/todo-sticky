@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-31 — Mac backups and docs upkeep
+
+- [fix] Mac: earlier app copies in `Dockit Install Backups` are renamed to `.app.previous`. One had been opened and asked for Documents access. [Bug](bugs.md#2026-12-31--a-backup-copy-of-the-mac-app-was-opened)
+- [infra] The app in `/Applications` (executable `92902e1f…`) already matches `7d2f5c7`, so it was not rebuilt. The interface equals a clean build apart from one licence comment, and text from the last native change is in the executable.
+- [infra] Deleted the Mac debug and phone build caches and 14 old app copies. Earlier entries that name a previous app in `Dockit Install Backups` now refer to its saved data only; the app to roll back to is in `storage-20261229-182618`.
+- [docs] Plan 9 moved to [history](history/releases-and-upkeep.md#9-folder-cleanup). Two finished to-dos closed and ten links to removed installers dropped.
+
+## 2026-12-29 — Android 3.0.12 test APK
+
+- Built ARM64 release 2059 from `7d2f5c7` with Flutter 3.47.8 and the shared account service. Saved to `../pipedreams/Dockit.apk` with the previous 3.0.11 APK in `../pipedreams/output/client-release-20261229-190355/`. [Verification](plans/33-tasks-projects-focus.md#verification)
+
 ## 2026-12-29 — Mac Application Support storage
 
 - New Mac notebooks use Application Support. Preserved explicit overrides and the implicit Documents fallback for existing notebooks. Kept the existing account namespace during relocation.
@@ -55,7 +66,7 @@
 
 ## 2026-12-26 — Two-level folder structure
 
-- [infra] Tests are in `tests/unit` and `tests/browser`, scripts in `scripts/release` and `scripts/translations`, and README recordings in `assets/demo`. npm commands are unchanged. [Plan 9](plans/9-folder-cleanup.md#december-26-two-level-structure)
+- [infra] Tests are in `tests/unit` and `tests/browser`, scripts in `scripts/release` and `scripts/translations`, and README recordings in `assets/demo`. npm commands are unchanged. [Plan 9](history/releases-and-upkeep.md#december-26-two-level-structure)
 - [docs] 69 finished plans moved, with their full text, into nine topic files in `docs/history/`; `docs/plans/` keeps 23. Links and anchors follow. Commands inside older entries keep their original paths.
 - [infra] Removed 37 exported icon copies, 18 uncited screenshots, two duplicate test wrappers and the root `src` symlink. Ten finished worktrees were also removed after their evidence was copied to `output/`.
 - [test] New `check-diane-ui` replaces two Shiprite checks that no runner used, one of them already failing. 42 Node suites, all 26 browser checks, 91 plugin tests, 290 phone tests, 20 backend tests, the strict translation checks, the type check and the web build pass. The Mac app 3.0.0 builds from the new script path (ad-hoc signature); its bundled CLI passes the MCP smoke test. It was not opened or installed, and no tagged release was run.
