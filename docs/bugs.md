@@ -1,5 +1,11 @@
 # Bugs And Failed Approaches
 
+## 2026-12-31 — A backup copy of the Mac app was opened
+
+- macOS asked for Documents access for "Dockit-previous.app". It was the 26 December build in `Dockit Install Backups/3.0.0-20261229-161315`, open for seven seconds beside the installed app. What opened it is unknown. Every copy shares the bundle ID `com.todo-sticky.app`, web storage and privacy permissions.
+- It rewrote the retired `com.todo-sticky.app/config.json` and `star_focus.json`, which the current app no longer reads. No file in the active notebook changed.
+- Store backups as `<name>.app.previous`, never `.app`.
+
 ## 2026-12-29 — Notebook relocation
 
 - Moving the notebook path alone changes path-scoped account metadata. Preserve the prior scope for the migrated notebook and use the physical folder for write guards. Saved recovery copies are not unresolved conflicts.
