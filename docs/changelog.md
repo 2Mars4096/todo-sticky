@@ -5,6 +5,7 @@
 - [fix] Mac: earlier app copies in `Dockit Install Backups` are renamed to `.app.previous`. One had been opened and asked for Documents access. [Bug](bugs.md#2026-12-31--a-backup-copy-of-the-mac-app-was-opened)
 - [infra] The app in `/Applications` (executable `92902e1f…`) already matches `7d2f5c7`, so it was not rebuilt. The interface equals a clean build apart from one licence comment, and text from the last native change is in the executable.
 - [infra] Deleted the Mac debug and phone build caches and 14 old app copies. Earlier entries that name a previous app in `Dockit Install Backups` now refer to its saved data only; the app to roll back to is in `storage-20261229-182618`.
+- [infra] Deleted the 38 `sticky-todo-before-*` folders from `~/.codex-accounts/app/.tmp`. Earlier entries and plans that name one as a rollback refer to a copy that no longer exists. All 70 distinct note versions in them (54 weeks, August 2024 to March 2026) are saved with checksums in `~/Library/Application Support/Dockit Install Backups/sticky-todo-notes-2024-08-to-2026-03`.
 - [docs] Plan 9 moved to [history](history/releases-and-upkeep.md#9-folder-cleanup). Two finished to-dos closed and ten links to removed installers dropped.
 
 ## 2026-12-29 — Android 3.0.12 test APK
