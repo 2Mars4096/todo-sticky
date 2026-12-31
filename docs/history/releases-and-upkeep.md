@@ -679,4 +679,5 @@ The merged source passed 33 Node suites, 19 standalone backend tests, 26 shared 
 - [x] Confirm the installed Mac app matches `main` at `7d2f5c7`.
 - [x] Rename 13 app copies in `~/Library/Application Support/Dockit Install Backups` from `.app` to `.app.previous`, so macOS cannot open them.
 - [x] With the owner's approval, delete the Mac debug and phone build caches (7.9 GB), 12 of the 14 backup app copies and two hidden copies in `/Applications` (2.1.20, 2.1.21). Every saved notes, settings and web storage backup stays. The rollback app is in `storage-20261229-182618`.
+- [x] With the owner's approval, delete the 38 `sticky-todo-before-*` folders (596 MB) after saving every distinct note version to `~/Library/Application Support/Dockit Install Backups/sticky-todo-notes-2024-08-to-2026-03`. Their old settings and web storage were not kept.
 - [x] Move this finished plan here, close two finished to-dos and drop ten links to installers that no longer exist.

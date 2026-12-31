@@ -23,7 +23,7 @@ One canonical home per product surface. Run npm commands from the repository roo
 | `content/` | Local task files, including a history-recovery source. Never treat as build output. |
 | `output/account-sync/` | Downloaded artifacts and deployment/verification evidence. Keep while delivery work is active. |
 | `output/playwright/` | Disposable local browser intermediates; old screenshots, recordings and logs have been removed. Retained fixture source is not a build artifact. |
-| `~/Library/Application Support/Dockit Install Backups/` | Outside the repository. Previous Mac apps and data, one folder per install. Store each app as `<name>.app.previous`; a copy ending in `.app` can be opened by mistake. |
+| `~/Library/Application Support/Dockit Install Backups/` | Outside the repository. Previous Mac apps and data, one folder per install. Store each app as `<name>.app.previous`; a copy ending in `.app` can be opened by mistake. Keep `sticky-todo-notes-2024-08-to-2026-03/`: the active notebook does not hold those weeks. |
 | `node_modules/`, `backend/.venv/` | Installed dependencies. Retained so local development still works. Recreate with the documented install steps if removed. |
 | `dist/` | Generated frontend build; retained for preview. Recreate with `npm run build:frontend`. |
 | `src-tauri/target/` | Rust build output including the current native bundle. August rollback bundles were moved to Trash on November 20. Review build outputs individually before cleanup. |
